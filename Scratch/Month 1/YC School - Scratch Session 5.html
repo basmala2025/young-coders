@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Scratch Session 5 — X & Y Coordinates</title>
+  <style>
+    /* ============================================================
+       YC SCHOOL MASTER DESIGN SYSTEM (OFFLINE-FRIENDLY, NO CDN)
+       ============================================================ */
+    :root {
+      --primary: #0755E8;
+      --primary-dark: #0542B8;
+      --sky: #13A8E8;
+      --navy: #142D60;
+      --yellow: #FFCC00;
+      --orange: #FF9638;
+      --bg-light: #DCEBFF;
+      --bg-ice: #F3F8FF;
+      --bg-canvas: #F7F9FC;
+      --white: #FFFFFF;
+      --border: #E5EAF2;
+      --muted: #64748B;
+      --text: #1E293B;
+      --green: #16A34A;
+      --green-soft: #DCFCE7;
+      --red: #EF4444;
+      --red-soft: #FEE2E2;
+      --motion: #4C97FF;
+      --event: #FFBF00;
+      --control: #FFAB19;
+      --sensing: #5CB1D6;
+      --shadow-sm: 0 4px 14px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 10px 28px rgba(20, 45, 96, 0.10);
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 26px;
+      --font-sans: 'Cairo', 'Segoe UI', system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    [dir="rtl"] body { text-align: right; }
+
+    .container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+      box-shadow: 0 4px 16px rgba(20, 45, 96, 0.05);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--navy); }
+    .brand-logo { width: 40px; height: 40px; flex-shrink: 0; }
+    .brand-text strong { display: block; font-size: 1rem; font-weight: 900; line-height: 1.1; }
+    .brand-text span { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .stars-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFF8D6;
+      border: 2px solid var(--yellow);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-ice);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--primary); color: var(--white); }
+    .progress-bar-wrap { width: 100%; height: 5px; background: var(--border); }
+    .progress-bar-fill {
+      height: 100%;
+      width: 6.25%;
+      background: linear-gradient(90deg, var(--primary), var(--sky), var(--yellow));
+      transition: width 0.35s ease;
+    }
+
+    /* Stepper */
+    .stepper-wrap {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 12px 0 8px;
+      scrollbar-width: thin;
+    }
+    .step-pill {
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      background: var(--white);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .step-pill.active { background: var(--primary); border-color: var(--primary); color: var(--white); }
+    .step-pill.done { background: var(--green-soft); border-color: var(--green); color: #166534; }
+
+    /* Step Card */
+    .step-section { display: none; padding: 10px 0 28px; animation: fadeIn 0.25s ease; }
+    .step-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h2.title { font-size: clamp(1.35rem, 3vw, 1.9rem); color: var(--navy); font-weight: 900; margin-bottom: 8px; }
+    p.sub { color: var(--muted); font-size: 0.98rem; margin-bottom: 18px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: 0.14s ease;
+      box-shadow: 0 3px 0 rgba(20, 45, 96, 0.14);
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-primary { background: var(--primary); color: var(--white); }
+    .btn-sky { background: var(--sky); color: var(--white); }
+    .btn-yellow { background: var(--yellow); color: var(--navy); }
+    .btn-green { background: var(--green); color: var(--white); }
+    .btn-orange { background: var(--orange); color: var(--white); }
+    .btn-light { background: var(--bg-ice); color: var(--navy); border: 2px solid var(--border); box-shadow: none; }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    /* Chant / Memory Box */
+    .chant-box {
+      background: #FFF9DB;
+      border: 2px dashed var(--orange);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    /* Coordinate Stage */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .xy-stage {
+      width: 100%;
+      max-width: 440px;
+      height: 290px;
+      margin: 0 auto;
+      background: repeating-linear-gradient(0deg, #F8FAFC, #F8FAFC 23px, #E2E8F0 24px),
+                  repeating-linear-gradient(90deg, #F8FAFC, #F8FAFC 23px, #E2E8F0 24px);
+      background-blend-mode: multiply;
+      border: 3px solid var(--navy);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+      direction: ltr;
+    }
+    .axis-x { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(7, 85, 232, 0.35); }
+    .axis-y { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: rgba(22, 163, 74, 0.35); }
+    .sprite-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2.3rem;
+      line-height: 1;
+      transition: left 0.25s ease, top 0.25s ease;
+      user-select: none;
+      z-index: 3;
+    }
+    .target-dot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 1.7rem;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .red-point {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #EF4444;
+      border: 2px solid #FFFFFF;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      z-index: 2;
+    }
+    .red-point span {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .wall-box {
+      position: absolute;
+      background: #64748B;
+      border: 2px solid #334155;
+      border-radius: 6px;
+      z-index: 1;
+    }
+    .coord-readout {
+      background: var(--navy);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 8px 14px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+      direction: ltr;
+    }
+
+    /* D-Pad */
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(3, 50px);
+      gap: 6px;
+      justify-content: center;
+      direction: ltr;
+    }
+    .dpad button {
+      border: 2px solid var(--navy);
+      background: var(--bg-ice);
+      color: var(--navy);
+      font-weight: 900;
+      font-size: 1.15rem;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--navy);
+    }
+    .dpad button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy); }
+
+    /* Scratch Block Visuals */
+    .scratch-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      direction: ltr;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .s-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      color: #FFFFFF;
+      border-radius: 6px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+    }
+    .s-event { background: var(--event); color: #1E293B; border-radius: 14px 14px 6px 6px; }
+    .s-motion { background: var(--motion); }
+    .s-control { background: var(--control); color: #1E293B; }
+    .s-sensing { background: var(--sensing); }
+    .s-input { background: #FFFFFF; color: #1E293B; border-radius: 999px; padding: 1px 6px; font-size: 0.74rem; }
+
+    /* Options & Feedback */
+    .opt-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .opt-btn {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #166534; }
+    .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #991B1B; }
+    .feedback { margin-top: 10px; font-weight: 800; min-height: 22px; }
+
+    /* Food Game Stage */
+    .food-stage {
+      width: 100%;
+      max-width: 520px;
+      height: 290px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #E0F2FE 0%, #F0F9FF 65%, #FDE68A 65%, #FCD34D 100%);
+      border: 4px solid var(--navy);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+      direction: ltr;
+    }
+    .food-item {
+      position: absolute;
+      font-size: 2.7rem;
+      transform: translate(-50%, -50%);
+      transition: left 1s ease, top 1s ease;
+    }
+    .girl-bubble {
+      position: absolute;
+      left: 14px;
+      bottom: 112px;
+      background: #FFFFFF;
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--navy);
+      box-shadow: var(--shadow-sm);
+    }
+    .ask-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .ask-bar input {
+      flex: 1;
+      padding: 9px 14px;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .scripts-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .script-box {
+      background: var(--bg-ice);
+      border: 2px solid var(--bg-light);
+      border-radius: 14px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+
+    /* Quiz & Song & HW */
+    .quiz-q {
+      background: var(--bg-ice);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .song-box {
+      background: linear-gradient(135deg, #142D60, #0755E8);
+      color: var(--white);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      margin-top: 16px;
+      font-weight: 800;
+    }
+    .hw-card {
+      background: linear-gradient(135deg, #FFF8D6, #FFE8B3);
+      border: 3px solid var(--orange);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-top: 16px;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+    footer { background: var(--navy); color: var(--white); text-align: center; padding: 18px; margin-top: 24px; }
+    footer strong { color: var(--yellow); }
+
+    @media (max-width: 780px) {
+      .stage-grid { grid-template-columns: 1fr; }
+      .card { padding: 18px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Branded Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="#" class="brand" onclick="goStep(1); return false;">
+          <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+            <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+            <path d="M24 44 C42 46, 56 58, 60 76 C50 66, 36 58, 24 44 Z" fill="#13A8E8"/>
+            <path d="M92 34 C66 44, 48 64, 44 88 C42 104, 62 110, 76 96 C86 86, 92 72, 92 66 C80 78, 66 86, 58 84 C62 66, 76 48, 92 34 Z" fill="#0755E8"/>
+            <path d="M98 16 L101 25 L110 28 L101 31 L98 40 L95 31 L86 28 L95 25 Z" fill="#13A8E8"/>
+          </svg>
+          <div class="brand-text">
+            <strong>YC SCHOOL</strong>
+            <span data-en="Scratch Session 5 • X & Y" data-ar="سكراتش — الحصة 5 • X و Y">Scratch Session 5 • X & Y</span>
+          </div>
+        </a>
+
+        <div class="header-controls">
+          <div class="stars-pill"><span>⭐</span><span id="stars-count">0</span><span>/ 15</span></div>
+          <div class="lang-toggle">
+            <button type="button" class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+            <button type="button" class="lang-btn" id="btn-ar" onclick="setLang('ar')">عربي + English</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  </header>
+
+  <main class="container">
+    <!-- 16-Step Horizontal Stepper -->
+    <div class="stepper-wrap" id="stepper"></div>
+
+    <!-- STEP 1: HOOK STORY -->
+    <section class="step-section active" id="step-1">
+      <div class="card">
+        <span class="badge">STEP 1 / 16 • 🏠</span>
+        <h2 class="title" data-en="Go to Your Friend's Home!" data-ar="رايحين بيت صاحبنا! (Go to Your Friend's Home)">Go to Your Friend's Home!</h2>
+        <p class="sub" data-en="To visit your friend's house, you need TWO numbers: Street number (30) and Home number (60) → Address (30, 60). In Scratch, every Sprite has an address too: (X, Y)!"
+           data-ar="عشان تزور صاحبك، محتاج رقمين: رقم الشارع (30) ورقم البيت (60) يعني العنوان (30, 60). وفي Scratch كل Sprite ليه عنوان برضه: (X, Y)!">
+          To visit your friend's house, you need TWO numbers: Street number (30) and Home number (60) → Address (30, 60). In Scratch, every Sprite has an address too: (X, Y)!
+        </p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:1.1rem;font-weight:800;">
+          <div style="background:var(--bg-ice);border:2px solid var(--sky);padding:16px 24px;border-radius:16px;">🛣️ Street = <strong>X</strong> (30)</div>
+          <div style="background:var(--green-soft);border:2px solid var(--green);padding:16px 24px;border-radius:16px;">🏠 Home = <strong>Y</strong> (60)</div>
+        </div>
+        <div class="chant-box" data-en="Address = (X, Y) = (30, 60) 📍" data-ar="العنوان = (X, Y) = (30, 60) 📍">Address = (X, Y) = (30, 60) 📍</div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" disabled>← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(2)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: 4-DIRECTION MAP -->
+    <section class="step-section" id="step-2">
+      <div class="card">
+        <span class="badge">STEP 2 / 16 • 🗺️</span>
+        <h2 class="title" data-en="Cat's 4-Direction Map" data-ar="خريطة الاتجاهات الأربعة">Cat's 4-Direction Map</h2>
+        <div class="stage-grid">
+          <div class="xy-stage"><div class="axis-x"></div><div class="axis-y"></div><div class="sprite-dot" id="s2-cat">🐱</div></div>
+          <div style="text-align:center;">
+            <div class="coord-readout" id="s2-out">x: 0 | y: 0</div>
+            <div class="dpad">
+              <div></div><button type="button" onclick="moveS2(0,10)">⬆️</button><div></div>
+              <button type="button" onclick="moveS2(-10,0)">⬅️</button>
+              <button type="button" onclick="resetS2()">🔄</button>
+              <button type="button" onclick="moveS2(10,0)">➡️</button>
+              <div></div><button type="button" onclick="moveS2(0,-10)">⬇️</button><div></div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(1)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(3)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: SECRET OF X -->
+    <section class="step-section" id="step-3">
+      <div class="card">
+        <span class="badge">STEP 3 / 16 • 🟣</span>
+        <h2 class="title" data-en="Discover the Secret of X (Right / Left)" data-ar="سر الـ X (يمين وشمال)">Discover the Secret of X (Right / Left)</h2>
+        <div class="xy-stage" style="height:150px;"><div class="axis-x"></div><div class="sprite-dot" id="s3-cat">🐱</div></div>
+        <div style="text-align:center;margin-top:14px;">
+          <div class="coord-readout" id="s3-out" style="display:inline-block;">X = 0</div>
+          <div style="display:flex;gap:10px;justify-content:center;">
+            <button type="button" class="btn btn-sky" onclick="moveX(-10)">⬅️ change x by -10</button>
+            <button type="button" class="btn btn-primary" onclick="moveX(10)">➡️ change x by +10</button>
+          </div>
+        </div>
+        <div class="chant-box" data-en="X goes Right & Left... Right increases (+), Left decreases (-)!" data-ar="X يمين وشمال... يمين يزيد (+)، شمال يقل (-)!">
+          X goes Right & Left... Right increases (+), Left decreases (-)!
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(2)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(4)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: SECRET OF Y -->
+    <section class="step-section" id="step-4">
+      <div class="card">
+        <span class="badge">STEP 4 / 16 • 🟢</span>
+        <h2 class="title" data-en="Discover the Secret of Y (Up / Down)" data-ar="سر الـ Y (فوق وتحت)">Discover the Secret of Y (Up / Down)</h2>
+        <div class="xy-stage" style="height:240px;max-width:280px;"><div class="axis-y"></div><div class="sprite-dot" id="s4-cat">🐱</div></div>
+        <div style="text-align:center;margin-top:14px;">
+          <div class="coord-readout" id="s4-out" style="display:inline-block;">Y = 0</div>
+          <div style="display:flex;gap:10px;justify-content:center;">
+            <button type="button" class="btn btn-green" onclick="moveY(10)">⬆️ change y by +10</button>
+            <button type="button" class="btn btn-orange" onclick="moveY(-10)">⬇️ change y by -10</button>
+          </div>
+        </div>
+        <div class="chant-box" data-en="Y goes Up & Down... Up increases (+), Down decreases (-)!" data-ar="Y فوق وتحت... فوق يزيد (+)، تحت يقل (-)!">
+          Y goes Up & Down... Up increases (+), Down decreases (-)!
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(3)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(5)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5: 3 RED POINTS -->
+    <section class="step-section" id="step-5">
+      <div class="card">
+        <span class="badge">STEP 5 / 16 • 📍</span>
+        <h2 class="title" data-en="Full Address (X, Y) & The 3 Red Points" data-ar="العنوان الكامل (X, Y) والـ 3 نقط الحمراء">Full Address (X, Y) & The 3 Red Points</h2>
+        <div class="stage-grid">
+          <div class="xy-stage">
+            <div class="axis-x"></div><div class="axis-y"></div>
+            <div class="red-point" style="left:50%;top:46%;"><span>(0,9)</span></div>
+            <div class="red-point" style="left:75%;top:33%;"><span>(100,40)</span></div>
+            <div class="red-point" style="left:80%;top:80%;"><span>(120,-100)</span></div>
+            <div class="sprite-dot" id="s5-cat">🐱</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="coord-readout" id="s5-out">Position = (0, 0)</div>
+            <button type="button" class="btn btn-primary" onclick="jumpS5(0,9)">go to x: 0 y: 9</button>
+            <button type="button" class="btn btn-sky" onclick="jumpS5(100,40)">go to x: 100 y: 40</button>
+            <button type="button" class="btn btn-orange" onclick="jumpS5(120,-100)">go to x: 120 y: -100</button>
+          </div>
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(4)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(6)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 6: FREE PLAYGROUND -->
+    <section class="step-section" id="step-6">
+      <div class="card">
+        <span class="badge">STEP 6 / 16 • 🎮</span>
+        <h2 class="title" data-en="Free Playground (Arrow Keys + D-Pad)" data-ar="ملعب حر (أسهم الكيبورد أو الـ D-Pad)">Free Playground (Arrow Keys + D-Pad)</h2>
+        <div class="stage-grid">
+          <div class="xy-stage"><div class="axis-x"></div><div class="axis-y"></div><div class="sprite-dot" id="s6-cat">🐱</div></div>
+          <div style="text-align:center;">
+            <div class="coord-readout" id="s6-out">Position = (0, 0)</div>
+            <div class="dpad">
+              <div></div><button type="button" onclick="moveMain(0,10)">⬆️</button><div></div>
+              <button type="button" onclick="moveMain(-10,0)">⬅️</button>
+              <button type="button" onclick="setMain(0,0)">🔄</button>
+              <button type="button" onclick="moveMain(10,0)">➡️</button>
+              <div></div><button type="button" onclick="moveMain(0,-10)">⬇️</button><div></div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(5)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(7)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 7: SCRATCH MOTION BLOCKS LAB -->
+    <section class="step-section" id="step-7">
+      <div class="card">
+        <span class="badge">STEP 7 / 16 • 🧩</span>
+        <h2 class="title" data-en="Scratch Motion Blocks Lab" data-ar="معمل بلوكات الحركة في Scratch">Scratch Motion Blocks Lab</h2>
+        <div class="stage-grid">
+          <div class="xy-stage"><div class="axis-x"></div><div class="axis-y"></div><div class="sprite-dot" id="s7-cat">🐱</div></div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+            <div class="coord-readout" id="s7-out" style="width:100%;">Position = (0, 0)</div>
+            <button type="button" class="s-block s-motion" style="border:none;cursor:pointer;" onclick="moveS7(10,0)">change x by <span class="s-input">10</span></button>
+            <button type="button" class="s-block s-motion" style="border:none;cursor:pointer;" onclick="moveS7(-10,0)">change x by <span class="s-input">-10</span></button>
+            <button type="button" class="s-block s-motion" style="border:none;cursor:pointer;" onclick="moveS7(0,10)">change y by <span class="s-input">10</span></button>
+            <button type="button" class="s-block s-motion" style="border:none;cursor:pointer;" onclick="moveS7(0,-10)">change y by <span class="s-input">-10</span></button>
+          </div>
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(6)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(8)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 8: DIRECTION DETECTIVE -->
+    <section class="step-section" id="step-8">
+      <div class="card">
+        <span class="badge">STEP 8 / 16 • 🕵️</span>
+        <h2 class="title" data-en="Direction Detective Game (5 Rounds)" data-ar="لعبة المحقق: وجّه القطة للنجمة (5 جولات)">Direction Detective Game (5 Rounds)</h2>
+        <div class="stage-grid">
+          <div class="xy-stage">
+            <div class="axis-x"></div><div class="axis-y"></div>
+            <div class="target-dot" id="s8-star">⭐</div>
+            <div class="sprite-dot" id="s8-cat">🐱</div>
+          </div>
+          <div style="text-align:center;">
+            <div class="coord-readout" id="s8-out">Round 1 / 5</div>
+            <div class="dpad">
+              <div></div><button type="button" onclick="detectiveMove(0,10)">⬆️</button><div></div>
+              <button type="button" onclick="detectiveMove(-10,0)">⬅️</button><div></div>
+              <button type="button" onclick="detectiveMove(10,0)">➡️</button>
+              <div></div><button type="button" onclick="detectiveMove(0,-10)">⬇️</button><div></div>
+            </div>
+            <div class="feedback" id="s8-fb"></div>
+          </div>
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(7)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(9)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 9: SPEED CHALLENGE X OR Y -->
+    <section class="step-section" id="step-9">
+      <div class="card">
+        <span class="badge">STEP 9 / 16 • 🎯</span>
+        <h2 class="title" data-en="Speed Challenge: X or Y? (8 Questions)" data-ar="تحدي السرعة: X ولا Y؟ (8 أسئلة)">Speed Challenge: X or Y? (8 Questions)</h2>
+        <div style="text-align:center;padding:18px;background:var(--bg-ice);border-radius:16px;">
+          <div id="s9-progress" style="font-weight:800;color:var(--muted);">1 / 8</div>
+          <h3 id="s9-q" style="font-size:1.5rem;color:var(--navy);margin:10px 0;">Moving Right ➡️</h3>
+          <div class="opt-grid" style="justify-content:center;">
+            <button type="button" class="btn btn-primary" onclick="answerXY('X')">X</button>
+            <button type="button" class="btn btn-green" onclick="answerXY('Y')">Y</button>
+          </div>
+          <div class="feedback" id="s9-fb"></div>
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(8)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(10)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 10: CHOOSE THE RIGHT BLOCK -->
+    <section class="step-section" id="step-10">
+      <div class="card">
+        <span class="badge">STEP 10 / 16 • 🧩</span>
+        <h2 class="title" data-en="Choose the Right Scratch Block (4 Tasks)" data-ar="اختار الـ Block الصح (4 مهام)">Choose the Right Scratch Block (4 Tasks)</h2>
+        <div id="s10-box" style="background:var(--bg-ice);padding:18px;border-radius:16px;text-align:center;">
+          <h3 id="s10-task" style="color:var(--navy);margin-bottom:12px;">Cat wants to go LEFT ⬅️</h3>
+          <div class="opt-grid" style="justify-content:center;">
+            <button type="button" class="opt-btn" onclick="checkBlockTask('x+')">change x by 10</button>
+            <button type="button" class="opt-btn" onclick="checkBlockTask('x-')">change x by -10</button>
+            <button type="button" class="opt-btn" onclick="checkBlockTask('y+')">change y by 10</button>
+            <button type="button" class="opt-btn" onclick="checkBlockTask('y-')">change y by -10</button>
+          </div>
+          <div class="feedback" id="s10-fb"></div>
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(9)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(11)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 11: GUESS THE ADDRESS -->
+    <section class="step-section" id="step-11">
+      <div class="card">
+        <span class="badge">STEP 11 / 16 • 🎯</span>
+        <h2 class="title" data-en="Guess the Address (X, Y)" data-ar="خمّن العنوان (X, Y)">Guess the Address (X, Y)</h2>
+        <div class="stage-grid">
+          <div class="xy-stage"><div class="axis-x"></div><div class="axis-y"></div><div class="sprite-dot" id="s11-cat">🐱</div></div>
+          <div>
+            <p class="sub" id="s11-hint" style="font-weight:800;color:var(--navy);">Round 1 / 4: Where is the Cat?</p>
+            <div class="opt-grid" id="s11-opts"></div>
+            <div class="feedback" id="s11-fb"></div>
+          </div>
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(10)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(12)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 12: TREASURE HUNT -->
+    <section class="step-section" id="step-12">
+      <div class="card">
+        <span class="badge">STEP 12 / 16 • 💎</span>
+        <h2 class="title" data-en="Treasure Hunt Game (3 Rounds)" data-ar="لعبة صيد الكنز (3 جولات)">Treasure Hunt Game (3 Rounds)</h2>
+        <div class="stage-grid">
+          <div class="xy-stage">
+            <div class="axis-x"></div><div class="axis-y"></div>
+            <div class="target-dot" id="s12-gem">💎</div>
+            <div class="sprite-dot" id="s12-cat">🐱</div>
+          </div>
+          <div style="text-align:center;">
+            <div class="coord-readout" id="s12-out">Target: (40, 30) | Now: (0, 0)</div>
+            <div class="dpad">
+              <div></div><button type="button" onclick="moveTreasure(0,10)">⬆️</button><div></div>
+              <button type="button" onclick="moveTreasure(-10,0)">⬅️</button><div></div>
+              <button type="button" onclick="moveTreasure(10,0)">➡️</button>
+              <div></div><button type="button" onclick="moveTreasure(0,-10)">⬇️</button><div></div>
+            </div>
+            <div class="feedback" id="s12-fb"></div>
+          </div>
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(11)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(13)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 13: MAZE CHALLENGE -->
+    <section class="step-section" id="step-13">
+      <div class="card">
+        <span class="badge">STEP 13 / 16 • 🧱</span>
+        <h2 class="title" data-en="Maze Challenge" data-ar="تحدي المتاهة (Maze Challenge)">Maze Challenge</h2>
+        <div class="stage-grid">
+          <div class="xy-stage">
+            <div class="wall-box" style="left:45%;top:0;width:10%;height:55%;"></div>
+            <div class="target-dot" style="left:82%;top:22%;">🏠</div>
+            <div class="sprite-dot" id="s13-cat">🐱</div>
+          </div>
+          <div style="text-align:center;">
+            <div class="coord-readout" id="s13-out">Avoid the gray wall!</div>
+            <div class="dpad">
+              <div></div><button type="button" onclick="moveMaze(0,15)">⬆️</button><div></div>
+              <button type="button" onclick="moveMaze(-15,0)">⬅️</button>
+              <button type="button" onclick="resetMaze()">🔄</button>
+              <button type="button" onclick="moveMaze(15,0)">➡️</button>
+              <div></div><button type="button" onclick="moveMaze(0,-15)">⬇️</button><div></div>
+            </div>
+            <div class="feedback" id="s13-fb"></div>
+          </div>
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(12)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(14)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 14: BIG MISSION HOME -->
+    <section class="step-section" id="step-14">
+      <div class="card">
+        <span class="badge">STEP 14 / 16 • 🏠</span>
+        <h2 class="title" data-en="Big Mission: Take the Cat Home! (30, 40)" data-ar="المهمة الكبرى: وصّل القطة للبيت (30, 40)">Big Mission: Take the Cat Home! (30, 40)</h2>
+        <div class="stage-grid">
+          <div class="xy-stage">
+            <div class="axis-x"></div><div class="axis-y"></div>
+            <div class="target-dot" style="left:65%;top:30%;">🏠</div>
+            <div class="sprite-dot" id="s14-cat">🐱</div>
+          </div>
+          <div style="text-align:center;">
+            <div class="coord-readout" id="s14-out">Target: (30, 40) | Now: (0, 0)</div>
+            <div class="dpad">
+              <div></div><button type="button" onclick="moveHome(0,10)">⬆️</button><div></div>
+              <button type="button" onclick="moveHome(-10,0)">⬅️</button><div></div>
+              <button type="button" onclick="moveHome(10,0)">➡️</button>
+              <div></div><button type="button" onclick="moveHome(0,-10)">⬇️</button><div></div>
+            </div>
+            <div class="feedback" id="s14-fb"></div>
+          </div>
+        </div>
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(13)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(15)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 15: WHAT DO YOU WANT TO EAT? GAME -->
+    <section class="step-section" id="step-15">
+      <div class="card">
+        <span class="badge">STEP 15 / 16 • 🍇🧀</span>
+        <h2 class="title" data-en="Mini-Project: What Do You Want to Eat?" data-ar="مشروع الحصة: What Do You Want to Eat?">Mini-Project: What Do You Want to Eat?</h2>
+        <p class="sub" data-en="Click the Green Flag, then type fruits or puffs to watch the food glide to (0, 0)!"
+           data-ar="اضغط على العلم الأخضر وبعدين اكتب fruits أو puffs وشوف الأكل بيعمل glide إلى (0, 0)!">
+          Click the Green Flag, then type <strong>fruits</strong> or <strong>puffs</strong> to watch the food glide to (0, 0)!
+        </p>
+
+        <div class="food-stage">
+          <div class="girl-bubble" id="girl-bubble">Click 🚩 to start!</div>
+          <div class="food-item" id="girl-sprite" style="left:16%;top:66%;">👧</div>
+          <div class="food-item" id="fruits-sprite" style="left:66%;top:18%;">🍇</div>
+          <div class="food-item" id="puffs-sprite" style="left:86%;top:18%;">🧀</div>
+        </div>
+
+        <div class="ask-bar">
+          <button type="button" class="btn btn-green" onclick="startFoodGame()">🚩 Flag</button>
+          <input type="text" id="food-input" placeholder="Type fruits or puffs..." />
+          <button type="button" class="btn btn-primary" onclick="submitFood()">Enter</button>
+        </div>
+        <div class="feedback" id="s15-fb" style="text-align:center;"></div>
+
+        <div class="scripts-row">
+          <div class="script-box">
+            <strong>👧 Girl (-184, -51)</strong>
+            <div class="scratch-stack" style="margin-top:6px;">
+              <div class="s-block s-event">when 🚩 clicked</div>
+              <div class="s-block s-motion">go to x: <span class="s-input">-184</span> y: <span class="s-input">-51</span></div>
+              <div class="s-block s-sensing">ask <span class="s-input">What do you want to eat?</span> and wait</div>
+            </div>
+          </div>
+          <div class="script-box">
+            <strong>🍇 Fruit Platter (80, 137)</strong>
+            <div class="scratch-stack" style="margin-top:6px;">
+              <div class="s-block s-event">when 🚩 clicked</div>
+              <div class="s-block s-motion">go to x: <span class="s-input">80</span> y: <span class="s-input">137</span></div>
+              <div class="s-block s-control">forever → if &lt;answer = fruits&gt;</div>
+              <div class="s-block s-motion">glide <span class="s-input">1</span> secs to x: <span class="s-input">0</span> y: <span class="s-input">0</span></div>
+            </div>
+          </div>
+          <div class="script-box">
+            <strong>🧀 Cheesy Puffs (181, 137)</strong>
+            <div class="scratch-stack" style="margin-top:6px;">
+              <div class="s-block s-event">when 🚩 clicked</div>
+              <div class="s-block s-motion">go to x: <span class="s-input">181</span> y: <span class="s-input">137</span></div>
+              <div class="s-block s-control">forever → if &lt;answer = puffs&gt;</div>
+              <div class="s-block s-motion">glide <span class="s-input">1</span> secs to x: <span class="s-input">0</span> y: <span class="s-input">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(14)">← Prev</button>
+          <button type="button" class="btn btn-primary" onclick="goStep(16)">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 16: FINAL QUIZ, SONG & HOMEWORK -->
+    <section class="step-section" id="step-16">
+      <div class="card">
+        <span class="badge">STEP 16 / 16 • 🏆</span>
+        <h2 class="title" data-en="Final Quiz, Memory Song & Homework" data-ar="الاختبار النهائي والأغنية والواجب">Final Quiz, Memory Song & Homework</h2>
+
+        <div class="quiz-q"><strong>1. Right & Left changes:</strong> <button type="button" class="opt-btn" onclick="finalQuiz(0,true,this)">X</button> <button type="button" class="opt-btn" onclick="finalQuiz(0,false,this)">Y</button></div>
+        <div class="quiz-q"><strong>2. Up & Down changes:</strong> <button type="button" class="opt-btn" onclick="finalQuiz(1,false,this)">X</button> <button type="button" class="opt-btn" onclick="finalQuiz(1,true,this)">Y</button></div>
+        <div class="quiz-q"><strong>3. Going LEFT uses:</strong> <button type="button" class="opt-btn" onclick="finalQuiz(2,true,this)">change x by -10</button> <button type="button" class="opt-btn" onclick="finalQuiz(2,false,this)">change x by 10</button></div>
+        <div class="quiz-q"><strong>4. Jumping straight to a point uses:</strong> <button type="button" class="opt-btn" onclick="finalQuiz(3,true,this)">go to x: y:</button> <button type="button" class="opt-btn" onclick="finalQuiz(3,false,this)">hide</button></div>
+        <div class="quiz-q"><strong>5. The center of the Stage is:</strong> <button type="button" class="opt-btn" onclick="finalQuiz(4,true,this)">(0, 0)</button> <button type="button" class="opt-btn" onclick="finalQuiz(4,false,this)">(100, 100)</button></div>
+        <div class="feedback" id="s16-fb" style="text-align:center;"></div>
+
+        <div class="song-box">
+          🎵 <div data-en="X goes Right & Left — Right grows, Left drops! Y goes Up & Down — Up grows, Down drops! Together (X, Y) is my Sprite's home!"
+                  data-ar="X يمين وشمال — يمين يزيد، شمال يقل! Y فوق وتحت — فوق يزيد، تحت يقل! ومع بعض (X, Y) ده عنوان البيت!">
+            X goes Right & Left — Right grows, Left drops! Y goes Up & Down — Up grows, Down drops! Together (X, Y) is my Sprite's home!
+          </div>
+        </div>
+
+        <div class="hw-card">
+          📝 <span data-en="Homework: Ask your teacher about home work from the worksheet." data-ar="الواجب: اسأل المدرس بتاعك عن واجب الـ Worksheet.">Homework: Ask your teacher about home work from the worksheet.</span>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" class="btn btn-light" onclick="goStep(15)">← Prev</button>
+          <button type="button" class="btn btn-yellow" onclick="launchConfetti()">🎉 Celebrate!</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><strong>YC School</strong> — Learn, Create, Explore.</footer>
+
+  <script>
+    // ============================================================
+    // CORE STATE & HELPERS
+    // ============================================================
+    let currentStep = 1;
+    let currentLang = 'en';
+    const starsSet = new Set();
+    let audioCtx = null;
+
+    function playFx(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'move') { osc.frequency.setValueAtTime(420, now); gain.gain.setValueAtTime(0.06, now); osc.start(now); osc.stop(now + 0.06); }
+        else if (type === 'win') { osc.frequency.setValueAtTime(660, now); osc.frequency.exponentialRampToValueAtTime(990, now + 0.18); gain.gain.setValueAtTime(0.12, now); osc.start(now); osc.stop(now + 0.2); }
+        else if (type === 'wrong') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(180, now); gain.gain.setValueAtTime(0.08, now); osc.start(now); osc.stop(now + 0.15); }
+      } catch (e) {}
+    }
+
+    function addStar(key) {
+      if (starsSet.has(key)) return;
+      starsSet.add(key);
+      document.getElementById('stars-count').textContent = Math.min(15, starsSet.size);
+    }
+
+    // Build stepper
+    const stepper = document.getElementById('stepper');
+    for (let i = 1; i <= 16; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-pill' + (i === 1 ? ' active' : '');
+      b.id = 'pill-' + i;
+      b.textContent = i;
+      b.onclick = () => goStep(i);
+      stepper.appendChild(b);
+    }
+
+    function goStep(n) {
+      currentStep = n;
+      document.querySelectorAll('.step-section').forEach((s, idx) => s.classList.toggle('active', idx + 1 === n));
+      document.querySelectorAll('.step-pill').forEach((p, idx) => {
+        p.classList.toggle('active', idx + 1 === n);
+        if (idx + 1 < n) p.classList.add('done');
+      });
+      document.getElementById('progress-fill').style.width = ((n / 16) * 100) + '%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      playFx('move');
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === 'ar' ? 'ar' : 'en';
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+      document.querySelectorAll('[data-en][data-ar]').forEach(el => {
+        el.textContent = el.getAttribute(lang === 'ar' ? 'data-ar' : 'data-en');
+      });
+    }
+
+    function posCat(id, x, y, scaleX = 2, scaleY = 2) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.left = Math.max(8, Math.min(92, 50 + x / scaleX)) + '%';
+      el.style.top = Math.max(10, Math.min(90, 50 - y / scaleY)) + '%';
+    }
+
+    // Step 2
+    let s2x = 0, s2y = 0;
+    function moveS2(dx, dy) { s2x += dx; s2y += dy; posCat('s2-cat', s2x, s2y); document.getElementById('s2-out').textContent = `x: ${s2x} | y: ${s2y}`; playFx('move'); addStar('s2'); }
+    function resetS2() { s2x = 0; s2y = 0; moveS2(0, 0); }
+
+    // Step 3 & 4
+    let s3x = 0, s4y = 0;
+    function moveX(dx) { s3x = Math.max(-80, Math.min(80, s3x + dx)); posCat('s3-cat', s3x, 0); document.getElementById('s3-out').textContent = 'X = ' + s3x; playFx('move'); addStar('s3'); }
+    function moveY(dy) { s4y = Math.max(-80, Math.min(80, s4y + dy)); posCat('s4-cat', 0, s4y); document.getElementById('s4-out').textContent = 'Y = ' + s4y; playFx('move'); addStar('s4'); }
+
+    // Step 5
+    function jumpS5(x, y) {
+      posCat('s5-cat', x, y, 4, 3.2);
+      document.getElementById('s5-out').textContent = `Position = (${x}, ${y})`;
+      playFx('win'); addStar('s5');
+    }
+
+    // Step 6
+    let mx = 0, my = 0;
+    function setMain(x, y) { mx = x; my = y; posCat('s6-cat', mx, my); document.getElementById('s6-out').textContent = `Position = (${mx}, ${my})`; }
+    function moveMain(dx, dy) { setMain(mx + dx, my + dy); playFx('move'); addStar('s6'); }
+
+    // Step 7
+    let s7x = 0, s7y = 0;
+    function moveS7(dx, dy) { s7x += dx; s7y += dy; posCat('s7-cat', s7x, s7y); document.getElementById('s7-out').textContent = `Position = (${s7x}, ${s7y})`; playFx('move'); addStar('s7'); }
+
+    // Step 8 Detective
+    const detTargets = [[20,0],[-20,0],[0,20],[20,20],[-20,-20]];
+    let detIdx = 0, dx8 = 0, dy8 = 0;
+    function placeDet() {
+      const t = detTargets[detIdx % detTargets.length];
+      posCat('s8-star', t[0], t[1]);
+      dx8 = 0; dy8 = 0; posCat('s8-cat', 0, 0);
+      document.getElementById('s8-out').textContent = `Round ${Math.min(5, detIdx + 1)} / 5`;
+    }
+    placeDet();
+    function detectiveMove(x, y) {
+      dx8 += x; dy8 += y; posCat('s8-cat', dx8, dy8); playFx('move');
+      const t = detTargets[detIdx % detTargets.length];
+      if (dx8 === t[0] && dy8 === t[1]) {
+        playFx('win'); addStar('s8');
+        detIdx++;
+        document.getElementById('s8-fb').textContent = detIdx >= 5 ? '🎉 All 5 rounds done!' : '⭐ Nice! Next star!';
+        if (detIdx < 5) setTimeout(placeDet, 400);
+      }
+    }
+
+    // Step 9 X or Y
+    const xyQs = [['Right ➡️','X'],['Left ⬅️','X'],['Up ⬆️','Y'],['Down ⬇️','Y'],['X + 10','X'],['Y - 10','Y'],['East ➡️','X'],['North ⬆️','Y']];
+    let s9i = 0;
+    function answerXY(ans) {
+      const ok = xyQs[s9i][1] === ans;
+      document.getElementById('s9-fb').textContent = ok ? '✅ Great!' : '❌ Try again!';
+      playFx(ok ? 'win' : 'wrong');
+      if (ok) {
+        addStar('s9');
+        s9i = (s9i + 1) % xyQs.length;
+        document.getElementById('s9-progress').textContent = `${s9i + 1} / 8`;
+        document.getElementById('s9-q').textContent = xyQs[s9i][0];
+      }
+    }
+
+    // Step 10 Blocks
+    const blockTasks = [['Cat wants to go LEFT ⬅️','x-'],['Cat wants to go RIGHT ➡️','x+'],['Cat wants to go UP ⬆️','y+'],['Cat wants to go DOWN ⬇️','y-']];
+    let s10i = 0;
+    function checkBlockTask(choice) {
+      const ok = blockTasks[s10i][1] === choice;
+      document.getElementById('s10-fb').textContent = ok ? '✅ Correct Block!' : '❌ Try another block!';
+      playFx(ok ? 'win' : 'wrong');
+      if (ok) {
+        addStar('s10');
+        s10i = (s10i + 1) % blockTasks.length;
+        document.getElementById('s10-task').textContent = blockTasks[s10i][0];
+      }
+    }
+
+    // Step 11 Guess Address
+    const guessData = [{x:30,y:20},{x:-30,y:20},{x:20,y:-30},{x:0,y:40}];
+    let s11i = 0;
+    function renderGuess() {
+      const g = guessData[s11i];
+      posCat('s11-cat', g.x, g.y);
+      document.getElementById('s11-hint').textContent = `Round ${s11i + 1} / 4: Where is the Cat?`;
+      const opts = document.getElementById('s11-opts');
+      opts.innerHTML = '';
+      [[g.x,g.y],[g.y,g.x],[-g.x,g.y]].forEach(pair => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'opt-btn';
+        b.textContent = `(${pair[0]}, ${pair[1]})`;
+        b.onclick = () => {
+          const ok = pair[0] === g.x && pair[1] === g.y;
+          document.getElementById('s11-fb').textContent = ok ? '⭐ Exact match!' : '❌ Not that one!';
+          playFx(ok ? 'win' : 'wrong');
+          if (ok) { addStar('s11'); s11i = (s11i + 1) % guessData.length; setTimeout(renderGuess, 450); }
+        };
+        opts.appendChild(b);
+      });
+    }
+    renderGuess();
+
+    // Step 12 Treasure Hunt
+    const treas = [[40,30],[-30,20],[20,-30]];
+    let ti = 0, tx = 0, ty = 0;
+    function setupTreasure() {
+      const t = treas[ti];
+      posCat('s12-gem', t[0], t[1]); tx = 0; ty = 0; posCat('s12-cat', 0, 0);
+      document.getElementById('s12-out').textContent = `Target: (${t[0]}, ${t[1]}) | Now: (0, 0)`;
+    }
+    setupTreasure();
+    function moveTreasure(dx, dy) {
+      tx += dx; ty += dy; posCat('s12-cat', tx, ty); playFx('move');
+      const t = treas[ti];
+      document.getElementById('s12-out').textContent = `Target: (${t[0]}, ${t[1]}) | Now: (${tx}, ${ty})`;
+      if (tx === t[0] && ty === t[1]) {
+        playFx('win'); addStar('s12'); ti = (ti + 1) % treas.length;
+        document.getElementById('s12-fb').textContent = '💎 Found the treasure!';
+        setTimeout(setupTreasure, 500);
+      }
+    }
+
+    // Step 13 Maze
+    let mzX = -50, mzY = 0;
+    function resetMaze() { mzX = -50; mzY = 0; posCat('s13-cat', mzX, mzY); document.getElementById('s13-fb').textContent = ''; }
+    resetMaze();
+    function moveMaze(dx, dy) {
+      const nx = mzX + dx, ny = mzY + dy;
+      if (nx >= -10 && nx <= 10 && ny >= -10) {
+        playFx('wrong'); document.getElementById('s13-fb').textContent = '🧱 Oops! Wall! Go down first!'; return;
+      }
+      mzX = nx; mzY = ny; posCat('s13-cat', mzX, mzY); playFx('move');
+      if (mzX >= 45 && mzY >= 40) { playFx('win'); addStar('s13'); document.getElementById('s13-fb').textContent = '🎉 You beat the Maze!'; launchConfetti(); }
+    }
+
+    // Step 14 Home Mission
+    let hx = 0, hy = 0;
+    function moveHome(dx, dy) {
+      hx += dx; hy += dy; posCat('s14-cat', hx, hy); playFx('move');
+      document.getElementById('s14-out').textContent = `Target: (30, 40) | Now: (${hx}, ${hy})`;
+      if (hx === 30 && hy === 40) { playFx('win'); addStar('s14'); document.getElementById('s14-fb').textContent = '🏠 Cat is HOME!'; launchConfetti(); }
+    }
+
+    // Step 15 Food Game
+    function startFoodGame() {
+      document.getElementById('fruits-sprite').style.left = '66%';
+      document.getElementById('fruits-sprite').style.top = '18%';
+      document.getElementById('puffs-sprite').style.left = '86%';
+      document.getElementById('puffs-sprite').style.top = '18%';
+      document.getElementById('girl-bubble').textContent = 'Hello, What do you want to eat?';
+      document.getElementById('s15-fb').textContent = '';
+      playFx('move');
+    }
+    function submitFood() {
+      const val = document.getElementById('food-input').value.trim().toLowerCase();
+      if (val === 'fruits') {
+        document.getElementById('fruits-sprite').style.left = '50%';
+        document.getElementById('fruits-sprite').style.top = '50%';
+        document.getElementById('s15-fb').textContent = '🍇 Fruit Platter glided to (0, 0)!';
+        playFx('win'); addStar('s15'); launchConfetti();
+      } else if (val === 'puffs') {
+        document.getElementById('puffs-sprite').style.left = '50%';
+        document.getElementById('puffs-sprite').style.top = '50%';
+        document.getElementById('s15-fb').textContent = '🧀 Cheesy Puffs glided to (0, 0)!';
+        playFx('win'); addStar('s15'); launchConfetti();
+      } else {
+        document.getElementById('s15-fb').textContent = 'Type exactly: fruits or puffs';
+        playFx('wrong');
+      }
+    }
+
+    // Step 16 Quiz
+    const fq = {};
+    function finalQuiz(i, ok, btn) {
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct','wrong'));
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      fq[i] = ok;
+      if (ok) playFx('win'); else playFx('wrong');
+      if (Object.keys(fq).length === 5) {
+        const sc = Object.values(fq).filter(Boolean).length;
+        document.getElementById('s16-fb').textContent = `🎉 Final Score: ${sc} / 5!`;
+        if (sc >= 4) launchConfetti();
+      }
+    }
+
+    // Keyboard Arrows support for active step
+    window.addEventListener('keydown', e => {
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+        const map = { ArrowUp:[0,10], ArrowDown:[0,-10], ArrowLeft:[-10,0], ArrowRight:[10,0] };
+        const [dx, dy] = map[e.key];
+        if (currentStep === 6) { e.preventDefault(); moveMain(dx, dy); }
+        else if (currentStep === 8) { e.preventDefault(); detectiveMove(dx, dy); }
+        else if (currentStep === 12) { e.preventDefault(); moveTreasure(dx, dy); }
+        else if (currentStep === 14) { e.preventDefault(); moveHome(dx, dy); }
+      }
+    });
+
+    // Confetti
+    function launchConfetti() {
+      const c = document.getElementById('confetti-canvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const cols = ['#0755E8','#13A8E8','#FFCC00','#FF9638','#16A34A'];
+      const pts = Array.from({length:75}, () => ({ x:Math.random()*c.width, y:-20-Math.random()*160, r:5+Math.random()*5, c:cols[Math.floor(Math.random()*cols.length)], vy:3+Math.random()*4 }));
+      let f = 0;
+      function tick() {
+        ctx.clearRect(0,0,c.width,c.height);
+        pts.forEach(p => { p.y += p.vy; ctx.fillStyle = p.c; ctx.fillRect(p.x,p.y,p.r,p.r*0.6); });
+        if (++f < 110) requestAnimationFrame(tick); else ctx.clearRect(0,0,c.width,c.height);
+      }
+      tick();
+    }
+  </script>
+</body>
+</html>

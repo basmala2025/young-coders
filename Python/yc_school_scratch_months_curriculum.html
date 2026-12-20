@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School — اختيار الشهر (Scratch)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --royal-blue: #0755E8;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --warm-orange: #FF9638;
+      --light-blue: #DCEBFF;
+      --ice-blue: #F3F8FF;
+      --white: #FFFFFF;
+      --main-canvas: #F7F9FC;
+      --border: #E5EAF2;
+      --muted-text: #64748B;
+      --shadow-sm: 0 4px 14px rgba(20, 45, 96, 0.06);
+      --shadow-orange: 0 14px 32px rgba(255, 150, 56, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--main-canvas);
+      background-image:
+        radial-gradient(circle at 90% 12%, rgba(255, 150, 56, 0.12) 0%, transparent 32%),
+        radial-gradient(circle at 10% 88%, rgba(255, 204, 0, 0.12) 0%, transparent 32%);
+      color: var(--deep-navy);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--warm-orange);
+      display: block;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      background: #FFF7EE;
+      color: #C75600;
+      border: 1.5px solid #FFBE7D;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--warm-orange);
+      color: var(--white);
+      border-color: var(--warm-orange);
+    }
+
+    .lang-btn {
+      background: var(--deep-navy);
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 44px 24px 70px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .track-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .track-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: #FFF0DF;
+      color: #C75600;
+      border: 1.5px solid #FFBE7D;
+    }
+
+    .page-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+      font-weight: 900;
+      color: var(--deep-navy);
+      margin-bottom: 8px;
+    }
+
+    .page-sub {
+      color: var(--muted-text);
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    /* Months Cards Grid */
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 28px;
+      width: 100%;
+    }
+
+    .month-card {
+      text-decoration: none;
+      background: var(--white);
+      border: 2.5px solid var(--border);
+      border-radius: 28px;
+      padding: 38px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .month-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--warm-orange);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF7EE 100%);
+      box-shadow: var(--shadow-orange);
+    }
+
+    .month-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 900;
+      background: #FFE5C7;
+      color: #C75600;
+      transition: transform 0.25s ease;
+    }
+
+    .month-card:hover .month-circle {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .month-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+    }
+
+    .month-arrow {
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--white);
+      background: var(--warm-orange);
+    }
+
+    footer {
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      padding: 18px 24px;
+      text-align: center;
+      color: var(--muted-text);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <!-- Official YC School SVG Logo -->
+        <svg width="42" height="42" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+          <path d="M32 42C46 44 56 54 60 66C50 68 42 56 32 42Z" fill="#13A8E8"/>
+          <path d="M88 33C64 46 46 68 48 86C50 102 74 100 88 76C92 69 86 66 82 72C72 86 58 86 58 74C58 60 74 44 90 36C92 35 90 32 88 33Z" fill="#0755E8"/>
+          <path d="M98 18L101 26L109 29L101 32L98 40L95 32L87 29L95 26L98 18Z" fill="#13A8E8"/>
+        </svg>
+        <div>
+          <span class="brand-title">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="brandSub">منهج Scratch</span>
+        </div>
+      </a>
+
+      <div class="nav-controls">
+        <a href="index.html" class="back-btn" data-i18n="backHome">🏠 الرئيسية</a>
+        <button class="lang-btn" onclick="toggleLanguage()">EN | عربي</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="track-header">
+      <div class="track-pill">🐱 Scratch — 2 Months</div>
+      <h1 class="page-title" id="pageTitle">اختار الشهر</h1>
+      <p class="page-sub" id="pageSub">اضغط على الكارد لفتح الملف الخاص بالشهر</p>
+    </div>
+
+    <div class="months-grid" id="monthsGrid"></div>
+  </main>
+
+  <footer>
+    <p><strong>YC School</strong> — Learn, Create, Explore.</p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ضعي روابط الملفات الخاصة بكل شهر من شهور Scratch هنا مكان علامة "#"
+    // =========================================================================
+    const scratchMonths = [
+      { label: "Month 1", number: "1", link: "./../Scratch/sessions_card_month1.html" }, // <-- ضعي رابط ملف الشهر الأول لـ Scratch هنا
+      { label: "Month 2", number: "2", link: "./../Scratch/sessions_card_month2.html" }  // <-- ضعي رابط ملف الشهر الثاني لـ Scratch هنا
+    ];
+
+    let currentLang = "ar";
+
+    function renderScratchMonths() {
+      const title = document.getElementById("pageTitle");
+      const sub = document.getElementById("pageSub");
+      const grid = document.getElementById("monthsGrid");
+
+      title.textContent = currentLang === "ar" ? "اختار الشهر" : "Select a Month";
+      sub.textContent = currentLang === "ar"
+        ? "اضغط على الكارد لفتح الملف الخاص بالشهر"
+        : "Click on a month card to open its file";
+
+      grid.innerHTML = "";
+
+      scratchMonths.forEach(item => {
+        const card = document.createElement("a");
+        card.href = item.link;
+        card.className = "month-card";
+        card.innerHTML = `
+          <div class="month-circle">${item.number}</div>
+          <div class="month-title">${item.label}</div>
+          <span class="month-arrow">${currentLang === "ar" ? "فتح ➔" : "Open ➔"}</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+
+      const texts = {
+        ar: { brandSub: "منهج Scratch", backHome: "🏠 الرئيسية" },
+        en: { brandSub: "Scratch Curriculum", backHome: "🏠 Home" }
+      };
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (texts[currentLang][key]) {
+          el.textContent = texts[currentLang][key];
+        }
+      });
+
+      renderScratchMonths();
+    }
+
+    renderScratchMonths();
+  </script>
+</body>
+</html>

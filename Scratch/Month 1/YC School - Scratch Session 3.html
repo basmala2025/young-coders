@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Scratch Session 3 — Events & Interactive Forest</title>
+  <style>
+    /* ============================================================
+       YC SCHOOL MASTER DESIGN SYSTEM (OFFLINE-FRIENDLY, NO CDN)
+       ============================================================ */
+    :root {
+      --primary: #0755E8;
+      --primary-dark: #0542B8;
+      --sky: #13A8E8;
+      --navy: #142D60;
+      --yellow: #FFCC00;
+      --orange: #FF9638;
+      --bg-light: #DCEBFF;
+      --bg-ice: #F3F8FF;
+      --bg-canvas: #F7F9FC;
+      --white: #FFFFFF;
+      --border: #E5EAF2;
+      --muted: #64748B;
+      --text: #1E293B;
+      --green: #16A34A;
+      --green-soft: #DCFCE7;
+      --red: #EF4444;
+      --red-soft: #FEE2E2;
+      --event: #FFBF00;
+      --looks: #9966FF;
+      --sound: #CF63CF;
+      --shadow-sm: 0 4px 14px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 10px 28px rgba(20, 45, 96, 0.10);
+      --shadow-lg: 0 16px 40px rgba(7, 85, 232, 0.16);
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --font-sans: 'Cairo', 'Segoe UI', system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    [dir="rtl"] body { text-align: right; }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+      box-shadow: 0 4px 18px rgba(20, 45, 96, 0.05);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--navy);
+    }
+    .brand-logo { width: 44px; height: 44px; flex-shrink: 0; }
+    .brand-text strong { display: block; font-size: 1.05rem; font-weight: 800; line-height: 1.1; }
+    .brand-text span { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .stars-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF8D6;
+      border: 2px solid var(--yellow);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-ice);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: var(--white);
+      box-shadow: 0 3px 10px rgba(7, 85, 232, 0.28);
+    }
+    .progress-bar-wrap { width: 100%; height: 5px; background: var(--border); overflow: hidden; }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--sky), var(--yellow));
+      transition: width 0.4s ease;
+    }
+
+    /* Sections */
+    section { padding: 40px 0; }
+    .section-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      box-shadow: var(--shadow-md);
+    }
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.83rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      color: var(--navy);
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+    .section-subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 22px;
+      max-width: 780px;
+    }
+
+    /* Hero */
+    .hero { padding: 30px 0 22px; }
+    .hero-box {
+      background: linear-gradient(135deg, #142D60 0%, #0755E8 55%, #13A8E8 100%);
+      border-radius: var(--radius-lg);
+      color: var(--white);
+      padding: 38px 30px;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 204, 0, 0.22);
+      border: 1.5px solid var(--yellow);
+      color: #FFF4B8;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    .hero h1 { font-size: clamp(1.75rem, 4vw, 2.6rem); font-weight: 900; line-height: 1.2; margin-bottom: 12px; }
+    .hero p { font-size: 1.03rem; color: rgba(255, 255, 255, 0.92); margin-bottom: 20px; }
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--yellow);
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 12px 24px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 6px 0 #D9AD00;
+      transition: transform 0.15s ease;
+    }
+    .hero-btn:hover { transform: translateY(-2px); }
+    .hero-logo-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.2);
+    }
+    .objectives-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .obj-pill {
+      background: var(--bg-ice);
+      border: 2px solid var(--bg-light);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.93rem;
+    }
+
+    /* Grids */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .info-card {
+      background: var(--bg-ice);
+      border: 2px solid var(--bg-light);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      transition: 0.18s ease;
+    }
+    .info-card:hover { transform: translateY(-3px); border-color: var(--sky); box-shadow: var(--shadow-sm); }
+    .info-card .ic-emoji { font-size: 2.6rem; margin-bottom: 8px; }
+    .info-card strong { color: var(--navy); display: block; font-size: 1.05rem; margin-bottom: 4px; }
+    .info-card p { font-size: 0.9rem; color: var(--muted); }
+
+    .analogy-box {
+      margin-top: 18px;
+      background: #FFF9DB;
+      border: 2px dashed var(--orange);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    /* Scratch Block Visuals */
+    .scratch-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      direction: ltr;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      user-select: none;
+    }
+    .s-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      color: #FFFFFF;
+      border-radius: 7px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+    }
+    .s-event {
+      background: var(--event);
+      color: #1E293B;
+      border-radius: 18px 18px 7px 7px;
+      padding-top: 9px;
+    }
+    .s-looks { background: var(--looks); }
+    .s-sound { background: var(--sound); }
+    .s-input {
+      background: #FFFFFF;
+      color: #1E293B;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.78rem;
+    }
+
+    /* Interactive Forest Stage */
+    .forest-stage {
+      border: 4px solid var(--navy);
+      border-radius: var(--radius-md);
+      min-height: 300px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+      transition: background 0.45s ease;
+      direction: ltr;
+    }
+    .bg-sunny { background: linear-gradient(180deg, #7DD3FC 0%, #BAE6FD 56%, #4ADE80 56%, #16A34A 100%); }
+    .bg-sunset { background: linear-gradient(180deg, #FB923C 0%, #FDE047 56%, #84CC16 56%, #4D7C0F 100%); }
+    .bg-night { background: linear-gradient(180deg, #0F172A 0%, #1E3A8A 56%, #166534 56%, #14532D 100%); }
+
+    .pink-arrow-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: #F472B6;
+      border: 3px solid #FFFFFF;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+      transition: transform 0.15s ease;
+      z-index: 2;
+    }
+    .pink-arrow-btn:hover { transform: scale(1.06); }
+
+    .bg-badge {
+      display: inline-block;
+      background: rgba(20, 45, 96, 0.82);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+
+    .animals-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      align-items: end;
+      text-align: center;
+      padding-top: 30px;
+    }
+    .animal-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .speech-bubble {
+      background: #FFFFFF;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--sky);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: 0.22s ease;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    }
+    .speech-bubble.show { opacity: 1; transform: translateY(0); }
+
+    .animal-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.25s ease;
+      padding: 4px;
+    }
+    .animal-btn:hover { transform: scale(1.1); }
+    .animal-label {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      background: var(--bg-ice);
+      border: 2px solid var(--bg-light);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+    }
+    .key-btn {
+      background: var(--white);
+      border: 2px solid var(--navy);
+      border-bottom-width: 5px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--navy);
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: 0.12s ease;
+    }
+    .key-btn:active { transform: translateY(2px); border-bottom-width: 3px; }
+    .event-log {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--primary);
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    /* Script Cards */
+    .scripts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 16px;
+    }
+    .script-panel {
+      background: var(--bg-ice);
+      border: 2px solid var(--bg-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .script-panel h4 { color: var(--navy); margin-bottom: 10px; }
+
+    /* Activities */
+    .activity-box {
+      margin-top: 22px;
+      background: linear-gradient(180deg, #F3F8FF 0%, #FFFFFF 100%);
+      border: 2px solid var(--sky);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+    .activity-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .opt-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .opt-btn {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--navy);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .opt-btn:hover { border-color: var(--primary); background: var(--bg-ice); }
+    .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #166534; }
+    .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #991B1B; }
+    .feedback { margin-top: 10px; font-weight: 800; font-size: 0.94rem; min-height: 22px; }
+
+    /* Quiz */
+    .quiz-q {
+      background: var(--bg-ice);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .quiz-q h4 { color: var(--navy); margin-bottom: 8px; }
+    .quiz-result {
+      text-align: center;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: #FFF9DB;
+      border: 2px solid var(--yellow);
+      margin-top: 14px;
+      display: none;
+    }
+
+    /* Recap & Homework */
+    .recap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .recap-item {
+      background: var(--bg-ice);
+      border: 2px solid var(--bg-light);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .recap-item strong { color: var(--primary); display: block; margin-bottom: 4px; }
+    .hw-card {
+      background: linear-gradient(135deg, #FFF8D6 0%, #FFE8B3 100%);
+      border: 3px solid var(--orange);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      color: var(--navy);
+    }
+    .checklist label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-top: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    footer {
+      background: var(--navy);
+      color: var(--white);
+      text-align: center;
+      padding: 26px 16px;
+      margin-top: 36px;
+    }
+    footer strong { color: var(--yellow); }
+    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+
+    @media (max-width: 820px) {
+      .hero-box { grid-template-columns: 1fr; }
+      .section-card { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Branded Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="#top" class="brand">
+          <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+            <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+            <path d="M24 44 C42 46, 56 58, 60 76 C50 66, 36 58, 24 44 Z" fill="#13A8E8"/>
+            <path d="M92 34 C66 44, 48 64, 44 88 C42 104, 62 110, 76 96 C86 86, 92 72, 92 66 C80 78, 66 86, 58 84 C62 66, 76 48, 92 34 Z" fill="#0755E8"/>
+            <path d="M98 16 L101 25 L110 28 L101 31 L98 40 L95 31 L86 28 L95 25 Z" fill="#13A8E8"/>
+            <circle cx="24" cy="30" r="4.5" fill="#13A8E8"/>
+            <circle cx="16" cy="44" r="5" fill="#38BDF8"/>
+            <circle cx="96" cy="48" r="6" fill="#0755E8"/>
+          </svg>
+          <div class="brand-text">
+            <strong>YC SCHOOL</strong>
+            <span data-en="Scratch Session 3" data-ar="سكراتش — الحصة 3">Scratch Session 3</span>
+          </div>
+        </a>
+
+        <div class="header-controls">
+          <div class="stars-pill">
+            <span>⭐</span>
+            <span id="stars-count">0</span>
+            <span>/ 10</span>
+          </div>
+          <div class="lang-toggle" role="group" aria-label="Language Toggle">
+            <button type="button" class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+            <button type="button" class="lang-btn" id="btn-ar" onclick="setLang('ar')">عربي + English</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- 2. HERO -->
+    <section class="hero">
+      <div class="hero-box">
+        <div>
+          <span class="hero-chip" data-en="🌲 INTERACTIVE FOREST — MAGIC BUTTONS!" data-ar="🌲 الغابة التفاعلية — الأزرار السحرية!">
+            🌲 INTERACTIVE FOREST — MAGIC BUTTONS!
+          </span>
+          <h1 data-en="Events & Interactive Forest" data-ar="الأحداث والغابة التفاعلية (Events)">Events & Interactive Forest</h1>
+          <p data-en="Welcome, Game Controller Wizard! Today you will bring a quiet forest to life using yellow Event hat blocks, mouse clicks, keyboard keys, and a magic pink arrow!"
+             data-ar="أهلاً بيك يا ساحر الألعاب! النهاردة هنخلي الغابة تصحى وتتكلم باستخدام الـ Events، ضغطات الـ Mouse، زراير الـ Keyboard، والسهم البينك السحري!">
+            Welcome, Game Controller Wizard! Today you will bring a quiet forest to life using yellow Event hat blocks, mouse clicks, keyboard keys, and a magic pink arrow!
+          </p>
+          <a href="#part1" class="hero-btn" data-en="Wake Up the Forest ▶" data-ar="صحّي الغابة ▶">Wake Up the Forest ▶</a>
+        </div>
+
+        <div class="hero-logo-card">
+          <svg viewBox="0 0 180 115" width="100%" height="115" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="88" cy="28" r="15" fill="#FFCC00"/>
+            <path d="M48 46 C68 48, 84 62, 88 82 C76 70, 60 60, 48 46 Z" fill="#13A8E8"/>
+            <path d="M126 34 C96 46, 76 68, 72 94 C70 110, 92 114, 108 98 C118 88, 126 72, 126 66 C112 80, 96 88, 86 86 C92 66, 108 48, 126 34 Z" fill="#0755E8"/>
+            <path d="M134 12 L138 23 L149 27 L138 31 L134 42 L130 31 L119 27 L130 23 Z" fill="#13A8E8"/>
+          </svg>
+          <div style="color:#142D60;font-weight:900;font-size:1.25rem;letter-spacing:1px;">YC SCHOOL</div>
+          <div style="color:#64748B;font-weight:700;font-size:0.84rem;" data-en="Learn, Create, Explore." data-ar="تعلّم، ابتكر، استكشف.">Learn, Create, Explore.</div>
+        </div>
+      </div>
+
+      <div class="objectives-grid">
+        <div class="obj-pill"><span>⚡</span> <span data-en="Understand Events" data-ar="نفهم يعني إيه Events">Understand Events</span></div>
+        <div class="obj-pill"><span>🟡</span> <span data-en="Use 3 Event Hat Blocks" data-ar="نستخدم 3 بلوكات Events">Use 3 Event Hat Blocks</span></div>
+        <div class="obj-pill"><span>🐸</span> <span data-en="Build Interactive Forest" data-ar="نبني الغابة التفاعلية">Build Interactive Forest</span></div>
+        <div class="obj-pill"><span>➡️</span> <span data-en="Switch Backdrops" data-ar="نغيّر الـ Backdrop">Switch Backdrops</span></div>
+      </div>
+    </section>
+
+    <!-- 3. QUICK REVISION -->
+    <section id="revision">
+      <div class="section-card">
+        <span class="section-badge" data-en="QUICK REVISION • SESSIONS 1 & 2" data-ar="مراجعة سريعة • الحصتين 1 و 2">QUICK REVISION • SESSIONS 1 & 2</span>
+        <h2 class="section-title" data-en="What We Already Know" data-ar="الحاجات اللي اتعلمناها قبل كده">What We Already Know</h2>
+        <div class="cards-3">
+          <div class="info-card"><div class="ic-emoji">🐱</div><strong>Sprites & Backdrops</strong><p data-en="Characters and stage backgrounds." data-ar="الشخصيات وخلفيات الـ Stage.">Characters and stage backgrounds.</p></div>
+          <div class="info-card"><div class="ic-emoji">🔊</div><strong>Sounds</strong><p data-en="Play audio using sound blocks." data-ar="نشغل الأصوات ببلوكات الصوت.">Play audio using sound blocks.</p></div>
+          <div class="info-card"><div class="ic-emoji">💬</div><strong>say & wait</strong><p data-en="Make characters talk with timing." data-ar="نخلي الشخصيات تتكلم بالتوقيت.">Make characters talk with timing.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PART 1: WHAT IS AN EVENT? + ACTIVITY 1 -->
+    <section id="part1">
+      <div class="section-card">
+        <span class="section-badge" data-en="PART 1 • WHAT IS AN EVENT?" data-ar="الجزء 1 • يعني إيه Event؟">PART 1 • WHAT IS AN EVENT?</span>
+        <h2 class="section-title" data-en="Something Happens & the Computer Senses It!" data-ar="حاجة بتحصل والكمبيوتر بيحس بيها!">Something Happens & the Computer Senses It!</h2>
+        <div class="cards-3">
+          <div class="info-card"><div class="ic-emoji">🖱️</div><strong data-en="Mouse Click" data-ar="ضغطة الـ Mouse">Mouse Click</strong><p data-en="Clicking a button or Sprite." data-ar="لما تدوس على زرار أو Sprite.">Clicking a button or Sprite.</p></div>
+          <div class="info-card"><div class="ic-emoji">📱</div><strong data-en="Screen Touch" data-ar="لمس الشاشة">Screen Touch</strong><p data-en="Tapping on a phone or tablet." data-ar="لما تلمس شاشة الموبايل أو التابلت.">Tapping on a phone or tablet.</p></div>
+          <div class="info-card"><div class="ic-emoji">⌨️</div><strong data-en="Key Pressed" data-ar="زرار في الـ Keyboard">Key Pressed</strong><p data-en="Pressing any key like Space or F." data-ar="لما تدوس على زرار زي Space أو F.">Pressing any key like Space or F.</p></div>
+        </div>
+
+        <div class="analogy-box">
+          <span style="font-size:2rem;">🔔</span>
+          <div data-en="Real-life Analogy: Just like pressing a doorbell makes it ring — pressing the button is the Event!"
+               data-ar="تشبيه بسيط: زي لما تدوس على جرس الباب فيرن — ضغطة الزرار هي الـ Event!">
+            Real-life Analogy: Just like pressing a doorbell makes it ring — pressing the button is the Event!
+          </div>
+        </div>
+
+        <div class="activity-box">
+          <div class="activity-title">🎯 <span data-en="Activity 1 — Event or Not?" data-ar="نشاط 1 — ده Event ولا لأ؟">Activity 1 — Event or Not?</span></div>
+          <p data-en="Which of these is an Event sensed by a computer?" data-ar="أنهي واحدة من دول Event بيحس بيه الكمبيوتر؟">Which of these is an Event sensed by a computer?</p>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="checkSingle(this, true, 'act1-fb', 'act1', 'Yes! Pressing a key is a real computer Event! ⭐', 'صح! الضغط على زرار في الكيبورد ده Event! ⭐')">⌨️ Key Pressed</button>
+            <button type="button" class="opt-btn" onclick="checkSingle(this, false, 'act1-fb', 'act1', 'Not quite! Eating a sandwich is not sensed by Scratch 😄', 'لأ طبعاً! الأكل مش Event للكمبيوتر 😄')">🥪 Eating a sandwich</button>
+          </div>
+          <div class="feedback" id="act1-fb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PART 2: THE 3 EVENT BLOCKS + ACTIVITY 2 -->
+    <section id="part2">
+      <div class="section-card">
+        <span class="section-badge" data-en="PART 2 • YELLOW HAT BLOCKS" data-ar="الجزء 2 • بلوكات الـ Events الصفراء">PART 2 • YELLOW HAT BLOCKS</span>
+        <h2 class="section-title" data-en="The 3 Magic Event Blocks in Scratch" data-ar="الـ 3 بلوكات السحرية للـ Events">The 3 Magic Event Blocks in Scratch</h2>
+        <p class="section-subtitle" data-en="Event blocks have a rounded hat on top — nothing goes above them because they ALWAYS start the script!"
+           data-ar="بلوكات الـ Events ليها طاقية مدوّرة فوق — مفيش حاجة بتركب فوقها لأنها دايماً بتبدأ الكود!">
+          Event blocks have a rounded hat on top — nothing goes above them because they ALWAYS start the script!
+        </p>
+
+        <div class="cards-3">
+          <div class="info-card">
+            <div class="scratch-stack" style="margin-bottom:10px;"><div class="s-block s-event">when 🚩 clicked</div></div>
+            <p data-en="Starts when you click the Green Flag." data-ar="يبدأ لما تدوس على العلم الأخضر.">Starts when you click the Green Flag.</p>
+          </div>
+          <div class="info-card">
+            <div class="scratch-stack" style="margin-bottom:10px;"><div class="s-block s-event">when this sprite clicked</div></div>
+            <p data-en="Starts when you click the character." data-ar="يبدأ لما تضغط على الشخصية نفسها.">Starts when you click the character.</p>
+          </div>
+          <div class="info-card">
+            <div class="scratch-stack" style="margin-bottom:10px;"><div class="s-block s-event">when <span class="s-input">space ▾</span> key pressed</div></div>
+            <p data-en="Starts when you press a chosen key." data-ar="يبدأ لما تدوس على زرار من الكيبورد.">Starts when you press a chosen key.</p>
+          </div>
+        </div>
+
+        <div class="activity-box">
+          <div class="activity-title">🟡 <span data-en="Activity 2 — Match the Event Block" data-ar="نشاط 2 — اختر الـ Event المناسب">Activity 2 — Match the Event Block</span></div>
+          <p data-en="I want the Lion to roar when I press the letter L. Which block do I use?" data-ar="عايز الأسد يزأر لما أدوس على حرف L. أستخدم أنهي Block؟">I want the Lion to roar when I press the letter <strong>L</strong>. Which block do I use?</p>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="checkSingle(this, false, 'act2-fb', 'act2', 'Try again! That only starts on mouse click.', 'جرب تاني! ده بيشتغل بضغطة الماوس.')">when this sprite clicked</button>
+            <button type="button" class="opt-btn" onclick="checkSingle(this, true, 'act2-fb', 'act2', 'Awesome! when [l] key pressed listens for the L key! ⭐', 'ممتاز! when [l] key pressed بيحس بزرار L! ⭐')">when [l] key pressed</button>
+          </div>
+          <div class="feedback" id="act2-fb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PART 3: LIVE INTERACTIVE FOREST -->
+    <section id="forest">
+      <div class="section-card">
+        <span class="section-badge" data-en="PART 3 • LET'S DO THIS!" data-ar="الجزء 3 • يلا نعمل المشروع!">PART 3 • LET'S DO THIS!</span>
+        <h2 class="section-title" data-en="Live Interactive Forest Stage" data-ar="مسرح الغابة التفاعلية">Live Interactive Forest Stage</h2>
+        <p class="section-subtitle" data-en="Click any animal to make it say Hello! Press F, L, or C on your keyboard (or tap the key buttons below) to make sounds & change colors! Click the Pink Arrow to switch the Backdrop!"
+           data-ar="اضغط على أي حيوان عشان يقول Hello! ودوس F أو L أو C من الكيبورد (أو من الزراير تحت) عشان يعمل صوت ويغيّر لونه! واضغط على السهم البينك لتغيير الخلفية!">
+          Click any animal to make it say Hello! Press <strong>F</strong>, <strong>L</strong>, or <strong>C</strong> on your keyboard (or tap the key buttons below) to make sounds & change colors! Click the <strong>Pink Arrow</strong> to switch the Backdrop!
+        </p>
+
+        <div class="forest-stage bg-sunny" id="forest-stage">
+          <div class="bg-badge" id="bg-label">Backdrop: Sunny Forest</div>
+          <button type="button" class="pink-arrow-btn" onclick="nextForestBg()">Next Backdrop ➡️</button>
+
+          <div class="animals-row">
+            <!-- Wizard Frog -->
+            <div class="animal-slot">
+              <div class="speech-bubble" id="bub-frog">Hello!</div>
+              <button type="button" class="animal-btn" id="btn-frog" onclick="clickAnimal('frog')" aria-label="Wizard Frog">
+                <svg width="96" height="106" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+                  <polygon points="50,4 28,40 72,40" fill="#7C3AED" stroke="#142D60" stroke-width="3"/>
+                  <circle cx="50" cy="24" r="4" fill="#FFCC00"/>
+                  <ellipse cx="50" cy="40" rx="28" ry="6" fill="#6D28D9" stroke="#142D60" stroke-width="3"/>
+                  <ellipse cx="50" cy="72" rx="30" ry="26" fill="#22C55E" stroke="#142D60" stroke-width="3"/>
+                  <circle cx="38" cy="54" r="8" fill="#FFFFFF" stroke="#142D60" stroke-width="3"/>
+                  <circle cx="62" cy="54" r="8" fill="#FFFFFF" stroke="#142D60" stroke-width="3"/>
+                  <circle cx="38" cy="54" r="3.5" fill="#142D60"/>
+                  <circle cx="62" cy="54" r="3.5" fill="#142D60"/>
+                  <path d="M36 74 Q50 86 64 74" stroke="#142D60" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <span class="animal-label">Frog [F]</span>
+            </div>
+
+            <!-- Lion -->
+            <div class="animal-slot">
+              <div class="speech-bubble" id="bub-lion">Hello!</div>
+              <button type="button" class="animal-btn" id="btn-lion" onclick="clickAnimal('lion')" aria-label="Lion" style="font-size:4.4rem;line-height:1.1;">🦁</button>
+              <span class="animal-label">Lion [L]</span>
+            </div>
+
+            <!-- Chick -->
+            <div class="animal-slot">
+              <div class="speech-bubble" id="bub-chick">Hello!</div>
+              <button type="button" class="animal-btn" id="btn-chick" onclick="clickAnimal('chick')" aria-label="Chick" style="font-size:4.2rem;line-height:1.1;">🐥</button>
+              <span class="animal-label">Chick [C]</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;direction:ltr;">
+            <button type="button" class="key-btn" onclick="triggerKey('f')">Key [F] 🐸</button>
+            <button type="button" class="key-btn" onclick="triggerKey('l')">Key [L] 🦁</button>
+            <button type="button" class="key-btn" onclick="triggerKey('c')">Key [C] 🐥</button>
+          </div>
+          <div class="event-log" id="event-log">Waiting for an Event...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PART 4: EXACT SCRATCH SCRIPTS + ACTIVITY 3 -->
+    <section id="scripts">
+      <div class="section-card">
+        <span class="section-badge" data-en="PART 4 • ALL 4 SCRIPTS" data-ar="الجزء 4 • الأكواد الكاملة للـ 4 شخصيات">PART 4 • ALL 4 SCRIPTS</span>
+        <h2 class="section-title" data-en="Exact Scratch Scripts" data-ar="أكواد Scratch الكاملة">Exact Scratch Scripts</h2>
+
+        <div class="scripts-grid">
+          <div class="script-panel">
+            <h4>🧙‍♂️🐸 Frog</h4>
+            <div class="scratch-stack" style="margin-bottom:10px;">
+              <div class="s-block s-event">when this sprite clicked</div>
+              <div class="s-block s-looks">say <span class="s-input">Hello!</span> for <span class="s-input">2</span> s</div>
+            </div>
+            <div class="scratch-stack">
+              <div class="s-block s-event">when <span class="s-input">f ▾</span> key pressed</div>
+              <div class="s-block s-sound">play sound <span class="s-input">croak</span> until done</div>
+              <div class="s-block s-looks">change <span class="s-input">color</span> effect by <span class="s-input">25</span></div>
+            </div>
+          </div>
+
+          <div class="script-panel">
+            <h4>🦁 Lion</h4>
+            <div class="scratch-stack" style="margin-bottom:10px;">
+              <div class="s-block s-event">when this sprite clicked</div>
+              <div class="s-block s-looks">say <span class="s-input">Hello!</span> for <span class="s-input">2</span> s</div>
+            </div>
+            <div class="scratch-stack">
+              <div class="s-block s-event">when <span class="s-input">l ▾</span> key pressed</div>
+              <div class="s-block s-sound">play sound <span class="s-input">grunt</span> until done</div>
+              <div class="s-block s-looks">change <span class="s-input">color</span> effect by <span class="s-input">25</span></div>
+            </div>
+          </div>
+
+          <div class="script-panel">
+            <h4>🐥 Chick</h4>
+            <div class="scratch-stack" style="margin-bottom:10px;">
+              <div class="s-block s-event">when this sprite clicked</div>
+              <div class="s-block s-looks">say <span class="s-input">Hello!</span> for <span class="s-input">2</span> s</div>
+            </div>
+            <div class="scratch-stack">
+              <div class="s-block s-event">when <span class="s-input">c ▾</span> key pressed</div>
+              <div class="s-block s-sound">play sound <span class="s-input">Chirp</span> until done</div>
+              <div class="s-block s-looks">change <span class="s-input">color</span> effect by <span class="s-input">25</span></div>
+            </div>
+          </div>
+
+          <div class="script-panel">
+            <h4>➡️ Pink Arrow</h4>
+            <div class="scratch-stack">
+              <div class="s-block s-event">when this sprite clicked</div>
+              <div class="s-block s-looks">next backdrop</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="activity-box">
+          <div class="activity-title">➡️ <span data-en="Activity 3 — Fix the Pink Arrow!" data-ar="نشاط 3 — صلّح السهم البينك!">Activity 3 — Fix the Pink Arrow!</span></div>
+          <p data-en="Which block goes under [when this sprite clicked] on the Pink Arrow to switch the scene?" data-ar="أنهي Block بيتحط تحت [when this sprite clicked] في السهم البينك عشان يغيّر الخلفية؟">Which block goes under <code>when this sprite clicked</code> on the Pink Arrow to switch the scene?</p>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="checkSingle(this, true, 'act3-fb', 'act3', 'Correct! next backdrop switches to the next forest scene! ⭐', 'صح! next backdrop بيغير الخلفية اللي بعدها! ⭐')">next backdrop</button>
+            <button type="button" class="opt-btn" onclick="checkSingle(this, false, 'act3-fb', 'act3', 'No, hide makes the arrow disappear!', 'لأ، hide بيخفي السهم!')">hide</button>
+          </div>
+          <div class="feedback" id="act3-fb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FINAL QUIZ -->
+    <section id="quiz">
+      <div class="section-card">
+        <span class="section-badge" data-en="🏆 FINAL MISSION" data-ar="🏆 المهمة النهائية">🏆 FINAL MISSION</span>
+        <h2 class="section-title" data-en="Final Mission Quiz (5 Questions)" data-ar="اختبار المهمة النهائية (5 أسئلة)">Final Mission Quiz (5 Questions)</h2>
+
+        <div class="quiz-q">
+          <h4>1. <span data-en="What is an Event in Scratch?" data-ar="يعني إيه Event في Scratch؟">What is an Event in Scratch?</span></h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(0, true, this)">Something sensed by the computer</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(0, false, this)">A background picture</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>2. <span data-en="Which block starts when you click a Sprite?" data-ar="أنهي Block بيبدأ لما تضغط على Sprite؟">Which block starts when you click a Sprite?</span></h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(1, true, this)">when this sprite clicked</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(1, false, this)">next backdrop</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>3. <span data-en="What color are Event hat blocks?" data-ar="بلوكات الـ Events لونها إيه؟">What color are Event hat blocks?</span></h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(2, true, this)">Yellow</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(2, false, this)">Pink</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>4. <span data-en="What does [change color effect by 25] do?" data-ar="بلوك [change color effect by 25] بيعمل إيه؟">What does <code>change color effect by 25</code> do?</span></h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(3, true, this)">Changes the Sprite's color</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(3, false, this)">Deletes the Sprite</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>5. <span data-en="Which block switches to the next forest background?" data-ar="أنهي Block بيغير لخلفية الغابة اللي بعدها؟">Which block switches to the next forest background?</span></h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(4, true, this)">next backdrop</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(4, false, this)">say Hello!</button>
+          </div>
+        </div>
+
+        <div class="quiz-result" id="quiz-result">
+          <h3 id="quiz-score-text" style="font-size:1.5rem;color:var(--navy);">🎉 5 / 5</h3>
+          <p id="quiz-msg" style="font-weight:700;margin-top:6px;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. RECAP NOTEBOOK -->
+    <section id="recap">
+      <div class="section-card">
+        <span class="section-badge" data-en="📒 RECAP NOTEBOOK" data-ar="📒 كراسة المراجعة">📒 RECAP NOTEBOOK</span>
+        <h2 class="section-title" data-en="Quick Summary" data-ar="ملخص سريع للدرس">Quick Summary</h2>
+        <div class="recap-grid">
+          <div class="recap-item"><strong>Event</strong><span data-en="Action sensed by the computer." data-ar="حاجة بتحصل والكمبيوتر بيحس بيها.">Action sensed by the computer.</span></div>
+          <div class="recap-item"><strong>when green flag clicked</strong><span data-en="Starts on the Green Flag." data-ar="يبدأ بالعلم الأخضر.">Starts on the Green Flag.</span></div>
+          <div class="recap-item"><strong>when this sprite clicked</strong><span data-en="Starts on clicking the Sprite." data-ar="يبدأ بالضغط على الشخصية.">Starts on clicking the Sprite.</span></div>
+          <div class="recap-item"><strong>when [ ] key pressed</strong><span data-en="Starts on pressing a keyboard key." data-ar="يبدأ بالضغط على زرار الكيبورد.">Starts on pressing a keyboard key.</span></div>
+          <div class="recap-item"><strong>change color effect</strong><span data-en="Gives the Sprite fun new colors." data-ar="بيدي الـ Sprite ألوان جديدة.">Gives the Sprite fun new colors.</span></div>
+          <div class="recap-item"><strong>next backdrop</strong><span data-en="Switches the Stage background." data-ar="يغيّر خلفية الـ Stage.">Switches the Stage background.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. HOMEWORK -->
+    <section id="homework">
+      <div class="hw-card">
+        <h2 style="font-size:1.45rem;margin-bottom:6px;">📝 <span data-en="Homework Mission" data-ar="واجب الحصة">Homework Mission</span></h2>
+        <p style="font-weight:800;font-size:1.08rem;margin-bottom:12px;"
+           data-en="Ask Your teacher about the task in the Work Sheet!"
+           data-ar="اسأل المدرس بتاعك عن مهمة الـ Work Sheet!">
+          Ask Your teacher about the task in the Work Sheet!
+        </p>
+        <div class="checklist">
+          <label><input type="checkbox"> <span data-en="Create a scene with 2 Sprites" data-ar="اعمل مشهد فيه 2 Sprites">Create a scene with 2 Sprites</span></label>
+          <label><input type="checkbox"> <span data-en="Make one react to a mouse click and the other to a keyboard key" data-ar="خلي واحد يتفاعل مع الماوس والتاني مع زرار في الكيبورد">Make one react to a mouse click and the other to a keyboard key</span></label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>YC School</strong> — <span data-en="Learn, Create, Explore." data-ar="تعلّم، ابتكر، استكشف.">Learn, Create, Explore.</span>
+  </footer>
+
+  <script>
+    // ============================================================
+    // STATE & GAMIFICATION
+    // ============================================================
+    let currentLang = 'en';
+    const earnedKeys = new Set();
+    const quizAnswered = {};
+    let audioCtx = null;
+    const hueState = { frog: 0, lion: 0, chick: 0 };
+    const bgs = [
+      { cls: 'bg-sunny', label: 'Backdrop: Sunny Forest' },
+      { cls: 'bg-sunset', label: 'Backdrop: Sunset Meadow' },
+      { cls: 'bg-night', label: 'Backdrop: Starry Night Forest' }
+    ];
+    let bgIdx = 0;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      return audioCtx;
+    }
+
+    function addStar(key) {
+      if (earnedKeys.has(key)) return;
+      earnedKeys.add(key);
+      const stars = Math.min(10, earnedKeys.size);
+      document.getElementById('stars-count').textContent = stars;
+      document.getElementById('progress-fill').style.width = (stars * 10) + '%';
+    }
+
+    // ============================================================
+    // BILINGUAL SWITCH
+    // ============================================================
+    function setLang(lang) {
+      currentLang = lang;
+      const html = document.documentElement;
+      html.lang = lang === 'ar' ? 'ar' : 'en';
+      html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+      document.querySelectorAll('[data-en][data-ar]').forEach(el => {
+        el.textContent = el.getAttribute(lang === 'ar' ? 'data-ar' : 'data-en');
+      });
+    }
+
+    // ============================================================
+    // ANIMAL SOUNDS (WEB AUDIO API)
+    // ============================================================
+    function playAnimalSound(animal) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (animal === 'frog') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.16);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now); osc.stop(now + 0.2);
+      } else if (animal === 'lion') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(120, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.3);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.start(now); osc.stop(now + 0.34);
+      } else if (animal === 'chick') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.exponentialRampToValueAtTime(1400, now + 0.1);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now); osc.stop(now + 0.16);
+      }
+    }
+
+    // ============================================================
+    // INTERACTIVE FOREST LOGIC
+    // ============================================================
+    function setLog(msg) {
+      document.getElementById('event-log').textContent = msg;
+    }
+
+    function clickAnimal(name) {
+      const bub = document.getElementById('bub-' + name);
+      bub.classList.add('show');
+      setLog(`Event detected: Sprite [${name}] clicked → says "Hello!"`);
+      addStar('forestClick');
+      clearTimeout(bub._t);
+      bub._t = setTimeout(() => bub.classList.remove('show'), 2000);
+    }
+
+    function triggerKey(key) {
+      const k = key.toLowerCase();
+      const map = { f: 'frog', l: 'lion', c: 'chick' };
+      const animal = map[k];
+      if (!animal) return;
+      hueState[animal] = (hueState[animal] + 65) % 360;
+      document.getElementById('btn-' + animal).style.filter = `hue-rotate(${hueState[animal]}deg)`;
+      playAnimalSound(animal);
+      setLog(`Event detected: Key [${k}] pressed → ${animal} plays sound & changes color!`);
+      addStar('forestKey');
+    }
+
+    function nextForestBg() {
+      bgIdx = (bgIdx + 1) % bgs.length;
+      const stage = document.getElementById('forest-stage');
+      stage.className = 'forest-stage ' + bgs[bgIdx].cls;
+      document.getElementById('bg-label').textContent = bgs[bgIdx].label;
+      setLog(`Event detected: Pink Arrow clicked → next backdrop (${bgs[bgIdx].label})`);
+      addStar('forestBg');
+    }
+
+    // Real keyboard listener
+    window.addEventListener('keydown', e => {
+      if (['f', 'l', 'c'].includes(e.key.toLowerCase())) {
+        triggerKey(e.key);
+      }
+    });
+
+    // ============================================================
+    // ACTIVITIES
+    // ============================================================
+    function checkSingle(btn, isCorrect, fbId, starKey, msgEn, msgAr) {
+      const fb = document.getElementById(fbId);
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      fb.style.color = isCorrect ? 'var(--green)' : 'var(--red)';
+      fb.textContent = currentLang === 'ar' ? msgAr : msgEn;
+      if (isCorrect) addStar(starKey);
+    }
+
+    // ============================================================
+    // QUIZ & CONFETTI
+    // ============================================================
+    function answerQuiz(qIdx, isCorrect, btn) {
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      quizAnswered[qIdx] = isCorrect;
+      if (isCorrect) addStar('q' + qIdx);
+
+      if (Object.keys(quizAnswered).length === 5) {
+        const score = Object.values(quizAnswered).filter(Boolean).length;
+        const box = document.getElementById('quiz-result');
+        box.style.display = 'block';
+        document.getElementById('quiz-score-text').textContent = `🎉 ${score} / 5`;
+        document.getElementById('quiz-msg').textContent = currentLang === 'ar'
+          ? 'عاش يا ساحر الألعاب! خلصت الحصة التالتة بنجاح!'
+          : 'Bravo, Game Controller Wizard! You completed Session 3!';
+        if (score >= 4) launchConfetti();
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#0755E8', '#13A8E8', '#FFCC00', '#FF9638', '#22C55E'];
+      const pieces = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        r: 5 + Math.random() * 6,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 2
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy; p.x += p.vx;
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 0.6);
+        });
+        if (++frames < 130) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Level 4 — Session 2: self, Methods &amp; OOP Examples</title>
+  <!-- Unified Font Family: Cairo (with clean system fallback for offline use) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       YC SCHOOL OFFICIAL MASTER DESIGN SYSTEM (MODERN PLAYFUL)
+       ===================================================================== */
+    :root {
+      --yc-royal: #0755E8;
+      --yc-sky: #13A8E8;
+      --yc-navy: #142D60;
+      --yc-yellow: #FFCC00;
+      --yc-orange: #FF9638;
+      --yc-light-blue: #DCEBFF;
+      --yc-ice-blue: #F3F8FF;
+      --yc-white: #FFFFFF;
+      --yc-canvas: #F7F9FC;
+      --yc-border: #E5EAF2;
+      --yc-muted: #64748B;
+      --yc-green: #16A34A;
+      --yc-green-bg: #DCFCE7;
+      --yc-red: #DC2626;
+      --yc-red-bg: #FEE2E2;
+      --font-ui: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      --font-code: 'Consolas', 'Courier New', Courier, monospace;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 8px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 8px 24px rgba(20, 45, 96, 0.09);
+      --shadow-lg: 0 14px 36px rgba(7, 85, 232, 0.14);
+      --transition: all 0.25s ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--yc-canvas);
+      color: var(--yc-navy);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Code Blocks & Inline Code — ALWAYS LTR */
+    code, pre, .code-ltr {
+      font-family: var(--font-code);
+      direction: ltr !important;
+      unicode-bidi: isolate;
+      text-align: left !important;
+    }
+
+    .inline-code {
+      background: var(--yc-light-blue);
+      color: var(--yc-royal);
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.92em;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .code-box {
+      background: #0F1E3D;
+      color: #F8FAFC;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid var(--yc-navy);
+      box-shadow: var(--shadow-sm);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .code-header {
+      background: #142D60;
+      padding: 0.55rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.82rem;
+      color: #CBD5E1;
+    }
+
+    .code-dots { display: flex; gap: 6px; }
+    .code-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot-r { background: #FF5F56; }
+    .dot-y { background: #FFBD2E; }
+    .dot-g { background: #27C93F; }
+
+    .code-box pre {
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .kw { color: #FFCC00; font-weight: bold; }
+    .cls { color: #38BDF8; font-weight: bold; }
+    .fn { color: #60A5FA; }
+    .str { color: #4ADE80; }
+    .num { color: #FB923C; }
+    .cmt { color: #94A3B8; font-style: italic; }
+    .slf { color: #F472B6; font-weight: bold; }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* =====================================================================
+       1. BRANDED STICKY HEADER
+       ===================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--yc-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.65rem 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--yc-navy);
+    }
+
+    .yc-logo-svg { width: 46px; height: 46px; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-title { font-size: 1.18rem; font-weight: 900; color: var(--yc-navy); }
+    .brand-sub { font-size: 0.78rem; font-weight: 700; color: var(--yc-royal); }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--yc-navy);
+    }
+
+    .star-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--yc-yellow);
+      color: var(--yc-navy);
+      padding: 0.12rem 0.55rem;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .mini-progress-track {
+      width: 72px;
+      height: 8px;
+      background: var(--yc-light-blue);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yc-royal), var(--yc-sky));
+      border-radius: var(--radius-pill);
+      transition: width 0.4s ease;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--yc-light-blue);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--yc-border);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--yc-navy);
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 0.32rem 0.85rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .lang-btn.active {
+      background: var(--yc-royal);
+      color: var(--yc-white);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =====================================================================
+       SECTION BASE & GRIDS
+       ===================================================================== */
+    .section { padding: 2.3rem 0; }
+    .section-card {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-header { margin-bottom: 1.4rem; }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--yc-light-blue);
+      color: var(--yc-royal);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.25rem 0.85rem;
+      border-radius: var(--radius-pill);
+      margin-bottom: 0.6rem;
+      text-transform: uppercase;
+    }
+    .section-tag.orange { background: #FFF0E0; color: #C25E00; }
+    .section-tag.yellow { background: #FFF8CC; color: #8A6B00; }
+    .section-tag.pink { background: #FCE7F3; color: #BE185D; }
+
+    .section-title {
+      font-size: clamp(1.4rem, 2.8vw, 1.95rem);
+      font-weight: 900;
+      color: var(--yc-navy);
+      line-height: 1.25;
+      margin-bottom: 0.4rem;
+    }
+    .section-desc { color: var(--yc-muted); font-size: 1rem; max-width: 780px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+
+    @media (max-width: 900px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .section-card { padding: 1.35rem; }
+      .section { padding: 1.5rem 0; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding: 0.62rem 1.2rem;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--yc-royal); color: var(--yc-white); }
+    .btn-primary:hover { background: #0544BC; }
+    .btn-sky { background: var(--yc-sky); color: var(--yc-white); }
+    .btn-sky:hover { background: #0E93CC; }
+    .btn-yellow { background: var(--yc-yellow); color: var(--yc-navy); }
+    .btn-orange { background: var(--yc-orange); color: var(--yc-white); }
+    .btn-outline { background: var(--yc-white); color: var(--yc-navy); border-color: var(--yc-border); }
+    .btn-outline:hover { border-color: var(--yc-sky); background: var(--yc-ice-blue); }
+
+    /* =====================================================================
+       2. HERO SECTION
+       ===================================================================== */
+    .hero-card {
+      background: linear-gradient(135deg, var(--yc-navy) 0%, var(--yc-royal) 55%, var(--yc-sky) 100%);
+      color: var(--yc-white);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2.2rem;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .hero-card { grid-template-columns: 1fr; text-align: center; padding: 2rem 1.4rem; }
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 0.3rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+    .hero-title { font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 900; line-height: 1.2; margin-bottom: 0.85rem; }
+    .hero-subtitle { font-size: 1.05rem; opacity: 0.95; margin-bottom: 1.3rem; }
+    .hero-objectives { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-top: 1.2rem; }
+    @media (max-width: 560px) { .hero-objectives { grid-template-columns: 1fr; } }
+    .obj-pill {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: var(--radius-sm);
+      padding: 0.48rem 0.75rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .hero-visual {
+      background: rgba(255,255,255,0.14);
+      border: 2px dashed rgba(255,255,255,0.45);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    /* Name-Tag Cards */
+    .nametag-card {
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      position: relative;
+      transition: var(--transition);
+    }
+    .nametag-card.active-tag {
+      border-color: var(--yc-orange);
+      background: #FFF7ED;
+      box-shadow: 0 6px 18px rgba(255, 150, 56, 0.22);
+      transform: translateY(-2px);
+    }
+    .tag-sticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--yc-navy);
+      color: var(--yc-yellow);
+      font-family: var(--font-code);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-pill);
+      margin-bottom: 0.6rem;
+    }
+
+    /* Bug Fix / Note Callouts */
+    .callout-box {
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.35rem;
+      margin: 1rem 0 1.25rem;
+      border: 2px solid var(--yc-yellow);
+      background: #FFFBEB;
+      color: #78350F;
+      font-size: 0.94rem;
+    }
+    .callout-box strong { color: #92400E; }
+
+    /* Interactive Lab Panels */
+    .lab-panel {
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .status-console {
+      background: #0F1E3D;
+      color: #4ADE80;
+      font-family: var(--font-code);
+      font-size: 0.86rem;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      direction: ltr;
+      margin-top: 0.85rem;
+      min-height: 58px;
+      border: 1px solid #334155;
+      white-space: pre-wrap;
+    }
+
+    .sim-disclaimer {
+      font-size: 0.78rem;
+      color: var(--yc-muted);
+      margin-top: 0.5rem;
+      font-style: italic;
+    }
+
+    /* Speedometer Bar */
+    .speed-track {
+      height: 16px;
+      background: #1E293B;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin: 0.65rem 0;
+    }
+    .speed-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, var(--yc-sky), var(--yc-yellow), var(--yc-orange));
+      border-radius: var(--radius-pill);
+      transition: width 0.35s ease;
+    }
+
+    /* Activities & Quizzes */
+    .activity-box {
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      margin-top: 1.4rem;
+    }
+    .activity-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .activity-badge {
+      background: var(--yc-orange);
+      color: var(--yc-white);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.2rem 0.7rem;
+      border-radius: var(--radius-pill);
+    }
+    .quiz-item {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .quiz-choices { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .choice-btn {
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 0.42rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--yc-border);
+      background: var(--yc-white);
+      color: var(--yc-navy);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .choice-btn:hover { border-color: var(--yc-sky); background: var(--yc-ice-blue); }
+    .choice-btn.correct { background: var(--yc-green-bg); border-color: var(--yc-green); color: #166534; }
+    .choice-btn.wrong { background: var(--yc-red-bg); border-color: var(--yc-red); color: #991B1B; }
+
+    .feedback-msg {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback-msg.show { display: block; }
+    .feedback-msg.ok { background: var(--yc-green-bg); color: #166534; border: 1px solid var(--yc-green); }
+    .feedback-msg.err { background: var(--yc-red-bg); color: #991B1B; border: 1px solid var(--yc-red); }
+
+    /* Form Controls */
+    .form-control {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.55rem 0.85rem;
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-sm);
+      background: var(--yc-white);
+      color: var(--yc-navy);
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--yc-royal); }
+
+    /* Badges */
+    .badge-shelf { display: flex; gap: 0.85rem; flex-wrap: wrap; margin-top: 1rem; }
+    .achievement-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 0.58rem 1rem;
+      font-weight: 800;
+      font-size: 0.9rem;
+      opacity: 0.48;
+      filter: grayscale(0.8);
+      transition: var(--transition);
+    }
+    .achievement-badge.unlocked {
+      opacity: 1;
+      filter: none;
+      border-color: var(--yc-yellow);
+      background: #FFFDF0;
+      box-shadow: 0 4px 14px rgba(255, 204, 0, 0.28);
+    }
+
+    /* Sound Wave Animation */
+    .wave-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0.35rem 0.8rem;
+      background: var(--yc-white);
+      border: 2px solid var(--yc-sky);
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      color: var(--yc-royal);
+    }
+
+    /* Homework Banner */
+    .homework-banner {
+      background: linear-gradient(135deg, #142D60 0%, #0755E8 100%);
+      color: var(--yc-white);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .site-footer {
+      background: var(--yc-navy);
+      color: #CBD5E1;
+      padding: 1.8rem 0;
+      margin-top: 2.2rem;
+      text-align: center;
+      border-top: 4px solid var(--yc-yellow);
+    }
+    .site-footer strong { color: var(--yc-white); }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =====================================================================
+       1. BRANDED HEADER
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-group">
+        <svg class="yc-logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+          <defs>
+            <linearGradient id="ycBlueGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13A8E8" />
+              <stop offset="100%" stop-color="#0755E8" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="28" r="14" fill="#FFCC00" />
+          <circle cx="28" cy="36" r="5" fill="#13A8E8" />
+          <circle cx="20" cy="52" r="4" fill="#38BDF8" />
+          <circle cx="27" cy="68" r="3.2" fill="#0755E8" />
+          <path d="M95 20 L98 28 L106 31 L98 34 L95 42 L92 34 L84 31 L92 28 Z" fill="#13A8E8" />
+          <circle cx="98" cy="54" r="5.5" fill="#0755E8" />
+          <circle cx="88" cy="70" r="3.5" fill="#13A8E8" />
+          <path d="M36 46 C46 50, 54 60, 58 72 C64 56, 76 42, 88 38 C82 54, 72 68, 66 84 C74 82, 84 78, 92 70 C88 86, 76 96, 62 96 C48 96, 44 82, 48 68 C44 58, 39 51, 36 46 Z" fill="url(#ycBlueGrad2)" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="headerSub">Python Level 4 • Session 2</span>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <div class="progress-pill">
+          <span class="star-badge">⭐ <span id="star-count">0</span> / 10</span>
+          <div class="mini-progress-track">
+            <div class="mini-progress-fill" id="mini-progress-fill"></div>
+          </div>
+          <span id="progress-pct">0%</span>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btn-lang-en" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn" id="btn-lang-ar" onclick="setLanguage('ar')">عربي + English</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- =====================================================================
+         2. HERO SECTION & LEARNING OBJECTIVES
+         ===================================================================== -->
+    <section class="section">
+      <div class="hero-card">
+        <div>
+          <div class="hero-badge">🏷️ <span data-i18n="heroBadge">Name-Tag Lab • Who is self?</span></div>
+          <h1 class="hero-title" data-i18n="heroTitle">self, Methods &amp; Practical OOP Examples</h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">
+            Become a Lab Technician! Attach color-coded name tags (self) to objects in our garage, classroom, and pet studio so every method knows exactly which object to control.
+          </p>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:inherit;">
+            <a href="#self-lab" class="btn btn-yellow">🏷️ <span data-i18n="heroCta">Enter the Name-Tag Lab</span></a>
+            <a href="#homework" class="btn btn-outline" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4);">🧮 <span data-i18n="heroCta2">Jump to Calculator Lab</span></a>
+          </div>
+          <div class="hero-objectives">
+            <div class="obj-pill">🏷️ <span data-i18n="obj1">Understand self deeply</span></div>
+            <div class="obj-pill">👋 <span data-i18n="obj2">Write methods (say_hello)</span></div>
+            <div class="obj-pill">🏎️ <span data-i18n="obj3">Change state with drive()</span></div>
+            <div class="obj-pill">🧮 <span data-i18n="obj4">Build Animal &amp; Calculator</span></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <svg width="168" height="126" viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg" aria-label="self Name Tag Illustration">
+            <rect x="20" y="24" width="140" height="82" rx="14" fill="#FFFFFF" stroke="#FFCC00" stroke-width="4" />
+            <rect x="20" y="24" width="140" height="30" rx="10" fill="#FF9638" />
+            <text x="90" y="44" fill="#FFFFFF" font-family="Cairo, Arial, sans-serif" font-size="13" font-weight="900" text-anchor="middle">HELLO, MY NAME IS</text>
+            <text x="90" y="84" fill="#0755E8" font-family="Consolas, monospace" font-size="24" font-weight="bold" text-anchor="middle">self</text>
+          </svg>
+          <p style="font-size:0.86rem; font-weight:700; margin-top:0.5rem;" data-i18n="heroVisualCap">"Which object am I right now?"</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. REVISION MISSION
+         ===================================================================== -->
+    <section class="section" id="revision">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">🔁 <span data-i18n="revTag">Session 1 Recap</span></span>
+          <h2 class="section-title" data-i18n="revTitle">Revision Mission: OOP Basics</h2>
+          <p class="section-desc" data-i18n="revDesc">Let's quickly refresh the 4 building blocks from Session 1 before zooming into <code class="inline-code">self</code> and Methods.</p>
+        </div>
+        <div class="grid-4">
+          <div class="nametag-card">
+            <h3>📐 Class</h3>
+            <p style="font-size:0.9rem; color:var(--yc-muted);" data-i18n="rev1">The blueprint / template for creating objects.</p>
+          </div>
+          <div class="nametag-card">
+            <h3>🚗 Object</h3>
+            <p style="font-size:0.9rem; color:var(--yc-muted);" data-i18n="rev2">A real instance created from a Class.</p>
+          </div>
+          <div class="nametag-card">
+            <h3>⚙️ __init__</h3>
+            <p style="font-size:0.9rem; color:var(--yc-muted);" data-i18n="rev3">The setup method that runs automatically on creation.</p>
+          </div>
+          <div class="nametag-card">
+            <h3>🪪 Attributes</h3>
+            <p style="font-size:0.9rem; color:var(--yc-muted);" data-i18n="rev4">Data stored inside an object (dot notation: <code class="inline-code">obj.attr</code>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. DEEP DIVE: WHAT IS self? (TAG-OWNERSHIP VISUALIZER)
+         ===================================================================== -->
+    <section class="section" id="self-lab">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag pink">🏷️ <span data-i18n="selfTag">Name-Tag Lab</span></span>
+          <h2 class="section-title" data-i18n="selfTitle">Deep Dive: What is <code class="inline-code">self</code>?</h2>
+          <p class="section-desc" data-i18n="selfDesc">
+            When you have many objects from the same Class, <code class="inline-code">self</code> is simply the name tag that tells Python <strong>"which specific object is running this code right now!"</strong>
+          </p>
+        </div>
+
+        <div class="code-box" style="margin-bottom:1.25rem;">
+          <div class="code-header">
+            <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+            <span>self_demo.py</span>
+          </div>
+          <pre><code><span class="kw">class</span> <span class="cls">Car</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="slf">self</span>):
+        <span class="fn">print</span>(<span class="str">"I am a Car"</span>)
+
+A_car = <span class="cls">Car</span>()  <span class="cmt"># self points to A_car!</span>
+S_car = <span class="cls">Car</span>()  <span class="cmt"># self points to S_car!</span></code></pre>
+        </div>
+
+        <!-- 5. Car Instances (A_car & S_car) Interactive Tag Switcher -->
+        <h3 style="margin-bottom:0.75rem; font-weight:900;" data-i18n="clickTagTitle">Click a car to see who owns <code class="inline-code">self</code>:</h3>
+        <div class="grid-2">
+          <div class="nametag-card active-tag" id="tag-acar" style="cursor:pointer;" onclick="selectSelfCar('A_car')">
+            <span class="tag-sticker">OBJECT: A_car</span>
+            <h4>🚗 <code class="inline-code">A_car = Car()</code></h4>
+            <p style="font-size:0.9rem; color:var(--yc-muted);" id="acar-status" data-i18n="aCarDesc">Currently holding the <strong>self</strong> name tag!</p>
+          </div>
+          <div class="nametag-card" id="tag-scar" style="cursor:pointer;" onclick="selectSelfCar('S_car')">
+            <span class="tag-sticker">OBJECT: S_car</span>
+            <h4>🚙 <code class="inline-code">S_car = Car()</code></h4>
+            <p style="font-size:0.9rem; color:var(--yc-muted);" id="scar-status" data-i18n="sCarDesc">Click to pass the <strong>self</strong> name tag here.</p>
+          </div>
+        </div>
+        <div class="status-console" id="self-console">&gt;&gt;&gt; A_car = Car()
+self -&gt; A_car
+Output: I am a Car</div>
+
+        <!-- ACTIVITY 1: Which object owns self? -->
+        <div class="activity-box">
+          <div class="activity-header">
+            <h3 data-i18n="act1Title">🎮 Activity 1: Which object owns <code class="inline-code">self</code>?</h3>
+            <span class="activity-badge">+2 ⭐</span>
+          </div>
+          <div class="quiz-item">
+            <span data-i18n="act1q">When Python runs <code class="inline-code">S_car = Car()</code>, what does <code class="inline-code">self</code> point to?</span>
+            <div class="quiz-choices">
+              <button type="button" class="choice-btn" onclick="checkQuiz('a1', this, false, 'act1fb', 2)">A_car</button>
+              <button type="button" class="choice-btn" onclick="checkQuiz('a1', this, true, 'act1fb', 2)">S_car</button>
+              <button type="button" class="choice-btn" onclick="checkQuiz('a1', this, false, 'act1fb', 2)">Car (the class)</button>
+            </div>
+          </div>
+          <div id="act1fb" class="feedback-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. CREATING METHODS: Student.say_hello() + ACTIVITY 2
+         ===================================================================== -->
+    <section class="section" id="methods-lab">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">👋 <span data-i18n="methTag">Class Methods</span></span>
+          <h2 class="section-title" data-i18n="methTitle">Creating Methods: <code class="inline-code">Student.say_hello()</code></h2>
+          <p class="section-desc" data-i18n="methDesc">A method is a function inside a Class. It always takes <code class="inline-code">self</code> as its first parameter so it can read that object's own name!</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="code-box">
+            <div class="code-header">
+              <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+              <span>student_hello.py</span>
+            </div>
+            <pre><code><span class="kw">class</span> <span class="cls">Student</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="slf">self</span>, name):
+        <span class="slf">self</span>.name = name
+
+    <span class="kw">def</span> <span class="fn">say_hello</span>(<span class="slf">self</span>):
+        <span class="fn">print</span>(<span class="str">"Hello, my name is"</span>, <span class="slf">self</span>.name)
+
+s1 = <span class="cls">Student</span>(<span class="str">"Abdelrhamn"</span>)
+s2 = <span class="cls">Student</span>(<span class="str">"Salma"</span>)
+s1.say_hello()
+s2.say_hello()</code></pre>
+          </div>
+          <div class="lab-panel" style="margin-top:0;">
+            <h3 style="margin-bottom:0.65rem; font-weight:900;" data-i18n="stuLabTitle">🎒 Classroom Name-Tag Buttons</h3>
+            <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+              <button type="button" class="btn btn-primary" onclick="runStudentHello('Abdelrhamn')">s1.say_hello() (Abdelrhamn)</button>
+              <button type="button" class="btn btn-orange" onclick="runStudentHello('Salma')">s2.say_hello() (Salma)</button>
+            </div>
+            <div class="status-console" id="student-console">&gt;&gt;&gt; Click a student button to call say_hello()!</div>
+            <p class="sim-disclaimer" data-i18n="simNote">Browser-side JavaScript simulation mirroring Python OOP behavior.</p>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 2: Method call vs Attribute access -->
+        <div class="activity-box">
+          <div class="activity-header">
+            <h3 data-i18n="act2Title">🎮 Activity 2: Method Call vs. Attribute Access</h3>
+            <span class="activity-badge">+2 ⭐</span>
+          </div>
+          <div class="quiz-item">
+            <span data-i18n="act2q1">1. <code class="inline-code">s1.name</code></span>
+            <div class="quiz-choices">
+              <button type="button" class="choice-btn" onclick="checkQuiz('a2q1', this, true, 'act2fb', 1)">Attribute</button>
+              <button type="button" class="choice-btn" onclick="checkQuiz('a2q1', this, false, 'act2fb', 1)">Method Call</button>
+            </div>
+          </div>
+          <div class="quiz-item">
+            <span data-i18n="act2q2">2. <code class="inline-code">s2.say_hello()</code></span>
+            <div class="quiz-choices">
+              <button type="button" class="choice-btn" onclick="checkQuiz('a2q2', this, false, 'act2fb', 1)">Attribute</button>
+              <button type="button" class="choice-btn" onclick="checkQuiz('a2q2', this, true, 'act2fb', 1)">Method Call</button>
+            </div>
+          </div>
+          <div id="act2fb" class="feedback-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         7. CHANGING STATE WITH METHODS: Car.drive(new_speed)
+         ===================================================================== -->
+    <section class="section" id="speed-lab">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag orange">🏎️ <span data-i18n="drvTag">Updating State</span></span>
+          <h2 class="section-title" data-i18n="drvTitle">Changing State: <code class="inline-code">Car.drive(new_speed)</code></h2>
+          <p class="section-desc" data-i18n="drvDesc">Methods don't just print — they can also update an object's attributes using <code class="inline-code">self</code>!</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="code-box">
+            <div class="code-header">
+              <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+              <span>car_drive.py</span>
+            </div>
+            <pre><code><span class="kw">class</span> <span class="cls">Car</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="slf">self</span>, color, speed):
+        <span class="slf">self</span>.color = color
+        <span class="slf">self</span>.speed = speed
+
+    <span class="kw">def</span> <span class="fn">drive</span>(<span class="slf">self</span>, new_speed):
+        <span class="slf">self</span>.speed = new_speed
+        <span class="fn">print</span>(<span class="str">"Driving at"</span>, <span class="slf">self</span>.speed, <span class="str">"km/h"</span>)
+
+my_car = <span class="cls">Car</span>(<span class="str">"Red"</span>, <span class="num">60</span>)
+my_car.drive(<span class="num">120</span>)</code></pre>
+          </div>
+          <div class="lab-panel" style="margin-top:0;">
+            <h3 style="margin-bottom:0.5rem; font-weight:900;" data-i18n="spdLabTitle">🎚️ Interactive Speedometer</h3>
+            <p style="font-size:0.9rem; font-weight:700;" id="spd-label">my_car.speed = 60 km/h</p>
+            <div class="speed-track"><div class="speed-fill" id="spd-fill" style="width:30%;"></div></div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.75rem;">
+              <button type="button" class="btn btn-outline" onclick="driveCar(60)">drive(60)</button>
+              <button type="button" class="btn btn-sky" onclick="driveCar(120)">drive(120)</button>
+              <button type="button" class="btn btn-orange" onclick="driveCar(180)">drive(180)</button>
+            </div>
+            <div class="status-console" id="spd-console">&gt;&gt;&gt; my_car = Car("Red", 60)
+Color: Red | Speed: 60 km/h</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         8. PRESENTATION TASK: Animal Class & make_sound()
+         ===================================================================== -->
+    <section class="section" id="animal-lab">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">🐱 <span data-i18n="aniTag">Class Task</span></span>
+          <h2 class="section-title" data-i18n="aniTitle">Pet Studio: <code class="inline-code">Animal</code> Class &amp; <code class="inline-code">make_sound()</code></h2>
+          <p class="section-desc" data-i18n="aniDesc">Create an <code class="inline-code">Animal</code> class with <code class="inline-code">name</code> and <code class="inline-code">sound</code> attributes, plus a <code class="inline-code">make_sound()</code> method.</p>
+        </div>
+
+        <div class="callout-box" style="border-color:var(--yc-sky); background:var(--yc-ice-blue); color:var(--yc-navy);">
+          💬 <strong data-i18n="aniNoteTitle">Grammar Note:</strong>
+          <span data-i18n="aniNoteDesc">We use <strong>"says"</strong> (<code class="inline-code">Cat says Meow</code>) instead of "say" so the printed English sentence reads naturally!</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="code-box">
+            <div class="code-header">
+              <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+              <span>animal_sound.py</span>
+            </div>
+            <pre><code><span class="kw">class</span> <span class="cls">Animal</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="slf">self</span>, name, sound):
+        <span class="slf">self</span>.name = name
+        <span class="slf">self</span>.sound = sound
+
+    <span class="kw">def</span> <span class="fn">make_sound</span>(<span class="slf">self</span>):
+        <span class="fn">print</span>(<span class="slf">self</span>.name, <span class="str">"says"</span>, <span class="slf">self</span>.sound)
+
+cat = <span class="cls">Animal</span>(<span class="str">"Cat"</span>, <span class="str">"Meow"</span>)
+cat.make_sound()</code></pre>
+          </div>
+          <div class="lab-panel" style="margin-top:0;">
+            <h3 style="margin-bottom:0.65rem; font-weight:900;" data-i18n="petLabTitle">🔊 Interactive Pet Sound Lab</h3>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+              <button type="button" class="btn btn-primary" onclick="playAnimal('Cat', 'Meow', '🐱')">🐱 Cat.make_sound()</button>
+              <button type="button" class="btn btn-sky" onclick="playAnimal('Dog', 'Woof', '🐶')">🐶 Dog.make_sound()</button>
+              <button type="button" class="btn btn-orange" onclick="playAnimal('Lion', 'Roar', '🦁')">🦁 Lion.make_sound()</button>
+            </div>
+            <div id="sound-wave-box" class="wave-badge">🔊 Ready!</div>
+            <div class="status-console" id="ani-console">&gt;&gt;&gt; Click a pet to run make_sound()!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         9. ACTIVITY 3: SPOT THE BUG & PREDICT THE OUTPUT
+         ===================================================================== -->
+    <section class="section" id="act3-sec">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag orange">🕵️ <span data-i18n="act3Tag">OOP Detective</span></span>
+          <h2 class="section-title" data-i18n="act3Title">Activity 3: Spot the Bug &amp; Predict the Output</h2>
+        </div>
+        <div class="code-box" style="margin-bottom:0.85rem;"><pre><code><span class="kw">def</span> <span class="fn">__init__</span>(<span class="slf">self</span>, color, speed):
+    <span class="slf">self</span>.color = color
+    <span class="slf">self</span>.speed = speed
+
+my_car = <span class="cls">Car</span>(<span class="str">"Red"</span>, <span class="num">60</span>)
+my_car.drive(<span class="num">100</span>)
+<span class="fn">print</span>(my_car.speed)</code></pre></div>
+        <div class="quiz-choices">
+          <button type="button" class="choice-btn" onclick="checkQuiz('a3', this, false, 'act3fb', 2)">60</button>
+          <button type="button" class="choice-btn" onclick="checkQuiz('a3', this, true, 'act3fb', 2)">100</button>
+          <button type="button" class="choice-btn" onclick="checkQuiz('a3', this, false, 'act3fb', 2)">"Red"</button>
+        </div>
+        <div id="act3fb" class="feedback-msg"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         10. FINAL CODING CHALLENGE & BADGES
+         ===================================================================== -->
+    <section class="section" id="challenge">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag yellow">🏆 <span data-i18n="chTag">Final Mission</span></span>
+          <h2 class="section-title" data-i18n="chTitle">Final Challenge &amp; Achievement Badges</h2>
+          <p class="section-desc" data-i18n="chDesc">Answer the final question to unlock celebration confetti and all three badges!</p>
+        </div>
+        <div class="quiz-item">
+          <span data-i18n="chQ">Which parameter MUST be first inside a normal Python class method so it knows which object is calling it?</span>
+          <div class="quiz-choices">
+            <button type="button" class="choice-btn" onclick="checkFinal('this', false)">this</button>
+            <button type="button" class="choice-btn" onclick="checkFinal('self', true)">self</button>
+            <button type="button" class="choice-btn" onclick="checkFinal('object', false)">object</button>
+          </div>
+        </div>
+        <div id="final-fb" class="feedback-msg"></div>
+
+        <div class="badge-shelf">
+          <div class="achievement-badge" id="badge-tag">🏷️ Tag Master</div>
+          <div class="achievement-badge" id="badge-method">👋 Method Maker</div>
+          <div class="achievement-badge" id="badge-bug">🛠️ Bug Fixer</div>
+        </div>
+        <div style="margin-top:1rem;">
+          <button type="button" class="btn btn-outline" onclick="resetAll()">🔄 <span data-i18n="retryBtn">Reset Progress</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         11. VISUAL RECAP NOTEBOOK
+         ===================================================================== -->
+    <section class="section" id="recap">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">📓 <span data-i18n="recapTag">Summary</span></span>
+          <h2 class="section-title" data-i18n="recapTitle">Visual Recap Notebook</h2>
+        </div>
+        <div class="grid-4">
+          <div class="nametag-card"><h4>🏷️ self</h4><p style="font-size:0.88rem;" data-i18n="rc1">Points to the specific object running the code.</p></div>
+          <div class="nametag-card"><h4>👋 Method</h4><p style="font-size:0.88rem;" data-i18n="rc2">A function inside a Class (e.g., <code class="inline-code">say_hello()</code>).</p></div>
+          <div class="nametag-card"><h4>🏎️ Updating State</h4><p style="font-size:0.88rem;" data-i18n="rc3"><code class="inline-code">self.speed = new_speed</code> updates the object's data.</p></div>
+          <div class="nametag-card"><h4>🐱 Animal Task</h4><p style="font-size:0.88rem;" data-i18n="rc4">Combine attributes + methods cleanly.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         12. HOMEWORK LAB: Calculator Class
+         ===================================================================== -->
+    <section class="section" id="homework">
+      <div class="homework-banner">
+        <span class="section-tag yellow" style="margin-bottom:0.75rem;">🧮 <span data-i18n="hwTag">Homework Lab</span></span>
+        <h2 style="font-size:1.65rem; font-weight:900; margin-bottom:0.5rem;" data-i18n="hwTitle">Build the <code class="inline-code" style="background:#FFCC00; color:#142D60;">Calculator</code> Class</h2>
+        <p style="opacity:0.95; margin-bottom:1rem;" data-i18n="hwDesc">
+          Write <code class="inline-code">calculate(self, num1, num2, op)</code> supporting <code class="inline-code">+</code> and <code class="inline-code">-</code> (tested with <code class="inline-code">(2, 4, "+")</code>). Bonus: we also guard against dividing by zero if you add <code class="inline-code">/</code>!
+        </p>
+
+        <div class="grid-2">
+          <div class="code-box"><pre><code><span class="kw">class</span> <span class="cls">Calculator</span>:
+    <span class="kw">def</span> <span class="fn">calculate</span>(<span class="slf">self</span>, num1, num2, op):
+        <span class="kw">if</span> op == <span class="str">"+"</span>:
+            <span class="fn">print</span>(num1 + num2)
+        <span class="kw">elif</span> op == <span class="str">"-"</span>:
+            <span class="fn">print</span>(num1 - num2)
+        <span class="kw">elif</span> op == <span class="str">"/"</span>:
+            <span class="kw">if</span> num2 == <span class="num">0</span>:
+                <span class="fn">print</span>(<span class="str">"Cannot divide by 0!"</span>)
+            <span class="kw">else</span>:
+                <span class="fn">print</span>(num1 / num2)
+
+calc = <span class="cls">Calculator</span>()
+calc.calculate(<span class="num">2</span>, <span class="num">4</span>, <span class="str">"+"</span>)  <span class="cmt"># 6</span></code></pre></div>
+
+          <div style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.28); border-radius:var(--radius-md); padding:1.25rem;">
+            <h3 style="margin-bottom:0.75rem; font-size:1.1rem;" data-i18n="calcTryTitle">Try the Calculator Console</h3>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; margin-bottom:0.75rem;">
+              <input id="calc-n1" type="number" class="form-control" value="2" style="width:82px;" />
+              <select id="calc-op" class="form-control" style="width:74px;">
+                <option value="+" selected>+</option>
+                <option value="-">-</option>
+                <option value="/">/</option>
+              </select>
+              <input id="calc-n2" type="number" class="form-control" value="4" style="width:82px;" />
+              <button type="button" class="btn btn-yellow" onclick="runCalculator()">Run</button>
+            </div>
+            <div class="status-console" id="calc-console">&gt;&gt;&gt; calc.calculate(2, 4, "+")
+6</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       13. BRANDED FOOTER
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>YC SCHOOL</strong> — Young Coders Academy • Python Level 4, Session 2 (self, Methods &amp; OOP Examples)</p>
+    </div>
+  </footer>
+
+  <script>
+    const state = {
+      lang: 'en',
+      answered: {},
+      stars: 0,
+      finalDone: false
+    };
+
+    const i18n = {
+      en: {
+        headerSub: 'Python Level 4 • Session 2',
+        heroBadge: 'Name-Tag Lab • Who is self?',
+        heroTitle: 'self, Methods & Practical OOP Examples',
+        heroSubtitle: 'Become a Lab Technician! Attach color-coded name tags (self) to objects in our garage, classroom, and pet studio so every method knows exactly which object to control.',
+        heroCta: 'Enter the Name-Tag Lab',
+        heroCta2: 'Jump to Calculator Lab',
+        obj1: 'Understand self deeply',
+        obj2: 'Write methods (say_hello)',
+        obj3: 'Change state with drive()',
+        obj4: 'Build Animal & Calculator',
+        heroVisualCap: '"Which object am I right now?"',
+        revTag: 'Session 1 Recap',
+        revTitle: 'Revision Mission: OOP Basics',
+        revDesc: "Let's quickly refresh the 4 building blocks from Session 1 before zooming into self and Methods.",
+        rev1: 'The blueprint / template for creating objects.',
+        rev2: 'A real instance created from a Class.',
+        rev3: 'The setup method that runs automatically on creation.',
+        rev4: 'Data stored inside an object (dot notation: obj.attr).',
+        selfTag: 'Name-Tag Lab',
+        selfTitle: 'Deep Dive: What is self?',
+        selfDesc: 'When you have many objects from the same Class, self is simply the name tag that tells Python which specific object is running this code right now!',
+        clickTagTitle: 'Click a car to see who owns self:',
+        aCarDesc: 'Currently holding the self name tag!',
+        sCarDesc: 'Click to pass the self name tag here.',
+        act1Title: '🎮 Activity 1: Which object owns self?',
+        act1q: 'When Python runs S_car = Car(), what does self point to?',
+        methTag: 'Class Methods',
+        methTitle: 'Creating Methods: Student.say_hello()',
+        methDesc: "A method is a function inside a Class. It always takes self as its first parameter so it can read that object's own name!",
+        stuLabTitle: '🎒 Classroom Name-Tag Buttons',
+        simNote: 'Browser-side JavaScript simulation mirroring Python OOP behavior.',
+        act2Title: '🎮 Activity 2: Method Call vs. Attribute Access',
+        act2q1: '1. s1.name',
+        act2q2: '2. s2.say_hello()',
+        drvTag: 'Updating State',
+        drvTitle: 'Changing State: Car.drive(new_speed)',
+        drvDesc: "Methods don't just print — they can also update an object's attributes using self!",
+        spdLabTitle: '🎚️ Interactive Speedometer',
+        aniTag: 'Class Task',
+        aniTitle: 'Pet Studio: Animal Class & make_sound()',
+        aniDesc: 'Create an Animal class with name and sound attributes, plus a make_sound() method.',
+        aniNoteTitle: 'Grammar Note:',
+        aniNoteDesc: 'We use "says" (Cat says Meow) instead of "say" so the printed English sentence reads naturally!',
+        petLabTitle: '🔊 Interactive Pet Sound Lab',
+        act3Tag: 'OOP Detective',
+        act3Title: 'Activity 3: Spot the Bug & Predict the Output',
+        chTag: 'Final Mission',
+        chTitle: 'Final Challenge & Achievement Badges',
+        chDesc: 'Answer the final question to unlock celebration confetti and all three badges!',
+        chQ: 'Which parameter MUST be first inside a normal Python class method so it knows which object is calling it?',
+        retryBtn: 'Reset Progress',
+        recapTag: 'Summary',
+        recapTitle: 'Visual Recap Notebook',
+        rc1: 'Points to the specific object running the code.',
+        rc2: 'A function inside a Class (e.g., say_hello()).',
+        rc3: "self.speed = new_speed updates the object's data.",
+        rc4: 'Combine attributes + methods cleanly.',
+        hwTag: 'Homework Lab',
+        hwTitle: 'Build the Calculator Class',
+        hwDesc: 'Write calculate(self, num1, num2, op) supporting + and - (tested with (2, 4, "+")). Bonus: we also guard against dividing by zero if you add /!',
+        calcTryTitle: 'Try the Calculator Console'
+      },
+      ar: {
+        headerSub: 'Python المستوى 4 • السيشن 2',
+        heroBadge: 'معمل بطاقات الأسماء • مين هو self؟',
+        heroTitle: 'self والـ Methods وأمثلة عملية على OOP',
+        heroSubtitle: 'خليك فني المعمل! هنعلق بطاقة اسم (self) لكل Object في الجراج والفصل واستوديو الحيوانات عشان كل Method تعرف بالظبط بتكلم أنهي Object.',
+        heroCta: 'ادخل معمل بطاقات الأسماء',
+        heroCta2: 'روح لمعمل الآلة الحاسبة',
+        obj1: 'تفهم self بعمق',
+        obj2: 'تكتب Methods (say_hello)',
+        obj3: 'تغير السرعة بـ drive()',
+        obj4: 'تبني Animal و Calculator',
+        heroVisualCap: '"أنهي Object أنا دلوقتي؟"',
+        revTag: 'مراجعة السيشن 1',
+        revTitle: 'مهمة المراجعة: أساسيات OOP',
+        revDesc: 'تعال نفتكر الـ 4 أساسيات من السيشن اللي فات قبل ما ندخل في self والـ Methods.',
+        rev1: 'المخطط أو القالب اللي بنعمل منه Objects.',
+        rev2: 'نسخة حقيقية اتعملت من الـ Class.',
+        rev3: 'الدالة اللي بتشتغل تلقائياً أول ما يتعمل Object.',
+        rev4: 'بيانات متخزنة جوه الـ Object (obj.attr).',
+        selfTag: 'معمل بطاقات الأسماء',
+        selfTitle: 'شرح عميق: يعني إيه self؟',
+        selfDesc: 'لما يكون عندك Objects كتير من نفس الـ Class، كلمة self هي البطاقة اللي بتقول لـ Python أنهي Object بالظبط بيشغّل الكود دلوقتي!',
+        clickTagTitle: 'اضغط على أي عربية عشان تشوف مين ماسك self:',
+        aCarDesc: 'ماسك بطاقة self دلوقتي!',
+        sCarDesc: 'اضغط عشان تنقل بطاقة self هنا.',
+        act1Title: '🎮 نشاط 1: أنهي Object ماسك self؟',
+        act1q: 'لما Python يشغل S_car = Car()، كلمة self بتشاور على إيه؟',
+        methTag: 'الـ Methods',
+        methTitle: 'إنشاء الـ Methods: Student.say_hello()',
+        methDesc: 'الـ Method هي Function جوه Class. ودايماً بتاخد self كأول Parameter عشان تقرأ اسم الـ Object نفسه!',
+        stuLabTitle: '🎒 أزرار طلاب الفصل',
+        simNote: 'محاكاة تفاعلية بـ JavaScript بتوضح سلوك Python OOP.',
+        act2Title: '🎮 نشاط 2: Method Call ولا Attribute؟',
+        act2q1: '1. s1.name',
+        act2q2: '2. s2.say_hello()',
+        drvTag: 'تغيير البيانات',
+        drvTitle: 'تغيير الحالة: Car.drive(new_speed)',
+        drvDesc: 'الـ Methods مش بتطبع بس — دي كمان بتقدر تغير بيانات الـ Object باستخدام self!',
+        spdLabTitle: '🎚️ عداد السرعة التفاعلي',
+        aniTag: 'تاسك السيشن',
+        aniTitle: 'استوديو الحيوانات: Animal Class و make_sound()',
+        aniDesc: 'اعمل Animal Class فيه name و sound، و Method اسمها make_sound().',
+        aniNoteTitle: 'ملاحظة لغوية:',
+        aniNoteDesc: 'بنستخدم "says" (Cat says Meow) بدل "say" عشان الجملة الإنجليزية تكون مظبوطة!',
+        petLabTitle: '🔊 معمل أصوات الحيوانات التفاعلي',
+        act3Tag: 'محقق OOP',
+        act3Title: 'نشاط 3: اكتشف الغلطة وتوقع الناتج',
+        chTag: 'التحدي الأخير',
+        chTitle: 'التحدي النهائي والأوسمة',
+        chDesc: 'جاوب السؤال الأخير عشان تفتح الاحتفال وكل الأوسمة!',
+        chQ: 'أنهي Parameter لازم يكون الأول جوه أي Method عادية في Python؟',
+        retryBtn: 'إعادة المحاولة',
+        recapTag: 'ملخص',
+        recapTitle: 'دفتر الملخص السريع',
+        rc1: 'بتشاور على الـ Object اللي بيشغل الكود.',
+        rc2: 'Function جوه Class (زي say_hello()).',
+        rc3: 'self.speed = new_speed بتحدث سرعة العربية.',
+        rc4: 'بنجمع الصفات والأفعال في Class واحد.',
+        hwTag: 'معمل الواجب',
+        hwTitle: 'اصنع Calculator Class',
+        hwDesc: 'اكتب calculate(self, num1, num2, op) لجمع + وطرح - (وجرب (2, 4, "+")). وضفنا كمان حماية لو حد قسم على صفر!',
+        calcTryTitle: 'جرب الآلة الحاسبة هنا'
+      }
+    };
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      const html = document.documentElement;
+      html.lang = lang === 'ar' ? 'ar' : 'en';
+      html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-lang-ar').classList.toggle('active', lang === 'ar');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+    }
+
+    function selectSelfCar(carName) {
+      const isA = carName === 'A_car';
+      document.getElementById('tag-acar').classList.toggle('active-tag', isA);
+      document.getElementById('tag-scar').classList.toggle('active-tag', !isA);
+      document.getElementById('self-console').textContent = `>>> ${carName} = Car()\nself -> ${carName}\nOutput: I am a Car`;
+      document.getElementById('badge-tag').classList.add('unlocked');
+    }
+
+    function runStudentHello(name) {
+      document.getElementById('student-console').textContent = `>>> self -> ${name}\nHello, my name is ${name}`;
+      document.getElementById('badge-method').classList.add('unlocked');
+    }
+
+    function driveCar(newSpeed) {
+      document.getElementById('spd-label').textContent = `my_car.speed = ${newSpeed} km/h`;
+      document.getElementById('spd-fill').style.width = `${Math.min(100, (newSpeed / 200) * 100)}%`;
+      document.getElementById('spd-console').textContent = `>>> my_car.drive(${newSpeed})\nDriving at ${newSpeed} km/h`;
+      document.getElementById('badge-bug').classList.add('unlocked');
+    }
+
+    function playAnimal(name, sound, emoji) {
+      document.getElementById('sound-wave-box').textContent = `${emoji} ${name} says ${sound}!`;
+      document.getElementById('ani-console').textContent = `>>> ${name.toLowerCase()}.make_sound()\n${name} says ${sound}`;
+    }
+
+    function runCalculator() {
+      const n1 = parseFloat(document.getElementById('calc-n1').value) || 0;
+      const n2 = parseFloat(document.getElementById('calc-n2').value) || 0;
+      const op = document.getElementById('calc-op').value;
+      let out = '';
+      if (op === '+') out = String(n1 + n2);
+      else if (op === '-') out = String(n1 - n2);
+      else if (op === '/') out = n2 === 0 ? 'Cannot divide by 0!' : String(n1 / n2);
+      document.getElementById('calc-console').textContent = `>>> calc.calculate(${n1}, ${n2}, "${op}")\n${out}`;
+    }
+
+    function updateScoreUI() {
+      const pct = Math.min(100, Math.round((state.stars / 10) * 100));
+      document.getElementById('star-count').textContent = state.stars;
+      document.getElementById('progress-pct').textContent = `${pct}%`;
+      document.getElementById('mini-progress-fill').style.width = `${pct}%`;
+    }
+
+    function checkQuiz(qId, btn, isCorrect, fbId, pts) {
+      btn.parentElement.querySelectorAll('.choice-btn').forEach(s => s.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById(fbId);
+      if (isCorrect) {
+        btn.classList.add('correct');
+        if (!state.answered[qId]) {
+          state.answered[qId] = true;
+          state.stars = Math.min(10, state.stars + pts);
+          updateScoreUI();
+        }
+        fb.className = 'feedback-msg show ok';
+        fb.textContent = state.lang === 'ar' ? '🎉 برافو! إجابة صحيحة!' : '🎉 Awesome! Correct answer!';
+      } else {
+        btn.classList.add('wrong');
+        fb.className = 'feedback-msg show err';
+        fb.textContent = state.lang === 'ar' ? '😅 جرّب تاني!' : '😅 Nice try! Give it another shot!';
+      }
+    }
+
+    function checkFinal(val, isCorrect) {
+      const fb = document.getElementById('final-fb');
+      if (isCorrect) {
+        if (!state.finalDone) {
+          state.finalDone = true;
+          state.stars = Math.min(10, state.stars + 2);
+          updateScoreUI();
+        }
+        fb.className = 'feedback-msg show ok';
+        fb.textContent = state.lang === 'ar'
+          ? '🏆 ممتاز! self دايماً بتشاور على الـ Object اللي بينادي الـ Method!'
+          : '🏆 Champion! self always points to the Object calling the method!';
+        document.getElementById('badge-tag').classList.add('unlocked');
+        document.getElementById('badge-method').classList.add('unlocked');
+        document.getElementById('badge-bug').classList.add('unlocked');
+        launchConfetti();
+      } else {
+        fb.className = 'feedback-msg show err';
+        fb.textContent = state.lang === 'ar' ? 'جرّب تاني! افتكر كلمة بطاقة الاسم.' : 'Try again! Think about the Python name-tag keyword.';
+      }
+    }
+
+    function resetAll() {
+      state.answered = {};
+      state.stars = 0;
+      state.finalDone = false;
+      updateScoreUI();
+      document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      document.querySelectorAll('.feedback-msg').forEach(f => { f.className = 'feedback-msg'; f.textContent = ''; });
+      document.querySelectorAll('.achievement-badge').forEach(b => b.classList.remove('unlocked'));
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#0755E8', '#13A8E8', '#FFCC00', '#FF9638', '#4ADE80'];
+      const pieces = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        r: 4 + Math.random() * 6,
+        dy: 3 + Math.random() * 4,
+        dx: (Math.random() - 0.5) * 3,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.dx; p.y += p.dy;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r);
+        });
+        frames++;
+        if (frames < 140) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>

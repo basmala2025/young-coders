@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Python Level 3 Space Rescue Adventure | Coding Academy</title>
+    <!-- Google Fonts: Cairo for crisp Arabic & Fira Code for Python snippets -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Fira+Code:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #070b1e;
+            --neon-cyan: #00f2fe;
+            --neon-purple: #b5179e;
+            --neon-gold: #ffd166;
+            --neon-green: #06d6a0;
+            --neon-red: #ef476f;
+            --card-bg: rgba(16, 23, 54, 0.94);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-deep);
+            font-family: 'Cairo', sans-serif;
+            color: #ffffff;
+        }
+
+        /* Fullscreen Responsive Canvas */
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Top HUD Bar */
+        #hud {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            z-index: 10;
+            display: none;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: rgba(12, 18, 46, 0.85);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(0, 242, 254, 0.4);
+            border-radius: 20px;
+            padding: 10px 18px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.1);
+        }
+
+        .stat-pill.gold { border-color: var(--neon-gold); color: var(--neon-gold); }
+        .stat-pill.green { border-color: var(--neon-green); color: var(--neon-green); }
+        .stat-pill.red { border-color: var(--neon-red); color: var(--neon-red); }
+        .stat-pill.cyan { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+
+        /* Progress Bar Container */
+        .progress-wrapper {
+            flex: 1;
+            min-width: 150px;
+            max-width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 242, 254, 0.3);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00f2fe, #4facfe, #ffd166);
+            border-radius: 999px;
+            transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 12px #00f2fe;
+        }
+
+        /* Audio Controls */
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 2px solid rgba(0, 242, 254, 0.45);
+            color: #fff;
+            border-radius: 12px;
+            padding: 6px 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .icon-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 4px 12px rgba(0, 242, 254, 0.35);
+        }
+
+        .icon-btn.muted {
+            opacity: 0.5;
+            border-color: #64748b;
+        }
+
+        input[type="range"].vol-slider {
+            width: 65px;
+            accent-color: var(--neon-cyan);
+            cursor: pointer;
+        }
+
+        /* Overlays (Start, Question Modal, Victory Screen) */
+        .overlay-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: radial-gradient(circle at center, rgba(16, 24, 64, 0.75) 0%, rgba(5, 8, 22, 0.92) 100%);
+            backdrop-filter: blur(6px);
+            transition: opacity 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Glassmorphic Card */
+        .cyber-card {
+            background: var(--card-bg);
+            border: 3px solid var(--neon-cyan);
+            border-radius: 28px;
+            padding: 28px;
+            max-width: 720px;
+            width: 100%;
+            box-shadow: 0 0 45px rgba(0, 242, 254, 0.3), inset 0 0 25px rgba(181, 23, 158, 0.2);
+            text-align: center;
+            position: relative;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85) translateY(20px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .badge-school {
+            display: inline-block;
+            background: linear-gradient(90deg, #b5179e, #7209b7);
+            padding: 6px 18px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(181, 23, 158, 0.5);
+        }
+
+        .game-title {
+            font-size: clamp(1.6rem, 4vw, 2.5rem);
+            font-weight: 900;
+            margin: 6px 0;
+            background: linear-gradient(90deg, #00f2fe, #ffffff, #ffd166);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(0, 242, 254, 0.25);
+        }
+
+        .lesson-subtitle {
+            font-size: 1.15rem;
+            color: #93c5fd;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .teacher-input-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(0, 242, 254, 0.35);
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin: 14px auto 22px;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .teacher-input-box label {
+            font-size: 0.9rem;
+            color: var(--neon-gold);
+            font-weight: 700;
+        }
+
+        .teacher-input-box input {
+            background: #0b112b;
+            border: 2px solid #38bdf8;
+            border-radius: 10px;
+            padding: 8px 12px;
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+        }
+
+        /* 3D Arcade Buttons */
+        .arcade-btn {
+            background: linear-gradient(180deg, #06d6a0 0%, #059669 100%);
+            border: none;
+            border-bottom: 6px solid #047857;
+            border-radius: 20px;
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 900;
+            padding: 14px 38px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 10px 25px rgba(6, 214, 160, 0.45);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .arcade-btn:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.08);
+        }
+
+        .arcade-btn:active {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+
+        /* Question Modal Specifics */
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .q-badge {
+            background: var(--neon-cyan);
+            color: #070b1e;
+            font-weight: 900;
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 0.95rem;
+        }
+
+        .q-text {
+            font-size: clamp(1.15rem, 2.8vw, 1.45rem);
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.55;
+            margin: 10px 0 14px;
+            text-align: right;
+        }
+
+        /* LTR Python Code Block */
+        .code-box {
+            direction: ltr;
+            text-align: left;
+            background: #090d16;
+            border: 2px solid #334155;
+            border-left: 5px solid var(--neon-gold);
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin: 12px 0 18px;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.95rem, 2.2vw, 1.12rem);
+            color: #e2e8f0;
+            line-height: 1.6;
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.7);
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .option-btn {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid #38bdf8;
+            border-bottom: 5px solid #0284c7;
+            border-radius: 16px;
+            padding: 13px 16px;
+            color: #ffffff;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.08rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            text-align: right;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.85;
+        }
+
+        .option-btn.correct-choice {
+            background: linear-gradient(180deg, #06d6a0 0%, #059669 100%) !important;
+            border-color: #a7f3d0 !important;
+            border-bottom-color: #047857 !important;
+            color: #042f2e !important;
+            transform: scale(1.02);
+        }
+
+        .option-btn.wrong-choice {
+            background: linear-gradient(180deg, #ef476f 0%, #be123c 100%) !important;
+            border-color: #fecdd3 !important;
+            border-bottom-color: #881337 !important;
+            animation: shake 0.4s ease;
+        }
+
+        .opt-letter {
+            background: rgba(255, 255, 255, 0.15);
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fira Code', monospace;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .opt-content {
+            flex: 1;
+        }
+
+        .opt-content.ltr-opt {
+            direction: ltr;
+            text-align: left;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.98rem;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-6px); }
+        }
+
+        /* Floating Feedback Toast / Speech Bubble */
+        #feedbackBanner {
+            position: fixed;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            padding: 14px 30px;
+            border-radius: 999px;
+            font-size: 1.35rem;
+            font-weight: 900;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            animation: bounceIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            white-space: nowrap;
+        }
+
+        #feedbackBanner.success {
+            background: linear-gradient(90deg, #06d6a0, #10b981);
+            color: #022c22;
+            border: 3px solid #ecfdf5;
+        }
+
+        #feedbackBanner.warning {
+            background: linear-gradient(90deg, #f59e0b, #ef476f);
+            color: #ffffff;
+            border: 3px solid #fef3c7;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: translate(-50%, -30px) scale(0.7); opacity: 0; }
+            100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+        }
+
+        /* Victory Summary Grid */
+        .victory-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .v-box {
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 18px;
+            padding: 14px 8px;
+        }
+
+        .v-box .num {
+            font-size: 1.8rem;
+            font-weight: 900;
+            display: block;
+        }
+
+        .trophy-glow {
+            font-size: 4.5rem;
+            filter: drop-shadow(0 0 25px rgba(255, 209, 102, 0.9));
+            animation: floatTrophy 2s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes floatTrophy {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        .teacher-credit {
+            margin-top: 14px;
+            padding: 8px 16px;
+            background: rgba(255, 209, 102, 0.15);
+            border: 1px solid var(--neon-gold);
+            border-radius: 12px;
+            color: var(--neon-gold);
+            font-weight: 800;
+            font-size: 1.05rem;
+        }
+
+        @media (max-width: 600px) {
+            .cyber-card { padding: 18px; border-radius: 22px; }
+            .victory-stats { grid-template-columns: 1fr; }
+            #hud { padding: 8px 12px; }
+            .stat-pill { font-size: 0.82rem; padding: 4px 10px; }
+            #feedbackBanner { font-size: 1.05rem; padding: 10px 20px; top: 115px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main 60FPS Game World Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Heads-Up Display (HUD) -->
+    <div id="hud">
+        <div class="hud-group">
+            <div class="stat-pill cyan">🤖 <span id="hudQuestion">المهمة 1 / 10</span></div>
+            <div class="stat-pill gold">⭐ النقاط: <span id="hudScore">0</span></div>
+            <div class="stat-pill gold">🪙 <span id="hudCoins">0</span></div>
+            <div class="stat-pill green" title="مهام ناجحة">✅ <span id="hudCorrect">0</span></div>
+            <div class="stat-pill red" title="تنبيهات Bug">🐞 <span id="hudWrong">0</span></div>
+        </div>
+
+        <div class="progress-wrapper">
+            <div class="progress-label">
+                <span>تقدم مهمة الإنقاذ</span>
+                <span id="hudPercent">0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="audio-controls">
+            <button class="icon-btn" id="btnMusic" title="تبديل الموسيقى">🎵 موسيقى</button>
+            <button class="icon-btn" id="btnSfx" title="تبديل المؤثرات الصوتية">🔊 مؤثرات</button>
+            <button class="icon-btn" id="btnVoice" title="تبديل التعليق الصوتي">🗣️ صوت</button>
+            <input type="range" id="volSlider" class="vol-slider" min="0" max="1" step="0.05" value="0.65" title="مستوى الصوت">
+        </div>
+    </div>
+
+    <!-- Animated Feedback Banner -->
+    <div id="feedbackBanner">
+        <span id="feedbackIcon">🌟</span>
+        <span id="feedbackText">أحسنت يا بطل!</span>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="startScreen" class="overlay-screen">
+        <div class="cyber-card">
+            <div class="badge-school">🚀 Coding Academy | أكاديمية البرمجة</div>
+            <h1 class="game-title">مغامرة الإنقاذ الفضائية لبايثون</h1>
+            <div class="lesson-subtitle">Python Level 3 Space Rescue Adventure (Lists, Dictionaries & Functions)</div>
+            <p style="color: #cbd5e1; font-size: 1rem; line-height: 1.6; margin-bottom: 12px;">
+                ساعد رائد الفضاء الآلي <strong>"روبو-بايت" (Robo-Byte)</strong> في اجتياز 10 مهام برمجية لفتح بوابات الليزر، إصلاح الجسور الفضائية، والوصول إلى <strong>الكأس الذهبي</strong>! 🏆
+            </p>
+
+            <div class="teacher-input-box">
+                <label for="teacherNameInput">👩‍🏫 اسم المعلمة (يظهر في شهادة التخرج):</label>
+                <input type="text" id="teacherNameInput" value="Ms. Sara" placeholder="اكتبي اسمك هنا...">
+            </div>
+
+            <button class="arcade-btn" id="btnStartGame">
+                <span>🚀 ابدأ مهمة الإنقاذ الآن</span>
+            </button>
+            <div style="margin-top: 12px; font-size: 0.82rem; color: #94a3b8;">
+                Powered by FrancoBot • Interactive 2D Space Platformer
+            </div>
+        </div>
+    </div>
+
+    <!-- QUESTION CHECKPOINT MODAL -->
+    <div id="questionModal" class="overlay-screen hidden">
+        <div class="cyber-card">
+            <div class="q-header">
+                <span class="q-badge" id="modalQNum">المهمة 1 من 10</span>
+                <span style="color: var(--neon-gold); font-weight: 800;" id="modalObstacleTag">⚡ بوابة ليزر مغلقة!</span>
+            </div>
+
+            <div class="q-text" id="modalQText"></div>
+            <div class="code-box hidden" id="modalCodeBox"></div>
+
+            <div class="options-grid" id="modalOptions"></div>
+        </div>
+    </div>
+
+    <!-- VICTORY / FINAL REWARD SCREEN -->
+    <div id="victoryScreen" class="overlay-screen hidden">
+        <div class="cyber-card" style="border-color: var(--neon-gold);">
+            <div class="trophy-glow">🏆</div>
+            <h1 class="game-title" style="margin-top: 4px;">CONGRATULATIONS, CHAMPION!</h1>
+            <h2 style="color: var(--neon-gold); font-size: 1.6rem; margin: 0 0 8px;">مبروك يا بطل البرمجة! 🎉</h2>
+            <p style="color: #e2e8f0; font-size: 1.05rem; margin: 4px 0;">
+                You completed the <strong>Python Level 3 Space Rescue Adventure!</strong>
+            </p>
+            <p style="color: var(--neon-cyan); font-weight: 800; font-size: 1.1rem; margin: 4px 0 12px;">
+                "Excellent work! You are a Python Superstar!" ⭐
+            </p>
+
+            <div class="victory-stats">
+                <div class="v-box" style="border-color: var(--neon-gold);">
+                    <span class="num" style="color: var(--neon-gold);" id="finalScore">100</span>
+                    <span>النتيجة النهائية (نقطة)</span>
+                </div>
+                <div class="v-box" style="border-color: var(--neon-green);">
+                    <span class="num" style="color: var(--neon-green);" id="finalCorrect">10</span>
+                    <span>مهام ناجحة ✅</span>
+                </div>
+                <div class="v-box" style="border-color: var(--neon-red);">
+                    <span class="num" style="color: var(--neon-red);" id="finalWrong">0</span>
+                    <span>تنبيهات Bug 🐞</span>
+                </div>
+            </div>
+
+            <div class="teacher-credit" id="finalTeacherCredit">
+                Game Created by Ms. Sara • Coding Academy
+            </div>
+
+            <div style="margin-top: 22px;">
+                <button class="arcade-btn" id="btnPlayAgain">
+                    <span>🔄 PLAY AGAIN | العب مرة أخرى</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         * 1. EXACT EDUCATIONAL CONTENT (10 STORY-BASED MISSIONS - UNMODIFIED)
+         * =========================================================================
+         */
+        const QUESTIONS = [
+            {
+                q: '🤖 مهمة 1: حقيبة الفضاء الخاصة بـ "روبو" ممتلئة ويحتاج لترتيب أدواته داخل قائمة (List). أي سطر برمجي يجهز الحقيبة بشكل صحيح؟',
+                code: null,
+                obstacleType: 'gate',
+                obstacleLabel: '⚡ بوابة حقيبة الفضاء!',
+                options: [
+                    { label: "A", text: 'bag = ("laser", "map", "shield")', isCode: true },
+                    { label: "B", text: 'bag = ["laser", "map", "shield"]', isCode: true },
+                    { label: "C", text: 'bag = {"laser", "map", "shield"}', isCode: true },
+                    { label: "D", text: 'bag = "laser, map, shield"', isCode: true }
+                ],
+                correctIndex: 1
+            },
+            {
+                q: '🚀 مهمة 2: كوكب الجليد يغلق البوابة! لفتحها، نحتاج استخراج ثاني أداة من حقيبة "روبو" (تذكر أن العد يبدأ من 0):',
+                code: 'bag = ["laser", "map", "shield"]',
+                obstacleType: 'gate',
+                obstacleLabel: '❄️ بوابة كوكب الجليد!',
+                options: [
+                    { label: "A", text: "bag[2]", isCode: true },
+                    { label: "B", text: "bag[0]", isCode: true },
+                    { label: "C", text: "bag[1]", isCode: true },
+                    { label: "D", text: "bag(1)", isCode: true }
+                ],
+                correctIndex: 2
+            },
+            {
+                q: '💎 مهمة 3: وجد "روبو" جوهرة طاقة "gem" ويريد وضعها في بداية الحقيبة (الموقع رقم 0) وليس في النهاية! أي أمر يستخدم؟',
+                code: null,
+                obstacleType: 'crater',
+                obstacleLabel: '💎 فوهة جوهرة الطاقة!',
+                options: [
+                    { label: "A", text: 'bag.insert(0, "gem")', isCode: true },
+                    { label: "B", text: 'bag.append("gem")', isCode: true },
+                    { label: "C", text: 'bag.remove("gem")', isCode: true },
+                    { label: "D", text: 'bag.pop(0)', isCode: true }
+                ],
+                correctIndex: 0
+            },
+            {
+                q: '👾 مهمة 4: وحش الفضاء سرق آخر أداة في القائمة! أي أمر برمجي يحذف آخر عنصر في القائمة تلقائياً؟',
+                code: null,
+                obstacleType: 'gate',
+                obstacleLabel: '👾 حاجز وحش الفضاء!',
+                options: [
+                    { label: "A", text: "bag.clear()", isCode: true },
+                    { label: "B", text: "bag.pop()", isCode: true },
+                    { label: "C", text: "bag.add()", isCode: true },
+                    { label: "D", text: "bag.sort()", isCode: true }
+                ],
+                correctIndex: 1
+            },
+            {
+                q: '🛡️ مهمة 5: لبرمجة درع الحماية، نحتاج لتخزين بيانات "روبو" (الاسم والطاقة) في قاموس (Dictionary). أي كود صحيح؟',
+                code: null,
+                obstacleType: 'gate',
+                obstacleLabel: '🛡️ حاجز درع الحماية!',
+                options: [
+                    { label: "A", text: 'robot = ["name": "Byte", "power": 100]', isCode: true },
+                    { label: "B", text: 'robot = ("name" = "Byte", "power" = 100)', isCode: true },
+                    { label: "C", text: 'robot = {"name": "Byte", "power": 100}', isCode: true },
+                    { label: "D", text: 'robot = {"Byte", 100}', isCode: true }
+                ],
+                correctIndex: 2
+            },
+            {
+                q: '⚡ مهمة 6: انخفضت طاقة الدرع! كيف نزيد قيمة "power" في قاموس "روبو" بمقدار 50 نقطة؟',
+                code: 'robot = {"name": "Byte", "power": 40}',
+                obstacleType: 'crater',
+                obstacleLabel: '⚡ فوهة شحن الطاقة!',
+                options: [
+                    { label: "A", text: 'robot["power"] = robot["power"] + 50', isCode: true },
+                    { label: "B", text: 'robot["power"] = 50', isCode: true },
+                    { label: "C", text: 'robot.append(50)', isCode: true },
+                    { label: "D", text: 'power + 50', isCode: true }
+                ],
+                correctIndex: 0
+            },
+            {
+                q: '🔑 مهمة 7: حارس المجرة يطلب رؤية جميع "المفاتيح" (Keys) المسجلة في بطاقة هوية "روبو" فقط دون القيم. أي دالة نستخدم؟',
+                code: null,
+                obstacleType: 'gate',
+                obstacleLabel: '🔑 بوابة حارس المجرة!',
+                options: [
+                    { label: "A", text: "robot.values()", isCode: true },
+                    { label: "B", text: "robot.keys()", isCode: true },
+                    { label: "C", text: "robot.names()", isCode: true },
+                    { label: "D", text: "robot.all()", isCode: true }
+                ],
+                correctIndex: 1
+            },
+            {
+                q: '🌉 مهمة 8: أمامنا جسر مكسور! نريد بناء دالة (Function) اسمها build_bridge تقوم ببناء الجسر عند استدعائها. ما السطر الأول الصحيح؟',
+                code: null,
+                obstacleType: 'bridge',
+                obstacleLabel: '🌉 جسر طاقة مكسور!',
+                options: [
+                    { label: "A", text: "function build_bridge():", isCode: true },
+                    { label: "B", text: "create build_bridge():", isCode: true },
+                    { label: "C", text: "def build_bridge():", isCode: true },
+                    { label: "D", text: "def build_bridge:", isCode: true }
+                ],
+                correctIndex: 2
+            },
+            {
+                q: '🛸 مهمة 9: لتشغيل محرك الصاروخ التوربيني، كتبنا الدالة التالية. ماذا سيظهر على الشاشة عند تشغيلها؟',
+                code: 'def boost(speed):\n    print("Speed x", speed * 2)\n\nboost(3)',
+                obstacleType: 'crater',
+                obstacleLabel: '🛸 فوهة الدفع التوربيني!',
+                options: [
+                    { label: "A", text: "Speed x 3", isCode: true },
+                    { label: "B", text: "Speed x 6", isCode: true },
+                    { label: "C", text: "Speed x 32", isCode: true },
+                    { label: "D", text: "لن يظهر شيء", isCode: false }
+                ],
+                correctIndex: 1
+            },
+            {
+                q: '🏆 مهمة 10: وصلنا لبوابة الكنز النهائية! الدالة التالية تحسب المفاتيح الذهبية، ما القيمة التي ستتخزن في المتغير total؟',
+                code: 'def get_keys(gold, silver):\n    return gold + silver\n\ntotal = get_keys(4, 3)',
+                obstacleType: 'bridge',
+                obstacleLabel: '🏆 جسر بوابة الكنز النهائية!',
+                options: [
+                    { label: "A", text: "7", isCode: true },
+                    { label: "B", text: "43", isCode: true },
+                    { label: "C", text: "1", isCode: true },
+                    { label: "D", text: "None", isCode: true }
+                ],
+                correctIndex: 0
+            }
+        ];
+
+        /**
+         * =========================================================================
+         * 2. WEB AUDIO API SYNTHESIZER & VOICE ENGINE (ZERO EXTERNAL FILES)
+         * =========================================================================
+         */
+        class SpaceAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.musicEnabled = true;
+                this.sfxEnabled = true;
+                this.voiceEnabled = true;
+                this.volume = 0.65;
+                this.bgmTimer = null;
+                this.noteIndex = 0;
+                this.isVictoryMode = false;
+
+                // Cheerful 8-bit/Space Adventure Arpeggio Melody
+                this.adventureNotes = [
+                    261.63, 329.63, 392.00, 523.25, 392.00, 329.63,
+                    293.66, 349.23, 440.00, 587.33, 440.00, 349.23,
+                    329.63, 392.00, 493.88, 659.25, 493.88, 392.00,
+                    392.00, 493.88, 587.33, 783.99, 659.25, 523.25
+                ];
+
+                this.victoryNotes = [
+                    523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50,
+                    587.33, 739.99, 880.00, 1174.66, 880.00, 1174.66
+                ];
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.value = this.volume;
+                    this.masterGain.connect(this.ctx.destination);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            setVolume(val) {
+                this.volume = parseFloat(val);
+                if (this.masterGain && this.ctx) {
+                    this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
+                }
+            }
+
+            startMusic(victory = false) {
+                this.init();
+                this.isVictoryMode = victory;
+                this.stopMusic();
+                this.noteIndex = 0;
+
+                const tempo = victory ? 170 : 230;
+                this.bgmTimer = setInterval(() => {
+                    if (!this.musicEnabled || !this.ctx) return;
+                    const scale = this.isVictoryMode ? this.victoryNotes : this.adventureNotes;
+                    const freq = scale[this.noteIndex % scale.length];
+                    this.playTone(freq, 0.16, this.isVictoryMode ? 'triangle' : 'sine', 0.14);
+                    this.noteIndex++;
+                }, tempo);
+            }
+
+            stopMusic() {
+                if (this.bgmTimer) {
+                    clearInterval(this.bgmTimer);
+                    this.bgmTimer = null;
+                }
+            }
+
+            playTone(freq, duration, type = 'sine', gainVal = 0.25, slideTo = null) {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (slideTo) {
+                    osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+                }
+
+                gain.gain.setValueAtTime(gainVal, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+
+                osc.start(now);
+                osc.stop(now + duration);
+            }
+
+            playSFX(type) {
+                if (!this.sfxEnabled) return;
+                this.init();
+
+                switch (type) {
+                    case 'step':
+                        this.playTone(150, 0.04, 'triangle', 0.08, 90);
+                        break;
+                    case 'jump':
+                        this.playTone(260, 0.28, 'square', 0.18, 680);
+                        break;
+                    case 'land':
+                        this.playTone(180, 0.1, 'sine', 0.22, 70);
+                        break;
+                    case 'coin':
+                        this.playTone(987.77, 0.08, 'sine', 0.25);
+                        setTimeout(() => this.playTone(1318.51, 0.22, 'sine', 0.25), 75);
+                        break;
+                    case 'correct':
+                        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                            setTimeout(() => this.playTone(f, 0.18, 'triangle', 0.28), i * 75);
+                        });
+                        break;
+                    case 'wrong':
+                        this.playTone(320, 0.22, 'sawtooth', 0.22, 180);
+                        setTimeout(() => this.playTone(220, 0.32, 'sawtooth', 0.22, 110), 180);
+                        break;
+                    case 'fall':
+                        this.playTone(380, 0.25, 'sawtooth', 0.18, 120);
+                        setTimeout(() => this.playTone(190, 0.3, 'sine', 0.28, 560), 260); // Bouncy spring sound
+                        break;
+                    case 'chest':
+                        [392, 493.88, 587.33, 783.99, 987.77, 1174.66].forEach((f, i) => {
+                            setTimeout(() => this.playTone(f, 0.25, 'triangle', 0.3), i * 90);
+                        });
+                        break;
+                }
+            }
+
+            speak(text) {
+                if (!this.voiceEnabled || !('speechSynthesis' in window)) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = 'ar-SA';
+                    utter.rate = 1.05;
+                    utter.pitch = 1.15;
+                    utter.volume = this.volume;
+                    window.speechSynthesis.speak(utter);
+                } catch (e) {
+                    // Fail silently if speech synthesis is blocked
+                }
+            }
+        }
+
+        const audio = new SpaceAudioEngine();
+
+        /**
+         * =========================================================================
+         * 3. 2D PLATFORM ADVENTURE GAME ENGINE (60 FPS CANVAS)
+         * =========================================================================
+         */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let W = window.innerWidth;
+        let H = window.innerHeight;
+
+        function resizeCanvas() {
+            W = window.innerWidth;
+            H = window.innerHeight;
+            canvas.width = W;
+            canvas.height = H;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Game World Constants & State
+        const STEP_DISTANCE = 540; // Distance between obstacles
+        const TOTAL_QUESTIONS = QUESTIONS.length;
+        const CHEST_X = (TOTAL_QUESTIONS + 1) * STEP_DISTANCE;
+
+        let gameState = 'START'; // START, RUNNING, QUESTION, JUMPING_OVER, FALLING, RECOVERING, VICTORY_APPROACH, VICTORY
+        let currentQIndex = 0;
+        let score = 0;
+        let coins = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let teacherName = "Ms. Sara";
+
+        // Camera & Environment
+        let cameraX = 0;
+        let stars = [];
+        let planets = [];
+        let particles = [];
+        let floatingTexts = [];
+        let fireworks = [];
+        let stepTimer = 0;
+
+        // Hero Character (Robo-Byte - Cute Space Explorer Robot)
+        const hero = {
+            worldX: 120,
+            y: 0, // Offset above ground (0 = on platform, positive = up, negative = down pit)
+            vy: 0,
+            vx: 0,
+            runCycle: 0,
+            rotation: 0,
+            expression: 'happy', // happy, thinking, ecstatic, dizzy
+            speechBubble: ''
+        };
+
+        // Obstacles & Collectibles Array
+        let checkpoints = [];
+        let chestOpenProgress = 0;
+
+        function initWorldEntities() {
+            stars = [];
+            for (let i = 0; i < 110; i++) {
+                stars.push({
+                    x: Math.random() * 2000,
+                    y: Math.random() * 1000,
+                    r: Math.random() * 2.2 + 0.6,
+                    twinkle: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.25 + 0.05
+                });
+            }
+
+            planets = [
+                { x: 350, y: 150, r: 46, c1: '#7209b7', c2: '#3a0ca3', ring: true },
+                { x: 1150, y: 120, r: 34, c1: '#f72585', c2: '#b5179e', ring: false },
+                { x: 1950, y: 170, r: 58, c1: '#4cc9f0', c2: '#4361ee', ring: true },
+                { x: 2800, y: 130, r: 40, c1: '#ffd166', c2: '#f77f00', ring: false }
+            ];
+
+            checkpoints = [];
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                const ox = (i + 1) * STEP_DISTANCE;
+                checkpoints.push({
+                    index: i,
+                    x: ox,
+                    width: 94,
+                    height: 82,
+                    obstacleType: QUESTIONS[i].obstacleType || 'gate',
+                    cleared: false,
+                    failed: false,
+                    coinCollected: false,
+                    coinYOffset: 0,
+                    pulse: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function resetGame() {
+            currentQIndex = 0;
+            score = 0;
+            coins = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            chestOpenProgress = 0;
+            particles = [];
+            floatingTexts = [];
+            fireworks = [];
+
+            hero.worldX = 120;
+            hero.y = 0;
+            hero.vy = 0;
+            hero.vx = 0;
+            hero.rotation = 0;
+            hero.expression = 'happy';
+            hero.speechBubble = 'هيا ننطلق مع روبو-بايت! 🚀';
+
+            cameraX = 0;
+            initWorldEntities();
+            updateHUD();
+        }
+
+        /**
+         * =========================================================================
+         * 4. UI & HUD UPDATES
+         * =========================================================================
+         */
+        function updateHUD() {
+            const displayQ = Math.min(currentQIndex + 1, TOTAL_QUESTIONS);
+            document.getElementById('hudQuestion').textContent = `المهمة ${displayQ} / ${TOTAL_QUESTIONS}`;
+            document.getElementById('hudScore').textContent = score;
+            document.getElementById('hudCoins').textContent = coins;
+            document.getElementById('hudCorrect').textContent = correctCount;
+            document.getElementById('hudWrong').textContent = wrongCount;
+
+            const pct = Math.round((currentQIndex / TOTAL_QUESTIONS) * 100);
+            document.getElementById('hudPercent').textContent = `${pct}%`;
+            document.getElementById('progressFill').style.width = `${pct}%`;
+        }
+
+        function showFeedbackBanner(type, icon, text) {
+            const banner = document.getElementById('feedbackBanner');
+            banner.className = type;
+            document.getElementById('feedbackIcon').textContent = icon;
+            document.getElementById('feedbackText').textContent = text;
+            banner.style.display = 'flex';
+
+            clearTimeout(banner._hideTimer);
+            banner._hideTimer = setTimeout(() => {
+                banner.style.display = 'none';
+            }, 2600);
+        }
+
+        function spawnParticles(wx, wy, color, count = 22) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6 + 2;
+                particles.push({
+                    x: wx,
+                    y: wy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed + 2,
+                    color: color,
+                    size: Math.random() * 5 + 3,
+                    life: 1.0
+                });
+            }
+        }
+
+        function spawnFloatingText(wx, wy, text, color = '#ffd166') {
+            floatingTexts.push({
+                x: wx,
+                y: wy,
+                text: text,
+                color: color,
+                life: 1.0
+            });
+        }
+
+        /**
+         * =========================================================================
+         * 5. QUESTION CHECKPOINT MODAL LOGIC
+         * =========================================================================
+         */
+        function openQuestionModal(qIdx) {
+            gameState = 'QUESTION';
+            hero.expression = 'thinking';
+            hero.speechBubble = 'لنبرمج الحل الصحيح! 🤔';
+
+            const qObj = QUESTIONS[qIdx];
+            document.getElementById('modalQNum').textContent = `المهمة ${qIdx + 1} من ${TOTAL_QUESTIONS}`;
+            document.getElementById('modalObstacleTag').textContent = qObj.obstacleLabel || '⚡ حاجز طاقة نشط!';
+            document.getElementById('modalQText').textContent = qObj.q;
+
+            const codeBox = document.getElementById('modalCodeBox');
+            if (qObj.code) {
+                codeBox.textContent = qObj.code;
+                codeBox.classList.remove('hidden');
+            } else {
+                codeBox.classList.add('hidden');
+            }
+
+            const optionsContainer = document.getElementById('modalOptions');
+            optionsContainer.innerHTML = '';
+
+            qObj.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+
+                const letterSpan = document.createElement('span');
+                letterSpan.className = 'opt-letter';
+                letterSpan.textContent = opt.label;
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'opt-content' + (opt.isCode ? ' ltr-opt' : '');
+                textSpan.textContent = opt.text;
+
+                btn.appendChild(letterSpan);
+                btn.appendChild(textSpan);
+
+                btn.addEventListener('click', () => handleAnswerSelection(idx, btn));
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('questionModal').classList.remove('hidden');
+        }
+
+        function handleAnswerSelection(selectedIndex, clickedBtn) {
+            const qObj = QUESTIONS[currentQIndex];
+            const allBtns = document.querySelectorAll('#modalOptions .option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            const isCorrect = selectedIndex === qObj.correctIndex;
+            const cp = checkpoints[currentQIndex];
+
+            if (isCorrect) {
+                // CORRECT ANSWER FLOW
+                clickedBtn.classList.add('correct-choice');
+                score += 10;
+                coins += 1;
+                correctCount += 1;
+                cp.cleared = true;
+
+                audio.playSFX('correct');
+                const praise = Math.random() > 0.5 ? "رائع يا مبرمج الفضاء!" : "الكود يعمل بامتياز!";
+                showFeedbackBanner('success', '✅', `تم تشغيل الكود بنجاح! ${praise} (+10 نقاط)`);
+                audio.speak(praise);
+
+                setTimeout(() => {
+                    document.getElementById('questionModal').classList.add('hidden');
+                    // Activate Jetpack and Launch Hero Forward Over Obstacle!
+                    gameState = 'JUMPING_OVER';
+                    hero.expression = 'ecstatic';
+                    hero.speechBubble = 'انطلاق النفاثات! 🚀';
+                    hero.vy = 16.5;
+                    hero.vx = 5.5;
+                    audio.playSFX('jump');
+                    spawnParticles(hero.worldX, 20, '#00f2fe', 24);
+                }, 900);
+
+            } else {
+                // WRONG ANSWER FLOW
+                clickedBtn.classList.add('wrong-choice');
+                // Highlight the right answer briefly for learning
+                allBtns[qObj.correctIndex].classList.add('correct-choice');
+                wrongCount += 1;
+                cp.failed = true;
+
+                audio.playSFX('wrong');
+                const encourage = "خطأ برمجي بسيط! لنتعلم منه ونكمل المغامرة";
+                showFeedbackBanner('warning', '🐞', `Bug Alert! ${encourage}`);
+                audio.speak(encourage);
+
+                setTimeout(() => {
+                    document.getElementById('questionModal').classList.add('hidden');
+                    // Slip safely into bouncy energy pit and spring back onto platform
+                    gameState = 'FALLING';
+                    hero.expression = 'dizzy';
+                    hero.speechBubble = 'تنبيه Bug! سأقفز مجدداً! 🌀';
+                    hero.vy = 6.5;
+                    hero.vx = 2.6;
+                    audio.playSFX('fall');
+                }, 1200);
+            }
+
+            updateHUD();
+        }
+
+        /**
+         * =========================================================================
+         * 6. PHYSICS & GAMEPLAY STATE MACHINE
+         * =========================================================================
+         */
+        function updateSimulation() {
+            // Twinkle background stars
+            stars.forEach(s => s.twinkle += 0.04);
+
+            // Update particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy -= 0.25;
+                p.life -= 0.025;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            // Update floating texts
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += 1.4;
+                ft.life -= 0.02;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            // State Machine
+            if (gameState === 'RUNNING') {
+                const runSpeed = 4.6;
+                hero.worldX += runSpeed;
+                hero.runCycle += 0.24;
+                hero.rotation = 0;
+
+                stepTimer++;
+                if (stepTimer % 16 === 0) audio.playSFX('step');
+
+                // Check if approaching current obstacle checkpoint
+                if (currentQIndex < TOTAL_QUESTIONS) {
+                    const targetX = checkpoints[currentQIndex].x - 95;
+                    if (hero.worldX >= targetX) {
+                        hero.worldX = targetX;
+                        openQuestionModal(currentQIndex);
+                    }
+                } else {
+                    // Approaching Golden Trophy Chest!
+                    if (hero.worldX >= CHEST_X - 95) {
+                        hero.worldX = CHEST_X - 95;
+                        triggerVictorySequence();
+                    }
+                }
+            }
+            else if (gameState === 'JUMPING_OVER') {
+                hero.worldX += hero.vx;
+                hero.y += hero.vy;
+                hero.vy -= 0.72; // Gravity
+                hero.rotation = Math.sin(hero.vy * 0.1) * 0.25;
+
+                // Collect star/coin hovering over the obstacle!
+                const cp = checkpoints[currentQIndex];
+                if (!cp.coinCollected && Math.abs(hero.worldX - (cp.x + 40)) < 55) {
+                    cp.coinCollected = true;
+                    audio.playSFX('coin');
+                    spawnParticles(cp.x + 40, 145, '#ffd166', 25);
+                    spawnFloatingText(cp.x + 40, 165, '+10 ⭐', '#ffd166');
+                }
+
+                // Landing safely past the obstacle
+                if (hero.y <= 0 && hero.vy < 0) {
+                    hero.y = 0;
+                    hero.vy = 0;
+                    hero.rotation = 0;
+                    hero.expression = 'happy';
+                    hero.speechBubble = 'انطلق للمحطة التالية! ⚡';
+                    audio.playSFX('land');
+                    spawnParticles(hero.worldX, 5, '#06d6a0', 14);
+
+                    currentQIndex++;
+                    updateHUD();
+                    gameState = 'RUNNING';
+                }
+            }
+            else if (gameState === 'FALLING') {
+                hero.worldX += hero.vx;
+                hero.y += hero.vy;
+                hero.vy -= 0.75;
+                hero.rotation += 0.16; // Funny tumble into bouncy energy pit
+
+                if (hero.y <= -140) {
+                    // Bounce right back up from the energy trampoline pit!
+                    gameState = 'RECOVERING';
+                    hero.worldX = checkpoints[currentQIndex].x + 145;
+                    hero.vy = 15.5;
+                    hero.rotation = 0;
+                    spawnParticles(hero.worldX, -110, '#f72585', 26);
+                    spawnFloatingText(hero.worldX, -40, 'BOING! 🌀', '#00f2fe');
+                }
+            }
+            else if (gameState === 'RECOVERING') {
+                // Spring back onto the platform smoothly
+                hero.y += hero.vy;
+                hero.vy -= 0.72;
+                if (hero.y <= 0 && hero.vy < 0) {
+                    hero.y = 0;
+                    hero.vy = 0;
+                    hero.expression = 'happy';
+                    hero.speechBubble = 'جاهز للمهمة التالية! 💪';
+                    audio.playSFX('land');
+                    currentQIndex++;
+                    updateHUD();
+                    gameState = 'RUNNING';
+                }
+            }
+            else if (gameState === 'VICTORY') {
+                // Animate chest opening & celebratory fireworks
+                if (chestOpenProgress < 1) {
+                    chestOpenProgress = Math.min(1, chestOpenProgress + 0.025);
+                }
+                hero.y = Math.abs(Math.sin(Date.now() * 0.008)) * 28; // Happy victory hops
+
+                if (Math.random() < 0.09) {
+                    const fx = cameraX + Math.random() * W;
+                    const fy = 160 + Math.random() * 240;
+                    const colors = ['#ffd166', '#00f2fe', '#f72585', '#06d6a0', '#ffffff'];
+                    spawnParticles(fx, fy, colors[Math.floor(Math.random() * colors.length)], 32);
+                }
+            }
+
+            // Smooth Camera Follow (keeping hero on the left-third of screen so obstacles appear IN FRONT)
+            const desiredCamX = hero.worldX - Math.min(W * 0.26, 260);
+            cameraX += (desiredCamX - cameraX) * 0.12;
+        }
+
+        function triggerVictorySequence() {
+            gameState = 'VICTORY';
+            hero.expression = 'ecstatic';
+            hero.speechBubble = 'فزنا بالكأس الذهبي! 🏆';
+            audio.playSFX('chest');
+            audio.startMusic(true);
+
+            // Populate Victory Modal Stats
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalCorrect').textContent = correctCount;
+            document.getElementById('finalWrong').textContent = wrongCount;
+            document.getElementById('finalTeacherCredit').textContent =
+                `Game Created by ${teacherName} • Coding Academy`;
+
+            setTimeout(() => {
+                document.getElementById('victoryScreen').classList.remove('hidden');
+            }, 1400);
+        }
+
+        /**
+         * =========================================================================
+         * 7. CARTOON SPACE & CYBER WORLD RENDERER
+         * =========================================================================
+         */
+        function render() {
+            const groundY = H * 0.76;
+
+            // 1. Deep Space Gradient Sky
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+            skyGrad.addColorStop(0, '#050819');
+            skyGrad.addColorStop(0.55, '#111942');
+            skyGrad.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Parallax Twinkling Stars
+            stars.forEach(s => {
+                const sx = ((s.x - cameraX * s.speed) % W + W) % W;
+                const sy = s.y % (groundY - 20);
+                const alpha = 0.4 + 0.6 * Math.abs(Math.sin(s.twinkle));
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 3. Parallax Cartoon Planets
+            planets.forEach(p => {
+                const px = ((p.x - cameraX * 0.18) % 3200 + 3200) % 3200 - 200;
+                const pGrad = ctx.createRadialGradient(px - p.r * 0.3, p.y - p.r * 0.3, p.r * 0.1, px, p.y, p.r);
+                pGrad.addColorStop(0, p.c1);
+                pGrad.addColorStop(1, p.c2);
+
+                ctx.fillStyle = pGrad;
+                ctx.beginPath();
+                ctx.arc(px, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (p.ring) {
+                    ctx.strokeStyle = 'rgba(255, 209, 102, 0.55)';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.ellipse(px, p.y, p.r * 1.65, p.r * 0.38, -0.25, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            });
+
+            // 4. Distant Cyber City Skyline Silhouette
+            ctx.fillStyle = 'rgba(15, 23, 58, 0.7)';
+            const bWidth = 90;
+            const startBuilding = Math.floor((cameraX * 0.35) / bWidth) - 1;
+            const endBuilding = startBuilding + Math.ceil(W / bWidth) + 3;
+            for (let b = startBuilding; b < endBuilding; b++) {
+                const bx = b * bWidth - cameraX * 0.35;
+                const bh = 70 + ((Math.abs(b * 37) % 110));
+                ctx.fillRect(bx, groundY - bh, bWidth - 10, bh);
+                // Glowing windows
+                ctx.fillStyle = 'rgba(0, 242, 254, 0.25)';
+                ctx.fillRect(bx + 14, groundY - bh + 18, 12, 12);
+                ctx.fillRect(bx + 42, groundY - bh + 40, 12, 12);
+                ctx.fillStyle = 'rgba(15, 23, 58, 0.7)';
+            }
+
+            // 5. Cyber Platform Ground with Energy Pits under Obstacles
+            drawPlatformsAndPits(groundY);
+
+            // 6. Draw Obstacles (Energy Barriers / Coding Gates) & Collectible Stars
+            checkpoints.forEach(cp => {
+                const screenX = cp.x - cameraX;
+                if (screenX < -150 || screenX > W + 150) return;
+                drawObstacleAndStar(cp, screenX, groundY);
+            });
+
+            // 7. Draw Final Golden Trophy Treasure Chest
+            const chestScreenX = CHEST_X - cameraX;
+            if (chestScreenX > -200 && chestScreenX < W + 200) {
+                drawTreasureChest(chestScreenX, groundY);
+            }
+
+            // 8. Draw Particles & Floating Score Popups
+            particles.forEach(p => {
+                const px = p.x - cameraX;
+                const py = groundY - p.y;
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            });
+
+            floatingTexts.forEach(ft => {
+                const fx = ft.x - cameraX;
+                const fy = groundY - ft.y;
+                ctx.globalAlpha = Math.max(0, ft.life);
+                ctx.font = '900 22px Cairo, sans-serif';
+                ctx.fillStyle = ft.color;
+                ctx.textAlign = 'center';
+                ctx.fillText(ft.text, fx, fy);
+                ctx.globalAlpha = 1;
+            });
+
+            // 9. Draw Hero Character (PyBot)
+            const heroScreenX = hero.worldX - cameraX;
+            const heroScreenY = groundY - hero.y;
+            drawPyBot(heroScreenX, heroScreenY);
+        }
+
+        function drawPlatformsAndPits(groundY) {
+            // Build solid platform segments separated by pits at each obstacle
+            let currentStart = -300;
+            const segments = [];
+
+            checkpoints.forEach(cp => {
+                segments.push({ start: currentStart, end: cp.x - 10 });
+                currentStart = cp.x + cp.width + 10;
+            });
+            segments.push({ start: currentStart, end: CHEST_X + 600 });
+
+            segments.forEach(seg => {
+                const sx = seg.start - cameraX;
+                const sw = seg.end - seg.start;
+                if (sx + sw < 0 || sx > W) return;
+
+                // Platform Body
+                const platGrad = ctx.createLinearGradient(0, groundY, 0, H);
+                platGrad.addColorStop(0, '#1e293b');
+                platGrad.addColorStop(1, '#090d16');
+                ctx.fillStyle = platGrad;
+                ctx.fillRect(sx, groundY, sw, H - groundY);
+
+                // Glowing Neon Cyber Top Strip
+                ctx.fillStyle = '#00f2fe';
+                ctx.fillRect(sx, groundY, sw, 8);
+
+                // Tech Grid Lines on Platform
+                ctx.strokeStyle = 'rgba(0, 242, 254, 0.16)';
+                ctx.lineWidth = 2;
+                const tileW = 60;
+                const firstTile = Math.floor(seg.start / tileW) * tileW;
+                for (let tx = firstTile; tx < seg.end; tx += tileW) {
+                    const screenTx = tx - cameraX;
+                    if (screenTx >= sx && screenTx <= sx + sw) {
+                        ctx.beginPath();
+                        ctx.moveTo(screenTx, groundY + 8);
+                        ctx.lineTo(screenTx, H);
+                        ctx.stroke();
+                    }
+                }
+            });
+
+            // Draw Glowing Plasma Pits between platforms
+            checkpoints.forEach(cp => {
+                const pitX = (cp.x - 10) - cameraX;
+                const pitW = cp.width + 20;
+                if (pitX + pitW < 0 || pitX > W) return;
+
+                const pitGrad = ctx.createLinearGradient(0, groundY + 20, 0, H);
+                pitGrad.addColorStop(0, 'rgba(239, 71, 111, 0)');
+                pitGrad.addColorStop(0.5, 'rgba(239, 71, 111, 0.35)');
+                pitGrad.addColorStop(1, 'rgba(247, 37, 133, 0.85)');
+                ctx.fillStyle = pitGrad;
+                ctx.fillRect(pitX, groundY + 10, pitW, H - groundY);
+            });
+        }
+
+        function drawObstacleAndStar(cp, sx, groundY) {
+            cp.pulse += 0.08;
+            const glow = Math.sin(cp.pulse) * 6;
+            const blockY = groundY - cp.height;
+
+            if (cp.obstacleType === 'bridge') {
+                // Energy Bridge Obstacle
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(sx - 6, groundY - 22, 16, 22);
+                ctx.fillRect(sx + cp.width - 10, groundY - 22, 16, 22);
+
+                if (cp.cleared) {
+                    // Solid Holographic Cyber Bridge when code succeeds!
+                    const bridgeGrad = ctx.createLinearGradient(sx, groundY - 16, sx + cp.width, groundY - 16);
+                    bridgeGrad.addColorStop(0, '#00f2fe');
+                    bridgeGrad.addColorStop(0.5, '#06d6a0');
+                    bridgeGrad.addColorStop(1, '#00f2fe');
+                    ctx.fillStyle = bridgeGrad;
+                    ctx.beginPath();
+                    ctx.roundRect(sx - 4, groundY - 18, cp.width + 8, 14, 6);
+                    ctx.fill();
+                } else {
+                    // Broken Hologram Bridge Beams
+                    ctx.strokeStyle = '#ff0055';
+                    ctx.setLineDash([8, 6]);
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(sx + 6, groundY - 12);
+                    ctx.lineTo(sx + cp.width - 6, groundY - 12);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            } else if (cp.obstacleType === 'crater') {
+                // Space Energy Crater / Floating Crystal Core
+                ctx.fillStyle = cp.cleared ? '#06d6a0' : '#7209b7';
+                ctx.strokeStyle = '#00f2fe';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(sx + 10, groundY);
+                ctx.lineTo(sx + 24, blockY + 26);
+                ctx.lineTo(sx + cp.width - 24, blockY + 26);
+                ctx.lineTo(sx + cp.width - 10, groundY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                // Cyber Laser Gate Obstacle
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = cp.cleared ? '#06d6a0' : '#00f2fe';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(sx + 8, blockY + 8, 16, cp.height - 8, 6);
+                ctx.roundRect(sx + cp.width - 24, blockY + 8, 16, cp.height - 8, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                // Horizontal Laser Beams when locked
+                if (!cp.cleared) {
+                    ctx.strokeStyle = '#ff0055';
+                    ctx.lineWidth = 4 + glow * 0.25;
+                    for (let b = 0; b < 3; b++) {
+                        const ly = blockY + 24 + b * 18;
+                        ctx.beginPath();
+                        ctx.moveTo(sx + 24, ly);
+                        ctx.lineTo(sx + cp.width - 24, ly);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Floating Mission Number Badge above Obstacle
+            ctx.fillStyle = '#070b1e';
+            ctx.strokeStyle = cp.cleared ? '#06d6a0' : '#ffd166';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(sx + cp.width / 2, blockY - 12, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '900 15px "Fira Code", monospace';
+            ctx.fillStyle = cp.cleared ? '#06d6a0' : '#ffd166';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(cp.cleared ? '✔' : `M${cp.index + 1}`, sx + cp.width / 2, blockY - 11);
+
+            // Floating Collectible Coin / Star above the Obstacle
+            if (!cp.coinCollected) {
+                const coinX = sx + cp.width / 2;
+                const coinY = blockY - 62 + Math.sin(cp.pulse) * 7;
+
+                ctx.save();
+                ctx.translate(coinX, coinY);
+                ctx.fillStyle = '#ffd166';
+                ctx.shadowColor = '#ffd166';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(0, 0, 16, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#b45309';
+                ctx.font = '900 15px Cairo, sans-serif';
+                ctx.fillText('★', 0, 1);
+                ctx.restore();
+            }
+        }
+
+        function drawTreasureChest(sx, groundY) {
+            const chestW = 110;
+            const chestH = 74;
+            const cy = groundY - chestH;
+
+            // Golden Light Beam when opening
+            if (chestOpenProgress > 0) {
+                const beamGrad = ctx.createLinearGradient(0, cy, 0, cy - 260);
+                beamGrad.addColorStop(0, `rgba(255, 209, 102, ${0.75 * chestOpenProgress})`);
+                beamGrad.addColorStop(1, 'rgba(255, 209, 102, 0)');
+                ctx.fillStyle = beamGrad;
+                ctx.beginPath();
+                ctx.moveTo(sx + 10, cy + 10);
+                ctx.lineTo(sx - 60, cy - 260);
+                ctx.lineTo(sx + chestW + 60, cy - 260);
+                ctx.lineTo(sx + chestW - 10, cy + 10);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Chest Base
+            ctx.fillStyle = '#92400e';
+            ctx.strokeStyle = '#ffd166';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(sx, cy + 24, chestW, chestH - 24, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Chest Lid (tilts open on victory)
+            ctx.save();
+            ctx.translate(sx, cy + 24);
+            ctx.rotate(-chestOpenProgress * 0.65);
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath();
+            ctx.roundRect(0, -24, chestW, 26, [14, 14, 0, 0]);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // Golden Lock / Trophy Emblem
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath();
+            ctx.arc(sx + chestW / 2, cy + 32, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Floating Trophy above open chest
+            if (chestOpenProgress > 0.3) {
+                ctx.font = '48px serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🏆', sx + chestW / 2, cy - 25 - chestOpenProgress * 25);
+            }
+        }
+
+        function drawPyBot(sx, sy) {
+            ctx.save();
+            ctx.translate(sx, sy - 42);
+            ctx.rotate(hero.rotation);
+
+            // Jetpack Flame Thruster
+            if (gameState === 'RUNNING' || gameState === 'JUMPING_OVER' || gameState === 'RECOVERING') {
+                const flameLen = 14 + Math.random() * 12;
+                ctx.fillStyle = '#00f2fe';
+                ctx.beginPath();
+                ctx.moveTo(-22, -4);
+                ctx.lineTo(-22 - flameLen, 4);
+                ctx.lineTo(-22, 12);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Animated Robot Legs
+            const legSwing = gameState === 'RUNNING' ? Math.sin(hero.runCycle) * 10 : 0;
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 7;
+            ctx.lineCap = 'round';
+
+            // Back Leg
+            ctx.beginPath();
+            ctx.moveTo(-6, 22);
+            ctx.lineTo(-6 - legSwing, 38);
+            ctx.stroke();
+
+            // Front Leg
+            ctx.beginPath();
+            ctx.moveTo(8, 22);
+            ctx.lineTo(8 + legSwing, 38);
+            ctx.stroke();
+
+            // Jetpack Backpack
+            ctx.fillStyle = '#f72585';
+            ctx.beginPath();
+            ctx.roundRect(-26, -14, 12, 30, 6);
+            ctx.fill();
+
+            // Robot Torso (Space Suit)
+            const bodyGrad = ctx.createLinearGradient(-16, -16, 18, 24);
+            bodyGrad.addColorStop(0, '#ffffff');
+            bodyGrad.addColorStop(1, '#cbd5e1');
+            ctx.fillStyle = bodyGrad;
+            ctx.beginPath();
+            ctx.roundRect(-16, -14, 34, 38, 12);
+            ctx.fill();
+            ctx.strokeStyle = '#00f2fe';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Python Emblem on Chest
+            ctx.fillStyle = '#3b82f6';
+            ctx.beginPath();
+            ctx.arc(3, 5, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Robot Head & Space Helmet
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(-20, -48, 42, 34, 16);
+            ctx.fill();
+            ctx.strokeStyle = '#00f2fe';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Dark Cyber Visor (facing RIGHT toward obstacles)
+            ctx.fillStyle = '#090d16';
+            ctx.beginPath();
+            ctx.roundRect(-8, -42, 26, 20, 8);
+            ctx.fill();
+
+            // Expressive LED Eyes
+            ctx.fillStyle = hero.expression === 'dizzy' ? '#ef476f' : '#00f2fe';
+            if (hero.expression === 'ecstatic') {
+                // Happy ^ ^ eyes
+                ctx.font = 'bold 14px monospace';
+                ctx.fillText('^ ^', 5, -28);
+            } else if (hero.expression === 'dizzy') {
+                ctx.font = 'bold 13px monospace';
+                ctx.fillText('x x', 5, -28);
+            } else {
+                ctx.beginPath();
+                ctx.arc(0, -32, 3.2, 0, Math.PI * 2);
+                ctx.arc(11, -32, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Glowing Antenna
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, -48);
+            ctx.lineTo(0, -60);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath();
+            ctx.arc(0, -63, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Speech Bubble above PyBot
+            if (hero.speechBubble) {
+                ctx.font = '800 13px Cairo, sans-serif';
+                const textW = ctx.measureText(hero.speechBubble).width;
+                const bw = textW + 22;
+                const bh = 28;
+                const bx = -bw / 2 + 10;
+                const by = -102;
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.strokeStyle = '#00f2fe';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bw, bh, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(hero.speechBubble, bx + bw / 2, by + bh / 2);
+            }
+
+            ctx.restore();
+        }
+
+        function gameLoop() {
+            updateSimulation();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        /**
+         * =========================================================================
+         * 8. EVENT LISTENERS & AUDIO CONTROLS
+         * =========================================================================
+         */
+        document.getElementById('btnStartGame').addEventListener('click', () => {
+            const inputVal = document.getElementById('teacherNameInput').value.trim();
+            teacherName = inputVal || "Ms. Sara";
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('hud').style.display = 'flex';
+
+            audio.init();
+            audio.startMusic(false);
+            resetGame();
+            gameState = 'RUNNING';
+            audio.speak("أهلاً بك يا بطل في مغامرة الإنقاذ الفضائية لبايثون!");
+        });
+
+        document.getElementById('btnPlayAgain').addEventListener('click', () => {
+            document.getElementById('victoryScreen').classList.add('hidden');
+            audio.startMusic(false);
+            resetGame();
+            gameState = 'RUNNING';
+        });
+
+        // Audio Control Buttons
+        const btnMusic = document.getElementById('btnMusic');
+        btnMusic.addEventListener('click', () => {
+            audio.musicEnabled = !audio.musicEnabled;
+            btnMusic.classList.toggle('muted', !audio.musicEnabled);
+            btnMusic.textContent = audio.musicEnabled ? '🎵 موسيقى' : '🔇 موسيقى';
+        });
+
+        const btnSfx = document.getElementById('btnSfx');
+        btnSfx.addEventListener('click', () => {
+            audio.sfxEnabled = !audio.sfxEnabled;
+            btnSfx.classList.toggle('muted', !audio.sfxEnabled);
+            btnSfx.textContent = audio.sfxEnabled ? '🔊 مؤثرات' : '🔇 مؤثرات';
+        });
+
+        const btnVoice = document.getElementById('btnVoice');
+        btnVoice.addEventListener('click', () => {
+            audio.voiceEnabled = !audio.voiceEnabled;
+            btnVoice.classList.toggle('muted', !audio.voiceEnabled);
+            btnVoice.textContent = audio.voiceEnabled ? '🗣️ صوت' : '🔇 صوت';
+        });
+
+        document.getElementById('volSlider').addEventListener('input', (e) => {
+            audio.setVolume(e.target.value);
+        });
+
+        // Initialize background world and start 60fps loop on window load
+        window.onload = function () {
+            initWorldEntities();
+            gameLoop();
+        };
+    </script>
+</body>
+</html>

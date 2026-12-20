@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Session 6: String Studio (.upper(), .lower(), .strip())</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --royal-blue: #0755E8;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --warm-orange: #FF9638;
+      --light-blue: #DCEBFF;
+      --ice-blue: #F3F8FF;
+      --white: #FFFFFF;
+      --main-canvas: #F7F9FC;
+      --border: #E5EAF2;
+      --muted-text: #64748B;
+      --success: #10B981;
+      --success-bg: #ECFDF5;
+      --danger: #EF4444;
+      --danger-bg: #FEF2F2;
+      --code-bg: #0F172A;
+      --shadow-sm: 0 4px 12px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 10px 28px rgba(7, 85, 232, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: var(--main-canvas);
+      color: var(--deep-navy);
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Sticky Header */
+    .yc-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--royal-blue);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-pill {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      padding: 6px 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: var(--deep-navy);
+      font-size: 0.95rem;
+    }
+
+    .score-star {
+      color: var(--sunny-yellow);
+      font-size: 1.2rem;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+    }
+
+    .lang-toggle {
+      background: var(--royal-blue);
+      color: var(--white);
+      border: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s, background 0.2s;
+      box-shadow: 0 4px 12px rgba(7, 85, 232, 0.25);
+    }
+
+    .lang-toggle:hover {
+      background: var(--deep-navy);
+      transform: translateY(-2px);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Hero Section */
+    .hero-card {
+      background: linear-gradient(135deg, var(--royal-blue) 0%, #0A3FB5 55%, var(--deep-navy) 100%);
+      border-radius: 28px;
+      padding: 40px 36px;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(19, 168, 232, 0.35), transparent 70%);
+      top: -70px;
+      right: -50px;
+      border-radius: 50%;
+    }
+
+    .session-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 204, 0, 0.2);
+      border: 1.5px solid var(--sunny-yellow);
+      color: var(--sunny-yellow);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: 2.15rem;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: 1.08rem;
+      color: var(--light-blue);
+      margin-bottom: 22px;
+      max-width: 600px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      font-family: 'Consolas', monospace;
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-mascot {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    @keyframes floatBot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .floating-svg {
+      animation: floatBot 3.2s ease-in-out infinite;
+      max-width: 210px;
+      width: 100%;
+    }
+
+    /* Roadmap Flow */
+    .roadmap-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .road-step {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--deep-navy);
+      font-weight: 800;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .road-step:hover {
+      border-color: var(--royal-blue);
+      transform: translateY(-3px);
+      background: var(--ice-blue);
+    }
+
+    .road-step span {
+      display: block;
+      font-size: 1.3rem;
+      margin-bottom: 4px;
+    }
+
+    /* Section Card */
+    .section-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--ice-blue);
+      padding-bottom: 14px;
+    }
+
+    .section-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--royal-blue);
+      color: var(--white);
+      font-weight: 900;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-num.orange { background: var(--warm-orange); }
+    .section-num.sky { background: var(--sky-blue); }
+    .section-num.navy { background: var(--deep-navy); }
+
+    .section-title {
+      font-size: 1.48rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+    }
+
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--deep-navy);
+      margin-bottom: 18px;
+    }
+
+    /* Callout Boxes */
+    .callout-box {
+      background: #FFFBEB;
+      border: 2px solid var(--sunny-yellow);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin: 14px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .callout-box.info {
+      background: var(--ice-blue);
+      border-color: var(--sky-blue);
+    }
+
+    /* Code Blocks (Always LTR) */
+    .code-wrapper {
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin: 14px 0;
+      direction: ltr;
+      text-align: left;
+      border-left: 5px solid var(--sky-blue);
+      overflow-x: auto;
+    }
+
+    .code-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--sunny-yellow);
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    pre, code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #F8FAFC;
+    }
+
+    .kw { color: #38BDF8; font-weight: bold; }
+    .fn { color: #FACC15; }
+    .str { color: #4ADE80; }
+    .num { color: #FB923C; }
+    .cm { color: #94A3B8; font-style: italic; }
+
+    .output-box {
+      background: #1E293B;
+      border: 1.5px dashed var(--sky-blue);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-top: 8px;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Consolas', monospace;
+      color: #A7F3D0;
+      font-size: 0.95rem;
+    }
+
+    /* Visual Stage Playground */
+    .visual-stage {
+      background: linear-gradient(180deg, var(--ice-blue) 0%, #EBF3FF 100%);
+      border: 2px solid var(--light-blue);
+      border-radius: 22px;
+      padding: 24px;
+      margin: 20px 0;
+    }
+
+    .stage-title {
+      font-weight: 900;
+      color: var(--royal-blue);
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--royal-blue);
+      color: var(--white);
+      box-shadow: 0 4px 0 #053BA3;
+    }
+
+    .btn-primary:hover {
+      background: #0648C7;
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .btn-orange {
+      background: var(--warm-orange);
+      color: var(--white);
+      box-shadow: 0 4px 0 #C25E0A;
+    }
+
+    .btn-orange:hover {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+    }
+
+    .btn-sky {
+      background: var(--sky-blue);
+      color: var(--white);
+      box-shadow: 0 4px 0 #0B78A8;
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--royal-blue);
+      border: 2px solid var(--royal-blue);
+    }
+
+    .btn-outline:hover {
+      background: var(--light-blue);
+    }
+
+    .preset-chip {
+      background: var(--white);
+      border: 2px solid var(--sky-blue);
+      color: var(--deep-navy);
+      font-family: 'Consolas', monospace;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+    }
+
+    .preset-chip:hover, .preset-chip.active {
+      background: var(--royal-blue);
+      color: var(--white);
+      border-color: var(--royal-blue);
+    }
+
+    .yc-input {
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-family: 'Consolas', 'Cairo', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--deep-navy);
+      outline: none;
+      background: var(--white);
+    }
+
+    .yc-input:focus {
+      border-color: var(--royal-blue);
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    /* ============================================================
+       SESSION 5 REVISION STRING TRAIN
+       ============================================================ */
+    .string-train {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 16px 0;
+      direction: ltr;
+    }
+
+    .train-car {
+      background: var(--white);
+      border: 2.5px solid var(--royal-blue);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 48px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Consolas', monospace;
+    }
+
+    .train-car:hover, .train-car.selected {
+      background: var(--sunny-yellow);
+      border-color: var(--deep-navy);
+      transform: translateY(-4px);
+    }
+
+    .car-idx-pos { font-size: 0.72rem; color: var(--royal-blue); font-weight: 900; }
+    .car-char { font-size: 1.25rem; font-weight: 900; color: var(--deep-navy); margin: 2px 0; }
+    .car-idx-neg { font-size: 0.72rem; color: var(--warm-orange); font-weight: 900; }
+
+    /* ============================================================
+       GAME 1: CASE TRANSFORMER (.upper() / .lower())
+       ============================================================ */
+    .case-display-box {
+      background: var(--white);
+      border: 3px solid var(--deep-navy);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      margin: 16px 0;
+      direction: ltr;
+    }
+
+    .case-word-banner {
+      font-family: 'Consolas', monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--royal-blue);
+      letter-spacing: 2px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s;
+      word-break: break-all;
+    }
+
+    .case-word-banner.megaphone {
+      transform: scale(1.12);
+      color: var(--warm-orange);
+    }
+
+    .case-word-banner.shrink {
+      transform: scale(0.92);
+      color: var(--sky-blue);
+    }
+
+    /* ============================================================
+       GAME 2: ANIMATED EDGE-VACUUM (.strip())
+       ============================================================ */
+    .vacuum-arena {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .tiles-belt {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 18px 0;
+      direction: ltr;
+      min-height: 54px;
+    }
+
+    .char-tile {
+      width: 38px;
+      height: 44px;
+      border-radius: 10px;
+      font-family: 'Consolas', monospace;
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.45s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+
+    .char-tile.keep {
+      background: var(--ice-blue);
+      border: 2px solid var(--royal-blue);
+      color: var(--deep-navy);
+    }
+
+    .char-tile.inner-space {
+      background: #E0F2FE;
+      border: 2px dashed var(--sky-blue);
+      color: var(--sky-blue);
+    }
+
+    .char-tile.trash-edge {
+      background: #FFF7ED;
+      border: 2.5px dashed var(--warm-orange);
+      color: #C2410C;
+    }
+
+    .char-tile.sucked-away {
+      transform: scale(0) rotate(180deg);
+      opacity: 0;
+      width: 0;
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+
+    /* ============================================================
+       DATA CLEANING COMPARISON CARDS
+       ============================================================ */
+    .cleaning-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .clean-card {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .clean-card h4 {
+      color: var(--royal-blue);
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    /* ============================================================
+       GAME 3: INTERACTIVE SVG LINE-DRAWING MATCHING GAME
+       ============================================================ */
+    .matching-wrapper {
+      position: relative;
+      background: var(--white);
+      border: 2.5px solid var(--sky-blue);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 16px;
+    }
+
+    #match-svg-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .matching-columns {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      direction: ltr;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .match-card {
+      background: var(--ice-blue);
+      border: 2.5px solid var(--light-blue);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: 'Consolas', monospace;
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: var(--deep-navy);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      user-select: none;
+    }
+
+    .match-card:hover {
+      border-color: var(--royal-blue);
+      transform: scale(1.02);
+    }
+
+    .match-card.selected {
+      background: var(--sunny-yellow);
+      border-color: var(--deep-navy);
+      box-shadow: 0 4px 12px rgba(255, 204, 0, 0.4);
+    }
+
+    .match-card.matched {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065F46;
+      cursor: default;
+    }
+
+    .match-card.wrong-shake {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* ============================================================
+       GAME 4: 2-STEP WORD LAUNDRY (PRACTICAL TASK)
+       ============================================================ */
+    .laundry-pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+      direction: ltr;
+    }
+
+    .laundry-step {
+      background: var(--white);
+      border: 2.5px solid var(--royal-blue);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .step-pill {
+      background: var(--royal-blue);
+      color: var(--white);
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .step-output {
+      font-family: 'Consolas', monospace;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--warm-orange);
+      margin-top: 6px;
+      word-break: break-all;
+    }
+
+    /* Quiz Box */
+    .activity-box {
+      background: linear-gradient(135deg, #FFFDF5 0%, #FFF7E6 100%);
+      border: 2.5px solid var(--sunny-yellow);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 18px;
+    }
+
+    .activity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--warm-orange);
+      color: var(--white);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .opt-btn {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      color: var(--deep-navy);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--royal-blue);
+      background: var(--light-blue);
+    }
+
+    .opt-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065F46;
+    }
+
+    .opt-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #991B1B;
+    }
+
+    .feedback-msg {
+      margin-top: 8px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    /* Footer */
+    .yc-footer {
+      background: var(--deep-navy);
+      color: var(--white);
+      text-align: center;
+      padding: 32px 20px;
+      border-top: 4px solid var(--sunny-yellow);
+    }
+
+    .yc-footer p {
+      color: var(--light-blue);
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 30px 22px;
+      }
+      .hero-badges { justify-content: center; }
+      .roadmap-bar { grid-template-columns: repeat(2, 1fr); }
+      .matching-columns { gap: 28px; }
+      .section-card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- STICKY HEADER -->
+  <header class="yc-header">
+    <div class="header-inner">
+      <a href="#" class="brand-logo">
+        <!-- Official YC School Inline SVG Logo -->
+        <svg width="52" height="52" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ycRibbonMain" x1="35" y1="88" x2="82" y2="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0755E8"/>
+              <stop offset="100%" stop-color="#13A8E8"/>
+            </linearGradient>
+            <linearGradient id="ycRibbonLeft" x1="36" y1="40" x2="60" y2="68" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#13A8E8"/>
+              <stop offset="100%" stop-color="#0755E8"/>
+            </linearGradient>
+            <linearGradient id="ycRibbonFold" x1="52" y1="78" x2="85" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0439A8"/>
+              <stop offset="100%" stop-color="#0755E8"/>
+            </linearGradient>
+          </defs>
+          <circle cx="58" cy="27" r="12.5" fill="#FFCC00"/>
+          <circle cx="30" cy="33" r="4.2" fill="#13A8E8"/>
+          <circle cx="24" cy="46" r="4.5" fill="#2998FF"/>
+          <circle cx="31" cy="59" r="3.6" fill="#0755E8"/>
+          <circle cx="38" cy="67" r="2.2" fill="#2998FF"/>
+          <path d="M90 19C90 24.5 91.5 26 97 26C91.5 26 90 27.5 90 33C90 27.5 88.5 26 83 26C88.5 26 90 24.5 90 19Z" fill="#13A8E8"/>
+          <circle cx="88" cy="48" r="5" fill="#1B3FE8"/>
+          <circle cx="77" cy="61" r="3.2" fill="#2998FF"/>
+          <path d="M36 39C44 40 53 47 58 55L50 67C46 56 41 47 35 41C34.3 40.3 34.8 39 36 39Z" fill="url(#ycRibbonLeft)"/>
+          <path d="M55 88C64 91 77 83 84 70C85.5 67 82 65 79.5 67.5C73 74 64 78 57 76L55 88Z" fill="url(#ycRibbonFold)"/>
+          <path d="M81 30C66 36 47 55 46 74C45.5 83 51 89 60 89C55 86 55 77 59 68C64 56 75 42 83 33C84.2 31.6 82.8 29.3 81 30Z" fill="url(#ycRibbonMain)"/>
+          <text x="60" y="109" text-anchor="middle" fill="#142D60" font-family="Cairo, sans-serif" font-weight="900" font-size="14.5" letter-spacing="0.8">YC SCHOOL</text>
+        </svg>
+        <div class="brand-text">
+          <h1>YC School</h1>
+          <span data-i18n="headerSub">Young Coders Academy • Python Course</span>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <div class="score-pill">
+          <span class="score-star">⭐</span>
+          <span data-i18n="starsLabel">Stars:</span>
+          <span id="star-count">0</span> / 7
+        </div>
+        <button id="lang-btn" class="lang-toggle" onclick="toggleLanguage()">
+          <span>🌐</span>
+          <span id="lang-btn-text">عربي + English</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO SECTION -->
+    <section class="hero-card">
+      <div>
+        <div class="session-tag" data-i18n="sessionTag">🚀 Python Course • Session 6</div>
+        <h2 class="hero-title" data-i18n="heroTitle">Python String Studio: Clean & Transform Text</h2>
+        <p class="hero-subtitle" data-i18n="heroSub">
+          Review String Indexing & len(), shout or whisper text with .upper() and .lower(), vacuum messy edges with .strip(), and master Data Cleaning!
+        </p>
+        <div class="hero-badges">
+          <span class="hero-pill">.upper()</span>
+          <span class="hero-pill">.lower()</span>
+          <span class="hero-pill">.strip()</span>
+          <span class="hero-pill">✨ Data Cleaning</span>
+        </div>
+      </div>
+
+      <!-- Inline SVG String Studio Robot Mascot -->
+      <div class="hero-mascot">
+        <svg class="floating-svg" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="110" cy="110" r="95" fill="rgba(255,255,255,0.1)"/>
+          <!-- Antenna -->
+          <line x1="110" y1="22" x2="110" y2="48" stroke="#FFCC00" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="110" cy="18" r="9" fill="#FF9638"/>
+          <!-- Head -->
+          <rect x="48" y="48" width="124" height="84" rx="24" fill="#FFFFFF" stroke="#13A8E8" stroke-width="5"/>
+          <rect x="62" y="64" width="96" height="50" rx="14" fill="#142D60"/>
+          <circle cx="88" cy="88" r="8" fill="#13A8E8"/>
+          <circle cx="132" cy="88" r="8" fill="#13A8E8"/>
+          <path d="M96 102 Q110 112 124 102" stroke="#FFCC00" stroke-width="4" stroke-linecap="round"/>
+          <!-- Body -->
+          <rect x="64" y="140" width="92" height="54" rx="18" fill="#13A8E8" stroke="#FFFFFF" stroke-width="4"/>
+          <rect x="78" y="154" width="64" height="26" rx="8" fill="#142D60"/>
+          <text x="110" y="172" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-weight="bold" font-size="13">"ABC"</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <nav class="roadmap-bar">
+      <a href="#sec-rev" class="road-step"><span>🚂</span><div data-i18n="nav1">1. Revision</div></a>
+      <a href="#sec-case" class="road-step"><span>📢</span><div data-i18n="nav2">2. .upper/.lower</div></a>
+      <a href="#sec-strip" class="road-step"><span>🧹</span><div data-i18n="nav3">3. .strip()</div></a>
+      <a href="#sec-match" class="road-step"><span>🔗</span><div data-i18n="nav4">4. Match Game</div></a>
+      <a href="#sec-task" class="road-step"><span>🏆</span><div data-i18n="nav5">5. Task & HW</div></a>
+    </nav>
+
+    <!-- ============================================================
+         SECTION 1: SESSION 5 REVISION (STRINGS, INDEXING, len())
+         ============================================================ -->
+    <section id="sec-rev" class="section-card">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <h3 class="section-title" data-i18n="sec1Title">Revision: Strings, Indexing & len()</h3>
+      </div>
+      <p class="section-desc" data-i18n="sec1Desc">
+        Let's review Session 5! A String is text inside quotes (" " or ' '). Every character (including spaces!) has a Positive Index starting at 0, a Negative Index starting at -1 from the end, and len() counts all characters.
+      </p>
+
+      <!-- Interactive String Train -->
+      <div class="visual-stage">
+        <div class="stage-title" data-i18n="trainTitle">🚂 Interactive String Train — Click Any Car of "Young coders"!</div>
+        <div id="string-train" class="string-train"></div>
+        <div id="train-inspector" class="output-box" style="text-align:center; font-size:1.05rem;">
+          word = "Young coders" | len(word) = 12 | Click a letter above!
+        </div>
+      </div>
+
+      <!-- Revision Warm-up Check -->
+      <div class="activity-box">
+        <div class="activity-badge" data-i18n="revActBadge">🎮 Revision Check • Earn 2 Warm-Up Stars</div>
+        <div class="quiz-q">
+          <p style="font-weight:800;" data-i18n="revQ1">1. For word = "Young coders", what does len(word) return?</p>
+          <div class="options-row">
+            <button class="opt-btn" onclick="checkQuiz(this, false, 'fb-r1')">11</button>
+            <button class="opt-btn" onclick="checkQuiz(this, true, 'fb-r1')">12 (The space counts too!)</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false, 'fb-r1')">13</button>
+          </div>
+          <div id="fb-r1" class="feedback-msg"></div>
+        </div>
+
+        <div class="quiz-q">
+          <p style="font-weight:800;" data-i18n="revQ2">2. For name = "mohamed", what does print(name[-1]) output?</p>
+          <div class="options-row">
+            <button class="opt-btn" onclick="checkQuiz(this, false, 'fb-r2')">m</button>
+            <button class="opt-btn" onclick="checkQuiz(this, true, 'fb-r2')">d</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false, 'fb-r2')">IndexError</button>
+          </div>
+          <div id="fb-r2" class="feedback-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: .upper() AND .lower()
+         ============================================================ -->
+    <section id="sec-case" class="section-card">
+      <div class="section-header">
+        <div class="section-num sky">2</div>
+        <h3 class="section-title" data-i18n="sec2Title">Case Transformers: .upper() & .lower()</h3>
+      </div>
+      <p class="section-desc" data-i18n="sec2Desc">
+        Imagine typing a sentence and accidentally mixing CAPITAL and small letters! Python gives us .upper() to make ALL letters capital, and .lower() to make ALL letters small.
+      </p>
+
+      <!-- Original Slide Examples -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+        <div class="code-wrapper">
+          <span class="code-label">Slide Example 1 • .lower()</span>
+          <pre>city = <span class="str">"CAIRO"</span>
+<span class="fn">print</span>(city.<span class="fn">lower</span>())</pre>
+          <div class="output-box">cairo</div>
+        </div>
+
+        <div class="code-wrapper">
+          <span class="code-label">Slide Example 2 • .upper()</span>
+          <pre>name = <span class="str">"mohamed"</span>
+<span class="fn">print</span>(name.<span class="fn">upper</span>())</pre>
+          <div class="output-box">MOHAMED</div>
+        </div>
+      </div>
+
+      <!-- VISUAL LAB 1: MEGAPHONE & SHRINK-RAY -->
+      <div class="visual-stage">
+        <div class="stage-title" data-i18n="caseLabTitle">📢 Case Transformer Lab — Shout (.upper) or Whisper (.lower)!</div>
+
+        <div class="presets-row">
+          <span style="font-weight:800; font-size:0.9rem;" data-i18n="lblPresets1">Try Words:</span>
+          <button class="preset-chip active" onclick="setCaseWord('hello world', this)">"hello world"</button>
+          <button class="preset-chip" onclick="setCaseWord('CAIRO', this)">"CAIRO"</button>
+          <button class="preset-chip" onclick="setCaseWord('mohamed', this)">"mohamed"</button>
+          <button class="preset-chip" onclick="setCaseWord('HeLLo PyThOn', this)">"HeLLo PyThOn"</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center;">
+          <input type="text" id="case-input" class="yc-input" value="hello world" oninput="resetCasePreview()" />
+          <button class="btn btn-orange" onclick="applyCaseMode('upper')" data-i18n="btnUpper">📢 .upper() (CAPITAL)</button>
+          <button class="btn btn-sky" onclick="applyCaseMode('lower')" data-i18n="btnLower">🤫 .lower() (small)</button>
+        </div>
+
+        <div class="case-display-box">
+          <div id="case-banner" class="case-word-banner">"hello world"</div>
+        </div>
+
+        <div class="code-wrapper" id="case-live-code">
+          <pre>text = <span class="str">"hello world"</span>
+<span class="fn">print</span>(text.<span class="fn">upper</span>())</pre>
+          <div class="output-box">HELLO WORLD</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: .strip() AND .strip(char)
+         ============================================================ -->
+    <section id="sec-strip" class="section-card">
+      <div class="section-header">
+        <div class="section-num orange">3</div>
+        <h3 class="section-title" data-i18n="sec3Title">The Magic Edge-Vacuum: .strip()</h3>
+      </div>
+      <p class="section-desc" data-i18n="sec3Desc">
+        .strip() removes extra spaces from the beginning and end of a String (without touching spaces in the middle!). You can also put a specific symbol inside like .strip('#') to vacuum away '#' from both edges!
+      </p>
+
+      <!-- All 3 Slide Examples -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+        <div class="code-wrapper">
+          <span class="code-label">Slide Example 1</span>
+          <pre>s = <span class="str">"   Hello World   "</span>
+<span class="fn">print</span>(s.<span class="fn">strip</span>())</pre>
+          <div class="output-box">Hello World</div>
+        </div>
+
+        <div class="code-wrapper">
+          <span class="code-label">Slide Example 2</span>
+          <pre>name = <span class="str">"   mohamed   "</span>
+<span class="fn">print</span>(name.<span class="fn">strip</span>())</pre>
+          <div class="output-box">mohamed</div>
+        </div>
+
+        <div class="code-wrapper">
+          <span class="code-label">Slide Example 3 • .strip('#')</span>
+          <pre>name = <span class="str">"###mohamed###"</span>
+<span class="fn">print</span>(name.<span class="fn">strip</span>(<span class="str">'#'</span>))</pre>
+          <div class="output-box">mohamed</div>
+        </div>
+      </div>
+
+      <!-- VISUAL LAB 2: ANIMATED EDGE-VACUUM -->
+      <div class="visual-stage">
+        <div class="stage-title" data-i18n="vacLabTitle">🧹 Animated Edge-Vacuum Simulator — Watch .strip() Clean Only the Edges!</div>
+
+        <div class="presets-row">
+          <span style="font-weight:800; font-size:0.9rem;" data-i18n="lblPresets2">Slide Examples:</span>
+          <button class="preset-chip active" onclick="loadVacuumPreset('   Hello World   ', ' ', this)">"   Hello World   "</button>
+          <button class="preset-chip" onclick="loadVacuumPreset('   mohamed   ', ' ', this)">"   mohamed   "</button>
+          <button class="preset-chip" onclick="loadVacuumPreset('###mohamed###', '#', this)">"###mohamed###"</button>
+          <button class="preset-chip" onclick="loadVacuumPreset('***python***', '*', this)">"***python***"</button>
+        </div>
+
+        <div class="vacuum-arena">
+          <div id="tiles-belt" class="tiles-belt"></div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+            <button class="btn btn-primary" onclick="runVacuumAnimation()" data-i18n="btnRunVac">🧹 Vacuum Edges (.strip)</button>
+            <button class="btn btn-outline" onclick="resetVacuum()" data-i18n="btnResetVac">🔄 Reset Tiles</button>
+          </div>
+
+          <div class="code-wrapper" id="vac-live-code" style="margin-top:16px;">
+            <pre>s = <span class="str">"   Hello World   "</span>
+<span class="fn">print</span>(s.<span class="fn">strip</span>())</pre>
+            <div class="output-box" id="vac-live-out">"   Hello World   " (Click Vacuum button!)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATA CLEANING SECTION (FROM SLIDE) -->
+      <div class="callout-box info" style="margin-top:20px;">
+        <span>✨</span>
+        <div>
+          <strong style="font-size:1.1rem;" data-i18n="cleanHeading">Why Are String Functions So Important? (Data Cleaning)</strong>
+          <div class="cleaning-grid">
+            <div class="clean-card">
+              <h4 data-i18n="clean1T">1. Fair Comparison</h4>
+              <p style="font-size:0.93rem;" data-i18n="clean1D">Makes strings uniform when comparing: "  CAIRO ".strip().lower() equals "cairo"!</p>
+            </div>
+            <div class="clean-card">
+              <h4 data-i18n="clean2T">2. Clean Before Using</h4>
+              <p style="font-size:0.93rem;" data-i18n="clean2D">Removes accidental spaces or symbols before saving user data.</p>
+            </div>
+            <div class="clean-card">
+              <h4 data-i18n="clean3T">3. Search & User Forms</h4>
+              <p style="font-size:0.93rem;" data-i18n="clean3D">Essential in search bars and login forms when users type extra spaces.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 4: INTERACTIVE SVG LINE-DRAWING MATCHING GAME
+         ============================================================ -->
+    <section id="sec-match" class="section-card">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <h3 class="section-title" data-i18n="sec4Title">Code-to-Output Matching Game (لعبة التوصيل)</h3>
+      </div>
+      <p class="section-desc" data-i18n="sec4Desc">
+        Click a Python expression on the left, then click its matching output on the right to connect them with a glowing line! Match all 5 pairs to earn 3 bonus stars!
+      </p>
+
+      <div class="matching-wrapper" id="matching-container">
+        <svg id="match-svg-layer"></svg>
+        <div class="matching-columns">
+          <div class="match-col" id="match-left-col"></div>
+          <div class="match-col" id="match-right-col"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:14px;">
+        <div id="match-status" style="font-weight:900; color:var(--royal-blue);" data-i18n="matchPrompt">
+          👉 Click any code card on the left to start connecting!
+        </div>
+        <button class="btn btn-outline" onclick="initMatchingGame()" data-i18n="btnShuffleMatch">🔀 Shuffle & Play Again</button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 5: PRACTICAL TASK & HOMEWORK
+         ============================================================ -->
+    <section id="sec-task" class="section-card">
+      <div class="section-header">
+        <div class="section-num orange">5</div>
+        <h3 class="section-title" data-i18n="sec5Title">Session Task: Strip '*' & Print .upper()</h3>
+      </div>
+      <p class="section-desc" data-i18n="sec5Desc">
+        Ask the user to enter any word (like "****my python course*****"), remove all '*' characters from the edges using .strip('*'), and print it in uppercase using .upper()!
+      </p>
+
+      <!-- Interactive 2-Step Word Laundry -->
+      <div class="visual-stage">
+        <div class="stage-title" data-i18n="laundryTitle">🧺 2-Step Word Laundry Simulator — Test the Session Task!</div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center;">
+          <input type="text" id="task-word-in" class="yc-input" value="****my python course*****" style="min-width:260px;" oninput="updateWordLaundry()" />
+          <button class="btn btn-primary" onclick="updateWordLaundry()" data-i18n="btnCleanWord">Clean & Transform ▶</button>
+        </div>
+
+        <div class="laundry-pipeline">
+          <div class="laundry-step">
+            <span class="step-pill">Input: word</span>
+            <div id="laun-raw" class="step-output">"****my python course*****"</div>
+          </div>
+          <div class="laundry-step">
+            <span class="step-pill">Step 1: word.strip('*')</span>
+            <div id="laun-strip" class="step-output">"my python course"</div>
+          </div>
+          <div class="laundry-step">
+            <span class="step-pill">Step 2: print(word.upper())</span>
+            <div id="laun-upper" class="step-output">"MY PYTHON COURSE"</div>
+          </div>
+        </div>
+
+        <div style="text-align:center; margin-top:16px;">
+          <button class="btn btn-outline" onclick="toggleBlock('task-sol-box')" data-i18n="btnToggleSol">👀 Show / Hide Exact Python Solution</button>
+        </div>
+
+        <div id="task-sol-box" style="display:none; margin-top:12px;" class="code-wrapper">
+          <span class="code-label">Exact Session Task Code</span>
+          <pre>word = <span class="fn">input</span>(<span class="str">"Enter Any word: "</span>)
+word = word.<span class="fn">strip</span>(<span class="str">'*'</span>)
+<span class="fn">print</span>(word.<span class="fn">upper</span>())</pre>
+        </div>
+      </div>
+
+      <!-- Quick Final Check -->
+      <div class="activity-box">
+        <div class="activity-badge" data-i18n="finalBadge">🎯 Final Check • Earn 2 More Stars!</div>
+        <div class="quiz-q">
+          <p style="font-weight:800;" data-i18n="fq1">1. What does "   Hello World   ".strip() remove?</p>
+          <div class="options-row">
+            <button class="opt-btn" onclick="checkQuiz(this, false, 'fb-f1')" data-i18n="fq1_o1">All spaces including between Hello and World</button>
+            <button class="opt-btn" onclick="checkQuiz(this, true, 'fb-f1')" data-i18n="fq1_o2">Only the spaces at the beginning and end</button>
+          </div>
+          <div id="fb-f1" class="feedback-msg"></div>
+        </div>
+
+        <div class="quiz-q">
+          <p style="font-weight:800;" data-i18n="fq2">2. What is the output of "###Ali###".strip('#').upper() ?</p>
+          <div class="options-row">
+            <button class="opt-btn" onclick="checkQuiz(this, true, 'fb-f2')">ALI</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false, 'fb-f2')">###ALI###</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false, 'fb-f2')">ali</button>
+          </div>
+          <div id="fb-f2" class="feedback-msg"></div>
+        </div>
+      </div>
+
+      <!-- HOMEWORK SECTION -->
+      <div class="visual-stage" style="background:var(--deep-navy); color:var(--white); border-color:var(--sky-blue); margin-top:26px;">
+        <div class="stage-title" style="color:var(--sunny-yellow);" data-i18n="hwTitle">📝 Homework — Strip '#' & Print .lower()</div>
+        <p style="margin-bottom:14px;" data-i18n="hwDesc">
+          Write a Python program that takes a string from the user, removes all '#' characters from the start and end using .strip('#'), and prints the cleaned text in lowercase using .lower()!
+        </p>
+        <button class="btn btn-orange" onclick="toggleBlock('hw-hint-box')" data-i18n="btnHwHint">💡 Show / Hide Homework Hint</button>
+        <div id="hw-hint-box" style="display:none; margin-top:12px;" class="code-wrapper">
+          <pre>text = <span class="fn">input</span>(<span class="str">"Enter text with #: "</span>)
+cleaned = text.<span class="fn">strip</span>(<span class="str">'#'</span>)
+<span class="fn">print</span>(cleaned.<span class="fn">lower</span>())</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="yc-footer">
+    <div style="display:inline-flex; align-items:center; justify-content:center; background:#FFFFFF; padding:10px 22px; border-radius:18px; margin-bottom:12px; box-shadow: 0 4px 14px rgba(0,0,0,0.2);">
+      <svg width="110" height="95" viewBox="0 0 120 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="58" cy="27" r="12.5" fill="#FFCC00"/>
+        <circle cx="30" cy="33" r="4.2" fill="#13A8E8"/>
+        <circle cx="24" cy="46" r="4.5" fill="#2998FF"/>
+        <circle cx="31" cy="59" r="3.6" fill="#0755E8"/>
+        <circle cx="38" cy="67" r="2.2" fill="#2998FF"/>
+        <path d="M90 19C90 24.5 91.5 26 97 26C91.5 26 90 27.5 90 33C90 27.5 88.5 26 83 26C88.5 26 90 24.5 90 19Z" fill="#13A8E8"/>
+        <circle cx="88" cy="48" r="5" fill="#1B3FE8"/>
+        <circle cx="77" cy="61" r="3.2" fill="#2998FF"/>
+        <path d="M36 39C44 40 53 47 58 55L50 67C46 56 41 47 35 41C34.3 40.3 34.8 39 36 39Z" fill="#13A8E8"/>
+        <path d="M55 88C64 91 77 83 84 70C85.5 67 82 65 79.5 67.5C73 74 64 78 57 76L55 88Z" fill="#0439A8"/>
+        <path d="M81 30C66 36 47 55 46 74C45.5 83 51 89 60 89C55 86 55 77 59 68C64 56 75 42 83 33C84.2 31.6 82.8 29.3 81 30Z" fill="#0755E8"/>
+        <text x="60" y="109" text-anchor="middle" fill="#142D60" font-family="Cairo, sans-serif" font-weight="900" font-size="14.5" letter-spacing="0.8">YC SCHOOL</text>
+      </svg>
+    </div>
+    <h3>YC School • Young Coders Academy</h3>
+    <p data-i18n="footerTag">Learn, Create, Explore • Python Session 6</p>
+  </footer>
+
+  <script>
+    let currentLang = 'en';
+    let stars = 0;
+
+    const translations = {
+      en: {
+        headerSub: "Young Coders Academy • Python Course",
+        starsLabel: "Stars:",
+        sessionTag: "🚀 Python Course • Session 6",
+        heroTitle: "Python String Studio: Clean & Transform Text",
+        heroSub: "Review String Indexing & len(), shout or whisper text with .upper() and .lower(), vacuum messy edges with .strip(), and master Data Cleaning!",
+        nav1: "1. Revision",
+        nav2: "2. .upper/.lower",
+        nav3: "3. .strip()",
+        nav4: "4. Match Game",
+        nav5: "5. Task & HW",
+        sec1Title: "Revision: Strings, Indexing & len()",
+        sec1Desc: "Let's review Session 5! A String is text inside quotes (\" \" or ' '). Every character (including spaces!) has a Positive Index starting at 0, a Negative Index starting at -1 from the end, and len() counts all characters.",
+        trainTitle: "🚂 Interactive String Train — Click Any Car of \"Young coders\"!",
+        revActBadge: "🎮 Revision Check • Earn 2 Warm-Up Stars",
+        revQ1: "1. For word = \"Young coders\", what does len(word) return?",
+        revQ2: "2. For name = \"mohamed\", what does print(name[-1]) output?",
+        sec2Title: "Case Transformers: .upper() & .lower()",
+        sec2Desc: "Imagine typing a sentence and accidentally mixing CAPITAL and small letters! Python gives us .upper() to make ALL letters capital, and .lower() to make ALL letters small.",
+        caseLabTitle: "📢 Case Transformer Lab — Shout (.upper) or Whisper (.lower)!",
+        lblPresets1: "Try Words:",
+        btnUpper: "📢 .upper() (CAPITAL)",
+        btnLower: "🤫 .lower() (small)",
+        sec3Title: "The Magic Edge-Vacuum: .strip()",
+        sec3Desc: ".strip() removes extra spaces from the beginning and end of a String (without touching spaces in the middle!). You can also put a specific symbol inside like .strip('#') to vacuum away '#' from both edges!",
+        vacLabTitle: "🧹 Animated Edge-Vacuum Simulator — Watch .strip() Clean Only the Edges!",
+        lblPresets2: "Slide Examples:",
+        btnRunVac: "🧹 Vacuum Edges (.strip)",
+        btnResetVac: "🔄 Reset Tiles",
+        cleanHeading: "Why Are String Functions So Important? (Data Cleaning)",
+        clean1T: "1. Fair Comparison",
+        clean1D: "Makes strings uniform when comparing: \"  CAIRO \".strip().lower() equals \"cairo\"!",
+        clean2T: "2. Clean Before Using",
+        clean2D: "Removes accidental spaces or symbols before saving user data.",
+        clean3T: "3. Search & User Forms",
+        clean3D: "Essential in search bars and login forms when users type extra spaces.",
+        sec4Title: "Code-to-Output Matching Game",
+        sec4Desc: "Click a Python expression on the left, then click its matching output on the right to connect them with a glowing line! Match all 5 pairs to earn 3 bonus stars!",
+        matchPrompt: "👉 Click any code card on the left to start connecting!",
+        btnShuffleMatch: "🔀 Shuffle & Play Again",
+        sec5Title: "Session Task: Strip '*' & Print .upper()",
+        sec5Desc: "Ask the user to enter any word (like \"****my python course*****\"), remove all '*' characters from the edges using .strip('*'), and print it in uppercase using .upper()!",
+        laundryTitle: "🧺 2-Step Word Laundry Simulator — Test the Session Task!",
+        btnCleanWord: "Clean & Transform ▶",
+        btnToggleSol: "👀 Show / Hide Exact Python Solution",
+        finalBadge: "🎯 Final Check • Earn 2 More Stars!",
+        fq1: "1. What does \"   Hello World   \".strip() remove?",
+        fq1_o1: "All spaces including between Hello and World",
+        fq1_o2: "Only the spaces at the beginning and end",
+        fq2: "2. What is the output of \"###Ali###\".strip('#').upper() ?",
+        hwTitle: "📝 Homework — Strip '#' & Print .lower()",
+        hwDesc: "Write a Python program that takes a string from the user, removes all '#' characters from the start and end using .strip('#'), and prints the cleaned text in lowercase using .lower()!",
+        btnHwHint: "💡 Show / Hide Homework Hint",
+        footerTag: "Learn, Create, Explore • Python Session 6",
+        correctMsg: "🌟 Awesome! You earned a star!",
+        wrongMsg: "💡 Not quite! Try again!"
+      },
+      ar: {
+        headerSub: "أكاديمية المبرمجين الصغار • كورس البايثون",
+        starsLabel: "النجوم:",
+        sessionTag: "🚀 كورس البايثون • السيشن السادسة",
+        heroTitle: "استوديو النصوص في بايثون: تنظيف وتحويل النصوص",
+        heroSub: "راجع الـ Indexing و len() من السيشن اللي فاتت، وحوّل الحروف لـ CAPITAL و small بـ .upper() و .lower()، ونضّف الأطراف بالمكنسة السحرية .strip()!",
+        nav1: "1. مراجعة سيشن 5",
+        nav2: "2. .upper/.lower",
+        nav3: "3. .strip()",
+        nav4: "4. لعبة التوصيل",
+        nav5: "5. التطبيق والواجب",
+        sec1Title: "مراجعة سيشن 5: الـ Strings والـ Indexing و len()",
+        sec1Desc: "يلا نراجع السيشن اللي فاتت! الـ String هو أي نص بين علامات تنصيص (\" \" أو ' '). كل حرف (حتى المسافة!) ليه Positive Index بيبدأ من 0، و Negative Index بيبدأ من -1 من الآخر، ودالة len() بتعد كل الحروف.",
+        trainTitle: "🚂 قطار الحروف التفاعلي — اضغط على أي عربة في \"Young coders\"!",
+        revActBadge: "🎮 اختبار المراجعة • اكسب نجمتين",
+        revQ1: "1. لو عندنا word = \"Young coders\"، دالة len(word) هترجع كام؟",
+        revQ2: "2. لو عندنا name = \"mohamed\"، أمر print(name[-1]) هيطبع إيه؟",
+        sec2Title: "محوّل الحروف: .upper() و .lower()",
+        sec2Desc: "تخيل وإنت بتكتب جملة نسيت وكتبت جزء منها CAPITAL وجزء small! بايثون بتدينا .upper() عشان تخلي كل الحروف كبيرة (CAPITAL)، و .lower() عشان تخلي كل الحروف صغيرة (small).",
+        caseLabTitle: "📢 معمل تحويل الحروف — كبّر (.upper) أو صغّر (.lower)!",
+        lblPresets1: "جرّب كلمات:",
+        btnUpper: "📢 .upper() (حروف كبيرة)",
+        btnLower: "🤫 .lower() (حروف صغيرة)",
+        sec3Title: "المكنسة السحرية للأطراف: .strip()",
+        sec3Desc: "دالة .strip() بتشيل المسافات الزيادة من أول وآخر الـ String بس (من غير ما تلمس المسافات اللي في النص!). وكمان تقدر تكتب جواها أي رمز زي .strip('#') عشان تشيله من الأول والآخر!",
+        vacLabTitle: "🧹 محاكي المكنسة السحرية — شوف .strip() وهي بتنضف الأطراف بس!",
+        lblPresets2: "أمثلة السلايد:",
+        btnRunVac: "🧹 نظّف الأطراف (.strip)",
+        btnResetVac: "🔄 رجّع الحروف",
+        cleanHeading: "ليه دوال النصوص مهمة جدًا؟ (تنظيف البيانات Data Cleaning)",
+        clean1T: "1. توحيد النصوص للمقارنة",
+        clean1D: "بتخلي النصوص متساوية عند المقارنة: \"  CAIRO \".strip().lower() بتساوي \"cairo\"!",
+        clean2T: "2. تنظيف البيانات قبل الاستخدام",
+        clean2D: "بتشيل المسافات والرموز الغلط قبل ما نحفظ بيانات المستخدم.",
+        clean3T: "3. البحث ونماذج الإدخال",
+        clean3D: "مهمة جدًا في مربعات البحث أو تسجيل الدخول لما المستخدم يكتب مسافات بالخطأ.",
+        sec4Title: "لعبة توصيل الكود بالنتيجة (Matching Game)",
+        sec4Desc: "اضغط على أمر البايثون على الشمال، وبعدين اضغط على نتيجته الصح على اليمين عشان توصلهم بخط مضيء! وصّل الـ 5 أزواج واكسب 3 نجوم!",
+        matchPrompt: "👉 اضغط على أي بطاقة كود على الشمال عشان تبدأ التوصيل!",
+        btnShuffleMatch: "🔀 لخبط والعب تاني",
+        sec5Title: "تطبيق السيشن: شيل '*' واطبع بـ .upper()",
+        sec5Desc: "اطلب من المستخدم يدخل أي كلمة (زي \"****my python course*****\")، شيل كل علامات '*' من الأطراف باستخدام .strip('*')، واطبعها بحروف كبيرة بـ .upper()!",
+        laundryTitle: "🧺 مغسلة الكلمات (خطوتين) — جرّب تطبيق السيشن!",
+        btnCleanWord: "نظّف وحوّل ▶",
+        btnToggleSol: "👀 إظهار / إخفاء حل البايثون الكامل",
+        finalBadge: "🎯 الاختبار النهائي • اكسب نجمتين كمان!",
+        fq1: "1. أمر \"   Hello World   \".strip() بيشيل إيه؟",
+        fq1_o1: "كل المسافات حتى المسافة اللي بين Hello و World",
+        fq1_o2: "المسافات اللي في الأول والآخر بس",
+        fq2: "2. إيه ناتج \"###Ali###\".strip('#').upper() ؟",
+        hwTitle: "📝 الواجب — شيل '#' واطبع بـ .lower()",
+        hwDesc: "اكتب برنامج بايثون ياخد نص من المستخدم، يشيل كل علامات '#' من البداية والنهاية باستخدام .strip('#')، ويطبع النص بحروف صغيرة باستخدام .lower()!",
+        btnHwHint: "💡 إظهار / إخفاء خطوات الواجب",
+        footerTag: "تعلّم، ابتكر، استكشف • بايثون سيشن 6",
+        correctMsg: "🌟 ممتاز يا بطل! كسبت نجمة!",
+        wrongMsg: "💡 قربت جدًا! فكر وجرب تاني!"
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn-text').textContent = currentLang === 'en' ? 'عربي + English' : 'English';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang][key]) {
+          el.textContent = translations[currentLang][key];
+        }
+      });
+      setTimeout(redrawMatchLines, 50);
+    }
+
+    /* ============================================================
+       1. SESSION 5 REVISION STRING TRAIN
+       ============================================================ */
+    function buildStringTrain() {
+      const text = "Young coders";
+      const container = document.getElementById('string-train');
+      container.innerHTML = '';
+      for (let i = 0; i < text.length; i++) {
+        const neg = i - text.length;
+        const ch = text[i] === ' ' ? '␣' : text[i];
+        const car = document.createElement('div');
+        car.className = 'train-car';
+        car.innerHTML = `
+          <div class="car-idx-pos">${i}</div>
+          <div class="car-char">${ch}</div>
+          <div class="car-idx-neg">${neg}</div>
+        `;
+        car.onclick = () => {
+          container.querySelectorAll('.train-car').forEach(c => c.classList.remove('selected'));
+          car.classList.add('selected');
+          document.getElementById('train-inspector').textContent =
+            `word[${i}] == "${text[i]}"  |  word[${neg}] == "${text[i]}"  |  len(word) == ${text.length}`;
+        };
+        container.appendChild(car);
+      }
+    }
+
+    /* ============================================================
+       2. CASE TRANSFORMER (.upper() & .lower())
+       ============================================================ */
+    function setCaseWord(word, btn) {
+      document.getElementById('case-input').value = word;
+      btn.parentElement.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      resetCasePreview();
+    }
+
+    function resetCasePreview() {
+      const val = document.getElementById('case-input').value;
+      const banner = document.getElementById('case-banner');
+      banner.className = 'case-word-banner';
+      banner.textContent = `"${val}"`;
+    }
+
+    function applyCaseMode(mode) {
+      const val = document.getElementById('case-input').value;
+      const banner = document.getElementById('case-banner');
+      const result = mode === 'upper' ? val.toUpperCase() : val.toLowerCase();
+
+      banner.className = 'case-word-banner ' + (mode === 'upper' ? 'megaphone' : 'shrink');
+      banner.textContent = `"${result}"`;
+
+      document.getElementById('case-live-code').innerHTML = `
+        <pre>text = <span class="str">"${val}"</span>
+<span class="fn">print</span>(text.<span class="fn">${mode}</span>())</pre>
+        <div class="output-box">${result}</div>
+      `;
+    }
+
+    /* ============================================================
+       3. ANIMATED EDGE-VACUUM (.strip())
+       ============================================================ */
+    let currentVacStr = "   Hello World   ";
+    let currentVacChar = " ";
+
+    function loadVacuumPreset(str, stripChar, btn) {
+      currentVacStr = str;
+      currentVacChar = stripChar;
+      if (btn) {
+        btn.parentElement.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      renderVacuumTiles();
+      const argStr = stripChar === ' ' ? '' : `'${stripChar}'`;
+      document.getElementById('vac-live-code').innerHTML = `
+        <pre>s = <span class="str">"${str}"</span>
+<span class="fn">print</span>(s.<span class="fn">strip</span>(${argStr}))</pre>
+        <div class="output-box" id="vac-live-out">"${str}"</div>
+      `;
+    }
+
+    function renderVacuumTiles() {
+      const belt = document.getElementById('tiles-belt');
+      belt.innerHTML = '';
+
+      let start = 0;
+      let end = currentVacStr.length - 1;
+      while (start <= end && currentVacStr[start] === currentVacChar) start++;
+      while (end >= start && currentVacStr[end] === currentVacChar) end--;
+
+      for (let i = 0; i < currentVacStr.length; i++) {
+        const ch = currentVacStr[i];
+        const tile = document.createElement('div');
+        const isEdgeTrash = i < start || i > end;
+        tile.className = 'char-tile ' + (isEdgeTrash ? 'trash-edge' : (ch === ' ' ? 'inner-space' : 'keep'));
+        tile.dataset.trash = isEdgeTrash ? '1' : '0';
+        tile.textContent = ch === ' ' ? '␣' : ch;
+        belt.appendChild(tile);
+      }
+    }
+
+    function runVacuumAnimation() {
+      const tiles = document.querySelectorAll('#tiles-belt .char-tile');
+      tiles.forEach(t => {
+        if (t.dataset.trash === '1') {
+          t.classList.add('sucked-away');
+        }
+      });
+
+      const regex = new RegExp(`^\\${currentVacChar}+|\\${currentVacChar}+$`, 'g');
+      const cleaned = currentVacStr.replace(regex, '');
+      document.getElementById('vac-live-out').textContent = cleaned;
+    }
+
+    function resetVacuum() {
+      renderVacuumTiles();
+      document.getElementById('vac-live-out').textContent = `"${currentVacStr}"`;
+    }
+
+    /* ============================================================
+       4. INTERACTIVE SVG LINE-DRAWING MATCHING GAME
+       ============================================================ */
+    const matchPairs = [
+      { id: 1, code: '"CAIRO".lower()', out: '"cairo"' },
+      { id: 2, code: '"mohamed".upper()', out: '"MOHAMED"' },
+      { id: 3, code: '"  Hello World  ".strip()', out: '"Hello World"' },
+      { id: 4, code: '"###ali###".strip("#")', out: '"ali"' },
+      { id: 5, code: 'len("Young coders")', out: '12' }
+    ];
+
+    let selectedLeft = null;
+    let completedMatches = [];
+    let matchStarAwarded = false;
+
+    function initMatchingGame() {
+      selectedLeft = null;
+      completedMatches = [];
+      const leftCol = document.getElementById('match-left-col');
+      const rightCol = document.getElementById('match-right-col');
+      const svg = document.getElementById('match-svg-layer');
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+      svg.innerHTML = '';
+
+      const shuffledRight = [...matchPairs].sort(() => Math.random() - 0.5);
+
+      matchPairs.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'match-card';
+        card.textContent = item.code;
+        card.dataset.id = item.id;
+        card.onclick = () => selectLeftCard(card);
+        leftCol.appendChild(card);
+      });
+
+      shuffledRight.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'match-card';
+        card.textContent = item.out;
+        card.dataset.id = item.id;
+        card.onclick = () => selectRightCard(card);
+        rightCol.appendChild(card);
+      });
+    }
+
+    function selectLeftCard(card) {
+      if (card.classList.contains('matched')) return;
+      document.querySelectorAll('#match-left-col .match-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedLeft = card;
+    }
+
+    function selectRightCard(rightCard) {
+      if (!selectedLeft || rightCard.classList.contains('matched')) return;
+
+      if (selectedLeft.dataset.id === rightCard.dataset.id) {
+        selectedLeft.classList.remove('selected');
+        selectedLeft.classList.add('matched');
+        rightCard.classList.add('matched');
+        completedMatches.push({ left: selectedLeft, right: rightCard });
+        selectedLeft = null;
+        redrawMatchLines();
+
+        if (completedMatches.length === matchPairs.length) {
+          document.getElementById('match-status').textContent = currentLang === 'en'
+            ? '🎉 All 5 pairs matched! +3 Bonus Stars!'
+            : '🎉 وصّلت كل الـ 5 أزواج صح! +3 نجوم إضافية!';
+          if (!matchStarAwarded) {
+            stars += 3;
+            document.getElementById('star-count').textContent = stars;
+            matchStarAwarded = true;
+          }
+          if (stars >= 7) launchConfetti();
+        }
+      } else {
+        rightCard.classList.add('wrong-shake');
+        setTimeout(() => rightCard.classList.remove('wrong-shake'), 400);
+      }
+    }
+
+    function redrawMatchLines() {
+      const container = document.getElementById('matching-container');
+      const svg = document.getElementById('match-svg-layer');
+      if (!container || !svg) return;
+      svg.innerHTML = '';
+      const rect = container.getBoundingClientRect();
+
+      completedMatches.forEach(pair => {
+        const r1 = pair.left.getBoundingClientRect();
+        const r2 = pair.right.getBoundingClientRect();
+        const x1 = r1.right - rect.left;
+        const y1 = r1.top + r1.height / 2 - rect.top;
+        const x2 = r2.left - rect.left;
+        const y2 = r2.top + r2.height / 2 - rect.top;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        line.setAttribute('stroke', '#10B981');
+        line.setAttribute('stroke-width', '4');
+        line.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(line);
+      });
+    }
+
+    window.addEventListener('resize', redrawMatchLines);
+
+    /* ============================================================
+       5. 2-STEP WORD LAUNDRY (PRACTICAL TASK)
+       ============================================================ */
+    function updateWordLaundry() {
+      const raw = document.getElementById('task-word-in').value;
+      const stripped = raw.replace(/^\*+|\*+$/g, '');
+      const uppered = stripped.toUpperCase();
+
+      document.getElementById('laun-raw').textContent = `"${raw}"`;
+      document.getElementById('laun-strip').textContent = `"${stripped}"`;
+      document.getElementById('laun-upper').textContent = `"${uppered}"`;
+    }
+
+    /* ============================================================
+       QUIZ & HELPERS & CONFETTI
+       ============================================================ */
+    function checkQuiz(btn, isCorrect, fbId) {
+      const parent = btn.parentElement;
+      const fb = document.getElementById(fbId);
+      if (parent.dataset.answered === 'true' && isCorrect) return;
+
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.textContent = translations[currentLang].correctMsg;
+        fb.style.color = '#065F46';
+        if (parent.dataset.answered !== 'true') {
+          stars++;
+          document.getElementById('star-count').textContent = stars;
+          parent.dataset.answered = 'true';
+        }
+        if (stars >= 7) launchConfetti();
+      } else {
+        btn.classList.add('wrong');
+        fb.textContent = translations[currentLang].wrongMsg;
+        fb.style.color = '#991B1B';
+      }
+    }
+
+    function toggleBlock(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#0755E8', '#13A8E8', '#FFCC00', '#FF9638', '#10B981'];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 6 + Math.random() * 6,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 4,
+        vx: -2 + Math.random() * 4
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.r, p.r);
+        });
+        frames++;
+        if (frames < 120) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // Initialize interactive labs on load
+    buildStringTrain();
+    loadVacuumPreset('   Hello World   ', ' ', null);
+    initMatchingGame();
+    updateWordLaundry();
+  </script>
+</body>
+</html>

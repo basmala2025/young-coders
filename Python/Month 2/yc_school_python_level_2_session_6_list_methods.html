@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YC School | Python Level 2 – Session 6: List Coach &amp; Train Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --royal-blue: #0755E8;
+    --sky-blue: #13A8E8;
+    --deep-navy: #142D60;
+    --sunny-yellow: #FFCC00;
+    --warm-orange: #FF9638;
+    --light-blue: #DCEBFF;
+    --ice-blue: #F3F8FF;
+    --white: #FFFFFF;
+    --canvas-bg: #F7F9FC;
+    --border-color: #E5EAF2;
+    --muted-text: #64748B;
+    --success-green: #10B981;
+    --success-bg: #ECFDF5;
+    --danger-red: #EF4444;
+    --danger-bg: #FEF2F2;
+    --code-bg: #0F172A;
+    --code-header: #1E293B;
+    --shadow-sm: 0 2px 8px rgba(20, 45, 96, 0.06);
+    --shadow-md: 0 8px 24px rgba(7, 85, 232, 0.09);
+    --shadow-lg: 0 16px 36px rgba(20, 45, 96, 0.12);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background-color: var(--canvas-bg);
+    color: var(--deep-navy);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* Code & Terminal always LTR */
+  code, pre, .code-box, .code-block, .terminal-box, .ltr-inline {
+    font-family: 'Consolas', 'Courier New', monospace;
+    direction: ltr !important;
+    text-align: left !important;
+    unicode-bidi: isolate;
+  }
+
+  /* Sticky Branded Header */
+  .yc-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .header-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-title-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-name {
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: var(--deep-navy);
+    line-height: 1.1;
+    letter-spacing: 0.4px;
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--royal-blue);
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .session-pill {
+    background: var(--ice-blue);
+    border: 1.5px solid var(--light-blue);
+    color: var(--royal-blue);
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+
+  .star-counter {
+    background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+    border: 1.5px solid var(--sunny-yellow);
+    color: #92400E;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.25s ease;
+  }
+
+  .star-counter.bump {
+    transform: scale(1.16);
+  }
+
+  .lang-toggle {
+    display: inline-flex;
+    background: var(--ice-blue);
+    border: 1.5px solid var(--light-blue);
+    border-radius: 999px;
+    padding: 3px;
+    cursor: pointer;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    color: var(--muted-text);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .lang-btn.active {
+    background: var(--royal-blue);
+    color: var(--white);
+    box-shadow: 0 2px 6px rgba(7, 85, 232, 0.3);
+  }
+
+  /* Container & Sections */
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  .section-card {
+    background: var(--white);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .section-badge {
+    background: var(--royal-blue);
+    color: var(--white);
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-badge.orange { background: var(--warm-orange); color: var(--white); }
+  .section-badge.yellow { background: var(--sunny-yellow); color: var(--deep-navy); }
+  .section-badge.sky { background: var(--sky-blue); color: var(--white); }
+  .section-badge.red { background: var(--danger-red); color: var(--white); }
+
+  .section-title {
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: var(--deep-navy);
+    line-height: 1.3;
+  }
+
+  .section-desc {
+    color: var(--muted-text);
+    font-size: 1.05rem;
+    margin-bottom: 22px;
+    font-weight: 600;
+  }
+
+  /* Hero Section */
+  .hero-section {
+    background: linear-gradient(135deg, var(--deep-navy) 0%, var(--royal-blue) 60%, var(--sky-blue) 100%);
+    border-radius: var(--radius-lg);
+    padding: 38px 34px;
+    color: var(--white);
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    display: grid;
+    grid-template-columns: 1.3fr 0.9fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255, 204, 0, 0.2);
+    border: 1.5px solid var(--sunny-yellow);
+    color: var(--sunny-yellow);
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+
+  .hero-title {
+    font-size: 2.1rem;
+    font-weight: 900;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+
+  .hero-subtitle {
+    font-size: 1.06rem;
+    color: #E2EEFF;
+    margin-bottom: 22px;
+    font-weight: 600;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 0.94rem;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .btn:hover { transform: translateY(-2px); }
+  .btn-yellow { background: var(--sunny-yellow); color: var(--deep-navy); box-shadow: 0 4px 14px rgba(255, 204, 0, 0.35); }
+  .btn-primary { background: var(--royal-blue); color: var(--white); box-shadow: 0 4px 12px rgba(7, 85, 232, 0.25); }
+  .btn-sky { background: var(--sky-blue); color: var(--white); }
+  .btn-orange { background: var(--warm-orange); color: var(--white); }
+  .btn-danger { background: var(--danger-red); color: var(--white); }
+  .btn-outline { background: var(--ice-blue); color: var(--royal-blue); border: 1.5px solid var(--light-blue); }
+  .btn-outline.active { background: var(--royal-blue); color: var(--white); border-color: var(--royal-blue); }
+  .btn-ghost-white { background: rgba(255, 255, 255, 0.14); color: var(--white); border: 1.5px solid rgba(255, 255, 255, 0.35); }
+
+  /* Roadmap Grid */
+  .roadmap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+  }
+
+  .roadmap-item {
+    background: var(--ice-blue);
+    border: 1.5px solid var(--light-blue);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--deep-navy);
+    transition: all 0.2s ease;
+  }
+
+  .roadmap-item:hover {
+    border-color: var(--royal-blue);
+    transform: translateY(-2px);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .roadmap-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--royal-blue);
+    color: var(--white);
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.9rem;
+  }
+
+  /* Visual + Live Code Pair Container */
+  .visual-code-pair {
+    background: var(--ice-blue);
+    border: 2px solid var(--light-blue);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .pair-topbar {
+    background: var(--white);
+    padding: 14px 20px;
+    border-bottom: 1.5px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .visual-stage {
+    padding: 22px;
+    background: linear-gradient(180deg, #F3F8FF 0%, #FFFFFF 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .status-pill {
+    background: var(--deep-navy);
+    color: var(--sunny-yellow);
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    margin-bottom: 14px;
+    display: inline-block;
+    text-align: center;
+  }
+
+  .controls-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 12px;
+  }
+
+  /* Live Code Block Directly Beneath Visual */
+  .live-code-pane {
+    background: var(--code-bg);
+    color: #F8FAFC;
+    border-top: 3px solid var(--royal-blue);
+    direction: ltr;
+    text-align: left;
+  }
+
+  .code-pane-header {
+    background: var(--code-header);
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #94A3B8;
+    border-bottom: 1px solid #334155;
+  }
+
+  .dots-row { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #EF4444; }
+  .dot.y { background: #F59E0B; }
+  .dot.g { background: #10B981; }
+
+  .code-grid-2col {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+  }
+
+  .code-lines {
+    padding: 16px 18px;
+    font-size: 0.93rem;
+    line-height: 1.72;
+    border-right: 1px solid #334155;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    padding: 2px 8px;
+    border-radius: 5px;
+    transition: background 0.25s ease;
+    white-space: pre;
+  }
+
+  .code-line.active-line {
+    background: rgba(255, 204, 0, 0.22);
+    border-left: 3px solid var(--sunny-yellow);
+  }
+
+  .code-line.active-true {
+    background: rgba(16, 185, 129, 0.22);
+    border-left: 3px solid var(--success-green);
+  }
+
+  .code-line.active-false {
+    background: rgba(239, 68, 68, 0.25);
+    border-left: 3px solid var(--danger-red);
+  }
+
+  .kw { color: #38BDF8; font-weight: 700; }
+  .fn { color: #FBBF24; font-weight: 700; }
+  .str { color: #34D399; }
+  .num { color: #FB923C; }
+  .cmt { color: #64748B; font-style: italic; }
+
+  .console-pane {
+    padding: 16px 18px;
+    background: #090D16;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .console-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--sky-blue);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .console-output {
+    font-size: 0.92rem;
+    color: #4ADE80;
+    white-space: pre-wrap;
+    line-height: 1.55;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  /* Trap / Warning Box */
+  .trap-callout {
+    background: #FFFBEB;
+    border: 2px solid var(--warm-orange);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    margin-top: 18px;
+  }
+
+  /* Reference Cards */
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .ref-card {
+    background: var(--white);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px;
+  }
+
+  .ref-card h4 {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--royal-blue);
+    margin-bottom: 8px;
+  }
+
+  .mini-code {
+    background: var(--code-bg);
+    color: #F8FAFC;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.87rem;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    overflow-x: auto;
+  }
+
+  /* Matching Game */
+  .matching-wrapper {
+    position: relative;
+    background: var(--ice-blue);
+    border: 2px solid var(--light-blue);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    margin-top: 14px;
+  }
+
+  .matching-board {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 110px 1fr;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 2;
+  }
+
+  .match-node {
+    background: var(--white);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+  }
+
+  .match-node:hover { border-color: var(--sky-blue); }
+  .match-node.selected {
+    border-color: var(--royal-blue);
+    background: #EFF6FF;
+    box-shadow: 0 0 0 3px rgba(7, 85, 232, 0.18);
+  }
+  .match-node.matched {
+    border-color: var(--success-green);
+    background: var(--success-bg);
+    color: #065F46;
+    cursor: default;
+  }
+  .match-node.shake {
+    border-color: var(--danger-red);
+    background: var(--danger-bg);
+    animation: shakeAnim 0.35s ease;
+  }
+
+  @keyframes shakeAnim {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .match-svg-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Collapsible Box */
+  .collapsible-box {
+    margin-top: 16px;
+    border: 1.5px solid var(--light-blue);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .collapsible-btn {
+    width: 100%;
+    background: var(--ice-blue);
+    border: none;
+    padding: 13px 18px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 0.98rem;
+    color: var(--royal-blue);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .collapsible-content {
+    display: none;
+    padding: 18px;
+    background: var(--white);
+    border-top: 1.5px solid var(--light-blue);
+  }
+
+  .collapsible-content.open { display: block; }
+
+  /* Homework Interactive Input */
+  .yc-input {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--light-blue);
+    color: var(--deep-navy);
+    background: var(--white);
+  }
+
+  /* Footer */
+  .yc-footer {
+    background: var(--deep-navy);
+    color: var(--white);
+    padding: 32px 20px;
+    text-align: center;
+    margin-top: 40px;
+  }
+
+  .footer-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .footer-tagline { color: var(--sunny-yellow); font-weight: 800; font-size: 1.05rem; }
+  .footer-sub { color: #94A3B8; font-size: 0.88rem; }
+
+  @media (max-width: 860px) {
+    .hero-section { grid-template-columns: 1fr; padding: 28px 22px; }
+    .code-grid-2col { grid-template-columns: 1fr; }
+    .code-lines { border-right: none; border-bottom: 1px solid #334155; }
+    .matching-board { grid-template-columns: 1fr 44px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- STICKY BRANDED HEADER -->
+<header class="yc-header">
+  <div class="header-inner">
+    <div class="brand-group">
+      <!-- Official YC School Brand SVG Logo -->
+      <svg width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+        <defs>
+          <linearGradient id="ycBlueGrad" x1="25" y1="35" x2="85" y2="105" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#13A8E8"/>
+            <stop offset="100%" stop-color="#0755E8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="58" cy="24" r="14" fill="#FFCC00"/>
+        <path d="M32 42 C44 45, 54 56, 56 70 C50 62, 41 53, 32 42 Z" fill="#13A8E8"/>
+        <path d="M84 34 C66 44, 48 64, 49 88 C50 102, 66 104, 78 90 C84 82, 85 75, 81 74 C76 73, 72 84, 63 85 C56 85, 57 73, 66 61 C74 50, 84 42, 87 37 C88 35, 86 33, 84 34 Z" fill="url(#ycBlueGrad)"/>
+        <path d="M96 14 L99 22 L107 25 L99 28 L96 36 L93 28 L85 25 L93 22 Z" fill="#13A8E8"/>
+        <circle cx="26" cy="30" r="5" fill="#13A8E8"/>
+        <circle cx="20" cy="46" r="5.5" fill="#38BDF8"/>
+        <circle cx="28" cy="61" r="4.2" fill="#0755E8"/>
+        <circle cx="34" cy="73" r="2.8" fill="#13A8E8"/>
+        <circle cx="93" cy="52" r="7.5" fill="#1D4ED8"/>
+        <circle cx="80" cy="70" r="4.2" fill="#3B82F6"/>
+      </svg>
+      <div class="brand-title-wrap">
+        <span class="brand-name">YC SCHOOL</span>
+        <span class="brand-sub" data-i18n="academySub">Young Coders Academy</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <span class="session-pill" data-i18n="sessionBadge">Level 2 • Session 6</span>
+      <div class="star-counter" id="starCounter">
+        <span>⭐</span>
+        <span id="starCountText">0 / 8</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language Switcher">
+        <button class="lang-btn active" id="btnEn" onclick="setLanguage('en')">EN</button>
+        <button class="lang-btn" id="btnAr" onclick="setLanguage('ar')">عربي + English</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- HERO SECTION -->
+  <section class="hero-section">
+    <div>
+      <span class="hero-tag" data-i18n="heroTag">Python Programming • Level 2 — Session 6</span>
+      <h1 class="hero-title" data-i18n="heroTitle">Python List Coach &amp; Train Builder: Add, Swap &amp; Remove Methods</h1>
+      <p class="hero-subtitle" data-i18n="heroSubtitle">Build indexed list trains, swap slices, master append(), extend(), insert(), remove(), pop(), &amp; del, and coach your own Football Team!</p>
+      <div class="hero-cta-row">
+        <a href="#train-builder" class="btn btn-yellow" data-i18n="heroBtn1">🚂 Open List Train Builder</a>
+        <a href="#football-task" class="btn btn-ghost-white" data-i18n="heroBtn2">⚽ Coach Football Team</a>
+      </div>
+    </div>
+
+    <!-- Custom List Train Hero SVG -->
+    <div style="display:flex; justify-content:center;">
+      <svg width="290" height="205" viewBox="0 0 290 205" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="270" height="185" rx="22" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+        <!-- Train Track -->
+        <line x1="24" y1="158" x2="266" y2="158" stroke="#FFCC00" stroke-width="4" stroke-linecap="round"/>
+        <!-- Train Engine [0] -->
+        <rect x="28" y="88" width="66" height="54" rx="10" fill="#FFCC00"/>
+        <text x="61" y="79" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="800" font-size="12">[0]</text>
+        <text x="61" y="120" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-weight="900" font-size="13">"Ali"</text>
+        <circle cx="44" cy="148" r="8" fill="#142D60"/><circle cx="78" cy="148" r="8" fill="#142D60"/>
+        <!-- Coupler -->
+        <line x1="94" y1="118" x2="110" y2="118" stroke="#FFFFFF" stroke-width="4"/>
+        <!-- Car [1] -->
+        <rect x="110" y="88" width="66" height="54" rx="10" fill="#13A8E8"/>
+        <text x="143" y="79" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="800" font-size="12">[1]</text>
+        <text x="143" y="120" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="900" font-size="13">"Sara"</text>
+        <circle cx="126" cy="148" r="8" fill="#142D60"/><circle cx="160" cy="148" r="8" fill="#142D60"/>
+        <!-- Coupler -->
+        <line x1="176" y1="118" x2="192" y2="118" stroke="#FFFFFF" stroke-width="4"/>
+        <!-- Dashed Free Slot [2] for .append() -->
+        <rect x="192" y="88" width="68" height="54" rx="10" fill="rgba(255,255,255,0.16)" stroke="#FFCC00" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <text x="226" y="79" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-weight="800" font-size="12">[2] +append</text>
+        <text x="226" y="120" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-weight="800" font-size="11">Free Space</text>
+        <!-- Top Pill -->
+        <rect x="52" y="26" width="186" height="30" rx="15" fill="#0755E8" stroke="#FFCC00" stroke-width="2"/>
+        <text x="145" y="45" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="800" font-size="12">append • insert • pop</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SESSION ROADMAP -->
+  <section class="section-card">
+    <div class="section-header">
+      <span class="section-badge" data-i18n="roadmapBadge">🗺️ Session Map</span>
+      <h2 class="section-title" data-i18n="roadmapTitle">Today's List Superpowers</h2>
+    </div>
+    <div class="roadmap-grid">
+      <a href="#slicing-lab" class="roadmap-item">
+        <span class="roadmap-num">1</span>
+        <div>
+          <strong data-i18n="rm1Title">Revision &amp; Slicing</strong>
+          <p style="font-size:0.86rem; color:var(--muted-text);" data-i18n="rm1Desc">0-Index &amp; players[1:4] swap</p>
+        </div>
+      </a>
+      <a href="#train-builder" class="roadmap-item">
+        <span class="roadmap-num">2</span>
+        <div>
+          <strong data-i18n="rm2Title">Adding Methods</strong>
+          <p style="font-size:0.86rem; color:var(--muted-text);" data-i18n="rm2Desc">append(), extend(), &amp; insert()</p>
+        </div>
+      </a>
+      <a href="#remove-lab" class="roadmap-item">
+        <span class="roadmap-num">3</span>
+        <div>
+          <strong data-i18n="rm3Title">Removing Methods</strong>
+          <p style="font-size:0.86rem; color:var(--muted-text);" data-i18n="rm3Desc">remove(), pop(), pop(i), &amp; del</p>
+        </div>
+      </a>
+      <a href="#football-task" class="roadmap-item">
+        <span class="roadmap-num">4</span>
+        <div>
+          <strong data-i18n="rm4Title">Games, Team Task &amp; HW</strong>
+          <p style="font-size:0.86rem; color:var(--muted-text);" data-i18n="rm4Desc">Match Game, Football Pitch &amp; Classmates</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- SECTION 1: QUICK REVISION & SLICING ASSIGNMENT -->
+  <section class="section-card" id="slicing-lab">
+    <div class="section-header">
+      <span class="section-badge yellow" data-i18n="revBadge">🔄 Step 1 • Revision &amp; Slicing</span>
+      <h2 class="section-title" data-i18n="revTitle">Quick Revision &amp; Changing Multiple Values (Slicing)</h2>
+    </div>
+    <p class="section-desc" data-i18n="revDesc">Lists use square brackets <code>[ ]</code> and start counting at index <code>0</code>. We can update one item with <code>players[1] = 20</code>, OR swap a whole slice of items at once using <code>players[1:4]</code>!</p>
+
+    <!-- Visual + Live Code Pair for Slicing Replacement -->
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--royal-blue);" data-i18n="sliceHeader">🎛️ Interactive Slicing Assignment (players[1:4] = [20, 30, 40])</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="applySliceSwap()" id="btnSliceSwap" data-i18n="btnSwapSlice">⚡ Swap players[1:4]</button>
+          <button class="btn btn-outline" onclick="resetSliceSwap()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div class="visual-stage">
+        <div class="status-pill" id="sliceStatus">Original List: players = [1, 2, 3, 4, 5]</div>
+        <svg width="100%" height="155" viewBox="0 0 640 155" style="max-width:640px;" xmlns="http://www.w3.org/2000/svg" id="sliceSvg"></svg>
+      </div>
+
+      <div class="live-code-pane">
+        <div class="code-pane-header">
+          <div class="dots-row"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:8px;">slicing_update.py</span></div>
+          <span>Index 1, 2, 3 replaced (stops before 4!)</span>
+        </div>
+        <div class="code-grid-2col">
+          <div class="code-lines" id="sliceCodeLines">
+            <div class="code-line"><span class="cmt">#index     0  1  2  3  4</span></div>
+            <div class="code-line active-line" id="slL1">players = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>]</div>
+            <div class="code-line" id="slL2">players[<span class="num">1</span>:<span class="num">4</span>] = [<span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>]</div>
+            <div class="code-line" id="slL3"><span class="fn">print</span>(players)</div>
+          </div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="sliceConsole">[1, 2, 3, 4, 5]</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: ADDING ELEMENTS (append, extend, insert) -->
+  <section class="section-card" id="train-builder">
+    <div class="section-header">
+      <span class="section-badge" data-i18n="addBadge">➕ Topic 2 • Adding Methods</span>
+      <h2 class="section-title" data-i18n="addTitle">Adding Elements: append(), extend(), &amp; insert()</h2>
+    </div>
+    <p class="section-desc" data-i18n="addDesc">Watch how each Python method attaches new cars onto our Indexed List Train!</p>
+
+    <!-- Interactive Add Train Workbench -->
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--royal-blue);" data-i18n="addTrainTitle">🚂 Interactive Add-Train Sandbox</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline active" id="addTab1" onclick="selectAddMode(1)">1. .append("Tarek")</button>
+          <button class="btn btn-outline" id="addTab2" onclick="selectAddMode(2)">2. .extend(list2)</button>
+          <button class="btn btn-outline" id="addTab3" onclick="selectAddMode(3)">3. .insert(2, "mango")</button>
+        </div>
+      </div>
+
+      <div class="visual-stage">
+        <div class="status-pill" id="addStatusPill">Ready: Click the action button below to run the method!</div>
+
+        <!-- Custom Animated Inline SVG Train -->
+        <svg width="100%" height="175" viewBox="0 0 680 175" style="max-width:680px; background:#F3F8FF; border-radius:16px; border:2px solid #DCEBFF;" xmlns="http://www.w3.org/2000/svg" id="addTrainSvg"></svg>
+
+        <div class="controls-row">
+          <button class="btn btn-primary" id="btnRunAddAction" onclick="runAddAction()">▶️ Run Method</button>
+          <button class="btn btn-outline" onclick="resetAddAction()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div class="live-code-pane">
+        <div class="code-pane-header">
+          <div class="dots-row"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:8px;">add_train.py</span></div>
+          <span data-i18n="liveSyncLabel">⚡ Live Visual + Code Sync</span>
+        </div>
+        <div class="code-grid-2col">
+          <div class="code-lines" id="addCodeLines"></div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="addConsoleOut"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IMPORTANT WARNING: extend([4, 5, 6]) vs append([4, 5, 6]) -->
+    <div class="trap-callout">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <strong style="color:#92400E; font-size:1.12rem;" data-i18n="trapTitle">⚠️ Important Trap: extend([4, 5, 6]) vs. append([4, 5, 6])!</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" id="btnCmpExtend" onclick="setTrapCompare('extend')">a.extend([4, 5, 6]) ✅</button>
+          <button class="btn btn-orange" id="btnCmpAppend" onclick="setTrapCompare('append')">a.append([4, 5, 6]) 📦</button>
+        </div>
+      </div>
+      <p style="font-size:0.95rem; color:#78350F; margin-bottom:12px;" data-i18n="trapDesc">When you pass a list <code>[4, 5, 6]</code> to <code>extend()</code>, it merges the elements flat into <code>a</code>. When you pass it to <code>append()</code>, it adds the entire list as ONE nested item at index <code>3</code>!</p>
+
+      <div id="trapVisualSvg" style="margin-bottom:10px;"></div>
+      <div class="mini-code" id="trapCodeBox" style="margin-bottom:0;"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: REMOVING ELEMENTS (remove, pop, pop(index), del) -->
+  <section class="section-card" id="remove-lab">
+    <div class="section-header">
+      <span class="section-badge red" data-i18n="remBadge">➖ Topic 3 • Removing Methods</span>
+      <h2 class="section-title" data-i18n="remTitle">Removing Elements: remove(), pop(), pop(index), &amp; del</h2>
+    </div>
+    <p class="section-desc" data-i18n="remDesc">Python gives us two ways to remove items: by <strong>Value (Name)</strong> using <code>remove()</code>, or by <strong>Index Position (Seat Number)</strong> using <code>pop()</code> and <code>del</code>!</p>
+
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--deep-navy);" data-i18n="remSandboxTitle">🚃 Interactive Remove-Car Sandbox</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline active" id="remTab1" onclick="selectRemMode(1)">1. .remove("Sara")</button>
+          <button class="btn btn-outline" id="remTab2" onclick="selectRemMode(2)">2. .pop() (Last)</button>
+          <button class="btn btn-outline" id="remTab3" onclick="selectRemMode(3)">3. .pop(0) (Index)</button>
+          <button class="btn btn-outline" id="remTab4" onclick="selectRemMode(4)">4. del friends[1]</button>
+        </div>
+      </div>
+
+      <div class="visual-stage">
+        <div class="status-pill" id="remStatusPill">Ready: Click button below to remove!</div>
+        <svg width="100%" height="175" viewBox="0 0 680 175" style="max-width:680px; background:#F3F8FF; border-radius:16px; border:2px solid #DCEBFF;" xmlns="http://www.w3.org/2000/svg" id="remTrainSvg"></svg>
+
+        <div class="controls-row">
+          <button class="btn btn-danger" id="btnRunRemAction" onclick="runRemAction()">🗑️ Run Remove</button>
+          <button class="btn btn-outline" onclick="resetRemAction()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div class="live-code-pane">
+        <div class="code-pane-header">
+          <div class="dots-row"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:8px;">remove_cars.py</span></div>
+          <span id="remRuleBadge">Case-sensitive first match!</span>
+        </div>
+        <div class="code-grid-2col">
+          <div class="code-lines" id="remCodeLines"></div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="remConsoleOut"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: INTERACTIVE LINE-CONNECTOR MATCHING GAME -->
+  <section class="section-card" id="matching-game">
+    <div class="section-header">
+      <span class="section-badge yellow" data-i18n="matchBadge">🎮 Interactive Game</span>
+      <h2 class="section-title" data-i18n="matchTitle">List Methods Line-Connector Challenge</h2>
+    </div>
+    <p class="section-desc" data-i18n="matchDesc">Click a Python list command on the left, then click what it does on the right to draw a glowing connection line! (+2 Stars when all 5 match)</p>
+
+    <div class="matching-wrapper">
+      <div class="matching-board" id="matchingBoard">
+        <svg class="match-svg-layer" id="matchSvgLayer"></svg>
+        <div class="match-col" id="matchLeftCol"></div>
+        <div></div>
+        <div class="match-col" id="matchRightCol"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; flex-wrap:wrap; gap:10px;">
+        <span id="matchStatus" style="font-weight:800; color:var(--royal-blue);"></span>
+        <button class="btn btn-outline" onclick="initMatchingGame()" data-i18n="btnResetMatch">🔄 Shuffle &amp; Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: PRACTICAL TASK — NEW FOOTBALL TEAM COACH -->
+  <section class="section-card" id="football-task">
+    <div class="section-header">
+      <span class="section-badge orange" data-i18n="taskBadge">⚽ Official Practical Task</span>
+      <h2 class="section-title" data-i18n="taskTitle">Task: New Football Team Coach</h2>
+    </div>
+    <p class="section-desc" data-i18n="taskDesc">Step onto the YC Stadium pitch! Click <strong>Next Coach Move ▶</strong> to watch how the coach updates <code>Team</code> using <code>append()</code>, <code>extend()</code>, and <code>remove()</code>.</p>
+
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--deep-navy);" data-i18n="pitchHeader">🏟️ YC Stadium Lineup Board</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="stepFootballTask()" id="btnNextCoach" data-i18n="btnCoachMove">Next Coach Move ▶</button>
+          <button class="btn btn-outline" onclick="resetFootballTask()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div class="visual-stage">
+        <div class="status-pill" id="footballStatus">Starting Lineup: Team = ["omar", "Ali", "Ahmed"]</div>
+
+        <!-- Custom Animated SVG Football Pitch -->
+        <svg width="100%" height="215" viewBox="0 0 680 215" style="max-width:680px; background:#15803D; border-radius:18px; border:3px solid #166534;" xmlns="http://www.w3.org/2000/svg">
+          <!-- Pitch Markings -->
+          <rect x="16" y="14" width="648" height="187" rx="12" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.5"/>
+          <line x1="340" y1="14" x2="340" y2="201" stroke="rgba(255,255,255,0.55)" stroke-width="2.5"/>
+          <circle cx="340" cy="107" r="34" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.5"/>
+          <text x="340" y="34" text-anchor="middle" fill="#FFCC00" font-family="Cairo, sans-serif" font-weight="900" font-size="13">ACTIVE TEAM LINEUP (Team)</text>
+          <!-- Player Jerseys Group -->
+          <g id="pitchPlayersGroup"></g>
+        </svg>
+      </div>
+
+      <!-- Exact Slide Task Code Block -->
+      <div class="live-code-pane">
+        <div class="code-pane-header">
+          <div class="dots-row"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:8px;">new_football_team.py</span></div>
+          <span>Final: ['Ahmed', 'Fady', 'Ziad', 'Mostafa', 'Mazen']</span>
+        </div>
+        <div class="code-grid-2col">
+          <div class="code-lines" id="footballCodeLines">
+            <div class="code-line active-line" id="fbL0">Team = [<span class="str">"omar"</span>, <span class="str">"Ali"</span>, <span class="str">"Ahmed"</span>]</div>
+            <div class="code-line" id="fbL1">Team.<span class="fn">append</span>(<span class="str">"Fady"</span>)</div>
+            <div class="code-line" id="fbL2">Team.<span class="fn">append</span>(<span class="str">"Ziad"</span>)</div>
+            <div class="code-line" id="fbL3">Young_player = [<span class="str">"Mostafa"</span>, <span class="str">"Mazen"</span>]</div>
+            <div class="code-line" id="fbL4">Team.<span class="fn">extend</span>(Young_player)</div>
+            <div class="code-line" id="fbL5">Team.<span class="fn">remove</span>(<span class="str">"omar"</span>)</div>
+            <div class="code-line" id="fbL6">Team.<span class="fn">remove</span>(<span class="str">"Ali"</span>)</div>
+            <div class="code-line" id="fbL7"><span class="fn">print</span>(Team)</div>
+          </div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="footballConsole">(Click "Next Coach Move ▶" to step through!)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: HOMEWORK — CLASSROOM ROSTER UPDATE -->
+  <section class="section-card" id="homework">
+    <div class="section-header">
+      <span class="section-badge" data-i18n="hwBadge">🏠 Session 6 Homework</span>
+      <h2 class="section-title" data-i18n="hwTitle">Homework: Classroom Roster Update (remove &amp; append)</h2>
+    </div>
+    <p class="section-desc" data-i18n="hwDesc">Start with a list of classmates' names. One classmate moves to another school (<code>remove()</code>), and a new friend joins your class (<code>append()</code>)!</p>
+
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--royal-blue);" data-i18n="hwTesterTitle">🎒 Interactive Classroom Roster Simulator (+2 Stars!)</strong>
+        <button class="btn btn-primary" onclick="runHomeworkDemo(true)" data-i18n="hwRunBtn">▶️ Update Classmates List</button>
+      </div>
+      <div class="visual-stage">
+        <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+          <div>
+            <label style="font-weight:800; display:block; font-size:0.88rem;" data-i18n="hwRemLbl">Classmate moving away (.remove):</label>
+            <select id="hwRemSelect" class="yc-input" onchange="runHomeworkDemo(false)">
+              <option value="Kareem">Kareem</option>
+              <option value="Laila" selected>Laila</option>
+              <option value="Yassin">Yassin</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-weight:800; display:block; font-size:0.88rem;" data-i18n="hwAddLbl">New friend joining (.append):</label>
+            <input type="text" id="hwAddInput" class="yc-input" value="Salma" />
+          </div>
+        </div>
+      </div>
+      <div class="live-code-pane">
+        <div class="code-grid-2col">
+          <div class="code-lines" id="hwCodeLines"></div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="hwConsoleOut"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapsible-box">
+      <button class="collapsible-btn" onclick="toggleCollapsible('hwHintBox', this)">
+        <span data-i18n="hwHintBtn">💡 Need a Hint? Click to View Homework Template</span>
+        <span>▼</span>
+      </button>
+      <div class="collapsible-content" id="hwHintBox">
+        <div class="mini-code">
+          classmates = [<span class="str">"Kareem"</span>, <span class="str">"Laila"</span>, <span class="str">"Yassin"</span>, <span class="str">"Nour"</span>]<br>
+          classmates.<span class="fn">remove</span>(<span class="str">"Laila"</span>)  <span class="cmt"># Moved to another school</span><br>
+          classmates.<span class="fn">append</span>(<span class="str">"Salma"</span>)  <span class="cmt"># New friend joined!</span><br>
+          <span class="fn">print</span>(classmates)
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- BRANDED FOOTER -->
+<footer class="yc-footer">
+  <div class="footer-inner">
+    <div style="font-weight:900; font-size:1.2rem; letter-spacing:0.5px;">YC SCHOOL — YOUNG CODERS ACADEMY</div>
+    <div class="footer-tagline" data-i18n="footerTagline">YC School — Learn, Create, Explore.</div>
+    <div class="footer-sub" data-i18n="footerSub">Python Course • Level 2 — Session 6: List Methods (append, extend, insert, remove, pop, del)</div>
+  </div>
+</footer>
+
+<script>
+  // ==========================================
+  // BILINGUAL DICTIONARY (EN & ARABIC + ENGLISH)
+  // ==========================================
+  let currentLang = 'en';
+  let earnedStars = new Set();
+
+  const i18n = {
+    en: {
+      academySub: "Young Coders Academy",
+      sessionBadge: "Level 2 • Session 6",
+      heroTag: "Python Programming • Level 2 — Session 6",
+      heroTitle: "Python List Coach & Train Builder: Add, Swap & Remove Methods",
+      heroSubtitle: "Build indexed list trains, swap slices, master append(), extend(), insert(), remove(), pop(), & del, and coach your own Football Team!",
+      heroBtn1: "🚂 Open List Train Builder",
+      heroBtn2: "⚽ Coach Football Team",
+      roadmapBadge: "🗺️ Session Map",
+      roadmapTitle: "Today's List Superpowers",
+      rm1Title: "Revision & Slicing",
+      rm1Desc: "0-Index & players[1:4] swap",
+      rm2Title: "Adding Methods",
+      rm2Desc: "append(), extend(), & insert()",
+      rm3Title: "Removing Methods",
+      rm3Desc: "remove(), pop(), pop(i), & del",
+      rm4Title: "Games, Team Task & HW",
+      rm4Desc: "Match Game, Football Pitch & Classmates",
+      revBadge: "🔄 Step 1 • Revision & Slicing",
+      revTitle: "Quick Revision & Changing Multiple Values (Slicing)",
+      revDesc: "Lists use square brackets [ ] and start counting at index 0. We can update one item with players[1] = 20, OR swap a whole slice of items at once using players[1:4]!",
+      sliceHeader: "🎛️ Interactive Slicing Assignment (players[1:4] = [20, 30, 40])",
+      btnSwapSlice: "⚡ Swap players[1:4]",
+      btnReset: "🔄 Reset",
+      addBadge: "➕ Topic 2 • Adding Methods",
+      addTitle: "Adding Elements: append(), extend(), & insert()",
+      addDesc: "Watch how each Python method attaches new cars onto our Indexed List Train!",
+      addTrainTitle: "🚂 Interactive Add-Train Sandbox",
+      liveSyncLabel: "⚡ Live Visual + Code Sync",
+      trapTitle: "⚠️ Important Trap: extend([4, 5, 6]) vs. append([4, 5, 6])!",
+      trapDesc: "When you pass a list [4, 5, 6] to extend(), it merges the elements flat into a. When you pass it to append(), it adds the entire list as ONE nested item at index 3!",
+      remBadge: "➖ Topic 3 • Removing Methods",
+      remTitle: "Removing Elements: remove(), pop(), pop(index), & del",
+      remDesc: "Python gives us two ways to remove items: by Value (Name) using remove(), or by Index Position (Seat Number) using pop() and del!",
+      remSandboxTitle: "🚃 Interactive Remove-Car Sandbox",
+      matchBadge: "🎮 Interactive Game",
+      matchTitle: "List Methods Line-Connector Challenge",
+      matchDesc: "Click a Python list command on the left, then click what it does on the right to draw a glowing connection line! (+2 Stars when all 5 match)",
+      btnResetMatch: "🔄 Shuffle & Reset",
+      taskBadge: "⚽ Official Practical Task",
+      taskTitle: "Task: New Football Team Coach",
+      taskDesc: "Step onto the YC Stadium pitch! Click Next Coach Move ▶ to watch how the coach updates Team using append(), extend(), and remove().",
+      pitchHeader: "🏟️ YC Stadium Lineup Board",
+      btnCoachMove: "Next Coach Move ▶",
+      hwBadge: "🏠 Session 6 Homework",
+      hwTitle: "Homework: Classroom Roster Update (remove & append)",
+      hwDesc: "Start with a list of classmates' names. One classmate moves to another school (remove()), and a new friend joins your class (append())!",
+      hwTesterTitle: "🎒 Interactive Classroom Roster Simulator (+2 Stars!)",
+      hwRunBtn: "▶️ Update Classmates List",
+      hwRemLbl: "Classmate moving away (.remove):",
+      hwAddLbl: "New friend joining (.append):",
+      hwHintBtn: "💡 Need a Hint? Click to View Homework Template",
+      footerTagline: "YC School — Learn, Create, Explore.",
+      footerSub: "Python Course • Level 2 — Session 6: List Methods (append, extend, insert, remove, pop, del)"
+    },
+    ar: {
+      academySub: "أكاديمية المبرمجين الصغار",
+      sessionBadge: "المستوى 2 • الحصة 6",
+      heroTag: "برمجة بايثون • المستوى 2 — الحصة 6",
+      heroTitle: "مدرب القوائم وبناء القطار: دوال الإضافة والتعديل والحذف في Python",
+      heroSubtitle: "ابني قطارات القوائم المرقمة، بدل مجموعات كاملة، واتعلم append() و extend() و insert() و remove() و pop() و del مع لعبة فريق الكرة!",
+      heroBtn1: "🚂 افتح بناء قطار القوائم",
+      heroBtn2: "⚽ درّب فريق كرة القدم",
+      roadmapBadge: "🗺️ خريطة الحصة",
+      roadmapTitle: "مهارات القوائم النهاردة",
+      rm1Title: "مراجعة و Slicing",
+      rm1Desc: "العد من 0 وتبديل players[1:4]",
+      rm2Title: "دوال الإضافة",
+      rm2Desc: "append() و extend() و insert()",
+      rm3Title: "دوال الحذف",
+      rm3Desc: "remove() و pop() و del",
+      rm4Title: "ألعاب وتاسك وواجب",
+      rm4Desc: "لعبة التوصيل، ملعب الكرة، والفصل",
+      revBadge: "🔄 الخطوة 1 • مراجعة وتعديل",
+      revTitle: "مراجعة سريعة وتغيير أكتر من قيمة مرة واحدة (Slicing)",
+      revDesc: "الـ List بتتكتب بين [ ] وبنبدأ العد من index 0. نقدر نغير عنصر واحد زي players[1] = 20، أو نبدل مجموعة عناصر مرة واحدة باستخدام players[1:4]!",
+      sliceHeader: "🎛️ تجربة تبديل شريحة كاملة (players[1:4] = [20, 30, 40])",
+      btnSwapSlice: "⚡ بدّل players[1:4]",
+      btnReset: "🔄 إعادة",
+      addBadge: "➕ الموضوع 2 • دوال الإضافة",
+      addTitle: "إضافة عناصر جديدة: append() و extend() و insert()",
+      addDesc: "اتفرج إزاي كل دالة في بايثون بتضيف عربات جديدة لقطار القائمة المرقم!",
+      addTrainTitle: "🚂 معمل قطار الإضافة التفاعلي",
+      liveSyncLabel: "⚡ تزامن حي بين الرسمة والكود",
+      trapTitle: "⚠️ خد بالك من الفرق: extend([4, 5, 6]) ضد append([4, 5, 6])!",
+      trapDesc: "لما تبعت List جوه extend() بتدمج العناصر جنب بعض في قائمة واحدة. لكن append() بتحط الـ List كلها كعنصر واحد جوه القائمة (Nested List) في index 3!",
+      remBadge: "➖ الموضوع 3 • دوال الحذف",
+      remTitle: "حذف العناصر: remove() و pop() و pop(index) و del",
+      remDesc: "بايثون بتدينا طريقتين للحذف: بالاسم (Value) عن طريق remove()، أو برقم المكان (Index) عن طريق pop() و del!",
+      remSandboxTitle: "🚃 معمل حذف العربات التفاعلي",
+      matchBadge: "🎮 لعبة تفاعلية",
+      matchTitle: "لعبة توصيل دوال القوائم بالنتيجة",
+      matchDesc: "اضغط على أمر بايثون على الشمال، وبعدين اضغط على وظيفته الصح على اليمين عشان ترسم خط التوصيل! (+2 نجمة)",
+      btnResetMatch: "🔄 لخبطة وإعادة",
+      taskBadge: "⚽ التاسك العملي الرسمي",
+      taskTitle: "تاسك: مدرب فريق كرة القدم الجديد (New Football Team)",
+      taskDesc: "انزل ملعب YC Stadium! اضغط Next Coach Move ▶ عشان تشوف المدرب إزاي بيحدث الفريق باستخدام append() و extend() و remove().",
+      pitchHeader: "🏟️ لوحة تشكيلة ملعب YC Stadium",
+      btnCoachMove: "الخطوة الجاية للمدرب ▶",
+      hwBadge: "🏠 واجب الحصة 6",
+      hwTitle: "الواجب: تحديث قائمة زملاء الفصل (remove و append)",
+      hwDesc: "ابدأ بقائمة فيها أسماء صحابك في الفصل. واحد منهم نقل مدرسة تانية (remove())، وصديق جديد انضم للفصل (append())!",
+      hwTesterTitle: "🎒 محاكي قائمة الفصل التفاعلي (+2 نجمة!)",
+      hwRunBtn: "▶️ تحديث قائمة الفصل",
+      hwRemLbl: "زميل نقل مدرسة تانية (.remove):",
+      hwAddLbl: "صديق جديد انضم للفصل (.append):",
+      hwHintBtn: "💡 محتاج مساعدة؟ اضغط لإظهار شكل الكود",
+      footerTagline: "YC School — تعلم، ابتكر، استكشف.",
+      footerSub: "كورس بايثون • المستوى 2 — الحصة 6: دوال القوائم (append, extend, insert, remove, pop, del)"
+    }
+  };
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+    document.getElementById('btnAr').classList.toggle('active', lang === 'ar');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (i18n[lang][key]) {
+        el.textContent = i18n[lang][key];
+      }
+    });
+
+    renderAddTrain();
+    renderRemTrain();
+    initMatchingGame();
+  }
+
+  function awardStar(id) {
+    if (!earnedStars.has(id)) {
+      earnedStars.add(id);
+      let total = 0;
+      earnedStars.forEach(item => {
+        total += item.startsWith('double_') ? 2 : 1;
+      });
+      if (total > 8) total = 8;
+      document.getElementById('starCountText').textContent = `${total} / 8`;
+      const counter = document.getElementById('starCounter');
+      counter.classList.add('bump');
+      setTimeout(() => counter.classList.remove('bump'), 300);
+    }
+  }
+
+  // Reusable Helper to Draw Indexed Train SVG
+  function buildTrainSvgMarkup(items, highlightMap = {}, showFreeSlot = false) {
+    const startX = 28;
+    const carW = 104;
+    const gap = 18;
+    let svg = `<line x1="16" y1="138" x2="664" y2="138" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>`;
+
+    items.forEach((val, idx) => {
+      const x = startX + idx * (carW + gap);
+      const state = highlightMap[idx] || 'normal';
+      let fill = '#0755E8';
+      let stroke = '#13A8E8';
+      let textFill = '#FFFFFF';
+      if (state === 'new') { fill = '#10B981'; stroke = '#059669'; }
+      if (state === 'swapped') { fill = '#FFCC00'; stroke = '#D97706'; textFill = '#142D60'; }
+      if (state === 'shifted') { fill = '#13A8E8'; stroke = '#0755E8'; }
+      if (state === 'target-del') { fill = '#EF4444'; stroke = '#B91C1C'; }
+
+      if (idx > 0) {
+        svg += `<line x1="${x - gap}" y1="96" x2="${x}" y2="96" stroke="#142D60" stroke-width="4"/>`;
+      }
+      svg += `
+        <g>
+          <rect x="${x + 26}" y="22" width="52" height="24" rx="8" fill="#142D60"/>
+          <text x="${x + 52}" y="38" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-weight="900" font-size="13">[${idx}]</text>
+          <rect x="${x}" y="54" width="${carW}" height="68" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/>
+          <text x="${x + 52}" y="93" text-anchor="middle" fill="${textFill}" font-family="Consolas, monospace" font-weight="900" font-size="13">${val}</text>
+          <circle cx="${x + 26}" cy="130" r="9" fill="#142D60"/>
+          <circle cx="${x + 78}" cy="130" r="9" fill="#142D60"/>
+        </g>
+      `;
+    });
+
+    if (showFreeSlot) {
+      const fx = startX + items.length * (carW + gap);
+      if (fx + carW <= 665) {
+        svg += `
+          <rect x="${fx}" y="54" width="${carW}" height="68" rx="14" fill="#FFFFFF" stroke="#FF9638" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <text x="${fx + 52}" y="86" text-anchor="middle" fill="#FF9638" font-family="Cairo, sans-serif" font-weight="800" font-size="12">Free Space</text>
+          <text x="${fx + 52}" y="104" text-anchor="middle" fill="#64748B" font-family="Consolas, monospace" font-size="11">[${items.length}]</text>
+        `;
+      }
+    }
+    return svg;
+  }
+
+  // ==========================================
+  // 1. SLICING ASSIGNMENT LAB (players[1:4])
+  // ==========================================
+  let sliceApplied = false;
+
+  function renderSliceSvg() {
+    const arr = sliceApplied ? [1, 20, 30, 40, 5] : [1, 2, 3, 4, 5];
+    const hl = sliceApplied ? { 1: 'swapped', 2: 'swapped', 3: 'swapped' } : {};
+    document.getElementById('sliceSvg').innerHTML = buildTrainSvgMarkup(arr, hl, false);
+  }
+
+  function applySliceSwap() {
+    sliceApplied = true;
+    renderSliceSvg();
+    document.getElementById('slL1').classList.remove('active-line');
+    document.getElementById('slL2').classList.add('active-true');
+    document.getElementById('slL3').classList.add('active-true');
+    document.getElementById('sliceConsole').textContent = '[1, 20, 30, 40, 5]';
+    document.getElementById('sliceStatus').textContent = currentLang === 'ar'
+      ? '✅ تم تبديل indices 1, 2, 3 بالقيم [20, 30, 40] دفعة واحدة!'
+      : '✅ Replaced indices 1, 2, 3 with [20, 30, 40] at once!';
+    awardStar('slice_swap');
+  }
+
+  function resetSliceSwap() {
+    sliceApplied = false;
+    renderSliceSvg();
+    document.getElementById('slL1').classList.add('active-line');
+    document.getElementById('slL2').classList.remove('active-true');
+    document.getElementById('slL3').classList.remove('active-true');
+    document.getElementById('sliceConsole').textContent = '[1, 2, 3, 4, 5]';
+    document.getElementById('sliceStatus').textContent = 'Original List: players = [1, 2, 3, 4, 5]';
+  }
+
+  // ==========================================
+  // 2. ADDING METHODS SANDBOX (append, extend, insert)
+  // ==========================================
+  let addMode = 1;
+  let addExecuted = false;
+
+  function selectAddMode(m) {
+    addMode = m;
+    addExecuted = false;
+    [1, 2, 3].forEach(idx => document.getElementById('addTab' + idx).classList.toggle('active', idx === m));
+    renderAddTrain();
+  }
+
+  function runAddAction() {
+    addExecuted = true;
+    renderAddTrain();
+    awardStar('add_mode_' + addMode);
+  }
+
+  function resetAddAction() {
+    addExecuted = false;
+    renderAddTrain();
+  }
+
+  function renderAddTrain() {
+    const svg = document.getElementById('addTrainSvg');
+    const codeEl = document.getElementById('addCodeLines');
+    const outEl = document.getElementById('addConsoleOut');
+    const statusEl = document.getElementById('addStatusPill');
+    const runBtn = document.getElementById('btnRunAddAction');
+
+    if (addMode === 1) {
+      runBtn.textContent = '▶️ friends.append("Tarek")';
+      const items = addExecuted
+        ? ['"mohamed"', '"youssef"', '"nada"', '"Tarek"']
+        : ['"mohamed"', '"youssef"', '"nada"'];
+      svg.innerHTML = buildTrainSvgMarkup(items, addExecuted ? { 3: 'new' } : {}, !addExecuted);
+      statusEl.textContent = addExecuted
+        ? (currentLang === 'ar' ? '✅ أضفنا "Tarek" في المكان الفاضي في آخر القائمة (index 3)!' : '✅ "Tarek" slid into the Free Space at the end (index 3)!')
+        : (currentLang === 'ar' ? 'جاهز: friends فيها 3 أسماء ومكان فاضي في الآخر' : 'Ready: friends has 3 items + Free Space at the end');
+
+      codeEl.innerHTML = `
+        <div class="code-line">friends = [<span class="str">"mohamed"</span>, <span class="str">"youssef"</span>, <span class="str">"nada"</span>]</div>
+        <div class="code-line ${addExecuted ? 'active-true' : 'active-line'}">friends.<span class="fn">append</span>(<span class="str">"Tarek"</span>)</div>
+        <div class="code-line"><span class="fn">print</span>(friends[<span class="num">0</span>]) <span class="cmt"># mohamed</span></div>
+        <div class="code-line"><span class="fn">print</span>(friends[<span class="num">3</span>]) <span class="cmt"># Tarek</span></div>
+      `;
+      outEl.textContent = addExecuted
+        ? 'mohamed\nyoussef\nnada\nTarek'
+        : 'mohamed\nyoussef\nnada';
+    } else if (addMode === 2) {
+      runBtn.textContent = '▶️ list1.extend(list2)';
+      const items = addExecuted ? ['1', '2', '3', '4', '5'] : ['1', '2', '3'];
+      svg.innerHTML = buildTrainSvgMarkup(items, addExecuted ? { 3: 'new', 4: 'new' } : {}, false);
+      statusEl.textContent = addExecuted
+        ? (currentLang === 'ar' ? '✅ دمجنا list2 = [4, 5] في آخر list1!' : '✅ Glued list2 = [4, 5] onto the end of list1!')
+        : (currentLang === 'ar' ? 'جاهز: list1 = [1, 2, 3] و list2 = [4, 5]' : 'Ready: list1 = [1, 2, 3] and list2 = [4, 5]');
+
+      codeEl.innerHTML = `
+        <div class="code-line">list1 = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]</div>
+        <div class="code-line">list2 = [<span class="num">4</span>, <span class="num">5</span>]</div>
+        <div class="code-line ${addExecuted ? 'active-true' : 'active-line'}">list1.<span class="fn">extend</span>(list2)</div>
+        <div class="code-line"><span class="fn">print</span>(list1)</div>
+      `;
+      outEl.textContent = addExecuted ? '[1, 2, 3, 4, 5]' : '[1, 2, 3]';
+    } else {
+      runBtn.textContent = '▶️ myList.insert(2, "mango")';
+      const items = addExecuted
+        ? ['"apple"', '"banana"', '"mango"', '"cherry"', '"orange"']
+        : ['"apple"', '"banana"', '"cherry"', '"orange"'];
+      svg.innerHTML = buildTrainSvgMarkup(items, addExecuted ? { 2: 'new', 3: 'shifted', 4: 'shifted' } : {}, false);
+      statusEl.textContent = addExecuted
+        ? (currentLang === 'ar' ? '✅ دخلت "mango" في index 2، واتزحزحت "cherry" و "orange" لليمين!' : '✅ Inserted "mango" at index 2! "cherry" & "orange" shifted right to 3 & 4!')
+        : (currentLang === 'ar' ? 'جاهز: insert(2, "mango") بتاخد حاجتين: المكان (2) والقيمة ("mango")' : 'Ready: insert(2, "mango") takes 2 arguments: Position (2) + Value ("mango")');
+
+      codeEl.innerHTML = `
+        <div class="code-line">myList = [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>, <span class="str">"orange"</span>]</div>
+        <div class="code-line ${addExecuted ? 'active-true' : 'active-line'}">myList.<span class="fn">insert</span>(<span class="num">2</span>, <span class="str">"mango"</span>)</div>
+        <div class="code-line"><span class="fn">print</span>(myList)</div>
+      `;
+      outEl.textContent = addExecuted
+        ? "['apple', 'banana', 'mango', 'cherry', 'orange']"
+        : "['apple', 'banana', 'cherry', 'orange']";
+    }
+  }
+
+  // extend([4,5,6]) vs append([4,5,6]) Comparator
+  function setTrapCompare(type) {
+    const vis = document.getElementById('trapVisualSvg');
+    const code = document.getElementById('trapCodeBox');
+    if (type === 'extend') {
+      vis.innerHTML = `<svg width="100%" height="145" viewBox="0 0 680 145" style="max-width:680px; background:#ECFDF5; border-radius:14px;" xmlns="http://www.w3.org/2000/svg">${buildTrainSvgMarkup(['1', '2', '3', '4', '5', '6'], { 3: 'new', 4: 'new', 5: 'new' }, false)}</svg>`;
+      code.innerHTML = `a = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]<br>a.<span class="fn">extend</span>([<span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>])<br><span class="fn">print</span>(a)  <span class="cmt"># [1, 2, 3, 4, 5, 6]  (Length = 6 flat items!)</span>`;
+    } else {
+      vis.innerHTML = `<svg width="100%" height="145" viewBox="0 0 680 145" style="max-width:680px; background:#FEF2F2; border-radius:14px;" xmlns="http://www.w3.org/2000/svg">${buildTrainSvgMarkup(['1', '2', '3', '[4, 5, 6]'], { 3: 'swapped' }, false)}</svg>`;
+      code.innerHTML = `a = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]<br>a.<span class="fn">append</span>([<span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>])<br><span class="fn">print</span>(a)  <span class="cmt"># [1, 2, 3, [4, 5, 6]]  (Nested list inside index 3!)</span>`;
+    }
+  }
+
+  // ==========================================
+  // 3. REMOVING METHODS SANDBOX (remove, pop, pop(0), del)
+  // ==========================================
+  let remMode = 1;
+  let remExecuted = false;
+
+  function selectRemMode(m) {
+    remMode = m;
+    remExecuted = false;
+    [1, 2, 3, 4].forEach(idx => document.getElementById('remTab' + idx).classList.toggle('active', idx === m));
+    renderRemTrain();
+  }
+
+  function runRemAction() {
+    remExecuted = true;
+    renderRemTrain();
+    awardStar('rem_mode_' + remMode);
+  }
+
+  function resetRemAction() {
+    remExecuted = false;
+    renderRemTrain();
+  }
+
+  function renderRemTrain() {
+    const svg = document.getElementById('remTrainSvg');
+    const codeEl = document.getElementById('remCodeLines');
+    const outEl = document.getElementById('remConsoleOut');
+    const statusEl = document.getElementById('remStatusPill');
+    const runBtn = document.getElementById('btnRunRemAction');
+    const badgeEl = document.getElementById('remRuleBadge');
+
+    if (remMode === 1) {
+      runBtn.textContent = '🗑️ friends.remove("Sara")';
+      badgeEl.textContent = 'Case-sensitive: "Sara" != "sara"';
+      const items = remExecuted
+        ? ['"Ali"', '"Omar"', '"sara"', '"Mohamed"']
+        : ['"Ali"', '"Sara"', '"Omar"', '"sara"', '"Mohamed"'];
+      svg.innerHTML = buildTrainSvgMarkup(items, remExecuted ? {} : { 1: 'target-del' }, false);
+      statusEl.textContent = remExecuted
+        ? (currentLang === 'ar' ? '✅ حذفت "Sara" بحرف S كبير، وفضلت "sara" بحرف صغير!' : '✅ Removed capital "Sara"! Lowercase "sara" stayed because Python is case-sensitive!')
+        : (currentLang === 'ar' ? 'جاهز: remove("Sara") بتدور على أول "Sara" مطابقة وتحذفها' : 'Ready: remove("Sara") finds the first matching "Sara" and deletes it');
+
+      codeEl.innerHTML = `
+        <div class="code-line">friends = [<span class="str">"Ali"</span>, <span class="str">"Sara"</span>, <span class="str">"Omar"</span>, <span class="str">"sara"</span>, <span class="str">"Mohamed"</span>]</div>
+        <div class="code-line ${remExecuted ? 'active-false' : 'active-line'}">friends.<span class="fn">remove</span>(<span class="str">"Sara"</span>)</div>
+        <div class="code-line"><span class="fn">print</span>(friends)</div>
+      `;
+      outEl.textContent = remExecuted
+        ? "['Ali', 'Omar', 'sara', 'Mohamed']"
+        : "['Ali', 'Sara', 'Omar', 'sara', 'Mohamed']";
+    } else if (remMode === 2) {
+      runBtn.textContent = '🗑️ friends.pop()';
+      badgeEl.textContent = 'pop() removes the LAST element';
+      const items = remExecuted ? ['"Ali"', '"Sara"'] : ['"Ali"', '"Sara"', '"Omar"'];
+      svg.innerHTML = buildTrainSvgMarkup(items, remExecuted ? {} : { 2: 'target-del' }, false);
+      statusEl.textContent = remExecuted
+        ? (currentLang === 'ar' ? '✅ pop() حذفت آخر عنصر في القائمة ("Omar")!' : '✅ pop() removed the LAST item ("Omar")!')
+        : 'Ready: pop() with empty parentheses removes the last car';
+
+      codeEl.innerHTML = `
+        <div class="code-line">friends = [<span class="str">"Ali"</span>, <span class="str">"Sara"</span>, <span class="str">"Omar"</span>]</div>
+        <div class="code-line ${remExecuted ? 'active-false' : 'active-line'}">friends.<span class="fn">pop</span>()</div>
+        <div class="code-line"><span class="fn">print</span>(friends)</div>
+      `;
+      outEl.textContent = remExecuted ? "['Ali', 'Sara']" : "['Ali', 'Sara', 'Omar']";
+    } else if (remMode === 3) {
+      runBtn.textContent = '🗑️ friends.pop(0)';
+      badgeEl.textContent = 'pop(0) removes item at index 0';
+      const items = remExecuted ? ['"Sara"', '"Omar"'] : ['"Ali"', '"Sara"', '"Omar"'];
+      svg.innerHTML = buildTrainSvgMarkup(items, remExecuted ? {} : { 0: 'target-del' }, false);
+      statusEl.textContent = remExecuted
+        ? (currentLang === 'ar' ? '✅ pop(0) حذفت العنصر في index 0 ("Ali")!' : '✅ pop(0) removed item at index 0 ("Ali")!')
+        : 'Ready: pop(0) removes the car sitting at index 0';
+
+      codeEl.innerHTML = `
+        <div class="code-line">friends = [<span class="str">"Ali"</span>, <span class="str">"Sara"</span>, <span class="str">"Omar"</span>]</div>
+        <div class="code-line ${remExecuted ? 'active-false' : 'active-line'}">friends.<span class="fn">pop</span>(<span class="num">0</span>)</div>
+        <div class="code-line"><span class="fn">print</span>(friends)</div>
+      `;
+      outEl.textContent = remExecuted ? "['Sara', 'Omar']" : "['Ali', 'Sara', 'Omar']";
+    } else {
+      runBtn.textContent = '🗑️ del friends[1]';
+      badgeEl.textContent = 'del keyword deletes by index';
+      const items = remExecuted ? ['"Ali"', '"Omar"'] : ['"Ali"', '"Sara"', '"Omar"'];
+      svg.innerHTML = buildTrainSvgMarkup(items, remExecuted ? {} : { 1: 'target-del' }, false);
+      statusEl.textContent = remExecuted
+        ? (currentLang === 'ar' ? '✅ del friends[1] حذفت العنصر اللي في index 1 ("Sara")!' : '✅ del friends[1] deleted item at index 1 ("Sara")!')
+        : 'Ready: del friends[1] deletes the car at index 1';
+
+      codeEl.innerHTML = `
+        <div class="code-line">friends = [<span class="str">"Ali"</span>, <span class="str">"Sara"</span>, <span class="str">"Omar"</span>]</div>
+        <div class="code-line ${remExecuted ? 'active-false' : 'active-line'}"><span class="kw">del</span> friends[<span class="num">1</span>]</div>
+        <div class="code-line"><span class="fn">print</span>(friends)</div>
+      `;
+      outEl.textContent = remExecuted ? "['Ali', 'Omar']" : "['Ali', 'Sara', 'Omar']";
+    }
+  }
+
+  // ==========================================
+  // 4. INTERACTIVE LINE-CONNECTOR MATCHING GAME
+  // ==========================================
+  const matchPairs = [
+    { id: 'm1', left: 'friends.append("Tarek")', rightEn: 'Adds "Tarek" to the end', rightAr: 'تضيف "Tarek" في آخر القائمة' },
+    { id: 'm2', left: 'myList.insert(2, "mango")', rightEn: 'Inserts at index 2 & shifts right', rightAr: 'تضيف في index 2 وتزحزح الباقي' },
+    { id: 'm3', left: 'friends.remove("Sara")', rightEn: 'Deletes by matching value', rightAr: 'تحذف بالاسم المطابق (Value)' },
+    { id: 'm4', left: 'friends.pop()', rightEn: 'Deletes the LAST item', rightAr: 'تحذف آخر عنصر في القائمة' },
+    { id: 'm5', left: 'del friends[1]', rightEn: 'Deletes item at index 1', rightAr: 'تحذف العنصر اللي في index 1' }
+  ];
+
+  let selLeft = null;
+  let matchedSet = new Set();
+
+  function initMatchingGame() {
+    selLeft = null;
+    matchedSet.clear();
+    const leftCol = document.getElementById('matchLeftCol');
+    const rightCol = document.getElementById('matchRightCol');
+    document.getElementById('matchSvgLayer').innerHTML = '';
+    document.getElementById('matchStatus').textContent = currentLang === 'ar' ? 'المتطابق: 0 / 5' : 'Matched: 0 / 5';
+
+    const shuffled = [...matchPairs].sort(() => Math.random() - 0.5);
+    leftCol.innerHTML = matchPairs.map(p => `
+      <div class="match-node ltr-inline" id="ml_${p.id}" onclick="pickLeft('${p.id}')">
+        <span>${p.left}</span><span>🔵</span>
+      </div>
+    `).join('');
+
+    rightCol.innerHTML = shuffled.map(p => `
+      <div class="match-node" id="mr_${p.id}" onclick="pickRight('${p.id}')">
+        <span>🟡</span><span>${currentLang === 'ar' ? p.rightAr : p.rightEn}</span>
+      </div>
+    `).join('');
+  }
+
+  function pickLeft(id) {
+    if (matchedSet.has(id)) return;
+    document.querySelectorAll('#matchLeftCol .match-node').forEach(n => n.classList.remove('selected'));
+    selLeft = id;
+    document.getElementById('ml_' + id).classList.add('selected');
+  }
+
+  function pickRight(rid) {
+    if (!selLeft || matchedSet.has(rid)) return;
+    const lEl = document.getElementById('ml_' + selLeft);
+    const rEl = document.getElementById('mr_' + rid);
+
+    if (selLeft === rid) {
+      matchedSet.add(rid);
+      lEl.classList.remove('selected');
+      lEl.classList.add('matched');
+      rEl.classList.add('matched');
+      connectNodes(lEl, rEl);
+      selLeft = null;
+
+      if (matchedSet.size === matchPairs.length) {
+        document.getElementById('matchStatus').textContent = currentLang === 'ar'
+          ? '🎉 رائع! وصلت كل الـ 5 دوال صح وكسبت +2 نجمة!'
+          : '🎉 Awesome! All 5 list methods matched — +2 Stars earned!';
+        awardStar('double_match');
+      } else {
+        document.getElementById('matchStatus').textContent = currentLang === 'ar'
+          ? `المتطابق: ${matchedSet.size} / 5`
+          : `Matched: ${matchedSet.size} / 5`;
+      }
+    } else {
+      rEl.classList.add('shake');
+      setTimeout(() => rEl.classList.remove('shake'), 380);
+    }
+  }
+
+  function connectNodes(el1, el2) {
+    const board = document.getElementById('matchingBoard');
+    const svg = document.getElementById('matchSvgLayer');
+    const bR = board.getBoundingClientRect();
+    const r1 = el1.getBoundingClientRect();
+    const r2 = el2.getBoundingClientRect();
+    const isRtl = document.documentElement.dir === 'rtl';
+
+    const x1 = isRtl ? (r1.left - bR.left) : (r1.right - bR.left);
+    const y1 = r1.top + r1.height / 2 - bR.top;
+    const x2 = isRtl ? (r2.right - bR.left) : (r2.left - bR.left);
+    const y2 = r2.top + r2.height / 2 - bR.top;
+
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    line.setAttribute('stroke', '#10B981');
+    line.setAttribute('stroke-width', '4');
+    line.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(line);
+  }
+
+  // ==========================================
+  // 5. PRACTICAL TASK: NEW FOOTBALL TEAM COACH
+  // ==========================================
+  const footballSteps = [
+    {
+      line: 0,
+      team: ['omar', 'Ali', 'Ahmed'],
+      msgEn: 'Step 0: Starting Team = ["omar", "Ali", "Ahmed"]',
+      msgAr: 'البداية: الفريق يبدأ بـ ["omar", "Ali", "Ahmed"]',
+      out: '["omar", "Ali", "Ahmed"]'
+    },
+    {
+      line: 1,
+      team: ['omar', 'Ali', 'Ahmed', 'Fady'],
+      msgEn: 'Step 1: Team.append("Fady") -> Fady joins at the end!',
+      msgAr: 'الخطوة 1: Team.append("Fady") -> فادي انضم في آخر القائمة!',
+      out: '["omar", "Ali", "Ahmed", "Fady"]'
+    },
+    {
+      line: 2,
+      team: ['omar', 'Ali', 'Ahmed', 'Fady', 'Ziad'],
+      msgEn: 'Step 2: Team.append("Ziad") -> Ziad joins at the end!',
+      msgAr: 'الخطوة 2: Team.append("Ziad") -> زياد انضم في آخر القائمة!',
+      out: '["omar", "Ali", "Ahmed", "Fady", "Ziad"]'
+    },
+    {
+      line: 4,
+      team: ['omar', 'Ali', 'Ahmed', 'Fady', 'Ziad', 'Mostafa', 'Mazen'],
+      msgEn: 'Step 3: Team.extend(Young_player) -> Merged ["Mostafa", "Mazen"]!',
+      msgAr: 'الخطوة 3: Team.extend(Young_player) -> دمجنا مصطفى ومازن للفريق!',
+      out: '["omar", "Ali", "Ahmed", "Fady", "Ziad", "Mostafa", "Mazen"]'
+    },
+    {
+      line: 5,
+      team: ['Ali', 'Ahmed', 'Fady', 'Ziad', 'Mostafa', 'Mazen'],
+      msgEn: 'Step 4: Team.remove("omar") -> omar substituted out!',
+      msgAr: 'الخطوة 4: Team.remove("omar") -> خروج عمر من التشكيلة!',
+      out: '["Ali", "Ahmed", "Fady", "Ziad", "Mostafa", "Mazen"]'
+    },
+    {
+      line: 6,
+      team: ['Ahmed', 'Fady', 'Ziad', 'Mostafa', 'Mazen'],
+      msgEn: 'Step 5: Team.remove("Ali") -> Ali substituted out!',
+      msgAr: 'الخطوة 5: Team.remove("Ali") -> خروج علي من التشكيلة!',
+      out: '["Ahmed", "Fady", "Ziad", "Mostafa", "Mazen"]'
+    },
+    {
+      line: 7,
+      team: ['Ahmed', 'Fady', 'Ziad', 'Mostafa', 'Mazen'],
+      msgEn: '🏆 Final Lineup Printed! (+2 Stars Earned!)',
+      msgAr: '🏆 تم طباعة التشكيلة النهائية بنجاح! (+2 نجمة!)',
+      out: "['Ahmed', 'Fady', 'Ziad', 'Mostafa', 'Mazen']"
+    }
+  ];
+
+  let fbStepIdx = 0;
+
+  function renderFootballPitch() {
+    const data = footballSteps[fbStepIdx];
+    const g = document.getElementById('pitchPlayersGroup');
+    g.innerHTML = '';
+
+    const count = data.team.length;
+    const spacing = Math.min(92, 610 / count);
+    const startX = 340 - ((count - 1) * spacing) / 2;
+
+    data.team.forEach((player, idx) => {
+      const cx = startX + idx * spacing;
+      g.innerHTML += `
+        <g transform="translate(${cx}, 115)">
+          <circle cx="0" cy="0" r="28" fill="#0755E8" stroke="#FFCC00" stroke-width="3"/>
+          <text x="0" y="-34" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="800" font-size="11">[${idx}]</text>
+          <text x="0" y="5" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-weight="900" font-size="12">${player}</text>
+        </g>
+      `;
+    });
+
+    for (let i = 0; i <= 7; i++) {
+      const el = document.getElementById('fbL' + i);
+      el.className = 'code-line' + (i === data.line ? ' active-true' : '');
+    }
+
+    document.getElementById('footballStatus').textContent = currentLang === 'ar' ? data.msgAr : data.msgEn;
+    document.getElementById('footballConsole').textContent = data.out;
+  }
+
+  function stepFootballTask() {
+    if (fbStepIdx < footballSteps.length - 1) {
+      fbStepIdx++;
+      renderFootballPitch();
+      if (fbStepIdx === footballSteps.length - 1) {
+        awardStar('double_football');
+      }
+    }
+  }
+
+  function resetFootballTask() {
+    fbStepIdx = 0;
+    renderFootballPitch();
+  }
+
+  // ==========================================
+  // 6. HOMEWORK ROSTER SIMULATOR & COLLAPSIBLES
+  // ==========================================
+  function runHomeworkDemo(award = false) {
+    const remName = document.getElementById('hwRemSelect').value;
+    const rawAdd = document.getElementById('hwAddInput').value.trim() || 'Salma';
+    const safeAdd = rawAdd.replace(/"/g, '\\"');
+
+    const roster = ['Kareem', 'Laila', 'Yassin', 'Nour'];
+    const idx = roster.indexOf(remName);
+    if (idx !== -1) roster.splice(idx, 1);
+    roster.push(rawAdd);
+
+    document.getElementById('hwCodeLines').innerHTML = `
+      <div class="code-line">classmates = [<span class="str">"Kareem"</span>, <span class="str">"Laila"</span>, <span class="str">"Yassin"</span>, <span class="str">"Nour"</span>]</div>
+      <div class="code-line active-false">classmates.<span class="fn">remove</span>(<span class="str">"${remName}"</span>)</div>
+      <div class="code-line active-true">classmates.<span class="fn">append</span>(<span class="str">"${safeAdd}"</span>)</div>
+      <div class="code-line"><span class="fn">print</span>(classmates)</div>
+    `;
+    document.getElementById('hwConsoleOut').textContent = JSON.stringify(roster);
+    if (award) awardStar('double_hw');
+  }
+
+  function toggleCollapsible(id, btn) {
+    const el = document.getElementById(id);
+    const isOpen = el.classList.toggle('open');
+    btn.querySelector('span:last-child').textContent = isOpen ? '▲' : '▼';
+  }
+
+  // Initialize Everything on Page Load
+  window.addEventListener('DOMContentLoaded', () => {
+    resetSliceSwap();
+    renderAddTrain();
+    setTrapCompare('extend');
+    renderRemTrain();
+    initMatchingGame();
+    resetFootballTask();
+    runHomeworkDemo(false);
+  });
+</script>
+</body>
+</html>

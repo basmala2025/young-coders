@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YC School — Scratch Session 6: Hungry Shark Mission</title>
+  <style>
+    /* YC School Brand Fonts & Variables (Offline-ready Cairo stack) */
+    :root {
+      --royal-blue: #0755E8;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --warm-orange: #FF9638;
+      --ice-blue: #F3F8FF;
+      --light-blue: #DCEBFF;
+      --white: #FFFFFF;
+      --main-canvas: #F7F9FC;
+      --success: #16A34A;
+      --success-bg: #DCFCE7;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 12px 30px rgba(20, 45, 96, 0.08);
+      --shadow-pop: 0 8px 0 rgba(20, 45, 96, 0.14);
+      /* Scratch Block Colors */
+      --sc-event: #FFBF00;
+      --sc-control: #FFAB19;
+      --sc-motion: #4C97FF;
+      --sc-sensing: #5CB1D6;
+      --sc-variable: #FF8C1A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--main-canvas);
+      color: var(--deep-navy);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--light-blue);
+      padding: 12px 20px;
+      box-shadow: 0 6px 20px rgba(20, 45, 96, 0.06);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--deep-navy);
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: 0.5px;
+      color: var(--deep-navy);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--royal-blue);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stars-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF7D6;
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--royal-blue);
+      color: var(--white);
+      border: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #043BA3;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .lang-toggle:hover {
+      background: #064AD0;
+    }
+
+    .lang-toggle:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #043BA3;
+    }
+
+    /* Container & Sections */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    .section-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid var(--light-blue);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ice-blue);
+      color: var(--royal-blue);
+      border: 2px solid var(--light-blue);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 900;
+      color: var(--deep-navy);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .section-desc {
+      font-size: 1.08rem;
+      color: #334E7B;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, var(--royal-blue) 0%, var(--sky-blue) 100%);
+      color: var(--white);
+      border: none;
+      padding: 44px 36px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      text-shadow: 0 3px 0 rgba(20, 45, 96, 0.25);
+    }
+
+    .hero p {
+      font-size: 1.12rem;
+      font-weight: 600;
+      opacity: 0.96;
+      margin-bottom: 22px;
+    }
+
+    .objectives-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .obj-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      border: 2px dashed rgba(255, 255, 255, 0.45);
+      text-align: center;
+    }
+
+    .float-anim {
+      animation: floatY 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      text-decoration: none;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #C79A00;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cta-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #C79A00;
+    }
+
+    /* Quick Nav Pills */
+    .quick-nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      background: var(--white);
+      color: var(--deep-navy);
+      border: 2px solid var(--light-blue);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--ice-blue);
+      border-color: var(--royal-blue);
+      color: var(--royal-blue);
+    }
+
+    /* Two-column layout helper */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .info-box {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .info-box h3 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: var(--royal-blue);
+    }
+
+    /* Scratch Block Visuals */
+    .scratch-stack {
+      background: #F0F4FA;
+      border: 2px solid #D5E2F5;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .sc-block {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+
+    .sc-event { background: var(--sc-event); color: #3D2B00; border-radius: 20px 20px 8px 8px; }
+    .sc-control { background: var(--sc-control); }
+    .sc-motion { background: var(--sc-motion); }
+    .sc-sensing { background: var(--sc-sensing); border-radius: 999px; padding: 4px 12px; font-size: 0.88rem; }
+    .sc-variable { background: var(--sc-variable); }
+
+    .sc-input {
+      background: #FFFFFF;
+      color: var(--deep-navy);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    .sc-dropdown {
+      background: rgba(0, 0, 0, 0.16);
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .sc-indent {
+      margin-left: 22px;
+      border-left: 5px solid var(--sc-control);
+      padding-left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Interactive Game Boxes */
+    .game-box {
+      background: linear-gradient(180deg, var(--ice-blue) 0%, #FFFFFF 100%);
+      border: 3px solid var(--sky-blue);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 22px;
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .game-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--royal-blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+    }
+
+    .btn-primary {
+      background: var(--royal-blue);
+      color: var(--white);
+      box-shadow: 0 4px 0 #043BA3;
+    }
+
+    .btn-sky {
+      background: var(--sky-blue);
+      color: var(--white);
+      box-shadow: 0 4px 0 #0B78AB;
+    }
+
+    .btn-orange {
+      background: var(--warm-orange);
+      color: var(--white);
+      box-shadow: 0 4px 0 #C4630E;
+    }
+
+    .btn-yellow {
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      box-shadow: 0 4px 0 #C79A00;
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--deep-navy);
+      border: 2px solid var(--light-blue);
+      box-shadow: 0 4px 0 #C7DBF7;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 1rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: var(--success); border: 2px solid #86EFAC; }
+    .feedback.no { background: var(--danger-bg); color: var(--danger); border: 2px solid #FCA5A5; }
+
+    /* Weather Game Stage */
+    .weather-stage {
+      border-radius: var(--radius-md);
+      padding: 28px 20px;
+      text-align: center;
+      transition: background 0.35s ease;
+      margin-bottom: 16px;
+      border: 2px solid rgba(20, 45, 96, 0.1);
+    }
+
+    .weather-stage.rainy {
+      background: linear-gradient(180deg, #4B6B94 0%, #8CA8C9 100%);
+      color: #FFFFFF;
+    }
+
+    .weather-stage.sunny {
+      background: linear-gradient(180deg, #4FC3F7 0%, #FFF3B0 100%);
+      color: var(--deep-navy);
+    }
+
+    .weather-emoji {
+      font-size: 4rem;
+      line-height: 1;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .choice-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Mini Hungry Shark Canvas */
+    .ocean-wrap {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      background: linear-gradient(180deg, #13A8E8 0%, #0755E8 55%, #0D3A8C 100%);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 4px solid var(--deep-navy);
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .ocean-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .score-pill {
+      background: var(--sc-variable);
+      color: var(--white);
+      border: 2px solid #FFFFFF;
+      border-radius: 10px;
+      padding: 4px 12px;
+      font-weight: 900;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .score-val {
+      background: #FFFFFF;
+      color: var(--deep-navy);
+      padding: 1px 10px;
+      border-radius: 8px;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    .sprite {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: transform 0.08s linear;
+    }
+
+    .shark-sprite {
+      font-size: 3.1rem;
+      z-index: 3;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3));
+    }
+
+    .fish-sprite {
+      font-size: 2.3rem;
+      z-index: 2;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+      transition: left 0.2s ease, top 0.2s ease;
+    }
+
+    .pop-text {
+      position: absolute;
+      color: var(--sunny-yellow);
+      font-weight: 900;
+      font-size: 1.4rem;
+      pointer-events: none;
+      z-index: 6;
+      animation: popUp 0.7s ease forwards;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    @keyframes popUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -130%) scale(1.3); }
+    }
+
+    /* Magic Pencil Case (Variable Box) */
+    .magic-box-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      background: var(--white);
+      border-radius: var(--radius-md);
+      border: 2px dashed var(--warm-orange);
+    }
+
+    .var-box {
+      background: linear-gradient(135deg, var(--warm-orange) 0%, #FF6B00 100%);
+      color: var(--white);
+      padding: 18px 36px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 8px 0 #B34D00;
+      min-width: 190px;
+    }
+
+    .var-box-label {
+      font-size: 0.95rem;
+      font-weight: 800;
+      opacity: 0.95;
+      margin-bottom: 4px;
+    }
+
+    .var-box-number {
+      font-size: 3rem;
+      font-weight: 900;
+      line-height: 1.1;
+      background: var(--white);
+      color: var(--deep-navy);
+      border-radius: 14px;
+      padding: 6px 20px;
+      margin-top: 6px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .compare-card {
+      border-radius: var(--radius-md);
+      padding: 20px;
+      border: 2px solid var(--light-blue);
+      background: var(--ice-blue);
+    }
+
+    .quiz-item {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .quiz-q {
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: var(--deep-navy);
+    }
+
+    /* Block Builder Challenge */
+    .challenge-row {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Recap & Homework */
+    .recap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .recap-item {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .recap-icon {
+      font-size: 2.1rem;
+      margin-bottom: 6px;
+    }
+
+    .homework-banner {
+      background: linear-gradient(135deg, #FFF7D6 0%, #FFE4A3 100%);
+      border: 3px solid var(--sunny-yellow);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 24px 16px;
+      color: #556C96;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 32px 20px;
+      }
+      .section-card {
+        padding: 22px 16px;
+      }
+      .ocean-wrap {
+        height: 280px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <!-- Custom SVG recreation of the YC School Logo -->
+        <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+          <defs>
+            <linearGradient id="ycGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13A8E8"/>
+              <stop offset="100%" stop-color="#0755E8"/>
+            </linearGradient>
+          </defs>
+          <!-- Sunny Yellow Head/Circle -->
+          <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+          <!-- Left Bubbles -->
+          <circle cx="24" cy="36" r="6" fill="#13A8E8"/>
+          <circle cx="19" cy="52" r="4.5" fill="#1CA0F2"/>
+          <circle cx="29" cy="59" r="3.5" fill="#13A8E8"/>
+          <!-- Right Bubble & Sparkle -->
+          <circle cx="88" cy="49" r="6" fill="#0755E8"/>
+          <path d="M92 20 L95 29 L104 32 L95 35 L92 44 L89 35 L80 32 L89 29 Z" fill="#13A8E8"/>
+          <!-- Sweeping Y/C Ribbon Body -->
+          <path d="M35 45 C44 58, 52 72, 58 95 C68 68, 76 52, 86 41 C72 52, 62 66, 56 80 C50 66, 43 54, 35 45 Z" fill="url(#ycGrad)"/>
+          <path d="M56 79 C63 92, 74 96, 86 92 C72 104, 54 104, 48 91 C50 86, 53 82, 56 79 Z" fill="#0755E8"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="headerSub">Scratch Session 6</span>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <div class="stars-badge">
+          <span>⭐</span>
+          <span data-i18n="starsLabel">نجومك:</span>
+          <span id="totalStars">0</span>
+        </div>
+        <button id="langToggle" class="lang-toggle" type="button" onclick="toggleLanguage()">
+          <span>🌐</span>
+          <span id="langToggleText">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- 1. Hero Section -->
+    <section class="section-card hero">
+      <div>
+        <div class="hero-tag" data-i18n="heroTag">🎮 مشروع السيشن السادس • Scratch</div>
+        <h1 data-i18n="heroTitle">Hungry Shark Mission 🦈</h1>
+        <p data-i18n="heroDesc">
+          أهلاً يا بطل البرمجة! النهاردة هنتعلم إزاي نخلي القرش يتحرك مع الماوس، ياكل السمكة، ويحسب الـ Score لوحده باستخدام الـ If Condition والـ Variables!
+        </p>
+        <a href="#if-section" class="cta-btn" data-i18n="heroBtn">يلا نبدأ المغامرة! 🚀</a>
+
+        <div class="objectives-grid">
+          <div class="obj-pill"><span>✅</span> <span data-i18n="obj1">نفهم قاعدة If ... then</span></div>
+          <div class="obj-pill"><span>✅</span> <span data-i18n="obj2">نحرك القرش بالماوس</span></div>
+          <div class="obj-pill"><span>✅</span> <span data-i18n="obj3">نعمل Variable للـ Score</span></div>
+          <div class="obj-pill"><span>✅</span> <span data-i18n="obj4">الفرق بين Set و Change</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="float-anim" style="font-size: 5rem; line-height: 1.1;">🦈🐠</div>
+        <div style="margin-top: 12px; font-weight: 900; font-size: 1.15rem;" data-i18n="heroMissionCard">
+          مهمة اليوم: اصنع لعبة القرش الجائع!
+        </div>
+        <div style="margin-top: 6px; font-size: 0.92rem; opacity: 0.9;" data-i18n="heroMissionSub">
+          العب، جرّب، واجمع أكبر عدد من النجوم ⭐
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Jump Navigation -->
+    <nav class="quick-nav" aria-label="Lesson Sections">
+      <a class="nav-pill" href="#if-section" data-i18n="nav1">1. If Condition</a>
+      <a class="nav-pill" href="#move-section" data-i18n="nav2">2. حركة القرش</a>
+      <a class="nav-pill" href="#eat-section" data-i18n="nav3">3. أكل السمكة</a>
+      <a class="nav-pill" href="#var-section" data-i18n="nav4">4. Variables</a>
+      <a class="nav-pill" href="#set-change-section" data-i18n="nav5">5. Set vs Change</a>
+      <a class="nav-pill" href="#challenge-section" data-i18n="nav6">6. تحدي البلوكات</a>
+    </nav>
+
+    <!-- 2. If Condition Section -->
+    <section id="if-section" class="section-card">
+      <div class="section-badge" data-i18n="s1Badge">الجزء 1 • If Condition</div>
+      <h2 class="section-title" data-i18n="s1Title">قاعدة (If ... then): لو حصل شرط، نفّذ أمر! ☔</h2>
+      <p class="section-desc" data-i18n="s1Desc">
+        في حياتنا وفي البرمجة، دايماً بناخد قرارات! يعني مثلاً: لو الدنيا بتمطر (Condition)، يبقى خد الشمسية (Instruction).
+      </p>
+
+      <div class="grid-2">
+        <div class="info-box">
+          <h3 data-i18n="s1Box1Title">🔍 يعني إيه Condition؟</h3>
+          <p data-i18n="s1Box1Text">
+            هو <strong>الشرط</strong> أو السؤال اللي الكمبيوتر بيسأله لنفسه: هل الدنيا بتمطر؟ هل القرش لمس السمكة؟
+          </p>
+        </div>
+        <div class="info-box">
+          <h3 data-i18n="s1Box2Title">⚡ يعني إيه Instruction؟</h3>
+          <p data-i18n="s1Box2Text">
+            هو <strong>الأمر</strong> اللي بيتنفذ لو الشرط كان صح (True): افتح الشمسية، أو خلي السمكة تهرب!
+          </p>
+        </div>
+      </div>
+
+      <!-- Game 1: Rain & Umbrella -->
+      <div class="game-box">
+        <div class="game-header">
+          <div class="game-title" data-i18n="g1Title">🎮 لعبة 1: المطر والشمسية (If Condition Game)</div>
+          <button class="btn btn-sky" type="button" onclick="toggleWeather()" data-i18n="g1Toggle">بدّل حالة الجو 🔄</button>
+        </div>
+
+        <div id="weatherStage" class="weather-stage rainy">
+          <div id="weatherEmoji" class="weather-emoji">🌧️</div>
+          <h3 id="weatherText" style="font-size: 1.4rem; font-weight: 900;">الدنيا بتمطر دلوقتي!</h3>
+          <p id="weatherHint" style="font-weight: 700; opacity: 0.92;">اختار التصرف الصح بناءً على شرط (If):</p>
+        </div>
+
+        <div class="choice-row">
+          <button class="btn btn-primary" type="button" onclick="checkWeather('umbrella')" data-i18n="g1Opt1">☂️ خد الشمسية</button>
+          <button class="btn btn-yellow" type="button" onclick="checkWeather('sunglasses')" data-i18n="g1Opt2">🕶️ البس نضارة شمس</button>
+        </div>
+
+        <div id="weatherFeedback" class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- 3. Moving with Mouse Pointer -->
+    <section id="move-section" class="section-card">
+      <div class="section-badge" data-i18n="s2Badge">الجزء 2 • Moving Shark</div>
+      <h2 class="section-title" data-i18n="s2Title">تحريك القرش بالماوس (Mouse Pointer) 🖱️</h2>
+      <p class="section-desc" data-i18n="s2Desc">
+        عشان نخلي القرش يجري ورا الماوس في لعبة Scratch، بنركب البلوكات دي بالترتيب جوه شخصية القرش (Shark 2):
+      </p>
+
+      <div class="grid-2">
+        <div class="scratch-stack">
+          <div class="sc-block sc-event">when 🏁 clicked</div>
+          <div class="sc-block sc-control">forever</div>
+          <div class="sc-indent">
+            <div class="sc-block sc-motion">point towards <span class="sc-dropdown">mouse-pointer ▾</span></div>
+            <div class="sc-block sc-motion">move <span class="sc-input">5</span> steps</div>
+          </div>
+          <div class="sc-block sc-control" style="border-radius: 6px 6px 12px 12px; width: 140px; height: 22px; padding: 0;"></div>
+        </div>
+
+        <div class="info-box">
+          <h3 data-i18n="s2WhyTitle">🤔 ليه مهم نستخدم forever؟</h3>
+          <p data-i18n="s2WhyText">
+            لو محطيناش بلوك <strong>forever</strong>، القرش هيتحرك خطوة واحدة بس أول ما نضغط العلم الأخضر وبعدين يقف! لكن <strong>forever</strong> بتخليه يفضل يتحرك باستمرار ورا الماوس طول اللعبة.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Eating the Fish (If touching Shark 2?) + Mini Game -->
+    <section id="eat-section" class="section-card">
+      <div class="section-badge" data-i18n="s3Badge">الجزء 3 • If Touching</div>
+      <h2 class="section-title" data-i18n="s3Title">شرط أكل السمكة (If touching Shark 2?) 🐠</h2>
+      <p class="section-desc" data-i18n="s3Desc">
+        جوه شخصية السمكة بنحط الشرط ده: لو لمست القرش، اهربي فوراً لمكان عشوائي (random position)!
+      </p>
+
+      <div class="scratch-stack" style="margin-bottom: 16px;">
+        <div class="sc-block sc-event">when 🏁 clicked</div>
+        <div class="sc-block sc-control">forever</div>
+        <div class="sc-indent">
+          <div class="sc-block sc-control">if <span class="sc-sensing">touching <span class="sc-dropdown">Shark 2 ▾</span> ?</span> then</div>
+          <div class="sc-indent">
+            <div class="sc-block sc-motion">go to <span class="sc-dropdown">random position ▾</span></div>
+            <div class="sc-block sc-variable">change <span class="sc-dropdown">Score ▾</span> by <span class="sc-input">1</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game 2: Mini Hungry Shark -->
+      <div class="game-box">
+        <div class="game-header">
+          <div class="game-title" data-i18n="g2Title">🎮 لعبة 2: القرش الجائع (Mini Hungry Shark)</div>
+          <button class="btn btn-orange" type="button" onclick="resetSharkScore()" data-i18n="g2Reset">🔄 Set Score to 0</button>
+        </div>
+        <p style="font-weight: 700; color: #334E7B; margin-bottom: 12px;" data-i18n="g2Hint">
+          حرّك الماوس (أو صباعك على الموبايل) جوه البحر عشان القرش ياكل السمكة!
+        </p>
+
+        <div id="ocean" class="ocean-wrap">
+          <div class="ocean-hud">
+            <div class="score-pill">
+              <span>Score</span>
+              <span id="sharkScore" class="score-val">0</span>
+            </div>
+            <div class="score-pill" style="background: rgba(20, 45, 96, 0.7);">
+              <span>Best:</span>
+              <span id="sharkBest" class="score-val">0</span>
+            </div>
+          </div>
+          <div id="sharkSprite" class="sprite shark-sprite" style="left: 25%; top: 50%;">🦈</div>
+          <div id="fishSprite" class="sprite fish-sprite" style="left: 72%; top: 45%;">🐠</div>
+        </div>
+
+        <div id="sharkFeedback" class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- 5. Variables Section -->
+    <section id="var-section" class="section-card">
+      <div class="section-badge" data-i18n="s4Badge">الجزء 4 • Variables</div>
+      <h2 class="section-title" data-i18n="s4Title">إيه هو الـ Variable (الصندوق السحري)؟ 📦✨</h2>
+      <p class="section-desc" data-i18n="s4Desc">
+        تخيل الـ <strong>Variable</strong> زي <strong>صندوق سحري</strong> (أو مقلمة / برطمان) مكتوب عليه <strong>اسم</strong> من بره، وبنحط جواه أي حاجة عايزين الكمبيوتر يفتكرها (رقم، كلمة، اسم اللاعب، أو النقاط Score).
+      </p>
+
+      <div class="grid-2">
+        <div class="info-box">
+          <h3 data-i18n="s4RuleTitle">💡 أهم قاعدة للصندوق السحري:</h3>
+          <p data-i18n="s4RuleText">
+            الصندوق بيحفظ <strong>آخر حاجة اتحطت جواه بس!</strong> ولما نحط جواه حاجة جديدة، القيمة القديمة بتتبدل بالجديدة فوراً.
+          </p>
+        </div>
+
+        <div class="info-box">
+          <h3 data-i18n="s4StepsTitle">🛠️ إزاي نعمل Variable باسم Score في Scratch؟</h3>
+          <ol style="padding-inline-start: 20px; font-weight: 700; color: #243E6B; margin-top: 8px;">
+            <li data-i18n="s4Step1">اضغط على قسم <strong>Variables</strong> (البرتقالي).</li>
+            <li data-i18n="s4Step2">اضغط على زر <strong>Make a Variable</strong>.</li>
+            <li data-i18n="s4Step3">اكتب الاسم: <strong>Score</strong> واضغط OK.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Set vs Change Section + Variable Box Playground -->
+    <section id="set-change-section" class="section-card">
+      <div class="section-badge" data-i18n="s5Badge">الجزء 5 • Set vs Change</div>
+      <h2 class="section-title" data-i18n="s5Title">الفرق بين (set score to) و (change score by)</h2>
+
+      <div class="compare-grid">
+        <div class="compare-card">
+          <div class="sc-block sc-variable" style="margin-bottom: 10px;">set <span class="sc-dropdown">Score ▾</span> to <span class="sc-input">0</span></div>
+          <p style="font-weight: 700;" data-i18n="s5SetDesc">
+            بتفضّي الصندوق وتحط فيه رقم جديد تماماً! (مثلاً تصفير السكور لـ <strong>0</strong> في أول اللعبة أو 1 أو 2).
+          </p>
+        </div>
+        <div class="compare-card">
+          <div class="sc-block sc-variable" style="margin-bottom: 10px;">change <span class="sc-dropdown">Score ▾</span> by <span class="sc-input">5</span></div>
+          <p style="font-weight: 700;" data-i18n="s5ChangeDesc">
+            بتفتح الصندوق وتزوّد أو تنقّص على الرقم الموجود جواه حالياً! (مثلاً <strong>+5</strong> لما تكسب أو <strong>-5</strong> لما تغلط).
+          </p>
+        </div>
+      </div>
+
+      <!-- Game 3: Variable Box Playground -->
+      <div class="game-box">
+        <div class="game-header">
+          <div class="game-title" data-i18n="g3Title">🎮 لعبة 3: الصندوق السحري (Variable Box Playground)</div>
+        </div>
+
+        <!-- Part A: Put any item or player name inside the box -->
+        <div class="magic-box-wrap" style="margin-bottom: 18px;">
+          <div class="var-box" style="background: linear-gradient(135deg, var(--royal-blue) 0%, var(--sky-blue) 100%); box-shadow: 0 8px 0 #043BA3;">
+            <div class="var-box-label" data-i18n="boxAnyLabel">📦 الصندوق السحري: myBox</div>
+            <div id="anyBoxVal" class="var-box-number" style="font-size: 1.7rem; min-height: 54px; display: flex; align-items: center; justify-content: center;">فارغ / Empty</div>
+          </div>
+
+          <div class="choice-row">
+            <button class="btn btn-outline" type="button" onclick="putInBox('✏️ أقلام / Pencils')">✏️ أقلام</button>
+            <button class="btn btn-yellow" type="button" onclick="putInBox('⭐ نجمة / Star')">⭐ نجمة</button>
+            <button class="btn btn-sky" type="button" onclick="putInBox('100')">🔢 100</button>
+          </div>
+
+          <div class="choice-row" style="width: 100%; max-width: 380px;">
+            <input id="playerNameInput" type="text" placeholder="اكتب اسمك هنا..." style="flex: 1; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--light-blue); font-family: inherit; font-weight: 700; font-size: 0.95rem; outline: none;">
+            <button class="btn btn-primary" type="button" onclick="putNameInBox()" data-i18n="boxSaveBtn">حط في الصندوق</button>
+          </div>
+
+          <p id="anyBoxLog" style="font-weight: 800; color: var(--royal-blue); text-align: center;" data-i18n="boxAnyHint">
+            جرّب تحط حاجة جوه الصندوق وشوف إزاي بيحفظ آخر حاجة بس!
+          </p>
+        </div>
+
+        <!-- Part B: Score Number Box (Set vs Change) -->
+        <div class="magic-box-wrap">
+          <div class="var-box">
+            <div class="var-box-label">📦 Score Variable</div>
+            <div id="magicVal" class="var-box-number">0</div>
+          </div>
+
+          <div class="choice-row">
+            <button class="btn btn-outline" type="button" onclick="updateMagic('set', 0)">set Score to 0</button>
+            <button class="btn btn-primary" type="button" onclick="updateMagic('change', 5)">change Score by +5</button>
+            <button class="btn btn-orange" type="button" onclick="updateMagic('change', -5)">change Score by -5</button>
+          </div>
+          <p id="magicLog" style="font-weight: 800; color: var(--royal-blue);" data-i18n="g3Hint">
+            جرّب تضغط الأزرار وشوف الرقم بيتغير إزاي جوه الصندوق!
+          </p>
+        </div>
+
+        <!-- Two Prediction Quizzes -->
+        <div class="quiz-item">
+          <div class="quiz-q" data-i18n="q1Text">❓ سؤال 1: لو الـ Score دلوقتي <strong>10</strong>، وضغطنا <code>change Score by 5</code>.. النتيجة هتكون كام؟</div>
+          <div class="choice-row" style="justify-content: flex-start;">
+            <button class="btn btn-outline" type="button" onclick="answerQuiz(1, 5)">5</button>
+            <button class="btn btn-outline" type="button" onclick="answerQuiz(1, 15)">15</button>
+            <button class="btn btn-outline" type="button" onclick="answerQuiz(1, 0)">0</button>
+          </div>
+          <div id="q1Feedback" class="feedback"></div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q" data-i18n="q2Text">❓ سؤال 2: لو الـ Score دلوقتي <strong>15</strong>، وضغطنا <code>set Score to 0</code>.. النتيجة هتكون كام؟</div>
+          <div class="choice-row" style="justify-content: flex-start;">
+            <button class="btn btn-outline" type="button" onclick="answerQuiz(2, 0)">0</button>
+            <button class="btn btn-outline" type="button" onclick="answerQuiz(2, 15)">15</button>
+            <button class="btn btn-outline" type="button" onclick="answerQuiz(2, 20)">20</button>
+          </div>
+          <div id="q2Feedback" class="feedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Match the Blocks Challenge -->
+    <section id="challenge-section" class="section-card">
+      <div class="section-badge" data-i18n="s6Badge">الجزء 6 • Block Challenge</div>
+      <h2 class="section-title" data-i18n="s6Title">تحدي بناء البلوكات (Match the Blocks) 🧩</h2>
+      <p class="section-desc" data-i18n="s6Desc">
+        اختار البلوك الصح عشان تكمل كود القرش والسمكة وتكسب نجوم إضافية!
+      </p>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="c1Text">1️⃣ إيه البلوك اللي بيخلي القرش يفضل يتحرك باستمرار بدون ما يقف؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkBlock(1, 'forever')">forever</button>
+          <button class="btn btn-outline" type="button" onclick="checkBlock(1, 'set')">set Score to 0</button>
+          <button class="btn btn-outline" type="button" onclick="checkBlock(1, 'random')">go to random position</button>
+        </div>
+        <div id="b1Feedback" class="feedback"></div>
+      </div>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="c2Text">2️⃣ إيه البلوك اللي بيخلي السمكة تهرب لمكان جديد أول ما القرش يلمسها؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkBlock(2, 'point')">point towards mouse-pointer</button>
+          <button class="btn btn-outline" type="button" onclick="checkBlock(2, 'random')">go to random position</button>
+          <button class="btn btn-outline" type="button" onclick="checkBlock(2, 'flag')">when green flag clicked</button>
+        </div>
+        <div id="b2Feedback" class="feedback"></div>
+      </div>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="c3Text">3️⃣ عشان نزوّد الـ Score بـ 1 كل ما القرش ياكل سمكة، نختار إيه؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkBlock(3, 'set0')">set Score to 0</button>
+          <button class="btn btn-outline" type="button" onclick="checkBlock(3, 'change1')">change Score by 1</button>
+          <button class="btn btn-outline" type="button" onclick="checkBlock(3, 'move')">move 5 steps</button>
+        </div>
+        <div id="b3Feedback" class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- 8. Recap & Homework -->
+    <section class="section-card">
+      <div class="section-badge" data-i18n="s7Badge">الخلاصة • Recap</div>
+      <h2 class="section-title" data-i18n="s7Title">ملخص سريع للي اتعلمناه النهاردة 🌟</h2>
+
+      <div class="recap-grid">
+        <div class="recap-item">
+          <div class="recap-icon">☔</div>
+          <h4 data-i18n="r1Title">If ... then</h4>
+          <p data-i18n="r1Text">لو الشرط صح، نفذ الأمر!</p>
+        </div>
+        <div class="recap-item">
+          <div class="recap-icon">🔁</div>
+          <h4 data-i18n="r2Title">forever</h4>
+          <p data-i18n="r2Text">بيخلي الحركة والشروط شغالة طول اللعبة.</p>
+        </div>
+        <div class="recap-item">
+          <div class="recap-icon">📦</div>
+          <h4 data-i18n="r3Title">Variables</h4>
+          <p data-i18n="r3Text">صندوق بنحفظ فيه الـ Score.</p>
+        </div>
+        <div class="recap-item">
+          <div class="recap-icon">⚖️</div>
+          <h4 data-i18n="r4Title">Set vs Change</h4>
+          <p data-i18n="r4Text">Set بتبدل الرقم، Change بتزود أو تنقص.</p>
+        </div>
+      </div>
+
+      <div class="homework-banner">
+        <div style="font-size: 2.8rem; margin-bottom: 6px;">📝</div>
+        <h3 style="font-size: 1.45rem; font-weight: 900; color: var(--deep-navy); margin-bottom: 8px;" data-i18n="hwTitle">
+          الواجب (Homework)
+        </h3>
+        <p style="font-size: 1.1rem; font-weight: 800; color: #3D2B00;" data-i18n="hwText">
+          برافو عليك يا بطل! دلوقتي اطلب من المدرس ورقة عمل الواجب (Worksheet) وحلها عشان تبقى أستاذ Scratch!
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    YC School © 2026 — Scratch Session 6: Hungry Shark Mission 🦈
+  </footer>
+
+  <script>
+    // =========================================
+    // 1. Bilingual Dictionary (AR Egyptian + EN)
+    // =========================================
+    const i18n = {
+      ar: {
+        headerSub: "Scratch Session 6",
+        starsLabel: "نجومك:",
+        heroTag: "🎮 مشروع السيشن السادس • Scratch",
+        heroTitle: "Hungry Shark Mission 🦈",
+        heroDesc: "أهلاً يا بطل البرمجة! النهاردة هنتعلم إزاي نخلي القرش يتحرك مع الماوس، ياكل السمكة، ويحسب الـ Score لوحده باستخدام الـ If Condition والـ Variables!",
+        heroBtn: "يلا نبدأ المغامرة! 🚀",
+        obj1: "نفهم قاعدة If ... then",
+        obj2: "نحرك القرش بالماوس",
+        obj3: "نعمل Variable للـ Score",
+        obj4: "الفرق بين Set و Change",
+        heroMissionCard: "مهمة اليوم: اصنع لعبة القرش الجائع!",
+        heroMissionSub: "العب، جرّب، واجمع أكبر عدد من النجوم ⭐",
+        nav1: "1. If Condition",
+        nav2: "2. حركة القرش",
+        nav3: "3. أكل السمكة",
+        nav4: "4. Variables",
+        nav5: "5. Set vs Change",
+        nav6: "6. تحدي البلوكات",
+        s1Badge: "الجزء 1 • If Condition",
+        s1Title: "قاعدة (If ... then): لو حصل شرط، نفّذ أمر! ☔",
+        s1Desc: "في حياتنا وفي البرمجة، دايماً بناخد قرارات! يعني مثلاً: لو الدنيا بتمطر (Condition)، يبقى خد الشمسية (Instruction).",
+        s1Box1Title: "🔍 يعني إيه Condition؟",
+        s1Box1Text: "هو <strong>الشرط</strong> أو السؤال اللي الكمبيوتر بيسأله لنفسه: هل الدنيا بتمطر؟ هل القرش لمس السمكة؟",
+        s1Box2Title: "⚡ يعني إيه Instruction؟",
+        s1Box2Text: "هو <strong>الأمر</strong> اللي بيتنفذ لو الشرط كان صح (True): افتح الشمسية، أو خلي السمكة تهرب!",
+        g1Title: "🎮 لعبة 1: المطر والشمسية (If Condition Game)",
+        g1Toggle: "بدّل حالة الجو 🔄",
+        g1Opt1: "☂️ خد الشمسية",
+        g1Opt2: "🕶️ البس نضارة شمس",
+        s2Badge: "الجزء 2 • Moving Shark",
+        s2Title: "تحريك القرش بالماوس (Mouse Pointer) 🖱️",
+        s2Desc: "عشان نخلي القرش يجري ورا الماوس في لعبة Scratch، بنركب البلوكات دي بالترتيب جوه شخصية القرش (Shark 2):",
+        s2WhyTitle: "🤔 ليه مهم نستخدم forever؟",
+        s2WhyText: "لو محطيناش بلوك <strong>forever</strong>، القرش هيتحرك خطوة واحدة بس أول ما نضغط العلم الأخضر وبعدين يقف! لكن <strong>forever</strong> بتخليه يفضل يتحرك باستمرار ورا الماوس طول اللعبة.",
+        s3Badge: "الجزء 3 • If Touching",
+        s3Title: "شرط أكل السمكة (If touching Shark 2?) 🐠",
+        s3Desc: "جوه شخصية السمكة بنحط الشرط ده: لو لمست القرش، اهربي فوراً لمكان عشوائي (random position)!",
+        g2Title: "🎮 لعبة 2: القرش الجائع (Mini Hungry Shark)",
+        g2Reset: "🔄 Set Score to 0",
+        g2Hint: "حرّك الماوس (أو صباعك على الموبايل) جوه البحر عشان القرش ياكل السمكة!",
+        s4Badge: "الجزء 4 • Variables",
+        s4Title: "إيه هو الـ Variable (الصندوق السحري)؟ 📦✨",
+        s4Desc: "تخيل الـ <strong>Variable</strong> زي <strong>صندوق سحري</strong> (أو مقلمة / برطمان) مكتوب عليه <strong>اسم</strong> من بره، وبنحط جواه أي حاجة عايزين الكمبيوتر يفتكرها (رقم، كلمة، اسم اللاعب، أو النقاط Score).",
+        s4RuleTitle: "💡 أهم قاعدة للصندوق السحري:",
+        s4RuleText: "الصندوق بيحفظ <strong>آخر حاجة اتحطت جواه بس!</strong> ولما نحط جواه حاجة جديدة، القيمة القديمة بتتبدل بالجديدة فوراً.",
+        s4StepsTitle: "🛠️ إزاي نعمل Variable باسم Score في Scratch؟",
+        s4Step1: "اضغط على قسم <strong>Variables</strong> (البرتقالي).",
+        s4Step2: "اضغط على زر <strong>Make a Variable</strong>.",
+        s4Step3: "اكتب الاسم: <strong>Score</strong> واضغط OK.",
+        s5Badge: "الجزء 5 • Set vs Change",
+        s5Title: "الفرق بين (set score to) و (change score by)",
+        s5SetDesc: "بتفضّي الصندوق وتحط فيه رقم جديد تماماً! (مثلاً تصفير السكور لـ <strong>0</strong> في أول اللعبة أو 1 أو 2).",
+        s5ChangeDesc: "بتفتح الصندوق وتزوّد أو تنقّص على الرقم الموجود جواه حالياً! (مثلاً <strong>+5</strong> لما تكسب أو <strong>-5</strong> لما تغلط).",
+        g3Title: "🎮 لعبة 3: الصندوق السحري (Variable Box Playground)",
+        boxAnyLabel: "📦 الصندوق السحري: myBox",
+        boxSaveBtn: "حط في الصندوق",
+        boxAnyHint: "جرّب تحط حاجة جوه الصندوق وشوف إزاي بيحفظ آخر حاجة بس!",
+        g3Hint: "جرّب تضغط الأزرار وشوف الرقم بيتغير إزاي جوه الصندوق!",
+        q1Text: "❓ سؤال 1: لو الـ Score دلوقتي <strong>10</strong>، وضغطنا <code>change Score by 5</code>.. النتيجة هتكون كام؟",
+        q2Text: "❓ سؤال 2: لو الـ Score دلوقتي <strong>15</strong>، وضغطنا <code>set Score to 0</code>.. النتيجة هتكون كام؟",
+        s6Badge: "الجزء 6 • Block Challenge",
+        s6Title: "تحدي بناء البلوكات (Match the Blocks) 🧩",
+        s6Desc: "اختار البلوك الصح عشان تكمل كود القرش والسمكة وتكسب نجوم إضافية!",
+        c1Text: "1️⃣ إيه البلوك اللي بيخلي القرش يفضل يتحرك باستمرار بدون ما يقف؟",
+        c2Text: "2️⃣ إيه البلوك اللي بيخلي السمكة تهرب لمكان جديد أول ما القرش يلمسها؟",
+        c3Text: "3️⃣ عشان نزوّد الـ Score بـ 1 كل ما القرش ياكل سمكة، نختار إيه؟",
+        s7Badge: "الخلاصة • Recap",
+        s7Title: "ملخص سريع للي اتعلمناه النهاردة 🌟",
+        r1Title: "If ... then",
+        r1Text: "لو الشرط صح، نفذ الأمر!",
+        r2Title: "forever",
+        r2Text: "بيخلي الحركة والشروط شغالة طول اللعبة.",
+        r3Title: "Variables",
+        r3Text: "صندوق بنحفظ فيه الـ Score.",
+        r4Title: "Set vs Change",
+        r4Text: "Set بتبدل الرقم، Change بتزود أو تنقص.",
+        hwTitle: "الواجب (Homework)",
+        hwText: "برافو عليك يا بطل! دلوقتي اطلب من المدرس ورقة عمل الواجب (Worksheet) وحلها عشان تبقى أستاذ Scratch!"
+      },
+      en: {
+        headerSub: "Scratch Session 6",
+        starsLabel: "Stars:",
+        heroTag: "🎮 Session 6 Project • Scratch",
+        heroTitle: "Hungry Shark Mission 🦈",
+        heroDesc: "Welcome young coder! Today we will make the shark follow the mouse, eat the fish, and count the Score using If Conditions and Variables!",
+        heroBtn: "Start the Mission! 🚀",
+        obj1: "Understand If ... then",
+        obj2: "Move shark with mouse",
+        obj3: "Create a Score Variable",
+        obj4: "Set vs Change blocks",
+        heroMissionCard: "Today's Mission: Build Hungry Shark!",
+        heroMissionSub: "Play, test, and collect the most stars ⭐",
+        nav1: "1. If Condition",
+        nav2: "2. Move Shark",
+        nav3: "3. Eat Fish",
+        nav4: "4. Variables",
+        nav5: "5. Set vs Change",
+        nav6: "6. Block Challenge",
+        s1Badge: "Part 1 • If Condition",
+        s1Title: "The (If ... then) Rule: Check a Condition! ☔",
+        s1Desc: "In real life and coding, we make decisions! Example: If it is raining (Condition), then take an umbrella (Instruction).",
+        s1Box1Title: "🔍 What is a Condition?",
+        s1Box1Text: "It is the <strong>check/question</strong> the computer asks: Is it raining? Is the fish touching the shark?",
+        s1Box2Title: "⚡ What is an Instruction?",
+        s1Box2Text: "It is the <strong>action</strong> that runs when the condition is True: open the umbrella, or jump away!",
+        g1Title: "🎮 Game 1: Rain & Umbrella (If Condition Game)",
+        g1Toggle: "Switch Weather 🔄",
+        g1Opt1: "☂️ Take Umbrella",
+        g1Opt2: "🕶️ Wear Sunglasses",
+        s2Badge: "Part 2 • Moving Shark",
+        s2Title: "Moving with Mouse Pointer 🖱️",
+        s2Desc: "To make the shark chase the mouse in Scratch, stack these blocks inside the Shark 2 sprite:",
+        s2WhyTitle: "🤔 Why do we need forever?",
+        s2WhyText: "Without the <strong>forever</strong> loop, the shark moves only once when you click the green flag and stops! <strong>forever</strong> keeps it moving continuously.",
+        s3Badge: "Part 3 • If Touching",
+        s3Title: "Eating the Fish (If touching Shark 2?) 🐠",
+        s3Desc: "Inside the fish sprite, add this condition: if it touches Shark 2, go to a random position and add 1 to Score!",
+        g2Title: "🎮 Game 2: Mini Hungry Shark",
+        g2Reset: "🔄 Set Score to 0",
+        g2Hint: "Move your mouse (or finger on mobile) inside the ocean to chase the fish!",
+        s4Badge: "Part 4 • Variables",
+        s4Title: "What is a Variable (Magic Box)? 📦✨",
+        s4Desc: "Imagine a <strong>Variable</strong> like a <strong>magic box</strong> (or pencil case / jar) with a <strong>name</strong> on the outside where we put anything we want the computer to remember (a number, word, player name, or Score).",
+        s4RuleTitle: "💡 The Golden Rule:",
+        s4RuleText: "The box only remembers the <strong>last thing</strong> put inside it! Putting something new replaces the old value immediately.",
+        s4StepsTitle: "🛠️ How to create a Score Variable in Scratch?",
+        s4Step1: "Click on the orange <strong>Variables</strong> category.",
+        s4Step2: "Click the <strong>Make a Variable</strong> button.",
+        s4Step3: "Type <strong>Score</strong> and click OK.",
+        s5Badge: "Part 5 • Set vs Change",
+        s5Title: "Difference between (set score to) & (change score by)",
+        s5SetDesc: "Empties the box and puts a brand new number inside! (Example: reset Score to <strong>0</strong> at the start, or 1 or 2).",
+        s5ChangeDesc: "Opens the box and adds or subtracts from the number currently inside! (Example: <strong>+5</strong> or <strong>-5</strong>).",
+        g3Title: "🎮 Game 3: Variable Box Playground",
+        boxAnyLabel: "📦 Magic Box: myBox",
+        boxSaveBtn: "Put in Box",
+        boxAnyHint: "Try putting items inside the box and watch it keep only the last one!",
+        g3Hint: "Click the buttons and watch how the number inside the box changes!",
+        q1Text: "❓ Question 1: If Score is <strong>10</strong>, and we click <code>change Score by 5</code>.. what is the result?",
+        q2Text: "❓ Question 2: If Score is <strong>15</strong>, and we click <code>set Score to 0</code>.. what is the result?",
+        s6Badge: "Part 6 • Block Challenge",
+        s6Title: "Match the Blocks Challenge 🧩",
+        s6Desc: "Pick the right Scratch block to complete the game code and earn bonus stars!",
+        c1Text: "1️⃣ Which block keeps the shark moving continuously without stopping?",
+        c2Text: "2️⃣ Which block makes the fish escape to a new spot when touched?",
+        c3Text: "3️⃣ To add +1 to the Score each time the shark eats a fish, pick:",
+        s7Badge: "Recap",
+        s7Title: "Quick Summary of What We Learned 🌟",
+        r1Title: "If ... then",
+        r1Text: "If the condition is true, do the action!",
+        r2Title: "forever",
+        r2Text: "Keeps movement and checks running.",
+        r3Title: "Variables",
+        r3Text: "A box that stores our Score.",
+        r4Title: "Set vs Change",
+        r4Text: "Set replaces; Change adds or subtracts.",
+        hwTitle: "Homework",
+        hwText: "Awesome job! Now ask your teacher for the Homework Worksheet to practice like a Scratch pro!"
+      }
+    };
+
+    let currentLang = 'ar';
+    let totalStars = 0;
+    const awardedKeys = new Set();
+
+    function addStar(key, amount = 1) {
+      if (awardedKeys.has(key)) return;
+      awardedKeys.add(key);
+      totalStars += amount;
+      document.getElementById('totalStars').textContent = totalStars;
+    }
+
+    function applyLanguage() {
+      const html = document.documentElement;
+      html.lang = currentLang;
+      html.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langToggleText').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.innerHTML = i18n[currentLang][key];
+        }
+      });
+
+      updateWeatherUI();
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      applyLanguage();
+    }
+
+    function showFeedback(id, isOk, msg) {
+      const el = document.getElementById(id);
+      el.className = 'feedback show ' + (isOk ? 'ok' : 'no');
+      el.textContent = msg;
+    }
+
+    // =========================================
+    // 2. Game 1: Rain & Umbrella (If Condition)
+    // =========================================
+    let isRainy = true;
+
+    function updateWeatherUI() {
+      const stage = document.getElementById('weatherStage');
+      const emoji = document.getElementById('weatherEmoji');
+      const text = document.getElementById('weatherText');
+      const hint = document.getElementById('weatherHint');
+      if (!stage || !emoji || !text || !hint) return;
+
+      if (isRainy) {
+        stage.className = 'weather-stage rainy';
+        emoji.textContent = '🌧️';
+        text.textContent = currentLang === 'ar' ? 'الدنيا بتمطر دلوقتي!' : 'It is raining right now!';
+        hint.textContent = currentLang === 'ar' ? 'اختار التصرف الصح بناءً على شرط (If):' : 'Choose the right action based on the (If) condition:';
+      } else {
+        stage.className = 'weather-stage sunny';
+        emoji.textContent = '☀️';
+        text.textContent = currentLang === 'ar' ? 'الجو مشمس وحر دلوقتي!' : 'It is sunny right now!';
+        hint.textContent = currentLang === 'ar' ? 'اختار التصرف الصح بناءً على شرط (If):' : 'Choose the right action based on the (If) condition:';
+      }
+    }
+
+    function toggleWeather() {
+      isRainy = !isRainy;
+      updateWeatherUI();
+      const fb = document.getElementById('weatherFeedback');
+      if (fb) fb.className = 'feedback';
+    }
+
+    function checkWeather(choice) {
+      const correct = (isRainy && choice === 'umbrella') || (!isRainy && choice === 'sunglasses');
+      if (correct) {
+        addStar(isRainy ? 'weather-rain' : 'weather-sun', 1);
+        showFeedback(
+          'weatherFeedback',
+          true,
+          currentLang === 'ar'
+            ? (isRainy ? '🎉 برافو! عشان الشرط (بتمطر) صح، خدنا الشمسية! (+1 ⭐)' : '🎉 ممتاز! عشان الجو مشمس، لبسنا نضارة الشمس! (+1 ⭐)')
+            : (isRainy ? '🎉 Great job! Since it is raining, you took the umbrella! (+1 ⭐)' : '🎉 Awesome! Since it is sunny, you wore sunglasses! (+1 ⭐)')
+        );
+      } else {
+        showFeedback(
+          'weatherFeedback',
+          false,
+          currentLang === 'ar'
+            ? '❌ جرّب تاني! بص على حالة الجو كويس واختار التصرف المناسب.'
+            : '❌ Try again! Look closely at the weather and pick the right action.'
+        );
+      }
+    }
+
+    // =========================================
+    // 3. Game 2: Mini Hungry Shark
+    // =========================================
+    let sharkScore = 0;
+    let sharkBest = 0;
+    let fishX = 72;
+    let fishY = 45;
+    let sharkX = 25;
+    let sharkY = 50;
+
+    function moveFishRandom() {
+      const fish = document.getElementById('fishSprite');
+      if (!fish) return;
+      fishX = 10 + Math.random() * 80;
+      fishY = 18 + Math.random() * 68;
+      fish.style.left = fishX + '%';
+      fish.style.top = fishY + '%';
+    }
+
+    function resetSharkScore() {
+      sharkScore = 0;
+      document.getElementById('sharkScore').textContent = sharkScore;
+      moveFishRandom();
+      showFeedback(
+        'sharkFeedback',
+        true,
+        currentLang === 'ar' ? '🔄 تم تصفير السكور باستخدام set Score to 0!' : '🔄 Score reset using set Score to 0!'
+      );
+    }
+
+    function spawnPopText(x, y, text) {
+      const ocean = document.getElementById('ocean');
+      if (!ocean) return;
+      const pop = document.createElement('div');
+      pop.className = 'pop-text';
+      pop.textContent = text;
+      pop.style.left = x + '%';
+      pop.style.top = y + '%';
+      ocean.appendChild(pop);
+      setTimeout(() => pop.remove(), 700);
+    }
+
+    function handleOceanMove(clientX, clientY) {
+      const ocean = document.getElementById('ocean');
+      const shark = document.getElementById('sharkSprite');
+      if (!ocean || !shark) return;
+      const rect = ocean.getBoundingClientRect();
+      const nx = Math.max(5, Math.min(95, ((clientX - rect.left) / rect.width) * 100));
+      const ny = Math.max(12, Math.min(90, ((clientY - rect.top) / rect.height) * 100));
+      const facingLeft = nx < sharkX;
+      sharkX = nx;
+      sharkY = ny;
+      shark.style.left = sharkX + '%';
+      shark.style.top = sharkY + '%';
+      shark.style.transform = `translate(-50%, -50%) scaleX(${facingLeft ? 1 : -1})`;
+
+      const dx = sharkX - fishX;
+      const dy = sharkY - fishY;
+      if (Math.hypot(dx, dy) < 11) {
+        sharkScore += 1;
+        if (sharkScore > sharkBest) sharkBest = sharkScore;
+        document.getElementById('sharkScore').textContent = sharkScore;
+        document.getElementById('sharkBest').textContent = sharkBest;
+        spawnPopText(fishX, fishY, '+1');
+        if (sharkScore === 3) addStar('shark-3', 1);
+        moveFishRandom();
+      }
+    }
+
+    const oceanEl = document.getElementById('ocean');
+    if (oceanEl) {
+      oceanEl.addEventListener('mousemove', (e) => handleOceanMove(e.clientX, e.clientY));
+      oceanEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) {
+          handleOceanMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+    }
+
+    // =========================================
+    // 4. Game 3: Variable Box Playground
+    // =========================================
+    function putInBox(item) {
+      document.getElementById('anyBoxVal').textContent = item;
+      addStar('anybox-used', 1);
+      document.getElementById('anyBoxLog').textContent = currentLang === 'ar'
+        ? `تم تبديل القيمة القديمة! الصندوق دلوقتي شايل: ${item} (+1 ⭐)`
+        : `Old value replaced! The box now holds: ${item} (+1 ⭐)`;
+    }
+
+    function putNameInBox() {
+      const input = document.getElementById('playerNameInput');
+      const name = input.value.trim();
+      if (!name) return;
+      putInBox('👤 ' + name);
+      input.value = '';
+    }
+
+    let magicScore = 0;
+
+    function updateMagic(type, value) {
+      if (type === 'set') {
+        magicScore = value;
+        document.getElementById('magicLog').textContent = currentLang === 'ar'
+          ? `عملنا set Score to ${value} — الرقم اتغير لـ ${value} فوراً!`
+          : `Ran set Score to ${value} — value replaced with ${value}!`;
+      } else {
+        magicScore += value;
+        const sign = value > 0 ? `+${value}` : `${value}`;
+        document.getElementById('magicLog').textContent = currentLang === 'ar'
+          ? `عملنا change Score by ${sign} — الرقم بقى ${magicScore}!`
+          : `Ran change Score by ${sign} — value is now ${magicScore}!`;
+      }
+      document.getElementById('magicVal').textContent = magicScore;
+    }
+
+    function answerQuiz(qNum, choice) {
+      if (qNum === 1) {
+        if (choice === 15) {
+          addStar('q1', 1);
+          showFeedback('q1Feedback', true, currentLang === 'ar' ? '🎉 صح! 10 + 5 = 15 لأن change بتزود على الرقم الحالي! (+1 ⭐)' : '🎉 Correct! 10 + 5 = 15 because change adds to the current value! (+1 ⭐)');
+        } else {
+          showFeedback('q1Feedback', false, currentLang === 'ar' ? '❌ جرّب تاني! افتكر إن change بتزود على الرقم اللي موجود (10).' : '❌ Try again! Remember change adds to the current value (10).');
+        }
+      } else if (qNum === 2) {
+        if (choice === 0) {
+          addStar('q2', 1);
+          showFeedback('q2Feedback', true, currentLang === 'ar' ? '🎉 برافو! set بتمسح القديم وتحط الرقم الجديد (0) على طول! (+1 ⭐)' : '🎉 Bravo! set replaces the old value with 0 directly! (+1 ⭐)');
+        } else {
+          showFeedback('q2Feedback', false, currentLang === 'ar' ? '❌ حاول تاني! set بتبدل الرقم خالص بقيمة جديدة.' : '❌ Try again! set replaces the value completely.');
+        }
+      }
+    }
+
+    // =========================================
+    // 5. Game 4: Match the Blocks Challenge
+    // =========================================
+    function checkBlock(num, choice) {
+      const answers = { 1: 'forever', 2: 'random', 3: 'change1' };
+      const ok = answers[num] === choice;
+      const fbId = 'b' + num + 'Feedback';
+      if (ok) {
+        addStar('block-' + num, 1);
+        showFeedback(fbId, true, currentLang === 'ar' ? '🏆 إجابة عبقرية! ده البلوك الصح فعلاً! (+1 ⭐)' : '🏆 Brilliant! That is the exact right block! (+1 ⭐)');
+      } else {
+        showFeedback(fbId, false, currentLang === 'ar' ? '🤔 مش ده البلوك المطلوب، فكّر وجرّب اختيار تاني!' : '🤔 Not quite! Think about it and try another block.');
+      }
+    }
+
+    // Initialize fish position after load
+    window.addEventListener('load', () => {
+      moveFishRandom();
+    });
+  </script>
+</body>
+</html>

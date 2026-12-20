@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Level 2 • Session 5: Python Lists Train & Loop Inspector</title>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            yc: {
+              royal: '#0755E8',
+              sky: '#13A8E8',
+              navy: '#142D60',
+              yellow: '#FFCC00',
+              orange: '#FF9638',
+              light: '#DCEBFF',
+              ice: '#F3F8FF',
+              canvas: '#F7F9FC',
+              border: '#E5EAF2',
+              muted: '#64748B',
+            }
+          },
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['Consolas', 'Monaco', 'Courier New', 'monospace'],
+          },
+          boxShadow: {
+            'yc-card': '0 10px 30px -5px rgba(20, 45, 96, 0.08)',
+            'yc-glow': '0 0 25px rgba(19, 168, 232, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+    }
+    code, pre, .font-mono, .code-font {
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+      direction: ltr !important;
+      unicode-bidi: isolate;
+    }
+    svg text {
+      direction: ltr !important;
+      unicode-bidi: plaintext;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #F7F9FC;
+      color: #142D60;
+      overflow-x: hidden;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes crownBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .crown-bounce {
+      animation: crownBounce 1.4s ease-in-out infinite;
+    }
+
+    .code-line {
+      transition: all 0.22s ease;
+      border-left: 4px solid transparent;
+      padding: 4px 10px;
+      border-radius: 6px;
+      direction: ltr !important;
+      text-align: left !important;
+    }
+    .code-line.active-line {
+      background-color: rgba(255, 204, 0, 0.22);
+      border-left-color: #FFCC00;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .code-line.success-line {
+      background-color: rgba(34, 197, 94, 0.25);
+      border-left-color: #22C55E;
+      color: #BBF7D0;
+      font-weight: 700;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F172A;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #13A8E8;
+    }
+  </style>
+</head>
+<body class="bg-yc-canvas text-yc-navy antialiased selection:bg-yc-yellow selection:text-yc-navy">
+
+  <!-- ========================================================= -->
+  <!-- 1. STICKY HEADER                                          -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-yc-border shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo + Session Badge -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5 bg-yc-ice px-3 py-1.5 rounded-2xl border border-yc-light">
+          <svg width="38" height="38" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+            <defs>
+              <linearGradient id="ycBlueGrad" x1="20" y1="30" x2="75" y2="85" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#13A8E8"/>
+                <stop offset="60%" stop-color="#0755E8"/>
+                <stop offset="100%" stop-color="#142D60"/>
+              </linearGradient>
+              <linearGradient id="ycSkyGrad" x1="15" y1="30" x2="55" y2="65" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#13A8E8"/>
+                <stop offset="100%" stop-color="#0755E8"/>
+              </linearGradient>
+            </defs>
+            <circle cx="48" cy="24" r="11" fill="#FFCC00"/>
+            <path d="M24 36C35 37 44 43 49 51L41 62C37 50 30 42 23 38C22 37 23 36 24 36Z" fill="url(#ycSkyGrad)"/>
+            <path d="M74 29C60 35 42 50 38 68C35 81 44 89 56 87C68 85 77 74 80 63C81 59 77 58 75 61C71 69 63 75 55 75C48 75 46 68 49 60C53 49 65 38 76 32C78 31 76 28 74 29Z" fill="url(#ycBlueGrad)"/>
+            <path d="M84 15L86 21L92 23L86 25L84 31L82 25L76 23L82 21L84 15Z" fill="#13A8E8"/>
+            <circle cx="19" cy="28" r="3.5" fill="#13A8E8"/>
+            <circle cx="14" cy="40" r="3.8" fill="#13A8E8" opacity="0.85"/>
+            <circle cx="21" cy="51" r="2.8" fill="#0755E8"/>
+            <circle cx="81" cy="42" r="4.5" fill="#0755E8"/>
+            <circle cx="71" cy="56" r="2.7" fill="#13A8E8"/>
+          </svg>
+          <div>
+            <div class="font-black text-yc-navy text-base sm:text-lg leading-none tracking-tight">YC SCHOOL</div>
+            <div class="text-[11px] font-bold text-yc-sky tracking-wide" data-i18n="academy_sub">Young Coders Academy</div>
+          </div>
+        </div>
+
+        <span class="hidden md:inline-flex items-center gap-1.5 bg-yc-navy text-white text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-yc-yellow animate-ping"></span>
+          <span data-i18n="session_badge">Python Level 2 • Session 5</span>
+        </span>
+      </div>
+
+      <!-- Right Controls: Live Stars Counter & Bilingual Switcher -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div id="star-pill" class="flex items-center gap-2 bg-amber-50 border-2 border-yc-yellow px-3.5 py-1.5 rounded-full shadow-sm transition-transform">
+          <span class="text-lg leading-none">⭐</span>
+          <span class="font-black text-yc-navy text-sm sm:text-base">
+            <span id="star-count">0</span> / 8
+          </span>
+          <span class="hidden sm:inline text-xs font-bold text-amber-700" data-i18n="stars_label">Stars</span>
+        </div>
+
+        <button id="lang-toggle" onclick="toggleLanguage()" class="flex items-center gap-2 bg-yc-royal hover:bg-yc-navy text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow-md transition-all active:scale-95 cursor-pointer">
+          <span>🌐</span>
+          <span id="lang-btn-text">عربي + English</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 2. HERO BANNER + SESSION ROADMAP                          -->
+  <!-- ========================================================= -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-yc-navy via-[#0D3B8E] to-yc-royal text-white py-10 sm:py-14 px-4 sm:px-6">
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#13A8E8 1.5px, transparent 1.5px); background-size: 24px 24px;"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Hero Copy -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-yc-yellow">
+          <span>🚂</span>
+          <span data-i18n="hero_tag">LEVEL 2 • SESSION 5 — PYTHON LISTS TRAIN & LOOP INSPECTOR</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight" data-i18n="hero_title">
+          All Aboard the Python <span class="text-yc-yellow font-mono">Lists [ ]</span> Train & Loop Inspector!
+        </h1>
+
+        <p class="text-blue-100 text-base sm:text-lg leading-relaxed max-w-2xl" data-i18n="hero_desc">
+          Store dozens of items inside ONE smart variable! Master Zero-Based Indexing (<code class="text-yc-yellow">[0]</code>), swap train cargo, crown the Largest Number King, and count fruit baskets with <code class="text-yc-yellow">for</code> loops.
+        </p>
+
+        <!-- Session Roadmap Pills -->
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <a href="#sec-revision" class="bg-white/15 hover:bg-white/25 border border-white/20 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>🧠</span> <span data-i18n="nav_rev">1. Revision</span>
+          </a>
+          <a href="#sec-train" class="bg-yc-yellow text-yc-navy hover:bg-amber-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold shadow-md transition flex items-center gap-1.5">
+            <span>🚂</span> <span data-i18n="nav_train">2. List Train & 5 Properties</span>
+          </a>
+          <a href="#sec-king" class="bg-white/15 hover:bg-white/25 border border-white/20 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>👑</span> <span data-i18n="nav_king">3. Loop & Largest King</span>
+          </a>
+          <a href="#sec-match" class="bg-white/15 hover:bg-white/25 border border-white/20 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>🎯</span> <span data-i18n="nav_match">4. Matching Game</span>
+          </a>
+          <a href="#sec-tasks" class="bg-white/15 hover:bg-white/25 border border-white/20 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>🍎</span> <span data-i18n="nav_tasks">5. Tasks & Homework</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Hero Animated List Train SVG -->
+      <div class="lg:col-span-5">
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-5 shadow-2xl animate-float" dir="ltr">
+          <svg viewBox="0 0 430 215" class="w-full h-auto" dir="ltr" xmlns="http://www.w3.org/2000/svg">
+            <!-- Railway Track -->
+            <line x1="15" y1="176" x2="415" y2="176" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+            <line x1="15" y1="184" x2="415" y2="184" stroke="#64748B" stroke-width="3" stroke-dasharray="12 10"/>
+
+            <!-- Locomotive Engine -->
+            <rect x="22" y="96" width="76" height="62" rx="12" fill="#FFCC00" stroke="#142D60" stroke-width="3"/>
+            <rect x="32" y="64" width="44" height="34" rx="8" fill="#13A8E8" stroke="#142D60" stroke-width="3"/>
+            <rect x="76" y="72" width="16" height="24" rx="4" fill="#FF9638" stroke="#142D60" stroke-width="2.5"/>
+            <text x="60" y="132" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="13" font-weight="900">list[]</text>
+            <circle cx="42" cy="164" r="11" fill="#1E293B" stroke="#FFFFFF" stroke-width="2.5"/>
+            <circle cx="78" cy="164" r="11" fill="#1E293B" stroke="#FFFFFF" stroke-width="2.5"/>
+
+            <!-- Coupler 1 -->
+            <line x1="98" y1="138" x2="114" y2="138" stroke="#FFCC00" stroke-width="4"/>
+
+            <!-- Car [0] -->
+            <rect x="114" y="88" width="90" height="70" rx="12" fill="#0F172A" stroke="#13A8E8" stroke-width="3"/>
+            <rect x="134" y="66" width="50" height="22" rx="8" fill="#13A8E8"/>
+            <text x="159" y="81" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="12" font-weight="900">[0]</text>
+            <text x="159" y="128" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="14" font-weight="800">"Apple"</text>
+            <circle cx="136" cy="164" r="10" fill="#1E293B" stroke="#FFFFFF" stroke-width="2.5"/>
+            <circle cx="182" cy="164" r="10" fill="#1E293B" stroke="#FFFFFF" stroke-width="2.5"/>
+
+            <!-- Coupler 2 -->
+            <line x1="204" y1="138" x2="218" y2="138" stroke="#FFCC00" stroke-width="4"/>
+
+            <!-- Car [1] -->
+            <rect x="218" y="88" width="90" height="70" rx="12" fill="#0F172A" stroke="#FFCC00" stroke-width="3"/>
+            <rect x="238" y="66" width="50" height="22" rx="8" fill="#FFCC00"/>
+            <text x="263" y="81" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="12" font-weight="900">[1]</text>
+            <text x="263" y="128" text-anchor="middle" fill="#38BDF8" font-family="Consolas, monospace" font-size="14" font-weight="800">"Mango"</text>
+            <circle cx="240" cy="164" r="10" fill="#1E293B" stroke="#FFFFFF" stroke-width="2.5"/>
+            <circle cx="286" cy="164" r="10" fill="#1E293B" stroke="#FFFFFF" stroke-width="2.5"/>
+
+            <!-- Coupler 3 -->
+            <line x1="308" y1="138" x2="322" y2="138" stroke="#FFCC00" stroke-width="4"/>
+
+            <!-- Car [2] -->
+            <rect x="322" y="88" width="90" height="70" rx="12" fill="#0F172A" stroke="#4ADE80" stroke-width="3"/>
+            <rect x="342" y="66" width="50" height="22" rx="8" fill="#22C55E"/>
+            <text x="367" y="81" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="12" font-weight="900">[2]</text>
+            <text x="367" y="128" text-anchor="middle" fill="#4ADE80" font-family="Consolas, monospace" font-size="14" font-weight="800">"Kiwi"</text>
+            <circle cx="344" cy="164" r="10" fill="#1E293B" stroke="#FFFFFF" stroke-width="2.5"/>
+            <circle cx="390" cy="164" r="10" fill="#1E293B" stroke="#FFFFFF" stroke-width="2.5"/>
+
+            <!-- Top Label -->
+            <text x="215" y="34" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="13" font-weight="800">my_fruit = ["Apple", "Mango", "Kiwi"]</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-14">
+
+    <!-- ========================================================= -->
+    <!-- 3. SECTION 1: QUICK REVISION (BOOLEANS & OPERATORS)       -->
+    <!-- ========================================================= -->
+    <section id="sec-revision" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-yc-light text-yc-royal flex items-center justify-center text-2xl font-black">🧠</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="sec1_tag">STEP 1 • QUICK REVISION</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="sec1_title">Booleans, Comparison Operators & <code class="text-yc-royal">for</code> Loops</h2>
+          </div>
+        </div>
+        <span class="bg-yc-ice text-yc-royal font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-light" data-i18n="sec1_stars">Earn up to 2 ⭐</span>
+      </div>
+
+      <!-- 3 Concept Recap Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+        <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-black text-yc-navy text-lg" data-i18n="rev_bool_t">1. Booleans (True / False)</span>
+            <span class="text-xl">⚖️</span>
+          </div>
+          <p class="text-sm text-yc-muted mb-3" data-i18n="rev_bool_d">Booleans only have two values: <code>True</code> or <code>False</code> (capital first letter!).</p>
+          <div class="bg-slate-900 text-slate-100 rounded-xl p-3 text-xs font-mono space-y-1 text-left" dir="ltr">
+            <div><span class="text-sky-400">is_winner</span> = <span class="text-amber-300">True</span></div>
+            <div><span class="text-sky-300">print</span>(<span class="text-amber-300">15</span> &gt; <span class="text-amber-300">8</span>)  <span class="text-slate-400"># True</span></div>
+          </div>
+        </div>
+
+        <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-black text-yc-navy text-lg" data-i18n="rev_op_t">2. Comparison Operators</span>
+            <span class="text-xl">🔍</span>
+          </div>
+          <p class="text-sm text-yc-muted mb-3" data-i18n="rev_op_d">We use <code>&gt;</code>, <code>&lt;</code>, and <code>==</code> to compare items inside loops:</p>
+          <div class="bg-slate-900 text-slate-100 rounded-xl p-3 text-xs font-mono space-y-1 text-left" dir="ltr">
+            <div><span class="text-yellow-300">if</span> num &gt; largest: <span class="text-slate-400"># bigger?</span></div>
+            <div><span class="text-yellow-300">if</span> fruit == <span class="text-emerald-400">"apple"</span>: <span class="text-slate-400"># equal?</span></div>
+          </div>
+        </div>
+
+        <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-black text-yc-navy text-lg" data-i18n="rev_for_t">3. The <code class="text-yc-royal">for</code> Loop</span>
+            <span class="text-xl">🔁</span>
+          </div>
+          <p class="text-sm text-yc-muted mb-3" data-i18n="rev_for_d">Today we'll see how <code>for</code> walks through every item in a List!</p>
+          <div class="bg-slate-900 text-slate-100 rounded-xl p-3 text-xs font-mono space-y-1 text-left" dir="ltr">
+            <div><span class="text-yellow-300">for</span> item <span class="text-yellow-300">in</span> my_list:</div>
+            <div class="pl-4"><span class="text-sky-300">print</span>(item)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-Question Warm-Up Quiz -->
+      <div class="bg-gradient-to-r from-yc-light/70 to-yc-ice rounded-2xl p-5 sm:p-6 border border-yc-sky/30">
+        <h3 class="font-black text-yc-navy text-lg sm:text-xl mb-4 flex items-center gap-2">
+          <span>⚡</span>
+          <span data-i18n="warmup_heading">Warm-Up Check (Click the right answer to earn Stars!)</span>
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-5 border border-yc-border shadow-sm">
+            <p class="font-bold text-yc-navy mb-3" data-i18n="q1_text">
+              Q1: What is the result of <code class="bg-slate-100 px-1.5 py-0.5 rounded text-yc-royal">15 &gt; 8 and 3 &gt; 10</code>?
+            </p>
+            <div class="grid grid-cols-3 gap-2" id="q1-options">
+              <button onclick="answerWarmup(1, 'True', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">True</button>
+              <button onclick="answerWarmup(1, 'False', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">False</button>
+              <button onclick="answerWarmup(1, '15', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">15</button>
+            </div>
+            <p id="q1-feedback" class="text-xs font-bold mt-2.5 min-h-[18px]"></p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-yc-border shadow-sm">
+            <p class="font-bold text-yc-navy mb-3" data-i18n="q2_text">
+              Q2: Which operator checks if two values are <strong>equal</strong> in Python?
+            </p>
+            <div class="grid grid-cols-3 gap-2" id="q2-options">
+              <button onclick="answerWarmup(2, '=', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">=</button>
+              <button onclick="answerWarmup(2, '==', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">==</button>
+              <button onclick="answerWarmup(2, '!=', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">!=</button>
+            </div>
+            <p id="q2-feedback" class="text-xs font-bold mt-2.5 min-h-[18px]"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. SECTION 2: WHY WE NEED LISTS + INTERACTIVE TRAIN LAB   -->
+    <!-- ========================================================= -->
+    <section id="sec-train" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-yc-royal text-white flex items-center justify-center text-2xl font-black">🚂</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="sec2_tag">TOPIC 1 & 2 • LISTS & THE 5 PROPERTIES</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="sec2_title">Why We Need Lists & The Interactive Train Lab</h2>
+          </div>
+        </div>
+        <span class="bg-yc-ice text-yc-royal font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-light" data-i18n="sec2_star">Swap Train Cargo to earn 1 ⭐</span>
+      </div>
+
+      <!-- Why We Need Lists: Messy Variables vs Clean List -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+        <!-- Messy 4 Variables -->
+        <div class="rounded-2xl border-2 border-rose-200 bg-rose-50/50 p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="bg-rose-600 text-white text-xs font-extrabold px-3 py-1 rounded-full" data-i18n="why_bad_badge">❌ Without Lists (4 Separate Boxes)</span>
+            <span class="text-xs font-bold text-rose-700" data-i18n="why_bad_sub">Hard to manage 100 students!</span>
+          </div>
+          <p class="text-sm text-yc-navy mb-3" data-i18n="why_bad_desc">Creating a separate variable for every degree gets messy fast:</p>
+          <div class="bg-slate-900 rounded-xl p-3.5 font-mono text-xs text-rose-300 space-y-1 text-left" dir="ltr">
+            <div>degree_1 = <span class="text-amber-300">80</span></div>
+            <div>degree_2 = <span class="text-amber-300">90</span></div>
+            <div>degree_3 = <span class="text-amber-300">100</span></div>
+            <div>degree_4 = <span class="text-amber-300">40</span></div>
+          </div>
+        </div>
+
+        <!-- Clean 1 List -->
+        <div class="rounded-2xl border-2 border-emerald-300 bg-emerald-50/50 p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-1 rounded-full" data-i18n="why_good_badge">✅ With 1 Python List [ ]</span>
+            <span class="text-xs font-bold text-emerald-700" data-i18n="why_good_sub">Clean, Ordered & Indexed!</span>
+          </div>
+          <p class="text-sm text-yc-navy mb-3" data-i18n="why_good_desc">Store all values in ONE variable using square brackets <code>[ ]</code> and commas <code>,</code>:</p>
+          <div class="bg-slate-900 rounded-xl p-3.5 font-mono text-xs text-emerald-300 space-y-1 text-left" dir="ltr">
+            <div>All_degrees = [<span class="text-amber-300">80</span>, <span class="text-amber-300">90</span>, <span class="text-amber-300">100</span>, <span class="text-amber-300">40</span>]</div>
+            <div class="text-slate-400"># Index:        [0]  [1]  [2]   [3]</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE LIST TRAIN LAB (VISUAL + LIVE CODE PAIR) -->
+      <div class="bg-yc-ice rounded-3xl p-5 sm:p-6 border border-yc-light mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-black text-yc-navy text-xl flex items-center gap-2">
+              <span>🚃</span>
+              <span data-i18n="train_lab_t">Interactive List Train Cars (Click any Car or Swap Cargo!)</span>
+            </h3>
+            <p class="text-xs sm:text-sm text-yc-muted" data-i18n="train_lab_d">
+              Remember: Python starts counting indexes at <strong>0</strong>! Click any train car below to inspect <code>my_fruit[index]</code>.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-swap-mango" onclick="toggleTrainCargo()" class="bg-yc-orange hover:bg-amber-500 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition active:scale-95 cursor-pointer" data-i18n="btn_swap_mango">
+              🔄 Swap my_fruit[1] = "Mango"
+            </button>
+            <button onclick="resetTrainLab()" class="bg-white hover:bg-slate-100 text-yc-navy border border-yc-border font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer" data-i18n="btn_reset">
+              Reset ↺
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Interactive SVG Train Visual -->
+        <div class="bg-gradient-to-b from-[#0F172A] to-[#1E293B] rounded-2xl p-4 border-2 border-yc-navy mb-4" dir="ltr">
+          <svg id="interactive-train-svg" viewBox="0 0 640 195" class="w-full h-auto" dir="ltr" xmlns="http://www.w3.org/2000/svg">
+            <!-- Track -->
+            <line x1="15" y1="164" x2="625" y2="164" stroke="#64748B" stroke-width="4"/>
+            <line x1="15" y1="172" x2="625" y2="172" stroke="#475569" stroke-width="3" stroke-dasharray="14 10"/>
+
+            <!-- Engine -->
+            <rect x="20" y="76" width="110" height="72" rx="14" fill="#0755E8" stroke="#13A8E8" stroke-width="3"/>
+            <rect x="35" y="44" width="55" height="34" rx="8" fill="#13A8E8"/>
+            <rect x="98" y="50" width="20" height="26" rx="4" fill="#FFCC00"/>
+            <text x="75" y="114" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="14" font-weight="900">my_fruit</text>
+            <text x="75" y="132" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="11" font-weight="700">len = 3</text>
+            <circle cx="48" cy="153" r="11" fill="#0F172A" stroke="#FFCC00" stroke-width="3"/>
+            <circle cx="102" cy="153" r="11" fill="#0F172A" stroke="#FFCC00" stroke-width="3"/>
+
+            <!-- Car 0 (Clickable) -->
+            <g onclick="inspectTrainCar(0)" class="cursor-pointer">
+              <line x1="130" y1="124" x2="152" y2="124" stroke="#FFCC00" stroke-width="4"/>
+              <rect id="car-box-0" x="152" y="64" width="136" height="84" rx="14" fill="#1E293B" stroke="#FFCC00" stroke-width="3.5"/>
+              <rect x="185" y="40" width="70" height="24" rx="8" fill="#FFCC00"/>
+              <text x="220" y="56" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="12" font-weight="900">Index [0]</text>
+              <text id="car-val-0" x="220" y="112" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="18" font-weight="800">"Apple"</text>
+              <circle cx="182" cy="153" r="11" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"/>
+              <circle cx="258" cy="153" r="11" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"/>
+            </g>
+
+            <!-- Car 1 (Clickable & Mutable) -->
+            <g onclick="inspectTrainCar(1)" class="cursor-pointer">
+              <line x1="288" y1="124" x2="310" y2="124" stroke="#FFCC00" stroke-width="4"/>
+              <rect id="car-box-1" x="310" y="64" width="136" height="84" rx="14" fill="#1E293B" stroke="#13A8E8" stroke-width="3"/>
+              <rect x="343" y="40" width="70" height="24" rx="8" fill="#13A8E8"/>
+              <text x="378" y="56" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="12" font-weight="900">Index [1]</text>
+              <text id="car-val-1" x="378" y="112" text-anchor="middle" fill="#38BDF8" font-family="Consolas, monospace" font-size="18" font-weight="800">"Orange"</text>
+              <circle cx="340" cy="153" r="11" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"/>
+              <circle cx="416" cy="153" r="11" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"/>
+            </g>
+
+            <!-- Car 2 (Clickable) -->
+            <g onclick="inspectTrainCar(2)" class="cursor-pointer">
+              <line x1="446" y1="124" x2="468" y2="124" stroke="#FFCC00" stroke-width="4"/>
+              <rect id="car-box-2" x="468" y="64" width="136" height="84" rx="14" fill="#1E293B" stroke="#13A8E8" stroke-width="3"/>
+              <rect x="501" y="40" width="70" height="24" rx="8" fill="#22C55E"/>
+              <text x="536" y="56" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="12" font-weight="900">Index [2]</text>
+              <text id="car-val-2" x="536" y="112" text-anchor="middle" fill="#4ADE80" font-family="Consolas, monospace" font-size="18" font-weight="800">"Kiwi"</text>
+              <circle cx="498" cy="153" r="11" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"/>
+              <circle cx="574" cy="153" r="11" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Mini Live-Updating Code Block Directly Beneath Visual -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 bg-slate-900 rounded-2xl p-4 border border-slate-700">
+            <div class="text-xs font-bold text-yc-yellow mb-2">🐍 train_inspector.py</div>
+            <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-200">
+              <div id="trn-line-1" class="code-line">my_fruit = [<span class="text-emerald-400">"Apple"</span>, <span id="trn-code-item1" class="text-emerald-400">"Orange"</span>, <span class="text-emerald-400">"Kiwi"</span>]</div>
+              <div id="trn-line-2" class="code-line active-line"><span class="text-sky-300">print</span>(my_fruit[<span id="trn-code-idx" class="text-amber-300 font-bold">0</span>])</div>
+              <div id="trn-line-3" class="code-line text-slate-400"># Click "Swap my_fruit[1]" to modify the list!</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-950 rounded-2xl p-4 border border-slate-800 flex flex-col justify-center">
+            <div class="text-xs font-mono text-slate-400 mb-1">Console Output:</div>
+            <div id="train-console-out" class="font-mono text-sm sm:text-base font-bold text-emerald-400">Apple</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- THE 5 PROPERTIES OF PYTHON LISTS (ALL SLIDE EXAMPLES PRESERVED) -->
+      <div>
+        <h3 class="font-black text-yc-navy text-xl mb-4 flex items-center gap-2">
+          <span>📋</span>
+          <span data-i18n="props_heading">The 5 Golden Properties of Python Lists</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Property 1: Heterogeneous -->
+          <div class="bg-white rounded-2xl p-4 border-2 border-yc-light shadow-sm">
+            <span class="bg-yc-royal text-white text-xs font-extrabold px-2.5 py-1 rounded-full">1. Heterogeneous</span>
+            <h4 class="font-black text-yc-navy mt-2 mb-1" data-i18n="p1_t">Mixed Data Types</h4>
+            <p class="text-xs text-yc-muted mb-2.5" data-i18n="p1_d">Can hold <code>int</code>, <code>str</code>, <code>bool</code>, and <code>float</code> together:</p>
+            <div class="bg-slate-900 text-sky-300 rounded-xl p-2.5 font-mono text-xs text-left" dir="ltr">
+              mixed_list = [1, "Apple", True, 3.14]
+            </div>
+          </div>
+
+          <!-- Property 2: Ordered -->
+          <div class="bg-white rounded-2xl p-4 border-2 border-yc-light shadow-sm">
+            <span class="bg-yc-sky text-white text-xs font-extrabold px-2.5 py-1 rounded-full">2. Ordered</span>
+            <h4 class="font-black text-yc-navy mt-2 mb-1" data-i18n="p2_t">Keeps Exact Order</h4>
+            <p class="text-xs text-yc-muted mb-2.5" data-i18n="p2_d">Items stay in the exact sequence you placed them:</p>
+            <div class="bg-slate-900 text-sky-300 rounded-xl p-2.5 font-mono text-xs text-left" dir="ltr">
+              fruits = ["orange", "Kiwi", "Apple"]<br/>
+              <span class="text-emerald-400">print(fruits[0])  # orange</span>
+            </div>
+          </div>
+
+          <!-- Property 3: Allows Duplicates -->
+          <div class="bg-white rounded-2xl p-4 border-2 border-yc-light shadow-sm">
+            <span class="bg-yc-orange text-white text-xs font-extrabold px-2.5 py-1 rounded-full">3. Allows Duplicates</span>
+            <h4 class="font-black text-yc-navy mt-2 mb-1" data-i18n="p3_t">Repeated Values Allowed</h4>
+            <p class="text-xs text-yc-muted mb-2.5" data-i18n="p3_d">The same item can appear more than once:</p>
+            <div class="bg-slate-900 text-sky-300 rounded-xl p-2.5 font-mono text-xs text-left" dir="ltr">
+              fruits = ["Apple", "Kiwi", "Apple"]
+            </div>
+          </div>
+
+          <!-- Property 4: Zero-Based Indexing -->
+          <div class="bg-white rounded-2xl p-4 border-2 border-yc-light shadow-sm">
+            <span class="bg-yc-navy text-yc-yellow text-xs font-extrabold px-2.5 py-1 rounded-full">4. Zero-Based Indexing</span>
+            <h4 class="font-black text-yc-navy mt-2 mb-1" data-i18n="p4_t">Starts Counting at [0]</h4>
+            <p class="text-xs text-yc-muted mb-2.5" data-i18n="p4_d">Index <code>[2]</code> accesses the 3rd item:</p>
+            <div class="bg-slate-900 text-sky-300 rounded-xl p-2.5 font-mono text-xs text-left" dir="ltr">
+              my_list = [5, 10, 15]<br/>
+              <span class="text-emerald-400">print(my_list[2])  # 15</span>
+            </div>
+          </div>
+
+          <!-- Property 5: Mutable -->
+          <div class="bg-white rounded-2xl p-4 border-2 border-yc-yellow shadow-sm md:col-span-2">
+            <span class="bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-full">5. Mutable (Changeable)</span>
+            <h4 class="font-black text-yc-navy mt-2 mb-1" data-i18n="p5_t">Modify Any Item by Index</h4>
+            <p class="text-xs text-yc-muted mb-2.5" data-i18n="p5_d">Unlike strings, lists can be updated after creation:</p>
+            <div class="bg-slate-900 text-sky-300 rounded-xl p-2.5 font-mono text-xs text-left" dir="ltr">
+              my_fruit = ["Apple", "Orange", "Kiwi"]<br/>
+              my_fruit[1] = "Mango"<br/>
+              <span class="text-emerald-400">print(my_fruit)  # ['Apple', 'Mango', 'Kiwi']</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. SECTION 3: LOOP OVER LISTS & LARGEST KING ARENA        -->
+    <!-- ========================================================= -->
+    <section id="sec-king" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-yc-orange flex items-center justify-center text-2xl font-black">👑</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="sec3_tag">TOPIC 3 • ITERATING OVER LISTS</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="sec3_title">Using <code class="text-yc-royal">for</code> Loops with Lists & Finding the Largest King</h2>
+          </div>
+        </div>
+        <span class="bg-yc-ice text-yc-royal font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-light" data-i18n="sec3_star">Crown the Largest Number to earn 1 ⭐</span>
+      </div>
+
+      <!-- Slide Examples: Superheroes & Colored Balls -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+        <!-- Example 1: Heros -->
+        <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-black text-yc-navy text-base" data-i18n="ex_hero_t">🦸 Superheroes List Example</span>
+            <button onclick="runMiniListExample('heros')" class="bg-yc-royal hover:bg-yc-navy text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer" data-i18n="btn_run_code">Run ▶</button>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-3 font-mono text-xs text-slate-200 mb-2.5 text-left" dir="ltr">
+            <div>Heros = [<span class="text-emerald-400">"BAtman"</span>, <span class="text-emerald-400">"SpiderMan"</span>, <span class="text-emerald-400">"Superman"</span>]</div>
+            <div><span class="text-yellow-300">for</span> hero <span class="text-yellow-300">in</span> Heros:</div>
+            <div class="pl-4"><span class="text-sky-300">print</span>(<span class="text-emerald-400">"My Hero is : "</span>, hero)</div>
+          </div>
+          <div id="out-heros" class="bg-slate-950 text-emerald-400 font-mono text-xs rounded-xl p-3 min-h-[68px]">
+            My Hero is : BAtman<br/>My Hero is : SpiderMan<br/>My Hero is : Superman
+          </div>
+        </div>
+
+        <!-- Example 2: Colored Balls Box -->
+        <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-black text-yc-navy text-base" data-i18n="ex_box_t">🎨 Colored Balls Box Example</span>
+            <button onclick="runMiniListExample('box')" class="bg-yc-royal hover:bg-yc-navy text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer" data-i18n="btn_run_code">Run ▶</button>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-3 font-mono text-xs text-slate-200 mb-2.5 text-left" dir="ltr">
+            <div>Box = [<span class="text-emerald-400">"Green"</span>, <span class="text-emerald-400">"Red"</span>, <span class="text-emerald-400">"Yellow"</span>, <span class="text-emerald-400">"Black"</span>]</div>
+            <div><span class="text-yellow-300">for</span> ball <span class="text-yellow-300">in</span> Box:</div>
+            <div class="pl-4"><span class="text-sky-300">print</span>(ball)</div>
+          </div>
+          <div id="out-box" class="bg-slate-950 text-sky-300 font-mono text-xs rounded-xl p-3 min-h-[68px]">
+            Green<br/>Red<br/>Yellow<br/>Black
+          </div>
+        </div>
+      </div>
+
+      <!-- KING OF THE NUMBERS ARENA (numbers = [8, 3, 15, 6, 2]) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT: Custom SVG Crown Arena + Mini Code Directly Beneath -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-2xl border-2 border-yc-navy bg-gradient-to-b from-[#0A1938] to-[#142D60] p-5 text-white" dir="ltr">
+            <div class="flex items-center justify-between text-xs font-mono mb-3">
+              <span class="bg-white/15 px-3 py-1 rounded-full">
+                KING: <strong id="king-largest-hud" class="text-yc-yellow">largest = 8</strong>
+              </span>
+              <span id="king-compare-hud" class="bg-sky-500/20 text-sky-300 border border-sky-400/40 px-3 py-1 rounded-full font-bold">
+                Start: largest = numbers[0] (8)
+              </span>
+            </div>
+
+            <!-- Custom Inline SVG Pedestal Arena with Golden Crown & Inspector Bot -->
+            <svg viewBox="0 0 500 205" class="w-full h-auto" dir="ltr" xmlns="http://www.w3.org/2000/svg">
+              <!-- Golden Crown (Moves above current largest number!) -->
+              <g id="svg-king-crown" style="transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);">
+                <polygon points="34,36 42,16 54,28 65,12 76,28 88,16 96,36" fill="#FFCC00" stroke="#FF9638" stroke-width="2" class="crown-bounce"/>
+                <rect x="34" y="36" width="62" height="7" rx="3" fill="#FF9638"/>
+              </g>
+
+              <!-- 5 Number Pedestals: [8, 3, 15, 6, 2] -->
+              <!-- Index 0: 8 -->
+              <rect id="ped-0" x="28" y="54" width="74" height="84" rx="14" fill="#1E293B" stroke="#FFCC00" stroke-width="3"/>
+              <text x="65" y="75" text-anchor="middle" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">[0]</text>
+              <text x="65" y="114" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="28" font-weight="900">8</text>
+
+              <!-- Index 1: 3 -->
+              <rect id="ped-1" x="120" y="54" width="74" height="84" rx="14" fill="#1E293B" stroke="#334155" stroke-width="2.5"/>
+              <text x="157" y="75" text-anchor="middle" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">[1]</text>
+              <text x="157" y="114" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="28" font-weight="900">3</text>
+
+              <!-- Index 2: 15 -->
+              <rect id="ped-2" x="212" y="54" width="74" height="84" rx="14" fill="#1E293B" stroke="#334155" stroke-width="2.5"/>
+              <text x="249" y="75" text-anchor="middle" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">[2]</text>
+              <text x="249" y="114" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="28" font-weight="900">15</text>
+
+              <!-- Index 3: 6 -->
+              <rect id="ped-3" x="304" y="54" width="74" height="84" rx="14" fill="#1E293B" stroke="#334155" stroke-width="2.5"/>
+              <text x="341" y="75" text-anchor="middle" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">[3]</text>
+              <text x="341" y="114" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="28" font-weight="900">6</text>
+
+              <!-- Index 4: 2 -->
+              <rect id="ped-4" x="396" y="54" width="74" height="84" rx="14" fill="#1E293B" stroke="#334155" stroke-width="2.5"/>
+              <text x="433" y="75" text-anchor="middle" fill="#94A3B8" font-family="Consolas, monospace" font-size="11">[4]</text>
+              <text x="433" y="114" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="28" font-weight="900">2</text>
+
+              <!-- Loop Inspector Robot Pointer (Moves under current num) -->
+              <g id="svg-inspector-bot" style="transition: transform 0.4s ease;">
+                <polygon points="65,146 53,160 77,160" fill="#13A8E8"/>
+                <rect x="35" y="160" width="60" height="32" rx="10" fill="#13A8E8" stroke="#FFFFFF" stroke-width="2"/>
+                <text x="65" y="180" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="11" font-weight="900">num</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Mini Code Directly Beneath Visual -->
+          <div class="bg-slate-900 rounded-2xl p-4 border border-slate-700">
+            <div class="text-xs font-bold text-yc-yellow mb-2">🐍 largest_king.py</div>
+            <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-200">
+              <div id="kng-line-1" class="code-line">numbers = [<span class="text-amber-300">8, 3, 15, 6, 2</span>]</div>
+              <div id="kng-line-2" class="code-line active-line">largest = numbers[<span class="text-amber-300">0</span>]</div>
+              <div id="kng-line-3" class="code-line"><span class="text-yellow-300">for</span> num <span class="text-yellow-300">in</span> numbers:</div>
+              <div id="kng-line-4" class="code-line pl-6"><span class="text-yellow-300">if</span> num &gt; largest:</div>
+              <div id="kng-line-5" class="code-line pl-12">largest = num</div>
+              <div id="kng-line-6" class="code-line"><span class="text-sky-300">print</span>(<span class="text-emerald-400">"Largest:"</span>, largest)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Controls & Step Log -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+            <h3 class="font-black text-yc-navy text-lg mb-2" data-i18n="king_ctrl_t">Crown the King of Numbers!</h3>
+            <p class="text-sm text-yc-muted mb-4" data-i18n="king_ctrl_d">
+              We start by assuming <code>numbers[0]</code> (<code>8</code>) is the King. Step through the loop to see who steals the crown!
+            </p>
+            <div class="flex gap-2.5">
+              <button onclick="stepKingArena()" class="flex-1 bg-yc-royal hover:bg-yc-navy text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition active:scale-95 cursor-pointer text-sm" data-i18n="btn_step_num">
+                Step Next Number ▶
+              </button>
+              <button onclick="resetKingArena()" class="bg-white hover:bg-slate-100 text-yc-navy border border-yc-border font-extrabold py-3 px-4 rounded-xl transition cursor-pointer text-sm" data-i18n="btn_reset">
+                Reset ↺
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 min-h-[235px]">
+            <div class="text-xs font-mono text-slate-400 border-b border-slate-800 pb-2 mb-3">Inspector Robot Log</div>
+            <div id="king-console" class="font-mono text-xs sm:text-sm text-sky-300 space-y-1.5">
+              <div class="text-amber-300"># Initial King: largest = 8</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 6. SECTION 4: INTERACTIVE MATCHING GAME                   -->
+    <!-- ========================================================= -->
+    <section id="sec-match" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-yc-yellow text-yc-navy flex items-center justify-center text-2xl font-black">🎯</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="match_tag">INTERACTIVE PUZZLE • CLICK-TO-CONNECT</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="match_title">List Indexing & Loop Output Matcher</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="match-score-badge" class="bg-yc-ice text-yc-royal font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-light">Matched: 0 / 5</span>
+          <button onclick="initMatchingGame()" class="bg-yc-navy hover:bg-yc-royal text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition cursor-pointer" data-i18n="btn_reset">Reset ↺</button>
+        </div>
+      </div>
+
+      <p class="text-sm text-yc-muted mb-5" data-i18n="match_instr">
+        Click a <strong>Python List Expression</strong> on the left, then click its exact <strong>Output / Meaning</strong> on the right! Match all 5 pairs to earn <strong>2 ⭐ Stars</strong>!
+      </p>
+
+      <div id="match-board" dir="ltr" class="relative grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-yc-ice/50 p-4 sm:p-6 rounded-2xl border border-yc-light">
+        <svg id="match-svg-lines" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+        <div id="match-left-col" class="md:col-span-5 space-y-3 z-20"></div>
+        <div class="hidden md:flex md:col-span-2 justify-center items-center text-yc-muted font-black text-xs">
+          <span class="bg-white px-3 py-1.5 rounded-full border border-yc-border shadow-sm">⚡ MATCH</span>
+        </div>
+        <div id="match-right-col" class="md:col-span-5 space-y-3 z-20"></div>
+      </div>
+
+      <div id="match-feedback" class="mt-4 text-center font-extrabold text-sm min-h-[24px]"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 7. SECTION 5: PRACTICAL TASKS (FRIENDS & COUNT FRUIT)     -->
+    <!-- ========================================================= -->
+    <section id="sec-tasks" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-black">🍎</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="tasks_tag">HANDS-ON SLIDE MISSIONS</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="tasks_title">Practical Tasks: Fruit Basket Counter & Friends List</h2>
+          </div>
+        </div>
+        <span class="bg-yc-ice text-yc-royal font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-light" data-i18n="tasks_star">Complete Tasks to earn 2 ⭐</span>
+      </div>
+
+      <!-- TASK B: COUNT FRUIT BASKET (9 FRUITS FROM SLIDE) -->
+      <div class="bg-yc-ice rounded-3xl p-5 sm:p-6 border border-yc-light mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="bg-yc-orange text-white text-xs font-extrabold px-3 py-1 rounded-full">Task: Count Fruit</span>
+            <h3 class="font-black text-yc-navy text-xl mt-1.5" data-i18n="fruit_task_t">Interactive Fruit Basket Counter (9 Items in List)</h3>
+          </div>
+
+          <!-- Mode Toggle: Count All Fruits (9) vs Count Only "apple" (2) -->
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-mode-all" onclick="setFruitMode('all')" class="bg-yc-royal text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm transition cursor-pointer" data-i18n="btn_cnt_all">
+              🧺 Count All Fruits (9)
+            </button>
+            <button id="btn-mode-apple" onclick="setFruitMode('apple')" class="bg-white text-yc-navy border border-yc-border hover:border-yc-royal font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl transition cursor-pointer" data-i18n="btn_cnt_apple">
+              🍎 Count Only "apple" (2)
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Fruit Basket SVG -->
+        <div class="bg-white rounded-2xl p-4 border border-yc-border mb-4" dir="ltr">
+          <div class="flex items-center justify-between text-xs font-mono text-yc-muted mb-2">
+            <span>fruits = ["apple", "banana", "orange", "mango", "apple", "banana", "mango", "banana", "Kiwi"]</span>
+            <span class="bg-yc-navy text-yc-yellow px-3 py-1 rounded-full font-black">count = <span id="fruit-counter-badge">9</span></span>
+          </div>
+          <div id="fruit-basket-grid" class="grid grid-cols-3 sm:grid-cols-9 gap-2 pt-2"></div>
+        </div>
+
+        <!-- Mini Code Directly Beneath Visual -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 bg-slate-900 rounded-2xl p-4 border border-slate-700">
+            <div class="text-xs font-bold text-yc-yellow mb-2">🐍 count_fruit.py</div>
+            <pre id="fruit-code-display" class="font-mono text-xs sm:text-sm text-slate-200 overflow-x-auto"></pre>
+          </div>
+          <div class="lg:col-span-4 bg-slate-950 rounded-2xl p-4 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-mono text-slate-400 mb-1">Console Output:</div>
+              <div id="fruit-console-out" class="font-mono text-lg font-black text-emerald-400">9</div>
+            </div>
+            <p id="fruit-explain-note" class="text-xs text-slate-400 mt-2" data-i18n="fruit_note_all">
+              Counts every item in the list: 9 total fruits!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TASK A: FRIENDS LIST GENERATOR -->
+      <div class="bg-yc-ice/70 rounded-3xl p-5 sm:p-6 border border-yc-light">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="bg-yc-royal text-white text-xs font-extrabold px-3 py-1 rounded-full">Slide Objective Task</span>
+            <h3 class="font-black text-yc-navy text-xl mt-1" data-i18n="friends_t">Store Your Name & Friends' Names in a List</h3>
+          </div>
+        </div>
+        <p class="text-sm text-yc-muted mb-4" data-i18n="friends_d">
+          Type your name and 3 friends separated by commas, then run the <code>for</code> loop to greet everyone!
+        </p>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-6 space-y-3">
+            <div class="flex gap-2">
+              <input id="friends-input" type="text" value="Omar, Ali, Sara, Youssef" class="flex-1 bg-white border-2 border-yc-border focus:border-yc-royal rounded-xl px-4 py-2.5 font-bold text-yc-navy outline-none" />
+              <button onclick="runFriendsTask()" class="bg-yc-royal hover:bg-yc-navy text-white font-extrabold px-5 py-2.5 rounded-xl shadow-md transition cursor-pointer" data-i18n="btn_run_friends">
+                Loop & Print ▶
+              </button>
+            </div>
+            <pre id="friends-code-pre" class="bg-slate-900 text-sky-300 rounded-xl p-3.5 font-mono text-xs overflow-x-auto">friends = ["Omar", "Ali", "Sara", "Youssef"]
+for friend in friends:
+    print("Hello friend:", friend)</pre>
+          </div>
+          <div class="lg:col-span-6 bg-slate-950 rounded-2xl p-4 border border-slate-800 min-h-[135px]">
+            <div class="text-xs font-mono text-slate-400 border-b border-slate-800 pb-1.5 mb-2">Friends List Console Output</div>
+            <div id="friends-console" class="font-mono text-xs sm:text-sm text-emerald-400 space-y-1">
+              <div>Hello friend: Omar</div>
+              <div>Hello friend: Ali</div>
+              <div>Hello friend: Sara</div>
+              <div>Hello friend: Youssef</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 8. SECTION 6: HOMEWORK (FIND SMALLEST VALUE IN A LIST)    -->
+    <!-- ========================================================= -->
+    <section id="sec-homework" class="bg-gradient-to-br from-yc-navy to-[#0A388C] text-white rounded-3xl shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-yc-yellow text-yc-navy flex items-center justify-center text-2xl font-black">🏆</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-yellow" data-i18n="hw_tag">SESSION 5 HOMEWORK MISSION</span>
+            <h2 class="text-2xl sm:text-3xl font-black" data-i18n="hw_title">Homework: Find the Smallest Value in a List</h2>
+          </div>
+        </div>
+        <span class="bg-white/15 text-yc-yellow font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-white/20" data-i18n="hw_star">Test Smallest Finder to earn 1 ⭐</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 space-y-4">
+          <p class="text-blue-100 text-sm sm:text-base leading-relaxed" data-i18n="hw_desc">
+            You already learned how to find the <strong>Largest</strong> number in <code class="text-yc-yellow">numbers = [8, 3, 15, 6, 2]</code>! For your homework, flip the comparison sign to find the <strong>Smallest</strong> value (<code class="text-yc-yellow">2</code>).
+          </p>
+
+          <details class="bg-white/10 rounded-2xl border border-white/20 p-4">
+            <summary class="font-extrabold text-sm text-yc-yellow cursor-pointer select-none" data-i18n="hw_hint_toggle">
+              💡 Click for Homework Hint (Compare &gt; vs &lt;)
+            </summary>
+            <p class="text-xs text-blue-100 mt-2 leading-relaxed" data-i18n="hw_hint_text">
+              Start with <code>smallest = numbers[0]</code>. Inside the loop <code>for num in numbers:</code>, check <code>if num &lt; smallest:</code> and update <code>smallest = num</code>!
+            </p>
+          </details>
+
+          <button onclick="runSmallestHomework()" class="bg-yc-yellow hover:bg-amber-300 text-yc-navy font-black px-6 py-3 rounded-xl shadow-lg transition active:scale-95 cursor-pointer" data-i18n="btn_test_hw">
+            🚀 Simulate Smallest Finder Solution
+          </button>
+        </div>
+
+        <div class="lg:col-span-6 space-y-3">
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-700 font-mono text-xs sm:text-sm">
+            <div class="text-slate-400 text-xs mb-2"># Homework Solution Code:</div>
+            <div class="text-sky-400">numbers = [8, 3, 15, 6, 2]</div>
+            <div class="text-emerald-400">smallest = numbers[0]</div>
+            <div class="text-yellow-300">for num in numbers:</div>
+            <div class="pl-6 text-yellow-300">if num &lt; smallest:</div>
+            <div class="pl-12 text-emerald-400">smallest = num</div>
+            <div class="text-sky-300">print("Smallest:", smallest)</div>
+          </div>
+
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-700">
+            <div class="text-xs font-mono text-slate-400 mb-1">Homework Console Output:</div>
+            <div id="hw-smallest-out" class="font-mono text-sm font-black text-yc-yellow">
+              # Click "Simulate Smallest Finder Solution" to verify!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 9. BRANDED FOOTER                                         -->
+  <!-- ========================================================= -->
+  <footer class="bg-white border-t border-yc-border mt-16 py-8 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-yc-royal text-white flex items-center justify-center font-black text-sm">YC</div>
+        <div>
+          <div class="font-black text-yc-navy text-sm">YC School — Young Coders Academy</div>
+          <div class="text-xs text-yc-muted" data-i18n="footer_sub">Python Programming • Level 2, Session 5: Python Lists Train & Loop Inspector</div>
+        </div>
+      </div>
+      <div class="text-xs font-extrabold text-yc-royal tracking-wide">
+        YC School — Learn, Create, Explore. 🌟
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: BILINGUAL ENGINE, SIMULATIONS, STARS & GAME   -->
+  <!-- ========================================================= -->
+  <script>
+    // -----------------------------------------------------------
+    // 1. STAR REWARD SYSTEM (8 Total Stars)
+    // -----------------------------------------------------------
+    const earnedStars = new Set();
+
+    function awardStar(missionId) {
+      if (earnedStars.has(missionId)) return;
+      earnedStars.add(missionId);
+      const total = Math.min(8, Array.from(earnedStars).reduce((acc, id) => acc + (id === 'match' ? 2 : 1), 0));
+      const countEl = document.getElementById('star-count');
+      const pillEl = document.getElementById('star-pill');
+      countEl.textContent = total;
+      pillEl.classList.add('scale-110', 'bg-yellow-200');
+      setTimeout(() => pillEl.classList.remove('scale-110', 'bg-yellow-200'), 450);
+    }
+
+    // -----------------------------------------------------------
+    // 2. BILINGUAL DICTIONARY (EN <-> Egyptian Arabic + English)
+    // -----------------------------------------------------------
+    let currentLang = 'en';
+
+    const i18n = {
+      en: {
+        academy_sub: "Young Coders Academy",
+        session_badge: "Python Level 2 • Session 5",
+        stars_label: "Stars",
+        hero_tag: "LEVEL 2 • SESSION 5 — PYTHON LISTS TRAIN & LOOP INSPECTOR",
+        hero_title: 'All Aboard the Python <span class="text-yc-yellow font-mono">Lists [ ]</span> Train & Loop Inspector!',
+        hero_desc: 'Store dozens of items inside ONE smart variable! Master Zero-Based Indexing (<code class="text-yc-yellow">[0]</code>), swap train cargo, crown the Largest Number King, and count fruit baskets with <code class="text-yc-yellow">for</code> loops.',
+        nav_rev: "1. Revision",
+        nav_train: "2. List Train & 5 Properties",
+        nav_king: "3. Loop & Largest King",
+        nav_match: "4. Matching Game",
+        nav_tasks: "5. Tasks & Homework",
+
+        sec1_tag: "STEP 1 • QUICK REVISION",
+        sec1_title: 'Booleans, Comparison Operators & <code class="text-yc-royal">for</code> Loops',
+        sec1_stars: "Earn up to 2 ⭐",
+        rev_bool_t: "1. Booleans (True / False)",
+        rev_bool_d: "Booleans only have two values: <code>True</code> or <code>False</code> (capital first letter!).",
+        rev_op_t: "2. Comparison Operators",
+        rev_op_d: "We use <code>&gt;</code>, <code>&lt;</code>, and <code>==</code> to compare items inside loops:",
+        rev_for_t: '3. The <code class="text-yc-royal">for</code> Loop',
+        rev_for_d: "Today we'll see how <code>for</code> walks through every item in a List!",
+        warmup_heading: "Warm-Up Check (Click the right answer to earn Stars!)",
+        q1_text: 'Q1: What is the result of <code class="bg-slate-100 px-1.5 py-0.5 rounded text-yc-royal">15 &gt; 8 and 3 &gt; 10</code>?',
+        q2_text: 'Q2: Which operator checks if two values are <strong>equal</strong> in Python?',
+
+        sec2_tag: "TOPIC 1 & 2 • LISTS & THE 5 PROPERTIES",
+        sec2_title: "Why We Need Lists & The Interactive Train Lab",
+        sec2_star: "Swap Train Cargo to earn 1 ⭐",
+        why_bad_badge: "❌ Without Lists (4 Separate Boxes)",
+        why_bad_sub: "Hard to manage 100 students!",
+        why_bad_desc: "Creating a separate variable for every degree gets messy fast:",
+        why_good_badge: "✅ With 1 Python List [ ]",
+        why_good_sub: "Clean, Ordered & Indexed!",
+        why_good_desc: "Store all values in ONE variable using square brackets <code>[ ]</code> and commas <code>,</code>:",
+        train_lab_t: "Interactive List Train Cars (Click any Car or Swap Cargo!)",
+        train_lab_d: "Remember: Python starts counting indexes at <strong>0</strong>! Click any train car below to inspect <code>my_fruit[index]</code>.",
+        btn_swap_mango: '🔄 Swap my_fruit[1] = "Mango"',
+        btn_reset: "Reset ↺",
+        props_heading: "The 5 Golden Properties of Python Lists",
+        p1_t: "Mixed Data Types",
+        p1_d: "Can hold <code>int</code>, <code>str</code>, <code>bool</code>, and <code>float</code> together:",
+        p2_t: "Keeps Exact Order",
+        p2_d: "Items stay in the exact sequence you placed them:",
+        p3_t: "Repeated Values Allowed",
+        p3_d: "The same item can appear more than once:",
+        p4_t: "Starts Counting at [0]",
+        p4_d: "Index <code>[2]</code> accesses the 3rd item:",
+        p5_t: "Modify Any Item by Index",
+        p5_d: "Unlike strings, lists can be updated after creation:",
+
+        sec3_tag: "TOPIC 3 • ITERATING OVER LISTS",
+        sec3_title: 'Using <code class="text-yc-royal">for</code> Loops with Lists & Finding the Largest King',
+        sec3_star: "Crown the Largest Number to earn 1 ⭐",
+        ex_hero_t: "🦸 Superheroes List Example",
+        ex_box_t: "🎨 Colored Balls Box Example",
+        btn_run_code: "Run ▶",
+        king_ctrl_t: "Crown the King of Numbers!",
+        king_ctrl_d: "We start by assuming <code>numbers[0]</code> (<code>8</code>) is the King. Step through the loop to see who steals the crown!",
+        btn_step_num: "Step Next Number ▶",
+
+        match_tag: "INTERACTIVE PUZZLE • CLICK-TO-CONNECT",
+        match_title: "List Indexing & Loop Output Matcher",
+        match_instr: 'Click a <strong>Python List Expression</strong> on the left, then click its exact <strong>Output / Meaning</strong> on the right! Match all 5 pairs to earn <strong>2 ⭐ Stars</strong>!',
+
+        tasks_tag: "HANDS-ON SLIDE MISSIONS",
+        tasks_title: "Practical Tasks: Fruit Basket Counter & Friends List",
+        tasks_star: "Complete Tasks to earn 2 ⭐",
+        fruit_task_t: "Interactive Fruit Basket Counter (9 Items in List)",
+        btn_cnt_all: "🧺 Count All Fruits (9)",
+        btn_cnt_apple: '🍎 Count Only "apple" (2)',
+        fruit_note_all: "Counts every item in the list: 9 total fruits!",
+        friends_t: "Store Your Name & Friends' Names in a List",
+        friends_d: "Type your name and 3 friends separated by commas, then run the <code>for</code> loop to greet everyone!",
+        btn_run_friends: "Loop & Print ▶",
+
+        hw_tag: "SESSION 5 HOMEWORK MISSION",
+        hw_title: "Homework: Find the Smallest Value in a List",
+        hw_star: "Test Smallest Finder to earn 1 ⭐",
+        hw_desc: 'You already learned how to find the <strong>Largest</strong> number in <code class="text-yc-yellow">numbers = [8, 3, 15, 6, 2]</code>! For your homework, flip the comparison sign to find the <strong>Smallest</strong> value (<code class="text-yc-yellow">2</code>).',
+        hw_hint_toggle: "💡 Click for Homework Hint (Compare &gt; vs &lt;)",
+        hw_hint_text: "Start with <code>smallest = numbers[0]</code>. Inside the loop <code>for num in numbers:</code>, check <code>if num &lt; smallest:</code> and update <code>smallest = num</code>!",
+        btn_test_hw: "🚀 Simulate Smallest Finder Solution",
+        footer_sub: "Python Programming • Level 2, Session 5: Python Lists Train & Loop Inspector"
+      },
+      ar: {
+        academy_sub: "أكاديمية المبرمجين الصغار",
+        session_badge: "بايثون المستوى الثاني • الحصة 5",
+        stars_label: "نجوم",
+        hero_tag: "المستوى 2 • الحصة 5 — قطار القوائم (Python Lists) ومفتش الحلقات",
+        hero_title: 'اركب قطار الـ <span class="text-yc-yellow font-mono">Lists [ ]</span> في بايثون واكتشف أسرار الفهرس!',
+        hero_desc: 'خزّن عشرات القيم جوه متغير واحد ذكي! اتقن العد من الصفر (<code class="text-yc-yellow">[0]</code>)، بدّل حمولة عربات القطار، توّج ملك الأرقام، وعدّ سلة الفواكه بحلقات <code class="text-yc-yellow">for</code>.',
+        nav_rev: "1. مراجعة سريعة",
+        nav_train: "2. قطار الـ List والـ 5 خصائص",
+        nav_king: "3. اللوب وملك الأرقام",
+        nav_match: "4. لعبة التوصيل",
+        nav_tasks: "5. التاسكات والواجب",
+
+        sec1_tag: "الخطوة 1 • مراجعة سريعة",
+        sec1_title: 'الـ Booleans وعلامات المقارنة وحلقات <code class="text-yc-royal">for</code>',
+        sec1_stars: "اجمع لحد 2 ⭐",
+        rev_bool_t: "1. القيم المنطقية (True / False)",
+        rev_bool_d: "الـ Boolean ليها قيمتين بس: <code>True</code> أو <code>False</code> (أول حرف Capital!).",
+        rev_op_t: "2. علامات المقارنة (Operators)",
+        rev_op_d: "بنستخدم <code>&gt;</code> و <code>&lt;</code> و <code>==</code> عشان نقارن العناصر جوه اللوب:",
+        rev_for_t: '3. حلقة التكرار <code class="text-yc-royal">for</code>',
+        rev_for_d: "النهاردة هنشوف إزاي <code>for</code> بتمشي على كل عنصر جوه الـ List!",
+        warmup_heading: "تحدي التسخين (اختار الإجابة الصح عشان تكسب نجوم!)",
+        q1_text: 'سؤال 1: إيه نتيجة <code class="bg-slate-100 px-1.5 py-0.5 rounded text-yc-royal">15 &gt; 8 and 3 &gt; 10</code>؟',
+        q2_text: 'سؤال 2: إيه العلامة اللي بتختبر هل القيمتين <strong>متساويين</strong> في بايثون؟',
+
+        sec2_tag: "الموضوع 1 و 2 • القوائم والـ 5 خصائص",
+        sec2_title: "ليه بنحتاج الـ Lists؟ ومعمل القطار التفاعلي",
+        sec2_star: "بدّل حمولة القطار واكسب 1 ⭐",
+        why_bad_badge: "❌ بدون Lists (4 صناديق منفصلة)",
+        why_bad_sub: "صعب جداً لو عندنا 100 طالب!",
+        why_bad_desc: "عمل متغير منفصل لكل درجة بيخلي الكود طويل ومش منظم:",
+        why_good_badge: "✅ باستخدام List واحدة [ ]",
+        why_good_sub: "منظمة ومترقمة بالفهرس!",
+        why_good_desc: "بنجمع كل الدرجات في متغير واحد بين أقواس مربعة <code>[ ]</code> وبينهم فاصلة <code>,</code>:",
+        train_lab_t: "عربات قطار الـ List التفاعلي (اضغط على أي عربة أو بدّل حمولتها!)",
+        train_lab_d: "افتكر: بايثون بتبدأ ترقيم الفهرس (Index) من <strong>0</strong>! اضغط على أي عربة تحت عشان تشوف <code>my_fruit[index]</code>.",
+        btn_swap_mango: '🔄 بدّل my_fruit[1] = "Mango"',
+        btn_reset: "إعادة ↺",
+        props_heading: "الـ 5 خصائص الذهبية للـ Python Lists",
+        p1_t: "أنواع بيانات مختلفة (Heterogeneous)",
+        p1_d: "تقدر تشيل أرقام ونصوص و Boolean مع بعض:",
+        p2_t: "بتحافظ على الترتيب (Ordered)",
+        p2_d: "العناصر بتفضل بنفس الترتيب اللي حطيتها بيه:",
+        p3_t: "بتسمح بالتكرار (Allows Duplicates)",
+        p3_d: "نفس العنصر يقدر يتكرر أكتر من مرة:",
+        p4_t: "العد بيبدأ من الصفر [0]",
+        p4_d: "الفهرس <code>[2]</code> بيجيب تالت عنصر في القائمة:",
+        p5_t: "قابلة للتعديل (Mutable)",
+        p5_d: "تقدر تغير قيمة أي عنصر عن طريق الفهرس بتاعه:",
+
+        sec3_tag: "الموضوع 3 • التكرار على القوائم",
+        sec3_title: 'استخدام <code class="text-yc-royal">for</code> مع الـ Lists وإيجاد أكبر رقم (الملك)',
+        sec3_star: "توّج أكبر رقم واكسب 1 ⭐",
+        ex_hero_t: "🦸 مثال قائمة الأبطال (Superheroes)",
+        ex_box_t: "🎨 مثال صندوق الكور الملونة (Box)",
+        btn_run_code: "تشغيل ▶",
+        king_ctrl_t: "توّج ملك الأرقام!",
+        king_ctrl_d: "بنفترض في الأول إن أول رقم <code>numbers[0]</code> (<code>8</code>) هو الملك، وبنلف باللوب نشوف مين هياخد التاج!",
+        btn_step_num: "الرقم اللي بعده ▶",
+
+        match_tag: "لعبة تفاعلية • وصّل الكود بالنتيجة",
+        match_title: "لعبة توصيل فهرس الـ Lists والـ Loops",
+        match_instr: 'اضغط على <strong>كود القائمة</strong> على الشمال، وبعدين اضغط على <strong>النتيجة الصح</strong> على اليمين! وصّل الـ 5 صح واكسب <strong>نجمتين 2 ⭐</strong>!',
+
+        tasks_tag: "تطبيقات السلايد العملية",
+        tasks_title: "التاسكات العملية: عدّاد سلة الفواكه وقائمة الأصحاب",
+        tasks_star: "نفّذ التاسكات واكسب 2 ⭐",
+        fruit_task_t: "عدّاد سلة الفواكه التفاعلي (9 عناصر في القائمة)",
+        btn_cnt_all: "🧺 عدّ كل الفواكه (9)",
+        btn_cnt_apple: '🍎 عدّ "apple" بس (2)',
+        fruit_note_all: "بيعد كل العناصر الموجودة في القائمة: 9 فواكه!",
+        friends_t: "خزّن اسمك وأسماء أصحابك في List",
+        friends_d: "اكتب اسمك وأسماء 3 من أصحابك وبينهم فاصلة، وشغّل الـ <code>for</code> loop عشان تطبعهم:",
+        btn_run_friends: "شغّل اللوب واطبع ▶",
+
+        hw_tag: "مهمة الواجب • الحصة 5",
+        hw_title: "الواجب: إيجاد أصغر قيمة في القائمة (Smallest Value)",
+        hw_star: "جرّب حل الواجب واكسب 1 ⭐",
+        hw_desc: 'اتعلمنا إزاي نجيب <strong>أكبر</strong> رقم في <code class="text-yc-yellow">numbers = [8, 3, 15, 6, 2]</code>! في الواجب، اعكس علامة المقارنة عشان تجيب <strong>أصغر</strong> رقم (<code class="text-yc-yellow">2</code>).',
+        hw_hint_toggle: "💡 اضغط هنا لمساعدة الواجب (الفرق بين &gt; و &lt;)",
+        hw_hint_text: "ابدأ بـ <code>smallest = numbers[0]</code>. وجوه اللوب <code>for num in numbers:</code> اسأل <code>if num &lt; smallest:</code> وحدّث <code>smallest = num</code>!",
+        btn_test_hw: "🚀 محاكاة حل الواجب (Smallest)",
+        footer_sub: "برمجة بايثون • المستوى الثاني، الحصة 5: قطار القوائم ومفتش الحلقات"
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn-text').textContent = currentLang === 'ar' ? 'English (EN)' : 'عربي + English';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.innerHTML = i18n[currentLang][key];
+        }
+      });
+      setFruitMode(currentFruitMode, false);
+      renderMatchingBoard();
+    }
+
+    // -----------------------------------------------------------
+    // 3. WARM-UP QUIZ LOGIC
+    // -----------------------------------------------------------
+    function answerWarmup(qNum, choice, btn) {
+      const correct = qNum === 1 ? 'False' : '==';
+      const fb = document.getElementById(`q${qNum}-feedback`);
+      const parent = document.getElementById(`q${qNum}-options`);
+
+      parent.querySelectorAll('button').forEach(b => {
+        b.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'bg-rose-100', 'border-rose-500', 'text-rose-900');
+      });
+
+      if (choice === correct) {
+        btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+        fb.className = 'text-xs font-extrabold mt-2.5 text-emerald-600';
+        fb.textContent = currentLang === 'ar'
+          ? '🎉 ممتاز! إجابة صحيحة — كسبت نجمة ⭐!'
+          : '🎉 Awesome! Correct answer — You earned 1 ⭐!';
+        awardStar(`warmup_${qNum}`);
+      } else {
+        btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+        fb.className = 'text-xs font-extrabold mt-2.5 text-rose-600';
+        fb.textContent = currentLang === 'ar'
+          ? '❌ جرب تاني! ركّز في علامات المقارنة.'
+          : '❌ Not quite! Check the operator and try again.';
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 4. INTERACTIVE LIST TRAIN LAB (INDEXING & MUTABLE SWAP)
+    // -----------------------------------------------------------
+    let trainItems = ["Apple", "Orange", "Kiwi"];
+    let activeCarIdx = 0;
+
+    function inspectTrainCar(idx) {
+      activeCarIdx = idx;
+      for (let i = 0; i < 3; i++) {
+        const box = document.getElementById(`car-box-${i}`);
+        box.setAttribute('stroke', i === idx ? '#FFCC00' : '#13A8E8');
+        box.setAttribute('stroke-width', i === idx ? '4' : '2.5');
+      }
+      document.getElementById('trn-code-idx').textContent = idx;
+      document.getElementById('trn-line-2').classList.add('active-line');
+      document.getElementById('trn-line-3').classList.remove('active-line');
+      document.getElementById('train-console-out').textContent = trainItems[idx];
+    }
+
+    function toggleTrainCargo() {
+      trainItems[1] = trainItems[1] === "Orange" ? "Mango" : "Orange";
+      document.getElementById('car-val-1').textContent = `"${trainItems[1]}"`;
+      document.getElementById('trn-code-item1').textContent = `"${trainItems[1]}"`;
+      const line3 = document.getElementById('trn-line-3');
+      line3.className = 'code-line success-line';
+      line3.innerHTML = `my_fruit[<span class="text-amber-300">1</span>] = <span class="text-emerald-400">"${trainItems[1]}"</span>  # Updated!`;
+      inspectTrainCar(1);
+      awardStar('train_swap');
+    }
+
+    function resetTrainLab() {
+      trainItems = ["Apple", "Orange", "Kiwi"];
+      document.getElementById('car-val-1').textContent = '"Orange"';
+      document.getElementById('trn-code-item1').textContent = '"Orange"';
+      const line3 = document.getElementById('trn-line-3');
+      line3.className = 'code-line text-slate-400';
+      line3.textContent = '# Click "Swap my_fruit[1]" to modify the list!';
+      inspectTrainCar(0);
+    }
+
+    // -----------------------------------------------------------
+    // 5. MINI LIST EXAMPLES & KING OF THE NUMBERS ARENA
+    // -----------------------------------------------------------
+    function runMiniListExample(type) {
+      if (type === 'heros') {
+        const el = document.getElementById('out-heros');
+        el.classList.add('pop-in');
+        setTimeout(() => el.classList.remove('pop-in'), 300);
+      } else {
+        const el = document.getElementById('out-box');
+        el.classList.add('pop-in');
+        setTimeout(() => el.classList.remove('pop-in'), 300);
+      }
+    }
+
+    const kingNumbers = [8, 3, 15, 6, 2];
+    let kingStepIdx = -1;
+    let currentKingVal = 8;
+    let currentKingPos = 0;
+
+    function stepKingArena() {
+      const consoleEl = document.getElementById('king-console');
+      const bot = document.getElementById('svg-inspector-bot');
+      const crown = document.getElementById('svg-king-crown');
+      const compareHud = document.getElementById('king-compare-hud');
+      const largestHud = document.getElementById('king-largest-hud');
+
+      kingStepIdx++;
+
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById(`kng-line-${i}`).classList.remove('active-line', 'success-line');
+      }
+
+      if (kingStepIdx < kingNumbers.length) {
+        const num = kingNumbers[kingStepIdx];
+        bot.style.transform = `translateX(${kingStepIdx * 92}px)`;
+
+        // Highlight pedestal being inspected
+        for (let i = 0; i < 5; i++) {
+          const p = document.getElementById(`ped-${i}`);
+          p.setAttribute('stroke', i === currentKingPos ? '#FFCC00' : (i === kingStepIdx ? '#13A8E8' : '#334155'));
+        }
+
+        const row = document.createElement('div');
+        row.className = 'pop-in';
+
+        if (num > currentKingVal) {
+          currentKingVal = num;
+          currentKingPos = kingStepIdx;
+          crown.style.transform = `translateX(${currentKingPos * 92}px)`;
+          document.getElementById(`ped-${currentKingPos}`).setAttribute('stroke', '#FFCC00');
+          document.getElementById('kng-line-5').classList.add('success-line');
+          largestHud.textContent = `largest = ${currentKingVal}`;
+          compareHud.className = 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 px-3 py-1 rounded-full font-bold';
+          compareHud.textContent = `${num} > old king is True! 👑 New King = ${num}`;
+          row.className = 'text-yc-yellow font-bold pop-in';
+          row.textContent = `num = ${num} -> ${num} > old largest (True!) 👑 largest = ${num}`;
+        } else {
+          document.getElementById('kng-line-4').classList.add('active-line');
+          compareHud.className = 'bg-sky-500/20 text-sky-300 border border-sky-400/40 px-3 py-1 rounded-full font-bold';
+          compareHud.textContent = `${num} > ${currentKingVal} is False (King stays ${currentKingVal})`;
+          row.textContent = `num = ${num} -> ${num} > ${currentKingVal} (False)`;
+        }
+        consoleEl.appendChild(row);
+      } else {
+        document.getElementById('kng-line-6').classList.add('success-line');
+        const finalRow = document.createElement('div');
+        finalRow.className = 'text-emerald-400 font-black text-base pop-in';
+        finalRow.textContent = `Largest: ${currentKingVal} 👑`;
+        consoleEl.appendChild(finalRow);
+        awardStar('king_largest');
+        kingStepIdx = kingNumbers.length;
+      }
+    }
+
+    function resetKingArena() {
+      kingStepIdx = -1;
+      currentKingVal = 8;
+      currentKingPos = 0;
+      document.getElementById('svg-inspector-bot').style.transform = 'translateX(0px)';
+      document.getElementById('svg-king-crown').style.transform = 'translateX(0px)';
+      document.getElementById('king-largest-hud').textContent = 'largest = 8';
+      document.getElementById('king-compare-hud').className = 'bg-sky-500/20 text-sky-300 border border-sky-400/40 px-3 py-1 rounded-full font-bold';
+      document.getElementById('king-compare-hud').textContent = 'Start: largest = numbers[0] (8)';
+      for (let i = 0; i < 5; i++) {
+        document.getElementById(`ped-${i}`).setAttribute('stroke', i === 0 ? '#FFCC00' : '#334155');
+      }
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById(`kng-line-${i}`).classList.remove('active-line', 'success-line');
+      }
+      document.getElementById('kng-line-2').classList.add('active-line');
+      document.getElementById('king-console').innerHTML = '<div class="text-amber-300"># Initial King: largest = 8</div>';
+    }
+
+    // -----------------------------------------------------------
+    // 6. INTERACTIVE MATCHING GAME (5 PAIRS + SVG CONNECTOR LINES)
+    // -----------------------------------------------------------
+    const matchPairsData = [
+      { id: 'm1', left: 'fruits = ["orange", "Kiwi"] ➔ fruits[0]', right: '"orange"' },
+      { id: 'm2', left: 'my_list = [5, 10, 15] ➔ my_list[2]', right: '15' },
+      { id: 'm3', left: 'my_fruit[1] = "Mango"', rightEn: 'Changes 2nd item (Mutable)', rightAr: 'تعديل تاني عنصر (Mutable)' },
+      { id: 'm4', left: 'largest in [8, 3, 15, 6, 2]', right: '15' },
+      { id: 'm5', left: 'len(["a", "b", "c"])', right: '3' }
+    ];
+
+    let selectedLeft = null;
+    let matchedIds = new Set();
+    let shuffledRight = [];
+
+    function initMatchingGame() {
+      selectedLeft = null;
+      matchedIds = new Set();
+      shuffledRight = [...matchPairsData].sort(() => Math.random() - 0.5);
+      document.getElementById('match-feedback').textContent = '';
+      renderMatchingBoard();
+    }
+
+    function renderMatchingBoard() {
+      const leftCol = document.getElementById('match-left-col');
+      const rightCol = document.getElementById('match-right-col');
+      document.getElementById('match-score-badge').textContent = `Matched: ${matchedIds.size} / 5`;
+
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+
+      matchPairsData.forEach(item => {
+        const isMatched = matchedIds.has(item.id);
+        const isSelected = selectedLeft === item.id;
+        const btn = document.createElement('button');
+        btn.id = `match-l-${item.id}`;
+        btn.disabled = isMatched;
+        btn.onclick = () => { if (!matchedIds.has(item.id)) { selectedLeft = item.id; renderMatchingBoard(); } };
+        btn.className = `w-full text-left px-4 py-3.5 rounded-xl font-mono font-bold text-xs sm:text-sm border-2 transition cursor-pointer flex items-center justify-between gap-2 ${
+          isMatched
+            ? 'bg-emerald-100 border-emerald-500 text-emerald-900 opacity-85'
+            : isSelected
+              ? 'bg-yc-yellow border-yc-navy text-yc-navy scale-[1.02] shadow-md'
+              : 'bg-white border-yc-border hover:border-yc-royal text-yc-navy'
+        }`;
+        btn.innerHTML = `<span>${item.left}</span><span class="shrink-0">${isMatched ? '✅' : '●'}</span>`;
+        leftCol.appendChild(btn);
+      });
+
+      shuffledRight.forEach(item => {
+        const isMatched = matchedIds.has(item.id);
+        const label = item.right ? item.right : (currentLang === 'ar' ? item.rightAr : item.rightEn);
+        const btn = document.createElement('button');
+        btn.id = `match-r-${item.id}`;
+        btn.disabled = isMatched;
+        btn.onclick = () => selectMatchRight(item.id);
+        btn.className = `w-full text-left px-4 py-3.5 rounded-xl font-mono font-bold text-xs sm:text-sm border-2 transition cursor-pointer flex items-center justify-between gap-2 ${
+          isMatched
+            ? 'bg-emerald-100 border-emerald-500 text-emerald-900 opacity-85'
+            : 'bg-slate-900 border-slate-700 hover:border-yc-sky text-sky-300'
+        }`;
+        btn.innerHTML = `<span>${isMatched ? '✅' : '●'}</span><span dir="${item.right ? 'ltr' : (currentLang === 'ar' ? 'rtl' : 'ltr')}">${label}</span>`;
+        rightCol.appendChild(btn);
+      });
+
+      requestAnimationFrame(drawMatchLines);
+    }
+
+    function selectMatchRight(rightId) {
+      const fb = document.getElementById('match-feedback');
+      if (!selectedLeft) {
+        fb.className = 'mt-4 text-center font-extrabold text-sm text-yc-orange';
+        fb.textContent = currentLang === 'ar' ? '👈 اختار كود من العمود الشمال الأول!' : '👈 Select a List expression on the left first!';
+        return;
+      }
+
+      if (selectedLeft === rightId) {
+        matchedIds.add(rightId);
+        selectedLeft = null;
+        fb.className = 'mt-4 text-center font-extrabold text-sm text-emerald-600';
+        if (matchedIds.size === 5) {
+          fb.textContent = currentLang === 'ar'
+            ? '🏆 عبقري! وصلت كل الـ 5 صح وكسبت نجمتين 2 ⭐!'
+            : '🏆 Awesome! You matched all 5 pairs and earned 2 ⭐ Stars!';
+          awardStar('match');
+        } else {
+          fb.textContent = currentLang === 'ar' ? '✅ توصيل صحيح!' : '✅ Great match!';
+        }
+        renderMatchingBoard();
+      } else {
+        fb.className = 'mt-4 text-center font-extrabold text-sm text-rose-600';
+        fb.textContent = currentLang === 'ar' ? '❌ مش متطابقين! جرب تاني.' : '❌ Not a match! Try another result.';
+        selectedLeft = null;
+        renderMatchingBoard();
+      }
+    }
+
+    function drawMatchLines() {
+      const svg = document.getElementById('match-svg-lines');
+      const board = document.getElementById('match-board');
+      if (!svg || !board) return;
+      svg.innerHTML = '';
+
+      const boardRect = board.getBoundingClientRect();
+      matchedIds.forEach(id => {
+        const lEl = document.getElementById(`match-l-${id}`);
+        const rEl = document.getElementById(`match-r-${id}`);
+        if (!lEl || !rEl) return;
+
+        const lRect = lEl.getBoundingClientRect();
+        const rRect = rEl.getBoundingClientRect();
+
+        const x1 = lRect.right - boardRect.left;
+        const y1 = lRect.top + lRect.height / 2 - boardRect.top;
+        const x2 = rRect.left - boardRect.left;
+        const y2 = rRect.top + rRect.height / 2 - boardRect.top;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        line.setAttribute('stroke', '#10B981');
+        line.setAttribute('stroke-width', '3.5');
+        line.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(line);
+      });
+    }
+
+    // -----------------------------------------------------------
+    // 7. PRACTICAL TASKS: FRUIT BASKET COUNTER & FRIENDS LIST
+    // -----------------------------------------------------------
+    const slideFruits = ["apple", "banana", "orange", "mango", "apple", "banana", "mango", "banana", "Kiwi"];
+    const fruitEmojis = { apple: "🍎", banana: "🍌", orange: "🍊", mango: "🥭", Kiwi: "🥝" };
+    let currentFruitMode = 'all';
+
+    function setFruitMode(mode, giveStar = true) {
+      currentFruitMode = mode;
+      const grid = document.getElementById('fruit-basket-grid');
+      const codeEl = document.getElementById('fruit-code-display');
+      const outEl = document.getElementById('fruit-console-out');
+      const badgeEl = document.getElementById('fruit-counter-badge');
+      const noteEl = document.getElementById('fruit-explain-note');
+      const btnAll = document.getElementById('btn-mode-all');
+      const btnApple = document.getElementById('btn-mode-apple');
+
+      if (mode === 'all') {
+        btnAll.className = 'bg-yc-royal text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm transition cursor-pointer';
+        btnApple.className = 'bg-white text-yc-navy border border-yc-border hover:border-yc-royal font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl transition cursor-pointer';
+      } else {
+        btnApple.className = 'bg-yc-orange text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm transition cursor-pointer';
+        btnAll.className = 'bg-white text-yc-navy border border-yc-border hover:border-yc-royal font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl transition cursor-pointer';
+      }
+
+      grid.innerHTML = '';
+      let count = 0;
+
+      slideFruits.forEach((f, idx) => {
+        const isTarget = mode === 'all' || f === 'apple';
+        if (isTarget) count++;
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-2 text-center border-2 transition ${
+          isTarget
+            ? 'bg-amber-50 border-yc-yellow scale-100 opacity-100'
+            : 'bg-slate-100 border-slate-200 opacity-35 scale-95'
+        }`;
+        card.innerHTML = `<div class="text-xl">${fruitEmojis[f]}</div><div class="font-mono text-[10px] font-bold text-yc-navy">[${idx}] ${f}</div>`;
+        grid.appendChild(card);
+      });
+
+      badgeEl.textContent = count;
+      outEl.textContent = count;
+
+      if (mode === 'all') {
+        codeEl.textContent = `fruits = ["apple", "banana", "orange", "mango", "apple", "banana", "mango", "banana", "Kiwi"]
+count = 0
+for fruit in fruits:
+    count = count + 1
+print(count)`;
+        noteEl.textContent = currentLang === 'ar'
+          ? 'بيعد كل العناصر الموجودة في القائمة: 9 فواكه!'
+          : 'Counts every item in the list: 9 total fruits!';
+      } else {
+        codeEl.textContent = `fruits = ["apple", "banana", "orange", "mango", "apple", "banana", "mango", "banana", "Kiwi"]
+count = 0
+for fruit in fruits:
+    if fruit == "apple":
+        count = count + 1
+print(count)`;
+        noteEl.textContent = currentLang === 'ar'
+          ? 'بيعد التفاح ("apple") بس باستخدام شرط if: النتيجة 2!'
+          : 'Counts only "apple" items using if fruit == "apple": Output is 2!';
+        if (giveStar) awardStar('task_fruit');
+      }
+    }
+
+    function runFriendsTask() {
+      const raw = document.getElementById('friends-input').value;
+      const list = raw.split(',').map(s => s.trim()).filter(Boolean);
+      const safeList = list.length ? list : ['Omar', 'Ali', 'Sara'];
+
+      document.getElementById('friends-code-pre').textContent =
+        `friends = ${JSON.stringify(safeList)}\nfor friend in friends:\n    print("Hello friend:", friend)`;
+
+      const consoleEl = document.getElementById('friends-console');
+      consoleEl.innerHTML = '';
+      safeList.forEach(name => {
+        const div = document.createElement('div');
+        div.className = 'pop-in';
+        div.textContent = `Hello friend: ${name}`;
+        consoleEl.appendChild(div);
+      });
+      awardStar('task_friends');
+    }
+
+    // -----------------------------------------------------------
+    // 8. HOMEWORK SIMULATOR (FIND SMALLEST VALUE IN A LIST)
+    // -----------------------------------------------------------
+    function runSmallestHomework() {
+      const nums = [8, 3, 15, 6, 2];
+      let smallest = nums[0];
+      for (const n of nums) {
+        if (n < smallest) smallest = n;
+      }
+      const outEl = document.getElementById('hw-smallest-out');
+      outEl.className = 'font-mono text-base font-black text-emerald-400 pop-in';
+      outEl.textContent = `Smallest: ${smallest}  ✅ (Checked all 5 numbers!)`;
+      awardStar('homework_smallest');
+    }
+
+    // Initialize default views on load
+    window.addEventListener('load', () => {
+      inspectTrainCar(0);
+      setFruitMode('all', false);
+      initMatchingGame();
+    });
+    window.addEventListener('resize', drawMatchLines);
+  </script>
+</body>
+</html>

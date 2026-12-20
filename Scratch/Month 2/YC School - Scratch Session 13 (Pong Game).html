@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YC School — Scratch Session 13: Pong Game</title>
+  <style>
+    /* YC School Brand Variables (Offline-ready Cairo stack) */
+    :root {
+      --royal-blue: #0755E8;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --warm-orange: #FF9638;
+      --ice-blue: #F3F8FF;
+      --light-blue: #DCEBFF;
+      --white: #FFFFFF;
+      --main-canvas: #F7F9FC;
+      --success: #16A34A;
+      --success-bg: #DCFCE7;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 12px 30px rgba(20, 45, 96, 0.08);
+      /* Scratch Block Colors */
+      --sc-event: #FFBF00;
+      --sc-control: #FFAB19;
+      --sc-motion: #4C97FF;
+      --sc-looks: #9966FF;
+      --sc-sensing: #5CB1D6;
+      --sc-variable: #FF8C1A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--main-canvas);
+      color: var(--deep-navy);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--light-blue);
+      padding: 12px 20px;
+      box-shadow: 0 6px 20px rgba(20, 45, 96, 0.06);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--deep-navy);
+    }
+
+    .brand-logo { width: 48px; height: 48px; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-name { font-weight: 900; font-size: 1.2rem; letter-spacing: 0.5px; color: var(--deep-navy); }
+    .brand-sub { font-size: 0.78rem; font-weight: 700; color: var(--royal-blue); }
+
+    .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .stars-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF7D6;
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--royal-blue);
+      color: var(--white);
+      border: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #043BA3;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .lang-toggle:hover { background: #064AD0; }
+    .lang-toggle:active { transform: translateY(3px); box-shadow: 0 1px 0 #043BA3; }
+
+    /* Container & Sections */
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 16px 60px; }
+
+    .section-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid var(--light-blue);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ice-blue);
+      color: var(--royal-blue);
+      border: 2px solid var(--light-blue);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 900;
+      color: var(--deep-navy);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .section-desc { font-size: 1.08rem; color: #334E7B; margin-bottom: 20px; font-weight: 600; }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #142D60 0%, #0755E8 55%, #FF9638 100%);
+      color: var(--white);
+      border: none;
+      padding: 44px 36px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      text-shadow: 0 3px 0 rgba(20, 45, 96, 0.25);
+    }
+
+    .hero p { font-size: 1.12rem; font-weight: 600; opacity: 0.96; margin-bottom: 22px; }
+
+    .objectives-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .obj-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      border: 2px dashed rgba(255, 255, 255, 0.45);
+      text-align: center;
+    }
+
+    .float-anim { animation: floatY 3.2s ease-in-out infinite; }
+    @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      text-decoration: none;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #C79A00;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cta-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #C79A00; }
+
+    /* Quick Nav */
+    .quick-nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 28px; }
+    .nav-pill {
+      text-decoration: none;
+      background: var(--white);
+      color: var(--deep-navy);
+      border: 2px solid var(--light-blue);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover { background: var(--ice-blue); border-color: var(--royal-blue); color: var(--royal-blue); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+
+    .info-box {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+    .info-box h3 { font-size: 1.15rem; font-weight: 900; margin-bottom: 8px; color: var(--royal-blue); }
+
+    /* Scratch Blocks */
+    .scratch-stack {
+      background: #F0F4FA;
+      border: 2px solid #D5E2F5;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .sc-block {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .sc-event { background: var(--sc-event); color: #3D2B00; border-radius: 20px 20px 8px 8px; }
+    .sc-control { background: var(--sc-control); }
+    .sc-motion { background: var(--sc-motion); }
+    .sc-sensing { background: var(--sc-sensing); border-radius: 999px; padding: 4px 12px; font-size: 0.86rem; }
+    .sc-variable { background: var(--sc-variable); }
+
+    .sc-input { background: #FFFFFF; color: var(--deep-navy); padding: 2px 10px; border-radius: 999px; font-weight: 900; font-size: 0.88rem; }
+    .sc-dropdown { background: rgba(0, 0, 0, 0.16); padding: 2px 10px; border-radius: 6px; font-size: 0.86rem; }
+
+    .sc-indent {
+      margin-left: 20px;
+      border-left: 5px solid var(--sc-control);
+      padding-left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Buttons & Game Boxes */
+    .game-box {
+      background: linear-gradient(180deg, var(--ice-blue) 0%, #FFFFFF 100%);
+      border: 3px solid var(--sky-blue);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 22px;
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .game-title { font-size: 1.2rem; font-weight: 900; color: var(--royal-blue); display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: translateY(3px); }
+    .btn-primary { background: var(--royal-blue); color: var(--white); box-shadow: 0 4px 0 #043BA3; }
+    .btn-orange { background: var(--warm-orange); color: var(--white); box-shadow: 0 4px 0 #C4630E; }
+    .btn-outline { background: var(--white); color: var(--deep-navy); border: 2px solid var(--light-blue); box-shadow: 0 4px 0 #C7DBF7; }
+
+    /* Interactive Pong Game Stage */
+    .pong-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: linear-gradient(180deg, #0D2047 0%, #142D60 100%);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 4px solid var(--deep-navy);
+      cursor: none;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .pong-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .score-pill {
+      background: var(--sc-variable);
+      color: var(--white);
+      border: 2px solid #FFFFFF;
+      border-radius: 10px;
+      padding: 4px 12px;
+      font-weight: 900;
+      font-size: 0.96rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .score-val { background: #FFFFFF; color: var(--deep-navy); padding: 1px 10px; border-radius: 8px; min-width: 34px; text-align: center; }
+
+    .pong-ball {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #FFF3B0, #FFCC00 65%, #FF9638 100%);
+      box-shadow: 0 0 14px rgba(255, 204, 0, 0.8);
+      transform: translate(-50%, -50%);
+      z-index: 3;
+    }
+
+    .pong-paddle {
+      position: absolute;
+      bottom: 34px;
+      width: 110px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #13A8E8, #0755E8);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(19, 168, 232, 0.6);
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+
+    .pong-red-line {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      background: #DC2626;
+      border-top: 2px solid #FCA5A5;
+      z-index: 2;
+    }
+
+    .pong-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(13, 32, 71, 0.84);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 6;
+      cursor: default;
+    }
+
+    .pong-overlay.hidden { display: none; }
+
+    .feedback { margin-top: 14px; padding: 12px 16px; border-radius: var(--radius-sm); font-weight: 800; font-size: 1rem; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: var(--success); border: 2px solid #86EFAC; }
+    .feedback.no { background: var(--danger-bg); color: var(--danger); border: 2px solid #FCA5A5; }
+
+    .challenge-row { background: var(--white); border: 2px solid var(--light-blue); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-q { font-weight: 800; font-size: 1.05rem; margin-bottom: 12px; color: var(--deep-navy); }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+
+    .homework-banner {
+      background: linear-gradient(135deg, #FFF7D6 0%, #FFE4A3 100%);
+      border: 3px solid var(--sunny-yellow);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .footer { text-align: center; padding: 24px 16px; color: #556C96; font-weight: 700; font-size: 0.92rem; }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; padding: 32px 20px; }
+      .section-card { padding: 22px 16px; }
+      .pong-wrap { height: 300px; }
+      .pong-paddle { width: 88px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+          <defs>
+            <linearGradient id="ycGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13A8E8"/>
+              <stop offset="100%" stop-color="#0755E8"/>
+            </linearGradient>
+          </defs>
+          <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+          <circle cx="24" cy="36" r="6" fill="#13A8E8"/>
+          <circle cx="19" cy="52" r="4.5" fill="#1CA0F2"/>
+          <circle cx="29" cy="59" r="3.5" fill="#13A8E8"/>
+          <circle cx="88" cy="49" r="6" fill="#0755E8"/>
+          <path d="M92 20 L95 29 L104 32 L95 35 L92 44 L89 35 L80 32 L89 29 Z" fill="#13A8E8"/>
+          <path d="M35 45 C44 58, 52 72, 58 95 C68 68, 76 52, 86 41 C72 52, 62 66, 56 80 C50 66, 43 54, 35 45 Z" fill="url(#ycGrad)"/>
+          <path d="M56 79 C63 92, 74 96, 86 92 C72 104, 54 104, 48 91 C50 86, 53 82, 56 79 Z" fill="#0755E8"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="headerSub">Scratch Session 13 • Pong Game</span>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <div class="stars-badge">
+          <span>⭐</span>
+          <span data-i18n="starsLabel">نجومك:</span>
+          <span id="totalStars">0</span>
+        </div>
+        <button id="langToggle" class="lang-toggle" type="button" onclick="toggleLanguage()">
+          <span>🌐</span>
+          <span id="langToggleText">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- 1. Hero -->
+    <section class="section-card hero">
+      <div>
+        <div class="hero-tag" data-i18n="heroTag">🏓 السيشن الثالث عشر • Eng: Habiba Mohamed</div>
+        <h1 data-i18n="heroTitle">Pong Game Mission 🏓⚽</h1>
+        <p data-i18n="heroDesc">
+          أهلاً يا بطل البرمجة! النهاردة هنبني لعبة <strong>Pong Game</strong> الشهيرة في Scratch: مضرب (<strong>Paddle</strong>) بيتحرك مع الماوس، كرة (<strong>Ball</strong>) بترتد وتزود الـ <strong>Score</strong>، وخط أحمر (<strong>Line</strong>) لو الكرة لمسته اللعبة تقف فوراً!
+        </p>
+        <a href="#paddle-section" class="cta-btn" data-i18n="heroBtn">يلا نبدأ! 🚀</a>
+
+        <div class="objectives-grid">
+          <div class="obj-pill"><span>🏓</span> <span data-i18n="obj1">كود المضرب (Paddle)</span></div>
+          <div class="obj-pill"><span>⚽</span> <span data-i18n="obj2">كود الكرة (Ball)</span></div>
+          <div class="obj-pill"><span>🛑</span> <span data-i18n="obj3">كود الخط الأحمر (Line)</span></div>
+          <div class="obj-pill"><span>🎮</span> <span data-i18n="obj4">العب Pong هنا دلوقتي!</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="float-anim" style="font-size: 4.5rem; line-height: 1.1;">🏓⚽</div>
+        <div style="margin-top: 12px; font-weight: 900; font-size: 1.15rem;" data-i18n="heroMissionCard">
+          Let's Do This! Pong Game
+        </div>
+        <div style="margin-top: 6px; font-size: 0.92rem; opacity: 0.9;" data-i18n="heroMissionSub">
+          امنع الكرة من لمس الخط الأحمر ⭐
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Nav -->
+    <nav class="quick-nav">
+      <a class="nav-pill" href="#paddle-section" data-i18n="nav1">1. كود الـ Paddle</a>
+      <a class="nav-pill" href="#ball-section" data-i18n="nav2">2. كود الـ Ball</a>
+      <a class="nav-pill" href="#line-section" data-i18n="nav3">3. كود الـ Line</a>
+      <a class="nav-pill" href="#game-section" data-i18n="nav4">4. العب Pong</a>
+      <a class="nav-pill" href="#quiz-section" data-i18n="nav5">5. اختبار سريع</a>
+    </nav>
+
+    <!-- 2. Paddle Blocks -->
+    <section id="paddle-section" class="section-card">
+      <div class="section-badge" data-i18n="s1Badge">الجزء 1 • Paddle Blocks</div>
+      <h2 class="section-title" data-i18n="s1Title">إزاي نعمل بلوكات المضرب (Paddle)؟ 🏓</h2>
+      <p class="section-desc" data-i18n="s1Desc">
+        المضرب لازم يتحرك يمين وشمال بس مع حركة الماوس! عشان كده بنستخدم بلوك <code>set x to mouse x</code> جوه <code>forever</code>.
+      </p>
+
+      <div class="grid-2">
+        <div class="scratch-stack">
+          <div class="sc-block sc-event">when 🏁 clicked</div>
+          <div class="sc-block sc-control">forever</div>
+          <div class="sc-indent">
+            <div class="sc-block sc-motion">set x to <span class="sc-sensing">mouse x</span></div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h3 data-i18n="s1NoteTitle">💡 ليه استخدمنا (set x) مش (go to mouse-pointer)؟</h3>
+          <p data-i18n="s1NoteText">
+            لأننا عايزين المضرب يتحرك <strong>يمين وشمال (محور X) بس</strong>، ويفضل ثابت تحت على نفس الارتفاع! لو استخدمنا <code>go to mouse-pointer</code> كان هيطير لفوق وتحت مع الماوس.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Ball Blocks -->
+    <section id="ball-section" class="section-card">
+      <div class="section-badge" data-i18n="s2Badge">الجزء 2 • Ball Blocks</div>
+      <h2 class="section-title" data-i18n="s2Title">إزاي نعمل بلوكات الكرة (Ball)؟ ⚽</h2>
+      <p class="section-desc" data-i18n="s2Desc">
+        في الكرة بنحط <strong>كودين (Two Scripts)</strong> شغالين مع بعض في نفس الوقت: الأول للحركة والارتداد من الحواف، والتاني للـ Score والارتداد من المضرب!
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="font-weight:900; color:var(--royal-blue); margin-bottom:8px;" data-i18n="ballScript1Title">الكود الأول: الحركة والارتداد من الحواف</h4>
+          <div class="scratch-stack">
+            <div class="sc-block sc-event">when 🏁 clicked</div>
+            <div class="sc-block sc-motion">point in direction <span class="sc-input">45</span></div>
+            <div class="sc-block sc-control">forever</div>
+            <div class="sc-indent">
+              <div class="sc-block sc-motion">move <span class="sc-input">10</span> steps</div>
+              <div class="sc-block sc-motion">if on edge, bounce</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-weight:900; color:var(--royal-blue); margin-bottom:8px;" data-i18n="ballScript2Title">الكود الثاني: لمس المضرب والـ Score</h4>
+          <div class="scratch-stack">
+            <div class="sc-block sc-event">when 🏁 clicked</div>
+            <div class="sc-block sc-variable">set <span class="sc-dropdown">Score ▾</span> to <span class="sc-input">0</span></div>
+            <div class="sc-block sc-control">forever</div>
+            <div class="sc-indent">
+              <div class="sc-block sc-control">if <span class="sc-sensing">touching <span class="sc-dropdown">Paddle ▾</span> ?</span> then</div>
+              <div class="sc-indent">
+                <div class="sc-block sc-variable">change <span class="sc-dropdown">Score ▾</span> by <span class="sc-input">1</span></div>
+                <div class="sc-block sc-motion">turn ↻ <span class="sc-input">180</span> degrees</div>
+                <div class="sc-block sc-motion">move <span class="sc-input">10</span> steps</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Line Blocks -->
+    <section id="line-section" class="section-card">
+      <div class="section-badge" data-i18n="s3Badge">الجزء 3 • Line Blocks</div>
+      <h2 class="section-title" data-i18n="s3Title">إزاي نعمل بلوكات الخط الأحمر (Line)؟ 🛑</h2>
+      <p class="section-desc" data-i18n="s3Desc">
+        الخط الأحمر اللي تحت المضرب مهم جداً: لو الكرة وقعت ولمسته، اللعبة بتقف كلها فوراً ببلوك <code>stop all</code>!
+      </p>
+
+      <div class="grid-2">
+        <div class="scratch-stack">
+          <div class="sc-block sc-event">when 🏁 clicked</div>
+          <div class="sc-block sc-control">forever</div>
+          <div class="sc-indent">
+            <div class="sc-block sc-control">if <span class="sc-sensing">touching <span class="sc-dropdown">Ball ▾</span> ?</span> then</div>
+            <div class="sc-indent">
+              <div class="sc-block sc-control">stop <span class="sc-dropdown">all ▾</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h3 data-i18n="s3NoteTitle">⏹️ وظيفة بلوك (stop all):</h3>
+          <p data-i18n="s3NoteText">
+            أول ما الكرة تلمس الخط الأحمر، <strong>stop all</strong> بتوقف كل الشخصيات والبلوكات في اللعبة (زي زرار الإيقاف الأحمر في Scratch).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Interactive Pong Game -->
+    <section id="game-section" class="section-card">
+      <div class="section-badge" data-i18n="s4Badge">الجزء 4 • Play Pong Game</div>
+      <h2 class="section-title" data-i18n="s4Title">جرّب لعبة Pong بنفسك دلوقتي! 🎮🏓</h2>
+      <p class="section-desc" data-i18n="s4Desc">
+        حرّك الماوس (أو صباعك على الموبايل) يمين وشمال عشان ترد الكرة بالمضرب وتمنعها تلمس الخط الأحمر!
+      </p>
+
+      <div class="game-box" style="margin-top: 0;">
+        <div class="game-header">
+          <div class="game-title" data-i18n="g1Title">🏓 لعبة Pong التفاعلية</div>
+          <button class="btn btn-orange" type="button" onclick="startPong()" data-i18n="g1Start">▶️ ابدأ / إعادة اللعبة</button>
+        </div>
+
+        <div id="pongWrap" class="pong-wrap">
+          <div class="pong-hud">
+            <div class="score-pill">
+              <span>Score</span>
+              <span id="pongScore" class="score-val">0</span>
+            </div>
+            <div class="score-pill" style="background: rgba(20, 45, 96, 0.8);">
+              <span>Best:</span>
+              <span id="pongBest" class="score-val">0</span>
+            </div>
+          </div>
+
+          <div id="pongBall" class="pong-ball" style="left: 50%; top: 35%;"></div>
+          <div id="pongPaddle" class="pong-paddle" style="left: 50%;"></div>
+          <div class="pong-red-line"></div>
+
+          <div id="pongOverlay" class="pong-overlay">
+            <div style="font-size: 3rem;">🏓</div>
+            <h3 id="pongOverlayTitle" style="font-size: 1.6rem; font-weight: 900; margin: 8px 0;" data-i18n="pongReady">جاهز تلعب Pong؟</h3>
+            <p id="pongOverlaySub" style="font-weight: 700; opacity: 0.9; margin-bottom: 16px;" data-i18n="pongReadySub">حرك الماوس يمين وشمال وحاول تجيب أعلى Score!</p>
+            <button class="btn btn-primary" type="button" onclick="startPong()" data-i18n="pongStartBtn">ابدأ اللعب! 🚀</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Quick Quiz + Homework -->
+    <section id="quiz-section" class="section-card">
+      <div class="section-badge" data-i18n="s5Badge">الجزء 5 • Quick Quiz</div>
+      <h2 class="section-title" data-i18n="s5Title">اختبار سريع على لعبة Pong 🧩</h2>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q1Text">1️⃣ عشان المضرب يتحرك يمين وشمال بس مع الماوس، بنستخدم إيه؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(1, 'setx')">set x to mouse x</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(1, 'goto')">go to mouse-pointer</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(1, 'stop')">stop all</button>
+        </div>
+        <div id="q1Feedback" class="feedback"></div>
+      </div>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q2Text">2️⃣ إيه البلوك اللي بيخلي الكرة ترتد لما تخبط في طرف الشاشة؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(2, 'bounce')">if on edge, bounce</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(2, 'set0')">set Score to 0</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(2, 'move')">move 10 steps</button>
+        </div>
+        <div id="q2Feedback" class="feedback"></div>
+      </div>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q3Text">3️⃣ لو الكرة لمست الخط الأحمر (Line)، إيه البلوك اللي بيوقف اللعبة كلها؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(3, 'turn')">turn 180 degrees</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(3, 'stop')">stop all</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(3, 'change')">change Score by 1</button>
+        </div>
+        <div id="q3Feedback" class="feedback"></div>
+      </div>
+
+      <div class="homework-banner">
+        <div style="font-size: 2.8rem; margin-bottom: 6px;">📝</div>
+        <h3 style="font-size: 1.45rem; font-weight: 900; color: var(--deep-navy); margin-bottom: 8px;" data-i18n="hwTitle">Home Work</h3>
+        <p style="font-size: 1.1rem; font-weight: 800; color: #3D2B00;" data-i18n="hwText">
+          برافو عليك يا بطل! Ask your teacher about home work from the worksheet.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    YC School © 2026 — Scratch Session 13: Pong Game (Eng: Habiba Mohamed) 🏓⚽
+  </footer>
+
+  <script>
+    const i18n = {
+      ar: {
+        headerSub: "Scratch Session 13 • Pong Game",
+        starsLabel: "نجومك:",
+        heroTag: "🏓 السيشن الثالث عشر • Eng: Habiba Mohamed",
+        heroTitle: "Pong Game Mission 🏓⚽",
+        heroDesc: "أهلاً يا بطل البرمجة! النهاردة هنبني لعبة <strong>Pong Game</strong> الشهيرة في Scratch: مضرب (<strong>Paddle</strong>) بيتحرك مع الماوس، كرة (<strong>Ball</strong>) بترتد وتزود الـ <strong>Score</strong>، وخط أحمر (<strong>Line</strong>) لو الكرة لمسته اللعبة تقف فوراً!",
+        heroBtn: "يلا نبدأ! 🚀",
+        obj1: "كود المضرب (Paddle)",
+        obj2: "كود الكرة (Ball)",
+        obj3: "كود الخط الأحمر (Line)",
+        obj4: "العب Pong هنا دلوقتي!",
+        heroMissionCard: "Let's Do This! Pong Game",
+        heroMissionSub: "امنع الكرة من لمس الخط الأحمر ⭐",
+        nav1: "1. كود الـ Paddle",
+        nav2: "2. كود الـ Ball",
+        nav3: "3. كود الـ Line",
+        nav4: "4. العب Pong",
+        nav5: "5. اختبار سريع",
+        s1Badge: "الجزء 1 • Paddle Blocks",
+        s1Title: "إزاي نعمل بلوكات المضرب (Paddle)؟ 🏓",
+        s1Desc: "المضرب لازم يتحرك يمين وشمال بس مع حركة الماوس! عشان كده بنستخدم بلوك <code>set x to mouse x</code> جوه <code>forever</code>.",
+        s1NoteTitle: "💡 ليه استخدمنا (set x) مش (go to mouse-pointer)؟",
+        s1NoteText: "لأننا عايزين المضرب يتحرك <strong>يمين وشمال (محور X) بس</strong>، ويفضل ثابت تحت على نفس الارتفاع! لو استخدمنا <code>go to mouse-pointer</code> كان هيطير لفوق وتحت مع الماوس.",
+        s2Badge: "الجزء 2 • Ball Blocks",
+        s2Title: "إزاي نعمل بلوكات الكرة (Ball)؟ ⚽",
+        s2Desc: "في الكرة بنحط <strong>كودين (Two Scripts)</strong> شغالين مع بعض في نفس الوقت: الأول للحركة والارتداد من الحواف، والتاني للـ Score والارتداد من المضرب!",
+        ballScript1Title: "الكود الأول: الحركة والارتداد من الحواف",
+        ballScript2Title: "الكود الثاني: لمس المضرب والـ Score",
+        s3Badge: "الجزء 3 • Line Blocks",
+        s3Title: "إزاي نعمل بلوكات الخط الأحمر (Line)؟ 🛑",
+        s3Desc: "الخط الأحمر اللي تحت المضرب مهم جداً: لو الكرة وقعت ولمسته، اللعبة بتقف كلها فوراً ببلوك <code>stop all</code>!",
+        s3NoteTitle: "⏹️ وظيفة بلوك (stop all):",
+        s3NoteText: "أول ما الكرة تلمس الخط الأحمر، <strong>stop all</strong> بتوقف كل الشخصيات والبلوكات في اللعبة (زي زرار الإيقاف الأحمر في Scratch).",
+        s4Badge: "الجزء 4 • Play Pong Game",
+        s4Title: "جرّب لعبة Pong بنفسك دلوقتي! 🎮🏓",
+        s4Desc: "حرّك الماوس (أو صباعك على الموبايل) يمين وشمال عشان ترد الكرة بالمضرب وتمنعها تلمس الخط الأحمر!",
+        g1Title: "🏓 لعبة Pong التفاعلية",
+        g1Start: "▶️ ابدأ / إعادة اللعبة",
+        pongReady: "جاهز تلعب Pong؟",
+        pongReadySub: "حرك الماوس يمين وشمال وحاول تجيب أعلى Score!",
+        pongStartBtn: "ابدأ اللعب! 🚀",
+        s5Badge: "الجزء 5 • Quick Quiz",
+        s5Title: "اختبار سريع على لعبة Pong 🧩",
+        q1Text: "1️⃣ عشان المضرب يتحرك يمين وشمال بس مع الماوس، بنستخدم إيه؟",
+        q2Text: "2️⃣ إيه البلوك اللي بيخلي الكرة ترتد لما تخبط في طرف الشاشة؟",
+        q3Text: "3️⃣ لو الكرة لمست الخط الأحمر (Line)، إيه البلوك اللي بيوقف اللعبة كلها؟",
+        hwTitle: "Home Work",
+        hwText: "برافو عليك يا بطل! Ask your teacher about home work from the worksheet."
+      },
+      en: {
+        headerSub: "Scratch Session 13 • Pong Game",
+        starsLabel: "Stars:",
+        heroTag: "🏓 Session 13 • Eng: Habiba Mohamed",
+        heroTitle: "Pong Game Mission 🏓⚽",
+        heroDesc: "Welcome young coder! Today we build the classic <strong>Pong Game</strong> in Scratch: a <strong>Paddle</strong> following the mouse, a bouncing <strong>Ball</strong> that scores, and a red <strong>Line</strong> that stops the game!",
+        heroBtn: "Let's Start! 🚀",
+        obj1: "Paddle blocks",
+        obj2: "Ball blocks",
+        obj3: "Line blocks (stop all)",
+        obj4: "Play Pong right here!",
+        heroMissionCard: "Let's Do This! Pong Game",
+        heroMissionSub: "Keep the ball off the red line ⭐",
+        nav1: "1. Paddle Blocks",
+        nav2: "2. Ball Blocks",
+        nav3: "3. Line Blocks",
+        nav4: "4. Play Pong",
+        nav5: "5. Quick Quiz",
+        s1Badge: "Part 1 • Paddle Blocks",
+        s1Title: "How to do Paddle blocks? 🏓",
+        s1Desc: "The paddle should move left and right only with the mouse! So we use <code>set x to mouse x</code> inside <code>forever</code>.",
+        s1NoteTitle: "💡 Why (set x) instead of (go to mouse-pointer)?",
+        s1NoteText: "Because we want the paddle to move <strong>left/right (X axis) only</strong> and stay at the bottom! <code>go to mouse-pointer</code> would move it up and down too.",
+        s2Badge: "Part 2 • Ball Blocks",
+        s2Title: "How to do Ball blocks? ⚽",
+        s2Desc: "The ball has <strong>two scripts</strong> running at the same time: one for moving/bouncing off edges, and one for touching the Paddle & updating Score!",
+        ballScript1Title: "Script 1: Move & Bounce on Edge",
+        ballScript2Title: "Script 2: Touching Paddle & Score",
+        s3Badge: "Part 3 • Line Blocks",
+        s3Title: "How to do Line blocks? 🛑",
+        s3Desc: "The red line below the paddle ends the game when the ball touches it using <code>stop all</code>!",
+        s3NoteTitle: "⏹️ What does (stop all) do?",
+        s3NoteText: "As soon as the ball touches the red line, <strong>stop all</strong> stops every script in the game (just like clicking the red Stop sign in Scratch).",
+        s4Badge: "Part 4 • Play Pong Game",
+        s4Title: "Play the Pong Game Now! 🎮🏓",
+        s4Desc: "Move your mouse (or finger on mobile) left and right to bounce the ball and keep it off the red line!",
+        g1Title: "🏓 Interactive Pong Game",
+        g1Start: "▶️ Start / Restart",
+        pongReady: "Ready to play Pong?",
+        pongReadySub: "Move left & right to get the highest Score!",
+        pongStartBtn: "Start Playing! 🚀",
+        s5Badge: "Part 5 • Quick Quiz",
+        s5Title: "Quick Pong Game Quiz 🧩",
+        q1Text: "1️⃣ To move the paddle left and right only with the mouse, which block do we use?",
+        q2Text: "2️⃣ Which block makes the ball bounce when it hits the edge of the screen?",
+        q3Text: "3️⃣ When the ball touches the red Line, which block stops the entire game?",
+        hwTitle: "Home Work",
+        hwText: "Awesome work! Ask your teacher about home work from the worksheet."
+      }
+    };
+
+    let currentLang = 'ar';
+    let totalStars = 0;
+    const awardedKeys = new Set();
+
+    function addStar(key, amount = 1) {
+      if (awardedKeys.has(key)) return;
+      awardedKeys.add(key);
+      totalStars += amount;
+      document.getElementById('totalStars').textContent = totalStars;
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langToggleText').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.innerHTML = i18n[currentLang][key];
+      });
+    }
+
+    function showFeedback(id, isOk, msg) {
+      const el = document.getElementById(id);
+      el.className = 'feedback show ' + (isOk ? 'ok' : 'no');
+      el.textContent = msg;
+    }
+
+    // Interactive Pong Game Logic
+    const pongWrap = document.getElementById('pongWrap');
+    const ballEl = document.getElementById('pongBall');
+    const paddleEl = document.getElementById('pongPaddle');
+    const overlayEl = document.getElementById('pongOverlay');
+
+    let pongRunning = false;
+    let pongRaf = null;
+    let ballX = 50, ballY = 30;
+    let vx = 0.65, vy = 0.85;
+    let paddleX = 50;
+    let pongScore = 0, pongBest = 0;
+
+    function updatePaddleFromClientX(clientX) {
+      const rect = pongWrap.getBoundingClientRect();
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      paddleX = Math.max(12, Math.min(88, pct));
+      paddleEl.style.left = paddleX + '%';
+    }
+
+    pongWrap.addEventListener('mousemove', (e) => updatePaddleFromClientX(e.clientX));
+    pongWrap.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) updatePaddleFromClientX(e.touches[0].clientX);
+    }, { passive: true });
+
+    function startPong() {
+      cancelAnimationFrame(pongRaf);
+      pongScore = 0;
+      document.getElementById('pongScore').textContent = pongScore;
+      ballX = 30 + Math.random() * 40;
+      ballY = 20;
+      vx = (Math.random() > 0.5 ? 1 : -1) * 0.65;
+      vy = 0.85;
+      pongRunning = true;
+      overlayEl.classList.add('hidden');
+      pongLoop();
+    }
+
+    function pongLoop() {
+      if (!pongRunning) return;
+      ballX += vx;
+      ballY += vy;
+
+      // Edge bounce
+      if (ballX <= 4 || ballX >= 96) vx = -vx;
+      if (ballY <= 5) vy = Math.abs(vy);
+
+      // Paddle touch check (around bottom 34px -> ~86% height)
+      if (vy > 0 && ballY >= 81 && ballY <= 87 && Math.abs(ballX - paddleX) <= 13) {
+        vy = -Math.abs(vy) * 1.03;
+        pongScore += 1;
+        if (pongScore > pongBest) pongBest = pongScore;
+        document.getElementById('pongScore').textContent = pongScore;
+        document.getElementById('pongBest').textContent = pongBest;
+        if (pongScore === 3) addStar('pong-3', 2);
+      }
+
+      // Red line touch (stop all!)
+      if (ballY >= 94) {
+        pongRunning = false;
+        document.getElementById('pongOverlayTitle').textContent = currentLang === 'ar'
+          ? '🛑 اللعبة وقفت! (stop all)'
+          : '🛑 Game Over! (stop all)';
+        document.getElementById('pongOverlaySub').textContent = currentLang === 'ar'
+          ? `الكرة لمست الخط الأحمر! الـ Score بتاعك: ${pongScore}`
+          : `The ball touched the red line! Your Score: ${pongScore}`;
+        overlayEl.classList.remove('hidden');
+        return;
+      }
+
+      ballEl.style.left = ballX + '%';
+      ballEl.style.top = ballY + '%';
+      pongRaf = requestAnimationFrame(pongLoop);
+    }
+
+    function checkQuiz(num, choice) {
+      const answers = { 1: 'setx', 2: 'bounce', 3: 'stop' };
+      const ok = answers[num] === choice;
+      const id = 'q' + num + 'Feedback';
+      if (ok) {
+        addStar('s13-q' + num, 1);
+        showFeedback(id, true, currentLang === 'ar' ? '🏆 إجابة صحيحة! ممتاز يا بطل (+1 ⭐)' : '🏆 Correct! Awesome job (+1 ⭐)');
+      } else {
+        showFeedback(id, false, currentLang === 'ar' ? '❌ جرّب تاني وراجع البلوكات اللي فوق!' : '❌ Try again and check the blocks above!');
+      }
+    }
+  </script>
+</body>
+</html>

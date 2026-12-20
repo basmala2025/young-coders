@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Session 1: Intro to Computers, Programming & print()</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       YC SCHOOL MASTER DESIGN SYSTEM — CSS VARIABLES & RESET
+       ========================================================================= */
+    :root {
+      --royal-blue: #0755E8;
+      --royal-blue-dark: #0541B5;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --sunny-yellow-dark: #E5B400;
+      --warm-orange: #FF9638;
+      --warm-orange-dark: #E57A19;
+      --light-blue: #DCEBFF;
+      --ice-blue: #F3F8FF;
+      --white: #FFFFFF;
+      --canvas-bg: #F7F9FC;
+      --border-color: #E5EAF2;
+      --muted-text: #64748B;
+      --success-green: #16A34A;
+      --success-bg: #DCFCE7;
+      --danger-red: #DC2626;
+      --danger-bg: #FEE2E2;
+      --code-bg: #0F172A;
+      --shadow-sm: 0 4px 12px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 10px 25px rgba(20, 45, 96, 0.1);
+      --shadow-lg: 0 16px 36px rgba(7, 85, 232, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--canvas-bg);
+      color: var(--deep-navy);
+      line-height: 1.65;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 10% 6%, rgba(19, 168, 232, 0.09) 0%, transparent 25%),
+        radial-gradient(circle at 90% 24%, rgba(255, 204, 0, 0.12) 0%, transparent 28%),
+        radial-gradient(circle at 18% 78%, rgba(7, 85, 232, 0.07) 0%, transparent 30%);
+    }
+
+    h1, h2, h3, h4 {
+      color: var(--deep-navy);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .code-font {
+      font-family: 'Consolas', 'Courier New', monospace;
+      direction: ltr !important;
+      unicode-bidi: isolate;
+    }
+
+    .ltr-box {
+      direction: ltr !important;
+      text-align: left !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* =========================================================================
+       STICKY HEADER
+       ========================================================================= */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--light-blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      max-width: 1140px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--royal-blue);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #FFF8D6 0%, #FFE885 100%);
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 3px 10px rgba(255, 204, 0, 0.25);
+      transition: transform 0.25s ease;
+    }
+
+    .star-pill.pop {
+      transform: scale(1.16);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--deep-navy);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 38px;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--royal-blue);
+      color: var(--white);
+      box-shadow: 0 3px 10px rgba(7, 85, 232, 0.3);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--light-blue);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sky-blue), var(--royal-blue), var(--warm-orange));
+      transition: width 0.4s ease;
+    }
+
+    /* =========================================================================
+       BUTTONS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 10px 20px;
+      min-height: 46px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--royal-blue) 0%, var(--sky-blue) 100%);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(7, 85, 232, 0.28);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 22px rgba(7, 85, 232, 0.38);
+      transform: translateY(-2px);
+    }
+
+    .btn-orange {
+      background: linear-gradient(135deg, var(--warm-orange) 0%, #FF7B1C 100%);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(255, 150, 56, 0.32);
+    }
+
+    .btn-orange:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(255, 150, 56, 0.42);
+    }
+
+    .btn-yellow {
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      box-shadow: 0 5px 14px rgba(255, 204, 0, 0.35);
+    }
+
+    .btn-yellow:hover {
+      background: #FFD633;
+      transform: translateY(-2px);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #16A34A 0%, #22C55E 100%);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3);
+    }
+
+    .btn-green:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--royal-blue);
+      border: 2px solid var(--light-blue);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--sky-blue);
+      background: var(--ice-blue);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      border-radius: 12px;
+    }
+
+    /* =========================================================================
+       HERO SECTION
+       ========================================================================= */
+    .hero-section {
+      padding: 34px 0 22px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0755E8 0%, #142D60 100%);
+      border-radius: var(--radius-lg);
+      padding: 34px 28px;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(19, 168, 232, 0.38) 0%, transparent 70%);
+      top: -80px;
+      right: -60px;
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--sunny-yellow);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .hero-card h1 {
+      color: var(--white);
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      margin-bottom: 12px;
+    }
+
+    .hero-card p {
+      color: #E2ECFF;
+      font-size: 1.05rem;
+      margin-bottom: 20px;
+      max-width: 580px;
+    }
+
+    .hero-objectives {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .obj-chip {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-mascot-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .speech-bubble {
+      background: var(--white);
+      color: var(--deep-navy);
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      margin-bottom: 10px;
+      position: relative;
+      max-width: 265px;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 10px 0;
+      border-style: solid;
+      border-color: var(--white) transparent transparent;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .mascot-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* =========================================================================
+       MISSION CARDS & METAPHORS
+       ========================================================================= */
+    .mission-section {
+      margin: 28px 0;
+      background: var(--white);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mission-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed var(--light-blue);
+    }
+
+    .mission-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--light-blue);
+      color: var(--royal-blue);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .mission-title {
+      font-size: clamp(1.3rem, 2.4vw, 1.65rem);
+      color: var(--deep-navy);
+    }
+
+    .star-reward-tag {
+      background: #FFF9DB;
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .metaphor-box {
+      background: linear-gradient(135deg, var(--ice-blue) 0%, #E8F2FF 100%);
+      border-inline-start: 6px solid var(--sky-blue);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .metaphor-icon {
+      font-size: 2.5rem;
+      flex-shrink: 0;
+      background: var(--white);
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metaphor-box h3 {
+      font-size: 1.12rem;
+      color: var(--royal-blue);
+      margin-bottom: 4px;
+    }
+
+    .metaphor-box p {
+      font-size: 0.98rem;
+      color: var(--deep-navy);
+    }
+
+    .playground-box {
+      background: var(--canvas-bg);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 18px;
+    }
+
+    .playground-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--royal-blue);
+      margin-bottom: 12px;
+    }
+
+    .code-card {
+      background: var(--code-bg);
+      color: #F8FAFC;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin: 12px 0;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      border: 2px solid #1E293B;
+    }
+
+    .tok-fn { color: #FACC15; font-weight: bold; }
+    .tok-str { color: #4ADE80; }
+    .tok-cm { color: #94A3B8; font-style: italic; }
+    .tok-err { color: #F87171; font-weight: bold; }
+
+    .feedback-banner {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      animation: fadePop 0.25s ease;
+    }
+
+    .feedback-banner.show {
+      display: flex;
+    }
+
+    .feedback-success {
+      background: var(--success-bg);
+      color: #14532D;
+      border: 2px solid #86EFAC;
+    }
+
+    .feedback-warn {
+      background: #FEF3C7;
+      color: #78350F;
+      border: 2px solid #FCD34D;
+    }
+
+    .feedback-error {
+      background: var(--danger-bg);
+      color: #7F1D1D;
+      border: 2px solid #FCA5A5;
+    }
+
+    @keyframes fadePop {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shakeAnim 0.4s ease;
+    }
+
+    /* =========================================================================
+       SECTION 1: COMPUTER EXPLORER STATIONS
+       ========================================================================= */
+    .station-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .station-card {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .station-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--sky-blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .station-card.activated {
+      background: #F0FDF4;
+      border-color: var(--success-green);
+    }
+
+    .station-emoji {
+      font-size: 2.7rem;
+      margin-bottom: 8px;
+    }
+
+    /* =========================================================================
+       SECTION 2: ROBOT BOSS GRID & COMPILER BINARY MACHINE
+       ========================================================================= */
+    .robot-arena {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-width: 340px;
+      margin: 0 auto 14px;
+      direction: ltr;
+    }
+
+    .grid-cell {
+      aspect-ratio: 1 / 1;
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .grid-cell.target-cell {
+      background: #FFF9DB;
+      border-color: var(--sunny-yellow);
+    }
+
+    .compiler-pipeline {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      direction: ltr;
+      margin-top: 14px;
+    }
+
+    .pipe-box {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .pipe-box.compiler-core {
+      background: linear-gradient(135deg, #0755E8, #13A8E8);
+      color: var(--white);
+      border-color: var(--royal-blue);
+      box-shadow: var(--shadow-md);
+    }
+
+    .pipe-box.binary-core {
+      background: var(--code-bg);
+      color: #4ADE80;
+      border-color: #1E293B;
+      font-family: 'Consolas', monospace;
+    }
+
+    .pipe-arrow {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--warm-orange);
+    }
+
+    /* =========================================================================
+       SECTION 3: PYTHON 3 SUPERPOWERS
+       ========================================================================= */
+    .power-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .power-card {
+      background: linear-gradient(180deg, var(--white) 0%, var(--ice-blue) 100%);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       SECTION 4: LIVE PRINT() MEGAPHONE STUDIO
+       ========================================================================= */
+    .editor-shell {
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      direction: ltr;
+      text-align: left;
+      border: 2px solid #1E293B;
+    }
+
+    .editor-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #334155;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .code-input-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-family: 'Consolas', monospace;
+      font-size: 1.15rem;
+      color: #F8FAFC;
+    }
+
+    .inline-code-input {
+      font-family: 'Consolas', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #4ADE80;
+      background: #1E293B;
+      border: 2px solid var(--sky-blue);
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-height: 42px;
+      width: 210px;
+      max-width: 100%;
+    }
+
+    .inline-code-input:focus {
+      outline: none;
+      border-color: var(--sunny-yellow);
+    }
+
+    .terminal-screen {
+      margin-top: 12px;
+      background: #020617;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: 'Consolas', monospace;
+      color: #4ADE80;
+      min-height: 54px;
+      font-size: 1.08rem;
+    }
+
+    .kid-input {
+      font-family: 'Consolas', 'Courier New', monospace;
+      direction: ltr;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 2px solid var(--sky-blue);
+      background: var(--white);
+      color: var(--deep-navy);
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .quiz-card {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    /* =========================================================================
+       BADGE & CERTIFICATE CARDS
+       ========================================================================= */
+    .name-badge-preview {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--royal-blue), var(--sky-blue));
+      color: var(--white);
+      border: 3px solid var(--sunny-yellow);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      animation: fadePop 0.3s ease;
+    }
+
+    .name-badge-preview.show {
+      display: block;
+    }
+
+    .boss-card {
+      background: linear-gradient(135deg, #FFFDF5 0%, #FFF4D4 100%);
+      border: 3px solid var(--sunny-yellow);
+    }
+
+    .certificate-box {
+      display: none;
+      margin-top: 18px;
+      background: linear-gradient(135deg, var(--royal-blue), var(--deep-navy));
+      color: var(--white);
+      border: 4px solid var(--sunny-yellow);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: fadePop 0.4s ease;
+    }
+
+    .certificate-box.show {
+      display: block;
+    }
+
+    .recap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .recap-item {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .recap-item h4 {
+      color: var(--royal-blue);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .yc-footer {
+      margin-top: 40px;
+      background: var(--deep-navy);
+      color: var(--white);
+      text-align: center;
+      padding: 28px 18px;
+      border-top: 5px solid var(--sunny-yellow);
+    }
+
+    .yc-footer p {
+      color: #CBD5E1;
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 780px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 26px 18px;
+      }
+
+      .hero-objectives {
+        text-align: start;
+      }
+
+      .metaphor-box {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .compiler-pipeline {
+        grid-template-columns: 1fr;
+      }
+
+      .pipe-arrow {
+        transform: rotate(90deg);
+        text-align: center;
+      }
+
+      .mission-section {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =========================================================================
+       STICKY BRANDED HEADER
+       ========================================================================= -->
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <!-- Official YC School Inspired SVG Logo -->
+        <svg width="42" height="42" viewBox="0 0 100 100" aria-label="YC School Logo">
+          <defs>
+            <linearGradient id="ycBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13A8E8" />
+              <stop offset="100%" stop-color="#0755E8" />
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="22" r="13" fill="#FFCC00" />
+          <path d="M26 36 C36 42, 43 52, 45 64 C41 53, 33 45, 26 36 Z" fill="#13A8E8" />
+          <path d="M74 28 C58 38, 44 54, 42 74 C41 84, 52 90, 62 84 C70 79, 75 70, 77 62 C72 68, 64 74, 56 72 C50 70, 52 58, 74 28 Z" fill="url(#ycBlue)" />
+          <path d="M30 35 C42 42, 49 54, 49 68 L43 72 C42 58, 36 46, 30 35 Z" fill="#13A8E8" />
+          <circle cx="22" cy="30" r="4" fill="#13A8E8" />
+          <circle cx="17" cy="44" r="3.5" fill="#13A8E8" />
+          <circle cx="78" cy="48" r="4.5" fill="#0755E8" />
+          <path d="M82 14 L84 20 L90 22 L84 24 L82 30 L80 24 L74 22 L80 20 Z" fill="#13A8E8" />
+        </svg>
+        <div class="brand-title">
+          <span class="brand-name">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="headerSub">Python Session 1 • First Coder Adventure</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="star-pill" id="star-pill" title="Your Coder Stars">
+          <span>⭐</span>
+          <span id="star-count">0</span> / <span>25</span>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+          <button type="button" class="lang-btn" id="btn-ar" onclick="setLang('ar')">عربي + English</button>
+        </div>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =========================================================================
+         1. HERO SECTION & LEARNING OBJECTIVES
+         ========================================================================= -->
+    <section class="hero-section">
+      <div class="hero-card">
+        <div>
+          <div class="hero-badge" data-i18n="heroBadge">🚀 Python Session 1 • Level 1 Start!</div>
+          <h1 data-i18n="heroTitle">Welcome to Python! Awakening Your Super Computer!</h1>
+          <p data-i18n="heroDesc">
+            Today is your very first day as a Young Coder! Discover how Computers think in 0s and 1s, meet the Magic Compiler Translator, and write your first real Python command: print("Hello World")!
+          </p>
+
+          <div class="hero-objectives">
+            <div class="obj-chip">💻 <span data-i18n="obj1">What is a Computer?</span></div>
+            <div class="obj-chip">🤖 <span data-i18n="obj2">Programming & Binary (0 & 1)</span></div>
+            <div class="obj-chip">🐍 <span data-i18n="obj3">What is Python?</span></div>
+            <div class="obj-chip">📢 <span data-i18n="obj4">print("Hello World")</span></div>
+          </div>
+
+          <a href="#mission-1" class="btn btn-yellow" data-i18n="heroCta">🎮 Start Level 1 Adventure!</a>
+        </div>
+
+        <div class="hero-mascot-wrap">
+          <div class="speech-bubble" data-i18n="mascotIntro">
+            Hi Coder! Click all 3 Computer Stations below to collect your first Stars!
+          </div>
+          <!-- Friendly Robot Coder Mascot SVG -->
+          <svg class="mascot-float" width="165" height="165" viewBox="0 0 200 200" aria-label="Robot Guide Mascot">
+            <!-- Antenna -->
+            <line x1="100" y1="22" x2="100" y2="44" stroke="#FFCC00" stroke-width="6" stroke-linecap="round" />
+            <circle cx="100" cy="18" r="9" fill="#FF9638" stroke="#FFFFFF" stroke-width="3" />
+            <!-- Robot Head -->
+            <rect x="48" y="44" width="104" height="74" rx="22" fill="#FFFFFF" stroke="#13A8E8" stroke-width="5" />
+            <!-- Screen Face -->
+            <rect x="60" y="56" width="80" height="50" rx="14" fill="#142D60" />
+            <!-- Glowing Eyes -->
+            <circle cx="82" cy="77" r="8" fill="#13A8E8" />
+            <circle cx="118" cy="77" r="8" fill="#13A8E8" />
+            <circle cx="84" cy="75" r="3" fill="#FFFFFF" />
+            <circle cx="120" cy="75" r="3" fill="#FFFFFF" />
+            <!-- Happy Smile -->
+            <path d="M84 93 Q100 104 116 93" fill="none" stroke="#FFCC00" stroke-width="4" stroke-linecap="round" />
+            <!-- Ears -->
+            <rect x="36" y="68" width="12" height="26" rx="6" fill="#FF9638" />
+            <rect x="152" y="68" width="12" height="26" rx="6" fill="#FF9638" />
+            <!-- Body -->
+            <path d="M62 126 L138 126 L146 174 L54 174 Z" fill="#13A8E8" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" />
+            <rect x="82" y="138" width="36" height="22" rx="6" fill="#FFCC00" />
+            <text x="100" y="153" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-weight="bold" font-size="12">0101</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         2. SECTION 1: WHAT IS A COMPUTER?
+         ========================================================================= -->
+    <section class="mission-section" id="mission-1">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m1Tag">Concept 1 • The Computer</span>
+          <h2 class="mission-title" data-i18n="m1Title">Mission 1: What is a Computer & What Do We Use It For?</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m1">⭐ +3 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">💻</div>
+        <div>
+          <h3 data-i18n="m1MetaTitle">Super Fast Giant Brain, Zero Imagination!</h3>
+          <p data-i18n="m1MetaDesc">
+            A computer is an amazing electronic machine that works super fast! Every day we use computers for three big adventures: Talking with friends, Studying, and Playing games—but it always waits for OUR instructions!
+          </p>
+        </div>
+      </div>
+
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>🕹️</span>
+          <span data-i18n="m1GameTitle">Game 1: Power Up All 3 Computer Stations!</span>
+        </div>
+
+        <div class="station-grid">
+          <div class="station-card" id="station-0" onclick="activateStation(0)">
+            <div class="station-emoji">💬</div>
+            <h4 data-i18n="st0Title">Talking with Friends</h4>
+            <p style="font-size:0.9rem; color:var(--muted-text); margin-top:4px;" data-i18n="st0Desc">
+              Video calls, voice chats, and sending messages across the world!
+            </p>
+            <div style="margin-top:10px; font-weight:800; color:var(--royal-blue);" id="st0-status" data-i18n="clickExplore">👆 Tap to Explore</div>
+          </div>
+
+          <div class="station-card" id="station-1" onclick="activateStation(1)">
+            <div class="station-emoji">📚</div>
+            <h4 data-i18n="st1Title">Studying & Learning</h4>
+            <p style="font-size:0.9rem; color:var(--muted-text); margin-top:4px;" data-i18n="st1Desc">
+              Attending YC School coding classes, reading, and solving math!
+            </p>
+            <div style="margin-top:10px; font-weight:800; color:var(--royal-blue);" id="st1-status" data-i18n="clickExplore">👆 Tap to Explore</div>
+          </div>
+
+          <div class="station-card" id="station-2" onclick="activateStation(2)">
+            <div class="station-emoji">🎮</div>
+            <h4 data-i18n="st2Title">Playing Games</h4>
+            <p style="font-size:0.9rem; color:var(--muted-text); margin-top:4px;" data-i18n="st2Desc">
+              Running exciting 2D & 3D worlds, racing cars, and puzzle adventures!
+            </p>
+            <div style="margin-top:10px; font-weight:800; color:var(--royal-blue);" id="st2-status" data-i18n="clickExplore">👆 Tap to Explore</div>
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="fb-m1"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         3. SECTION 2: WHAT IS PROGRAMMING? + COMPILER & BINARY (0 AND 1)
+         ========================================================================= -->
+    <section class="mission-section" id="mission-2">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m2Tag">Concept 2 • Programming & Binary</span>
+          <h2 class="mission-title" data-i18n="m2Title">Mission 2: Programming, The Compiler & Binary (0 and 1)</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m2">⭐ +5 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">🤖</div>
+        <div>
+          <h3 data-i18n="m2MetaTitle">Programming = You Are the Boss Giving Orders!</h3>
+          <p data-i18n="m2MetaDesc">
+            Programming means giving step-by-step orders to the computer so it knows what to execute—like running games, playing videos, or doing math calculations!
+          </p>
+        </div>
+      </div>
+
+      <!-- Mini-Game 2A: Be the Robot Boss! -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>🧭</span>
+          <span data-i18n="m2RobotTitle">Game 2A: Be the Robot Boss! Guide the Robot to the Star ⭐</span>
+        </div>
+
+        <div class="robot-arena" id="robot-arena"></div>
+
+        <div class="choice-row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="moveRobot('right')" data-i18n="btnRight">➡️ Move Right</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="moveRobot('down')" data-i18n="btnDown">⬇️ Move Down</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetRobot()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+        <div class="feedback-banner" id="fb-robot"></div>
+      </div>
+
+      <!-- Metaphor 2B: Compiler & Binary 0 and 1 -->
+      <div class="metaphor-box" style="margin-top:20px;">
+        <div class="metaphor-icon">🔄</div>
+        <div>
+          <h3 data-i18n="m2CompTitle">How Does the Computer Understand Us? Compiler & Binary (0 and 1)!</h3>
+          <p data-i18n="m2CompDesc">
+            Inside, the computer ONLY understands Binary Language made of 0 and 1 (like 001010)! Since humans write code in English words, the Compiler works like a Magic Translator converting our code into 0s and 1s!
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Toy 2B: Magic Compiler Machine -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>⚡</span>
+          <span data-i18n="m2MachineTitle">Interactive Toy 2B: The Magic Compiler & Binary Translator!</span>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="compiler-input" class="kid-input" value="Hi" maxlength="10" placeholder="Type a word..." />
+          <button type="button" class="btn btn-orange btn-sm" onclick="runCompilerMachine()" data-i18n="btnTranslate">🔄 Translate with Compiler!</button>
+          <button type="button" class="btn btn-outline btn-sm code-font" onclick="setCompilerWord('Play')">"Play"</button>
+          <button type="button" class="btn btn-outline btn-sm code-font" onclick="setCompilerWord('Math')">"Math"</button>
+        </div>
+
+        <div class="compiler-pipeline">
+          <div class="pipe-box">
+            <div style="font-size:0.8rem; font-weight:800; color:var(--royal-blue);" data-i18n="pipeHuman">1. Human / Python Code</div>
+            <div class="code-font" style="font-size:1.25rem; font-weight:900; margin-top:6px;" id="pipe-human-val">"Hi"</div>
+          </div>
+
+          <div class="pipe-arrow">➔</div>
+
+          <div class="pipe-box compiler-core">
+            <div style="font-size:1.5rem;">⚙️</div>
+            <div style="font-weight:900;" data-i18n="pipeCompiler">2. COMPILER</div>
+            <div style="font-size:0.78rem; opacity:0.95;" data-i18n="pipeCompSub">(Magic Translator)</div>
+          </div>
+
+          <div class="pipe-arrow">➔</div>
+
+          <div class="pipe-box binary-core">
+            <div style="font-size:0.75rem; color:#94A3B8; font-family:'Cairo',sans-serif;" data-i18n="pipeBinary">3. Computer Binary (0 & 1)</div>
+            <div style="font-size:1rem; font-weight:800; margin-top:6px; word-break:break-all;" id="pipe-binary-val">01001000 01101001</div>
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="fb-compiler"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         4. SECTION 3: WHAT IS PYTHON?
+         ========================================================================= -->
+    <section class="mission-section" id="mission-3">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m3Tag">Concept 3 • Python Language</span>
+          <h2 class="mission-title" data-i18n="m3Title">Mission 3: What is Python? (Your Coding Superpower!)</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m3">⭐ +4 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">🐍</div>
+        <div>
+          <h3 data-i18n="m3MetaTitle">Python = Easy, Friendly & Super Powerful!</h3>
+          <p data-i18n="m3MetaDesc">
+            Python is an easy, simple programming language that looks almost like English! Even though it's super easy for kids to learn, top engineers use Python to build Games, Websites, and Artificial Intelligence (AI)!
+          </p>
+        </div>
+      </div>
+
+      <div class="power-grid">
+        <div class="power-card">
+          <div style="font-size:2.6rem;">🎮</div>
+          <h4 data-i18n="pyUse1">1. Video Games</h4>
+          <p style="font-size:0.9rem; color:var(--muted-text); margin-top:4px;" data-i18n="pyUse1Desc">
+            Create arcade games, adventures, and interactive worlds!
+          </p>
+        </div>
+        <div class="power-card">
+          <div style="font-size:2.6rem;">🌐</div>
+          <h4 data-i18n="pyUse2">2. Websites</h4>
+          <p style="font-size:0.9rem; color:var(--muted-text); margin-top:4px;" data-i18n="pyUse2Desc">
+            Power huge websites, apps, and online learning platforms!
+          </p>
+        </div>
+        <div class="power-card">
+          <div style="font-size:2.6rem;">🧠</div>
+          <h4 data-i18n="pyUse3">3. Artificial Intelligence (AI)</h4>
+          <p style="font-size:0.9rem; color:var(--muted-text); margin-top:4px;" data-i18n="pyUse3Desc">
+            Teach smart robots, voice assistants, and self-driving cars to think!
+          </p>
+        </div>
+      </div>
+
+      <!-- Mini-Game 3: Python Superpower Matcher -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>⚡</span>
+          <span data-i18n="m3GameTitle">Game 3: Match the Python Superpower! (3 Rounds)</span>
+        </div>
+
+        <div class="quiz-card">
+          <div style="font-size:0.86rem; font-weight:800; color:var(--royal-blue);" id="py-match-progress">Round 1 of 3</div>
+          <h4 style="margin:10px 0;" id="py-match-prompt">A smart robot that recognizes faces and answers questions uses...</h4>
+          <div class="choice-row">
+            <button type="button" class="btn btn-outline btn-sm" onclick="answerPyMatch('games')" data-i18n="optGames">🎮 Games</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="answerPyMatch('websites')" data-i18n="optWeb">🌐 Websites</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="answerPyMatch('ai')" data-i18n="optAI">🧠 Artificial Intelligence (AI)</button>
+          </div>
+          <div class="feedback-banner" id="fb-m3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         5. SECTION 4: YOUR FIRST COMMAND — PRINT("HELLO WORLD")
+         ========================================================================= -->
+    <section class="mission-section" id="mission-4">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m4Tag">Concept 4 • First Python Code</span>
+          <h2 class="mission-title" data-i18n="m4Title">Mission 4: The Magic Megaphone — print("Hello World")</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m4">⭐ +5 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">📢</div>
+        <div>
+          <h3 data-i18n="m4MetaTitle">print() = The Magic Megaphone!</h3>
+          <p data-i18n="m4MetaDesc">
+            In Python, print() is the command that displays text on the screen! Put parentheses ( ) like a megaphone mouth, and wrap your words inside two quotation marks " " like a Word Sandwich 🥪 (top bread and bottom bread) so Python knows it is text!
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Toy 4A: Live Python Studio -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>💻</span>
+          <span data-i18n="m4EditorTitle">Live Python Studio: Click "Run Code" or Type Your Own!</span>
+        </div>
+
+        <div class="editor-shell">
+          <div class="editor-bar">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="dots">
+                <span class="dot" style="background:#EF4444;"></span>
+                <span class="dot" style="background:#FACC15;"></span>
+                <span class="dot" style="background:#22C55E;"></span>
+              </div>
+              <span style="color:#94A3B8; font-family:Consolas,monospace; font-size:0.85rem;">main.py</span>
+            </div>
+            <button type="button" class="btn btn-green btn-sm" onclick="runLivePrint()" data-i18n="btnRunCode">▶ Run Code</button>
+          </div>
+
+          <div class="code-input-line">
+            <span class="tok-fn">print</span><span>(</span><span class="tok-str">"</span>
+            <input type="text" id="live-print-input" class="inline-code-input" value="Hello World" maxlength="32" />
+            <span class="tok-str">"</span><span>)</span>
+          </div>
+
+          <div class="terminal-screen" id="live-terminal">
+            <span style="color:#64748B;"># Output screen ready... Click ▶ Run Code!</span>
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="fb-editor"></div>
+      </div>
+
+      <!-- Mini-Game 4B: Spot the Missing Hug (Syntax Bug Hunter) -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>🐛</span>
+          <span data-i18n="m4BugTitle">Game 4B: Bug Hunter! Will This Code Print Cleanly?</span>
+        </div>
+
+        <div class="quiz-card">
+          <div style="font-size:0.86rem; font-weight:800; color:var(--warm-orange-dark);" id="bug-progress">Code 1 of 4</div>
+          <div class="code-card" style="display:inline-block; margin:12px auto; font-size:1.25rem;" id="bug-code-sample">
+            print("Hello World")
+          </div>
+          <div class="choice-row">
+            <button type="button" class="btn btn-primary" onclick="answerBugHunter(true)" data-i18n="btnCleanCode">Prints Cleanly ✅</button>
+            <button type="button" class="btn btn-orange" onclick="answerBugHunter(false)" data-i18n="btnBugCode">Has a Bug 🐛</button>
+          </div>
+          <div class="feedback-banner" id="fb-bug"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         6. SECTION 5: ORIGINAL PDF TASK — PRINT YOUR NAME!
+         ========================================================================= -->
+    <section class="mission-section" id="mission-5">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m5Tag">Official Session Task</span>
+          <h2 class="mission-title" data-i18n="m5Title">Mission 5: Print Your Name! (Like print("Mohamed"))</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m5">⭐ +4 Stars</div>
+      </div>
+
+      <p style="font-weight:700; margin-bottom:12px;" data-i18n="m5Desc">
+        In our session task, Mohamed wrote print("Mohamed") to print his name on the screen. Now it's YOUR turn! Type your name below and click Run to unlock your Official YC Coder Badge!
+      </p>
+
+      <div class="code-card">
+        <span class="tok-cm"># Example from Session 1:</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-str">"Mohamed"</span>) &nbsp;&nbsp;<span class="tok-cm"># Output: Mohamed</span>
+      </div>
+
+      <div class="playground-box">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="student-name-input" class="kid-input" placeholder="Type your name here (e.g., Ali, Sara, Omar)..." maxlength="24" />
+          <button type="button" class="btn btn-orange" onclick="generateNameBadge()" data-i18n="btnPrintName">📢 Print My Name!</button>
+        </div>
+
+        <div class="code-card" id="student-name-code" style="margin-top:12px;">
+          <span class="tok-fn">print</span>(<span class="tok-str">"Your Name"</span>)
+        </div>
+
+        <div class="name-badge-preview" id="name-badge-preview">
+          <div style="font-size:2.4rem;">🌟👩‍💻👨‍💻🌟</div>
+          <div style="font-size:0.85rem; font-weight:800; color:var(--sunny-yellow);" data-i18n="badgeTop">MY FIRST PYTHON OUTPUT</div>
+          <h2 style="color:var(--white); font-size:1.8rem; margin:6px 0;" id="badge-student-name">Mohamed</h2>
+          <div style="font-size:0.9rem; color:#E2ECFF;" data-i18n="badgeSub">Certified Young Coder • YC School Session 1</div>
+        </div>
+
+        <div class="feedback-banner" id="fb-m5"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         7. SECTION 6: LEVEL 1 FINAL BOSS CHALLENGE + RECAP NOTEBOOK
+         ========================================================================= -->
+    <section class="mission-section boss-card" id="mission-6">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" style="background:var(--sunny-yellow); color:var(--deep-navy);" data-i18n="m6Tag">Final Boss Challenge 🏆</span>
+          <h2 class="mission-title" data-i18n="m6Title">Mission 6: Level 1 Graduation Quiz!</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m6">⭐ +4 Stars</div>
+      </div>
+
+      <div class="quiz-card" id="boss-quiz-box">
+        <div style="font-size:0.88rem; font-weight:800; color:var(--warm-orange-dark);" id="boss-progress">Question 1 of 4</div>
+        <h3 style="margin:10px 0;" id="boss-question">What secret language of two numbers does the computer understand inside?</h3>
+        <div class="choice-row" id="boss-options"></div>
+        <div class="feedback-banner" id="fb-m6"></div>
+      </div>
+
+      <div class="certificate-box" id="grad-cert">
+        <div style="font-size:3rem;">🏆🐍🎉</div>
+        <h2 style="color:var(--sunny-yellow); margin:8px 0;" data-i18n="certTitle">JUNIOR PYTHON CODER — LEVEL 1 COMPLETE!</h2>
+        <p style="color:#E2ECFF; max-width:560px; margin:0 auto 12px;" data-i18n="certDesc">
+          Congratulations! You learned what a Computer does, how Programming and the Compiler work with 0 and 1, what Python builds, and how to use print()!
+        </p>
+        <div style="display:inline-block; background:rgba(255,255,255,0.14); padding:8px 18px; border-radius:999px; font-weight:800; color:var(--sunny-yellow);">
+          YC SCHOOL • PYTHON SESSION 1 GRADUATE
+        </div>
+      </div>
+
+      <!-- Visual Recap Notebook -->
+      <div style="margin-top:24px;">
+        <h3 style="margin-bottom:8px;" data-i18n="recapTitle">📓 Session 1 Coder's Pocket Notebook</h3>
+        <div class="recap-grid">
+          <div class="recap-item">
+            <h4>💻 Computer</h4>
+            <p data-i18n="recap1">Helps us Talk with friends, Study, and Play games—by following our orders!</p>
+          </div>
+          <div class="recap-item">
+            <h4>🔄 Compiler & 0 and 1</h4>
+            <p data-i18n="recap2">The Compiler translates human code into Binary (0 and 1) so the computer understands.</p>
+          </div>
+          <div class="recap-item">
+            <h4>🐍 Python</h4>
+            <p data-i18n="recap3">An easy language used to build Games, Websites, and Artificial Intelligence (AI).</p>
+          </div>
+          <div class="recap-item">
+            <h4>📢 print("...")</h4>
+            <p data-i18n="recap4">Prints text on the screen! Always wrap text in quotes " " inside parentheses ( ).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         8. SECTION 7: ORIGINAL PDF HOMEWORK — PRINT YOUR FAVORITE HOBBY!
+         ========================================================================= -->
+    <section class="mission-section" id="homework-section">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="hwTag">Home Mission 🏠</span>
+          <h2 class="mission-title" data-i18n="hwTitle">Your Homework: Print Your Favorite Hobby!</h2>
+        </div>
+        <div class="star-reward-tag">📝 YC Homework</div>
+      </div>
+
+      <p style="font-weight:700; margin-bottom:14px;" data-i18n="hwDesc">
+        For your Session 1 homework, write a Python print() command that prints your favorite hobby (like Football, Drawing, Swimming, or Gaming)! Pick or type your hobby below to test and copy your code:
+      </p>
+
+      <div class="playground-box">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="setHobby('Football')">⚽ Football</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="setHobby('Drawing')">🎨 Drawing</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="setHobby('Gaming')">🎮 Gaming</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="setHobby('Swimming')">🏊 Swimming</button>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="hw-input" class="kid-input" value="Football" maxlength="26" placeholder="Type your favorite hobby..." oninput="updateHomework()" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="copyHomeworkCode()" data-i18n="hwCopyBtn">📋 Copy Python Code</button>
+        </div>
+
+        <div class="code-card" id="hw-code-box" style="margin-top:12px;"></div>
+        <div class="feedback-banner" id="fb-hw"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="yc-footer">
+    <strong style="font-size:1.15rem; color:var(--sunny-yellow);">YC SCHOOL — Young Coders Academy</strong>
+    <p data-i18n="footerTag">Learn, Create, Explore • Python Programming Session 1</p>
+  </footer>
+
+  <!-- =========================================================================
+       JAVASCRIPT: BILINGUAL ENGINE, INTERACTIVE GAMES & CONFETTI
+       ========================================================================= -->
+  <script>
+    /* -------------------------------------------------------------------------
+       1. STATE MANAGEMENT
+       ------------------------------------------------------------------------- */
+    const state = {
+      lang: 'en',
+      stars: 0,
+      flags: {
+        st0: false,
+        st1: false,
+        st2: false,
+        robotDone: false,
+        compilerDone: false,
+        pyMatchDone: false,
+        liveRunDone: false,
+        bugDone: false,
+        nameDone: false,
+        bossDone: false
+      },
+      robotPos: { r: 0, c: 0 },
+      pyMatchStep: 0,
+      bugStep: 0,
+      bossStep: 0
+    };
+
+    /* -------------------------------------------------------------------------
+       2. BILINGUAL DICTIONARY (EN & EGYPTIAN ARABIC + ENGLISH)
+       ------------------------------------------------------------------------- */
+    const i18n = {
+      en: {
+        headerSub: "Python Session 1 • First Coder Adventure",
+        heroBadge: "🚀 Python Session 1 • Level 1 Start!",
+        heroTitle: "Welcome to Python! Awakening Your Super Computer!",
+        heroDesc: "Today is your very first day as a Young Coder! Discover how Computers think in 0s and 1s, meet the Magic Compiler Translator, and write your first real Python command: print(\"Hello World\")!",
+        obj1: "What is a Computer?",
+        obj2: "Programming & Binary (0 & 1)",
+        obj3: "What is Python?",
+        obj4: "print(\"Hello World\")",
+        heroCta: "🎮 Start Level 1 Adventure!",
+        mascotIntro: "Hi Coder! Click all 3 Computer Stations below to collect your first Stars!",
+        m1Tag: "Concept 1 • The Computer",
+        m1Title: "Mission 1: What is a Computer & What Do We Use It For?",
+        m1MetaTitle: "Super Fast Giant Brain, Zero Imagination!",
+        m1MetaDesc: "A computer is an amazing electronic machine that works super fast! Every day we use computers for three big adventures: Talking with friends, Studying, and Playing games—but it always waits for OUR instructions!",
+        m1GameTitle: "Game 1: Power Up All 3 Computer Stations!",
+        st0Title: "Talking with Friends",
+        st0Desc: "Video calls, voice chats, and sending messages across the world!",
+        st1Title: "Studying & Learning",
+        st1Desc: "Attending YC School coding classes, reading, and solving math!",
+        st2Title: "Playing Games",
+        st2Desc: "Running exciting 2D & 3D worlds, racing cars, and puzzle adventures!",
+        clickExplore: "👆 Tap to Explore",
+        m2Tag: "Concept 2 • Programming & Binary",
+        m2Title: "Mission 2: Programming, The Compiler & Binary (0 and 1)",
+        m2MetaTitle: "Programming = You Are the Boss Giving Orders!",
+        m2MetaDesc: "Programming means giving step-by-step orders to the computer so it knows what to execute—like running games, playing videos, or doing math calculations!",
+        m2RobotTitle: "Game 2A: Be the Robot Boss! Guide the Robot to the Star ⭐",
+        btnRight: "➡️ Move Right",
+        btnDown: "⬇️ Move Down",
+        btnReset: "🔄 Reset",
+        m2CompTitle: "How Does the Computer Understand Us? Compiler & Binary (0 and 1)!",
+        m2CompDesc: "Inside, the computer ONLY understands Binary Language made of 0 and 1 (like 001010)! Since humans write code in English words, the Compiler works like a Magic Translator converting our code into 0s and 1s!",
+        m2MachineTitle: "Interactive Toy 2B: The Magic Compiler & Binary Translator!",
+        btnTranslate: "🔄 Translate with Compiler!",
+        pipeHuman: "1. Human / Python Code",
+        pipeCompiler: "2. COMPILER",
+        pipeCompSub: "(Magic Translator)",
+        pipeBinary: "3. Computer Binary (0 & 1)",
+        m3Tag: "Concept 3 • Python Language",
+        m3Title: "Mission 3: What is Python? (Your Coding Superpower!)",
+        m3MetaTitle: "Python = Easy, Friendly & Super Powerful!",
+        m3MetaDesc: "Python is an easy, simple programming language that looks almost like English! Even though it's super easy for kids to learn, top engineers use Python to build Games, Websites, and Artificial Intelligence (AI)!",
+        pyUse1: "1. Video Games",
+        pyUse1Desc: "Create arcade games, adventures, and interactive worlds!",
+        pyUse2: "2. Websites",
+        pyUse2Desc: "Power huge websites, apps, and online learning platforms!",
+        pyUse3: "3. Artificial Intelligence (AI)",
+        pyUse3Desc: "Teach smart robots, voice assistants, and self-driving cars to think!",
+        m3GameTitle: "Game 3: Match the Python Superpower! (3 Rounds)",
+        optGames: "🎮 Games",
+        optWeb: "🌐 Websites",
+        optAI: "🧠 Artificial Intelligence (AI)",
+        m4Tag: "Concept 4 • First Python Code",
+        m4Title: "Mission 4: The Magic Megaphone — print(\"Hello World\")",
+        m4MetaTitle: "print() = The Magic Megaphone!",
+        m4MetaDesc: "In Python, print() is the command that displays text on the screen! Put parentheses ( ) like a megaphone mouth, and wrap your words inside two quotation marks \" \" like a Word Sandwich 🥪 (top bread and bottom bread) so Python knows it is text!",
+        m4EditorTitle: "Live Python Studio: Click \"Run Code\" or Type Your Own!",
+        btnRunCode: "▶ Run Code",
+        m4BugTitle: "Game 4B: Bug Hunter! Will This Code Print Cleanly?",
+        btnCleanCode: "Prints Cleanly ✅",
+        btnBugCode: "Has a Bug 🐛",
+        m5Tag: "Official Session Task",
+        m5Title: "Mission 5: Print Your Name! (Like print(\"Mohamed\"))",
+        m5Desc: "In our session task, Mohamed wrote print(\"Mohamed\") to print his name on the screen. Now it's YOUR turn! Type your name below and click Run to unlock your Official YC Coder Badge!",
+        btnPrintName: "📢 Print My Name!",
+        badgeTop: "MY FIRST PYTHON OUTPUT",
+        badgeSub: "Certified Young Coder • YC School Session 1",
+        m6Tag: "Final Boss Challenge 🏆",
+        m6Title: "Mission 6: Level 1 Graduation Quiz!",
+        certTitle: "JUNIOR PYTHON CODER — LEVEL 1 COMPLETE!",
+        certDesc: "Congratulations! You learned what a Computer does, how Programming and the Compiler work with 0 and 1, what Python builds, and how to use print()!",
+        recapTitle: "📓 Session 1 Coder's Pocket Notebook",
+        recap1: "Helps us Talk with friends, Study, and Play games—by following our orders!",
+        recap2: "The Compiler translates human code into Binary (0 and 1) so the computer understands.",
+        recap3: "An easy language used to build Games, Websites, and Artificial Intelligence (AI).",
+        recap4: "Prints text on the screen! Always wrap text in quotes \" \" inside parentheses ( ).",
+        hwTag: "Home Mission 🏠",
+        hwTitle: "Your Homework: Print Your Favorite Hobby!",
+        hwDesc: "For your Session 1 homework, write a Python print() command that prints your favorite hobby (like Football, Drawing, Swimming, or Gaming)! Pick or type your hobby below to test and copy your code:",
+        hwCopyBtn: "📋 Copy Python Code",
+        footerTag: "Learn, Create, Explore • Python Programming Session 1"
+      },
+      ar: {
+        headerSub: "بايثون سيشن 1 • مغامرة المبرمج الصغير",
+        heroBadge: "🚀 بايثون سيشن 1 • البداية!",
+        heroTitle: "أهلاً بك في عالم بايثون! أيقظ كمبيوترك الخارق!",
+        heroDesc: "النهاردة أول يوم ليك كمبرمج في YC School! هنكتشف إزاي الكمبيوتر بيفكر بلغة الـ 0 و 1، ونتعرف على المترجم السحري Compiler، ونكتب أول كود بايثون حقيقي: print(\"Hello World\")!",
+        obj1: "إيه هو الكمبيوتر؟",
+        obj2: "البرمجة ولغة الـ 0 و 1",
+        obj3: "إيه هي لغة Python؟",
+        obj4: "أمر print(\"Hello World\")",
+        heroCta: "🎮 ابدأ مغامرة المستوى الأول!",
+        mascotIntro: "أهلاً يا بطل! دوس على الـ 3 محطات بتوع الكمبيوتر تحت واجمع أول نجومك!",
+        m1Tag: "المفهوم الأول • الكمبيوتر",
+        m1Title: "المهمة 1: إيه هو الكمبيوتر وبنستخدمه في إيه؟",
+        m1MetaTitle: "عقل إلكتروني سريع جداً، بس مستني أوامرك 💻!",
+        m1MetaDesc: "الكمبيوتر جهاز ذكي وسريع جداً! كل يوم بنستخدمه في 3 حاجات أساسية: نتكلم مع أصحابنا، نذاكر ونتعلم، ونلعب ألعاب—بس هو مش بيعمل أي حاجة غير لما إنت تديله الأوامر!",
+        m1GameTitle: "لعبة 1: شغّل الـ 3 محطات بتوع الكمبيوتر!",
+        st0Title: "الكلام مع الأصحاب",
+        st0Desc: "مكالمات الفيديو، الشات، والتواصل مع أصحابنا في أي مكان!",
+        st1Title: "المذاكرة والتعلّم",
+        st1Desc: "حضور حصص البرمجة في YC School، القراءة، وحل المسائل!",
+        st2Title: "لعب الألعاب",
+        st2Desc: "تشغيل ألعاب المغامرات والسباقات والألغاز الممتعة!",
+        clickExplore: "👆 دوس للاستكشاف",
+        m2Tag: "المفهوم الثاني • البرمجة ولغة الـ 0 و 1",
+        m2Title: "المهمة 2: البرمجة، المترجم Compiler ولغة الـ 0 و 1",
+        m2MetaTitle: "البرمجة = إنت القائد اللي بيدي الأوامر للكمبيوتر 🤖!",
+        m2MetaDesc: "البرمجة معناها إننا ندي أوامر وتعليمات مرتبة للكمبيوتر عشان ينفذها—زي إنه يشغّل لعبة، أو يعرض فيديو، أو يحسب مسائل حسابية!",
+        m2RobotTitle: "لعبة 2A: خليك قائد الروبوت! وصّل الروبوت للنجمة ⭐",
+        btnRight: "➡️ اتحرك يمين",
+        btnDown: "⬇️ انزل تحت",
+        btnReset: "🔄 إعادة",
+        m2CompTitle: "إزاي الكمبيوتر بيفهم كلامنا؟ المترجم Compiler ولغة الـ 0 و 1!",
+        m2CompDesc: "الكمبيوتر من جوه مش بيفهم عربي ولا إنجليزي، هو بيفهم لغة واحدة بس اسمها Binary مكونة من 0 و 1 (زي 001010)! عشان كده فيه مترجم سحري اسمه Compiler بيحوّل الكود بتاعنا لـ 0 و 1 عشان الكمبيوتر يفهمه!",
+        m2MachineTitle: "لعبة 2B: آلة الترجمة السحرية (Compiler & Binary)!",
+        btnTranslate: "🔄 ترجم بالـ Compiler!",
+        pipeHuman: "1. كود الإنسان / بايثون",
+        pipeCompiler: "2. المترجم COMPILER",
+        pipeCompSub: "(يحوّل الكلام لأصفار ووحايد)",
+        pipeBinary: "3. لغة الكمبيوتر (0 و 1)",
+        m3Tag: "المفهوم الثالث • لغة Python",
+        m3Title: "المهمة 3: إيه هي لغة Python؟ (قوتك الخارقة الجديدة!)",
+        m3MetaTitle: "بايثون = أسهل وأقوى لغة برمجة 🐍✨!",
+        m3MetaDesc: "لغة Python سهلة وبسيطة جداً وقريبة من الكلام الإنجليزي العادي! ورغم سهولتها للأطفال، المبرمجين الكبار بيستخدموها في صناعة الألعاب (Games)، المواقع (Websites)، والذكاء الاصطناعي (AI)!",
+        pyUse1: "1. صناعة الألعاب (Games)",
+        pyUse1Desc: "برمجة ألعاب مغامرات وألغاز ممتعة!",
+        pyUse2: "2. المواقع (Websites)",
+        pyUse2Desc: "تشغيل مواقع وتطبيقات ضخمة على الإنترنت!",
+        pyUse3: "3. الذكاء الاصطناعي (AI)",
+        pyUse3Desc: "تعليم الروبوتات الذكية والمساعدات الصوتية التفكير!",
+        m3GameTitle: "لعبة 3: وصّل القوة الخارقة لـ Python! (3 جولات)",
+        optGames: "🎮 الألعاب (Games)",
+        optWeb: "🌐 المواقع (Websites)",
+        optAI: "🧠 الذكاء الاصطناعي (AI)",
+        m4Tag: "المفهوم الرابع • أول كود بايثون حقيقي",
+        m4Title: "المهمة 4: مكبر الصوت السحري — print(\"Hello World\")",
+        m4MetaTitle: "أمر print() = مكبر الصوت السحري للشاشة 📢!",
+        m4MetaDesc: "في بايثون، أمر print() هو اللي بيطبع الكلام على الشاشة! بنحط قوسين ( ) زي بقّ الميكروفون، ونحط الكلام جوه علامتين تنصيص \" \" زي ساندوتش الكلام 🥪 (رغيف عيش في الأول ورغيف عيش في الآخر) عشان بايثون يعرف إنه نص!",
+        m4EditorTitle: "استوديو بايثون المباشر: دوس \"Run Code\" أو اكتب جملتك!",
+        btnRunCode: "▶ شغّل الكود (Run)",
+        m4BugTitle: "لعبة 4B: صائد الأخطاء! هل الكود ده هيطبع صح؟",
+        btnCleanCode: "هيطبع صح ✅",
+        btnBugCode: "فيه غلطة 🐛",
+        m5Tag: "تاسك السيشن الرسمي",
+        m5Title: "المهمة 5: اطبع اسمك! (زي print(\"Mohamed\"))",
+        m5Desc: "في تاسك الحصة، محمد كتب print(\"Mohamed\") عشان يطبع اسمه على الشاشة. دلوقتي دورك إنت! اكتب اسمك تحت ودوس على الزرار عشان تطلع شارة المبرمج بتاعتك!",
+        btnPrintName: "📢 اطبع اسمي!",
+        badgeTop: "أول مخرجات بايثون ليا",
+        badgeSub: "مبرمج صغير معتمد • YC School سيشن 1",
+        m6Tag: "تحدي الزعيم النهائي 🏆",
+        m6Title: "المهمة 6: اختبار التخرج من المستوى الأول!",
+        certTitle: "مبرمج بايثون ناشئ — أتممت المستوى الأول بنجاح! 🎉",
+        certDesc: "مبروك يا بطل! إنت دلوقتي عرفت استخدامات الكمبيوتر، والبرمجة، والمترجم Compiler ولغة الـ 0 و 1، واستخدامات Python، وأمر print()!",
+        recapTitle: "📓 نوتة المبرمج السريعة — سيشن 1",
+        recap1: "الكمبيوتر بيساعدنا نتكلم مع أصحابنا، نذاكر، ونلعب—بس بينفذ أوامرنا إحنا!",
+        recap2: "المترجم Compiler بيحوّل الكود بتاعنا للغة الـ 0 و 1 عشان الكمبيوتر يفهمه.",
+        recap3: "لغة Python سهلة وبنبني بيها Games و Websites و Artificial Intelligence (AI).",
+        recap4: "أمر print(\"...\") بيطبع النص على الشاشة! اوعى تنسى ساندوتش علامات التنصيص \" \" والقوسين ( ).",
+        hwTag: "مهمة البيت 🏠",
+        hwTitle: "الواجب (Homework): اطبع هوايتك المفضلة!",
+        hwDesc: "في واجب سيشن 1، اكتب أمر print() في بايثون يطبع هوايتك المفضلة (زي كرة القدم، الرسم، السباحة، أو الألعاب)! اختار أو اكتب هوايتك تحت وجرّب الكود:",
+        hwCopyBtn: "📋 انسخ كود بايثون",
+        footerTag: "تعلّم، ابتكر، استكشف • كورس بايثون سيشن 1"
+      }
+    };
+
+    function setLang(lang) {
+      state.lang = lang;
+      const htmlEl = document.documentElement;
+      htmlEl.lang = lang === 'ar' ? 'ar' : 'en';
+      htmlEl.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) {
+          el.textContent = i18n[lang][key];
+        }
+      });
+
+      renderPyMatch();
+      renderBugHunter();
+      renderBossQuestion();
+      updateHomework();
+    }
+
+    /* -------------------------------------------------------------------------
+       3. STARS, PROGRESS & CONFETTI
+       ------------------------------------------------------------------------- */
+    function awardStars(flagKey, amount, badgeId) {
+      if (state.flags[flagKey]) return;
+      state.flags[flagKey] = true;
+      state.stars = Math.min(25, state.stars + amount);
+
+      const starCountEl = document.getElementById('star-count');
+      const starPillEl = document.getElementById('star-pill');
+      const progressFill = document.getElementById('progress-fill');
+
+      starCountEl.textContent = state.stars;
+      progressFill.style.width = `${(state.stars / 25) * 100}%`;
+
+      starPillEl.classList.remove('pop');
+      void starPillEl.offsetWidth;
+      starPillEl.classList.add('pop');
+
+      if (badgeId) {
+        const b = document.getElementById(badgeId);
+        if (b) {
+          b.style.background = '#DCFCE7';
+          b.style.borderColor = '#22C55E';
+          b.textContent = state.lang === 'ar' ? '✅ تم الإنجاز!' : '✅ Completed!';
+        }
+      }
+
+      if (state.stars >= 25) {
+        launchConfetti();
+      }
+    }
+
+    function showFeedback(id, type, msgEn, msgAr) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      box.className = `feedback-banner show feedback-${type}`;
+      box.textContent = state.lang === 'ar' ? msgAr : msgEn;
+      if (type === 'error' || type === 'warn') {
+        box.classList.remove('shake');
+        void box.offsetWidth;
+        box.classList.add('shake');
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#0755E8', '#13A8E8', '#FFCC00', '#FF9638', '#22C55E'];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 7 + 4,
+        d: Math.random() * 4 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+          p.y += p.d;
+          p.x += Math.sin(frames * 0.05 + p.tilt) * 1.5;
+        });
+        frames++;
+        if (frames < 150) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    /* -------------------------------------------------------------------------
+       4. SECTION 1: COMPUTER STATIONS
+       ------------------------------------------------------------------------- */
+    function activateStation(idx) {
+      const card = document.getElementById(`station-${idx}`);
+      const status = document.getElementById(`st${idx}-status`);
+      card.classList.add('activated');
+      status.textContent = state.lang === 'ar' ? '✅ تم التشغيل!' : '✅ Powered Up!';
+      awardStars(`st${idx}`, 1);
+
+      if (state.flags.st0 && state.flags.st1 && state.flags.st2) {
+        document.getElementById('badge-m1').textContent = '✅ +3 Stars';
+        showFeedback(
+          'fb-m1',
+          'success',
+          '🎉 Awesome! You explored all 3 uses of a Computer: Talking with friends, Studying, and Playing games! +3 Stars!',
+          '🎉 رائع! استكشفت الـ 3 استخدامات للكمبيوتر: الكلام مع الأصحاب، المذاكرة، واللعب! +3 نجوم!'
+        );
+      } else {
+        showFeedback(
+          'fb-m1',
+          'success',
+          '⭐ +1 Star! Tap the remaining Computer Stations!',
+          '⭐ +1 نجمة! دوس على باقي محطات الكمبيوتر!'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       5. SECTION 2: ROBOT BOSS & COMPILER BINARY MACHINE
+       ------------------------------------------------------------------------- */
+    function renderRobotGrid() {
+      const arena = document.getElementById('robot-arena');
+      arena.innerHTML = '';
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 4; c++) {
+          const cell = document.createElement('div');
+          const isTarget = r === 2 && c === 3;
+          const isRobot = r === state.robotPos.r && c === state.robotPos.c;
+          cell.className = 'grid-cell' + (isTarget ? ' target-cell' : '');
+          if (isRobot) {
+            cell.textContent = '🤖';
+          } else if (isTarget) {
+            cell.textContent = '⭐';
+          } else {
+            cell.textContent = '·';
+            cell.style.color = '#CBD5E1';
+          }
+          arena.appendChild(cell);
+        }
+      }
+    }
+
+    function moveRobot(dir) {
+      if (dir === 'right' && state.robotPos.c < 3) state.robotPos.c++;
+      if (dir === 'down' && state.robotPos.r < 2) state.robotPos.r++;
+      renderRobotGrid();
+
+      if (state.robotPos.r === 2 && state.robotPos.c === 3) {
+        awardStars('robotDone', 2);
+        checkMission2Complete();
+        showFeedback(
+          'fb-robot',
+          'success',
+          '🤖 Mission Complete! Your step-by-step instructions guided the Robot to the Star! +2 Stars!',
+          '🤖 مهمة ناجحة! أوامرك المرتبة وصلت الروبوت للنجمة! +2 نجوم!'
+        );
+      }
+    }
+
+    function resetRobot() {
+      state.robotPos = { r: 0, c: 0 };
+      renderRobotGrid();
+    }
+
+    function setCompilerWord(w) {
+      document.getElementById('compiler-input').value = w;
+      runCompilerMachine();
+    }
+
+    function runCompilerMachine() {
+      const word = document.getElementById('compiler-input').value || 'Hi';
+      const binaryStr = [...word]
+        .map(ch => ch.charCodeAt(0).toString(2).padStart(8, '0'))
+        .join(' ');
+
+      document.getElementById('pipe-human-val').textContent = `"${word}"`;
+      document.getElementById('pipe-binary-val').textContent = binaryStr;
+
+      awardStars('compilerDone', 3);
+      checkMission2Complete();
+      showFeedback(
+        'fb-compiler',
+        'success',
+        `🔄 Translated! The Compiler converted "${word}" into 0s and 1s so the Computer understands! +3 Stars!`,
+        `🔄 تمت الترجمة! المترجم Compiler حوّل "${word}" للغة الـ 0 و 1 عشان الكمبيوتر يفهمها! +3 نجوم!`
+      );
+    }
+
+    function checkMission2Complete() {
+      if (state.flags.robotDone && state.flags.compilerDone) {
+        document.getElementById('badge-m2').textContent = '✅ +5 Stars';
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       6. SECTION 3: PYTHON SUPERPOWER MATCHER
+       ------------------------------------------------------------------------- */
+    const pyRounds = [
+      {
+        en: 'A smart robot that recognizes faces and answers questions uses...',
+        ar: 'روبوت ذكي بيتعرف على الوجوه ويجاوب على الأسئلة بيستخدم...',
+        ans: 'ai'
+      },
+      {
+        en: 'Building a fun space shooter or platformer adventure uses...',
+        ar: 'برمجة لعبة مغامرات أو سباق ممتعة بيستخدم...',
+        ans: 'games'
+      },
+      {
+        en: 'Creating an online school portal with pages and buttons uses...',
+        ar: 'تصميم موقع إلكتروني على الإنترنت فيه صفحات وزراير بيستخدم...',
+        ans: 'websites'
+      }
+    ];
+
+    function renderPyMatch() {
+      const idx = Math.min(state.pyMatchStep, pyRounds.length - 1);
+      document.getElementById('py-match-progress').textContent =
+        state.lang === 'ar' ? `جولة ${idx + 1} من 3` : `Round ${idx + 1} of 3`;
+      document.getElementById('py-match-prompt').textContent =
+        state.lang === 'ar' ? pyRounds[idx].ar : pyRounds[idx].en;
+    }
+
+    function answerPyMatch(choice) {
+      const round = pyRounds[state.pyMatchStep];
+      if (choice === round.ans) {
+        if (state.pyMatchStep < pyRounds.length - 1) {
+          state.pyMatchStep++;
+          renderPyMatch();
+          showFeedback('fb-m3', 'success', '✅ Great match! Next round!', '✅ إجابة ممتازة! الجولة اللي بعدها!');
+        } else {
+          awardStars('pyMatchDone', 4, 'badge-m3');
+          showFeedback(
+            'fb-m3',
+            'success',
+            '🐍 Python Champion! You know Python builds Games, Websites, and AI! +4 Stars!',
+            '🐍 بطل بايثون! عرفت إن بايثون بتعمل Games و Websites و AI! +4 نجوم!'
+          );
+        }
+      } else {
+        showFeedback(
+          'fb-m3',
+          'warn',
+          '🤔 Look at the 3 cards above (Games, Websites, AI) and try again!',
+          '🤔 بص على الـ 3 كروت اللي فوق (Games, Websites, AI) وجرّب تاني!'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       7. SECTION 4: LIVE PRINT() STUDIO & BUG HUNTER
+       ------------------------------------------------------------------------- */
+    function runLivePrint() {
+      const txt = document.getElementById('live-print-input').value;
+      const term = document.getElementById('live-terminal');
+      term.innerHTML = `<span style="color:#94A3B8;">&gt;&gt;&gt; </span><span>${escapeHtml(txt)}</span>`;
+      awardStars('liveRunDone', 2);
+      checkMission4Complete();
+      showFeedback(
+        'fb-editor',
+        'success',
+        `📢 Python printed "${txt}" on the screen! Try typing another message too! (+2 Stars)`,
+        `📢 بايثون طبع "${txt}" على الشاشة! جرّب تكتب أي جملة تانية كمان! (+2 نجمة)`
+      );
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    const bugItems = [
+      {
+        code: 'print("Hello World")',
+        clean: true,
+        whyEn: 'Clean! It has lowercase print, parentheses ( ), and matching quotes " " like a Word Sandwich!',
+        whyAr: 'كود سليم 100%! فيه print بحروف صغيرة، وقوسين ( )، وساندوتش علامات التنصيص " "!'
+      },
+      {
+        code: 'print(Hello World)',
+        clean: false,
+        whyEn: 'Bug caught! Missing the quotation marks " " (the Word Sandwich bread) around Hello World!',
+        whyAr: 'مسكت الغلطة! ناقص علامات التنصيص " " (رغيفين العيش بتوع ساندوتش الكلام) حوالين Hello World!'
+      },
+      {
+        code: 'print("Python"',
+        clean: false,
+        whyEn: 'Bug caught! Missing the closing parenthesis ) at the end!',
+        whyAr: 'مسكت الغلطة! ناقص القوس اللي بيقفل ) في الآخر!'
+      },
+      {
+        code: 'print("YC School")',
+        clean: true,
+        whyEn: 'Clean! Everything is wrapped properly inside print("...")!',
+        whyAr: 'كود سليم! كل حاجة مكتوبة صح جوه print("...")!'
+      }
+    ];
+
+    function renderBugHunter() {
+      const idx = Math.min(state.bugStep, bugItems.length - 1);
+      document.getElementById('bug-progress').textContent =
+        state.lang === 'ar' ? `كود ${idx + 1} من 4` : `Code ${idx + 1} of 4`;
+      document.getElementById('bug-code-sample').textContent = bugItems[idx].code;
+    }
+
+    function answerBugHunter(userSaysClean) {
+      const item = bugItems[state.bugStep];
+      if (userSaysClean === item.clean) {
+        showFeedback('fb-bug', 'success', `✅ ${item.whyEn}`, `✅ ${item.whyAr}`);
+        if (state.bugStep < bugItems.length - 1) {
+          state.bugStep++;
+          setTimeout(renderBugHunter, 950);
+        } else {
+          awardStars('bugDone', 3);
+          checkMission4Complete();
+          showFeedback(
+            'fb-bug',
+            'success',
+            '🐛 Master Bug Hunter! All 4 print() codes checked! +3 Stars!',
+            '🐛 صائد أخطاء محترف! فحصت الـ 4 أكواد بنجاح! +3 نجوم!'
+          );
+        }
+      } else {
+        showFeedback(
+          'fb-bug',
+          'warn',
+          '🔍 Check carefully: Does it have BOTH parentheses ( ) and BOTH quotes " "?',
+          '🔍 بص كويس: هل فيه القوسين ( ) وعلامتين التنصيص " " في الأول وفي الآخر؟'
+        );
+      }
+    }
+
+    function checkMission4Complete() {
+      if (state.flags.liveRunDone && state.flags.bugDone) {
+        document.getElementById('badge-m4').textContent = '✅ +5 Stars';
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       8. SECTION 5: OFFICIAL PDF TASK — PRINT YOUR NAME!
+       ------------------------------------------------------------------------- */
+    function generateNameBadge() {
+      let name = document.getElementById('student-name-input').value.trim();
+      if (!name) name = 'Mohamed';
+
+      document.getElementById('student-name-code').innerHTML =
+        `<span class="tok-fn">print</span>(<span class="tok-str">"${escapeHtml(name)}"</span>) &nbsp;&nbsp;<span class="tok-cm"># Output: ${escapeHtml(name)}</span>`;
+
+      document.getElementById('badge-student-name').textContent = name;
+      document.getElementById('name-badge-preview').classList.add('show');
+
+      awardStars('nameDone', 4, 'badge-m5');
+      showFeedback(
+        'fb-m5',
+        'success',
+        `🎉 Amazing, ${name}! Your name printed on screen and unlocked your Coder Badge! +4 Stars!`,
+        `🎉 عاش يا ${name}! اسمك اتطبع على الشاشة وفتحت شارة المبرمج بتاعتك! +4 نجوم!`
+      );
+    }
+
+    /* -------------------------------------------------------------------------
+       9. SECTION 6: LEVEL 1 FINAL BOSS QUIZ
+       ------------------------------------------------------------------------- */
+    const bossQuestions = [
+      {
+        qEn: '1. What secret language of two numbers does the computer understand inside?',
+        qAr: '1. إيه اللغة السرية المكونة من رقمين بس اللي الكمبيوتر بيفهمها من جوه؟',
+        options: ['0 and 1', '5 and 9', 'A and B', '10 and 20'],
+        ans: '0 and 1'
+      },
+      {
+        qEn: '2. What is the magic translator called that converts code into 0 and 1?',
+        qAr: '2. إيه اسم المترجم السحري اللي بيحوّل الكود للغة الـ 0 و 1؟',
+        options: ['Compiler', 'Monitor', 'Keyboard', 'Speaker'],
+        ans: 'Compiler'
+      },
+      {
+        qEn: '3. Which of these can you build with Python?',
+        qAr: '3. إيه الحاجات اللي نقدر نعملها بلغة Python؟',
+        options: ['Games, Websites & AI', 'Only Music', 'Only Drawings', 'Nothing'],
+        ans: 'Games, Websites & AI'
+      },
+      {
+        qEn: '4. Which Python command displays text on the screen?',
+        qAr: '4. أنهي أمر في بايثون بيطبع الكلام على الشاشة؟',
+        options: ['print("Hello World")', 'show("Hello World")', 'say("Hello World")', 'write("Hello World")'],
+        ans: 'print("Hello World")'
+      }
+    ];
+
+    function renderBossQuestion() {
+      const idx = Math.min(state.bossStep, bossQuestions.length - 1);
+      const q = bossQuestions[idx];
+      document.getElementById('boss-progress').textContent =
+        state.lang === 'ar' ? `سؤال ${idx + 1} من 4` : `Question ${idx + 1} of 4`;
+      document.getElementById('boss-question').textContent = state.lang === 'ar' ? q.qAr : q.qEn;
+
+      const wrap = document.getElementById('boss-options');
+      wrap.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-outline btn-sm code-font';
+        btn.textContent = opt;
+        btn.onclick = () => answerBoss(opt);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function answerBoss(choice) {
+      const q = bossQuestions[state.bossStep];
+      if (choice === q.ans) {
+        if (state.bossStep < bossQuestions.length - 1) {
+          state.bossStep++;
+          renderBossQuestion();
+          showFeedback('fb-m6', 'success', '🔥 Spot on! Next question!', '🔥 إجابة عبقرية! السؤال اللي بعده!');
+        } else {
+          awardStars('bossDone', 4, 'badge-m6');
+          document.getElementById('grad-cert').classList.add('show');
+          launchConfetti();
+          showFeedback(
+            'fb-m6',
+            'success',
+            '🏆 CONGRATULATIONS! You graduated from Python Session 1!',
+            '🏆 ألف مبروك! اتخرجت من بايثون سيشن 1 بنجاح!'
+          );
+        }
+      } else {
+        showFeedback(
+          'fb-m6',
+          'warn',
+          '💡 Check the Coder Notebook below for a quick hint and try again!',
+          '💡 بص في نوتة المبرمج اللي تحت عشان تفتكر الإجابة وجرّب تاني!'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       10. SECTION 7: ORIGINAL PDF HOMEWORK — FAVORITE HOBBY
+       ------------------------------------------------------------------------- */
+    function setHobby(hobby) {
+      document.getElementById('hw-input').value = hobby;
+      updateHomework();
+    }
+
+    function updateHomework() {
+      let hobby = document.getElementById('hw-input').value.trim();
+      if (!hobby) hobby = 'Football';
+      document.getElementById('hw-code-box').innerHTML = `
+        <span class="tok-cm"># YC School — Python Session 1 Homework</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-str">"${escapeHtml(hobby)}"</span>) &nbsp;&nbsp;<span class="tok-cm"># Output: ${escapeHtml(hobby)}</span>
+      `;
+    }
+
+    function copyHomeworkCode() {
+      let hobby = document.getElementById('hw-input').value.trim() || 'Football';
+      const codeText = `print("${hobby}")`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(codeText).catch(() => {});
+      }
+      showFeedback(
+        'fb-hw',
+        'success',
+        '📋 Copied! Paste your homework code into Python and show your YC School instructor!',
+        '📋 تم نسخ الكود! الزقه في برنامج بايثون وورّيه لمدربك في YC School!'
+      );
+    }
+
+    /* -------------------------------------------------------------------------
+       11. INITIALIZATION
+       ------------------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRobotGrid();
+      renderPyMatch();
+      renderBugHunter();
+      renderBossQuestion();
+      updateHomework();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Session 2: Variables, Data Types & type()</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       YC SCHOOL MASTER DESIGN SYSTEM — CSS VARIABLES & RESET
+       ========================================================================= */
+    :root {
+      --royal-blue: #0755E8;
+      --royal-blue-dark: #0541B5;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --sunny-yellow-dark: #E5B400;
+      --warm-orange: #FF9638;
+      --warm-orange-dark: #E57A19;
+      --light-blue: #DCEBFF;
+      --ice-blue: #F3F8FF;
+      --white: #FFFFFF;
+      --canvas-bg: #F7F9FC;
+      --border-color: #E5EAF2;
+      --muted-text: #64748B;
+      --success-green: #16A34A;
+      --success-bg: #DCFCE7;
+      --danger-red: #DC2626;
+      --danger-bg: #FEE2E2;
+      --code-bg: #0F172A;
+      --shadow-sm: 0 4px 12px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 10px 25px rgba(20, 45, 96, 0.1);
+      --shadow-lg: 0 16px 36px rgba(7, 85, 232, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--canvas-bg);
+      color: var(--deep-navy);
+      line-height: 1.65;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(19, 168, 232, 0.09) 0%, transparent 25%),
+        radial-gradient(circle at 88% 22%, rgba(255, 204, 0, 0.12) 0%, transparent 28%),
+        radial-gradient(circle at 20% 75%, rgba(7, 85, 232, 0.07) 0%, transparent 30%);
+    }
+
+    h1, h2, h3, h4 {
+      color: var(--deep-navy);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .code-font {
+      font-family: 'Consolas', 'Courier New', monospace;
+      direction: ltr !important;
+      unicode-bidi: isolate;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* =========================================================================
+       STICKY HEADER
+       ========================================================================= */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--light-blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      max-width: 1140px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--royal-blue);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #FFF8D6 0%, #FFE885 100%);
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 3px 10px rgba(255, 204, 0, 0.25);
+      transition: transform 0.25s ease;
+    }
+
+    .star-pill.pop {
+      transform: scale(1.16);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--deep-navy);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 38px;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--royal-blue);
+      color: var(--white);
+      box-shadow: 0 3px 10px rgba(7, 85, 232, 0.3);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--light-blue);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sky-blue), var(--royal-blue), var(--warm-orange));
+      transition: width 0.4s ease;
+    }
+
+    /* =========================================================================
+       BUTTONS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 10px 20px;
+      min-height: 46px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--royal-blue) 0%, var(--sky-blue) 100%);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(7, 85, 232, 0.28);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 22px rgba(7, 85, 232, 0.38);
+      transform: translateY(-2px);
+    }
+
+    .btn-orange {
+      background: linear-gradient(135deg, var(--warm-orange) 0%, #FF7B1C 100%);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(255, 150, 56, 0.32);
+    }
+
+    .btn-orange:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-yellow {
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      box-shadow: 0 5px 14px rgba(255, 204, 0, 0.35);
+    }
+
+    .btn-yellow:hover {
+      background: #FFD633;
+      transform: translateY(-2px);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #16A34A 0%, #22C55E 100%);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--royal-blue);
+      border: 2px solid var(--light-blue);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--sky-blue);
+      background: var(--ice-blue);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      border-radius: 12px;
+    }
+
+    /* =========================================================================
+       HERO SECTION
+       ========================================================================= */
+    .hero-section {
+      padding: 34px 0 22px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0755E8 0%, #142D60 100%);
+      border-radius: var(--radius-lg);
+      padding: 34px 28px;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(19, 168, 232, 0.38) 0%, transparent 70%);
+      top: -80px;
+      right: -60px;
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--sunny-yellow);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .hero-card h1 {
+      color: var(--white);
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      margin-bottom: 12px;
+    }
+
+    .hero-card p {
+      color: #E2ECFF;
+      font-size: 1.05rem;
+      margin-bottom: 20px;
+      max-width: 580px;
+    }
+
+    .hero-objectives {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .obj-chip {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-mascot-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .speech-bubble {
+      background: var(--white);
+      color: var(--deep-navy);
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      margin-bottom: 10px;
+      position: relative;
+      max-width: 265px;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 10px 0;
+      border-style: solid;
+      border-color: var(--white) transparent transparent;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .mascot-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* =========================================================================
+       MISSION SECTIONS & METAPHORS
+       ========================================================================= */
+    .mission-section {
+      margin: 28px 0;
+      background: var(--white);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mission-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed var(--light-blue);
+    }
+
+    .mission-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--light-blue);
+      color: var(--royal-blue);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .mission-title {
+      font-size: clamp(1.3rem, 2.4vw, 1.65rem);
+      color: var(--deep-navy);
+    }
+
+    .star-reward-tag {
+      background: #FFF9DB;
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .metaphor-box {
+      background: linear-gradient(135deg, var(--ice-blue) 0%, #E8F2FF 100%);
+      border-inline-start: 6px solid var(--sky-blue);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .metaphor-icon {
+      font-size: 2.5rem;
+      flex-shrink: 0;
+      background: var(--white);
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metaphor-box h3 {
+      font-size: 1.12rem;
+      color: var(--royal-blue);
+      margin-bottom: 4px;
+    }
+
+    .metaphor-box p {
+      font-size: 0.98rem;
+      color: var(--deep-navy);
+    }
+
+    .playground-box {
+      background: var(--canvas-bg);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 18px;
+    }
+
+    .playground-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--royal-blue);
+      margin-bottom: 12px;
+    }
+
+    .code-card {
+      background: var(--code-bg);
+      color: #F8FAFC;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin: 12px 0;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      border: 2px solid #1E293B;
+    }
+
+    .tok-fn { color: #FACC15; font-weight: bold; }
+    .tok-str { color: #4ADE80; }
+    .tok-num { color: #FB923C; }
+    .tok-bool { color: #38BDF8; font-weight: bold; }
+    .tok-cm { color: #94A3B8; font-style: italic; }
+
+    .feedback-banner {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      animation: fadePop 0.25s ease;
+    }
+
+    .feedback-banner.show {
+      display: flex;
+    }
+
+    .feedback-success {
+      background: var(--success-bg);
+      color: #14532D;
+      border: 2px solid #86EFAC;
+    }
+
+    .feedback-warn {
+      background: #FEF3C7;
+      color: #78350F;
+      border: 2px solid #FCD34D;
+    }
+
+    @keyframes fadePop {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shakeAnim 0.4s ease;
+    }
+
+    .choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .quiz-card {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .kid-input {
+      font-family: 'Consolas', 'Courier New', monospace;
+      direction: ltr;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 2px solid var(--sky-blue);
+      background: var(--white);
+      color: var(--deep-navy);
+      flex: 1;
+      min-width: 170px;
+    }
+
+    /* =========================================================================
+       MISSION 2: INTERACTIVE MEMORY BOXES
+       ========================================================================= */
+    .memory-boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      direction: ltr;
+    }
+
+    .mem-box {
+      background: linear-gradient(180deg, #FFFDF5 0%, #FEF3C7 100%);
+      border: 3px solid var(--warm-orange);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease;
+    }
+
+    .mem-box:hover {
+      transform: translateY(-4px);
+    }
+
+    .mem-label {
+      display: inline-block;
+      background: var(--royal-blue);
+      color: var(--white);
+      font-family: 'Consolas', monospace;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 4px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mem-value {
+      font-family: 'Consolas', monospace;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      background: var(--white);
+      border: 2px dashed var(--warm-orange);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    /* =========================================================================
+       MISSION 3: VARIABLE NAMING INSPECTOR
+       ========================================================================= */
+    .rules-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .rule-pill {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .name-badge-sample {
+      display: inline-block;
+      background: var(--code-bg);
+      color: var(--sunny-yellow);
+      font-family: 'Consolas', monospace;
+      font-size: 1.5rem;
+      font-weight: 900;
+      padding: 10px 26px;
+      border-radius: 14px;
+      margin: 10px 0;
+      direction: ltr;
+    }
+
+    /* =========================================================================
+       MISSION 4: 4 DATA TYPES & SORTER
+       ========================================================================= */
+    .types-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .type-card {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .type-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--sky-blue);
+    }
+
+    .type-pill {
+      display: inline-block;
+      font-family: 'Consolas', monospace;
+      font-weight: 900;
+      font-size: 0.95rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    /* =========================================================================
+       MISSION 5: X-RAY TYPE() SCANNER
+       ========================================================================= */
+    .scanner-stage {
+      background: var(--code-bg);
+      color: var(--white);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      direction: ltr;
+      border: 3px solid var(--sky-blue);
+      margin-top: 12px;
+    }
+
+    .scanner-beam {
+      display: inline-block;
+      background: rgba(19, 168, 232, 0.16);
+      border: 2px dashed var(--sky-blue);
+      border-radius: 14px;
+      padding: 12px 22px;
+      margin: 8px 0;
+      font-family: 'Consolas', monospace;
+      font-size: 1.25rem;
+      color: #4ADE80;
+    }
+
+    /* =========================================================================
+       BOSS & CERTIFICATE
+       ========================================================================= */
+    .boss-card {
+      background: linear-gradient(135deg, #FFFDF5 0%, #FFF4D4 100%);
+      border: 3px solid var(--sunny-yellow);
+    }
+
+    .certificate-box {
+      display: none;
+      margin-top: 18px;
+      background: linear-gradient(135deg, var(--royal-blue), var(--deep-navy));
+      color: var(--white);
+      border: 4px solid var(--sunny-yellow);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: fadePop 0.4s ease;
+    }
+
+    .certificate-box.show {
+      display: block;
+    }
+
+    .recap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .recap-item {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .recap-item h4 {
+      color: var(--royal-blue);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .yc-footer {
+      margin-top: 40px;
+      background: var(--deep-navy);
+      color: var(--white);
+      text-align: center;
+      padding: 28px 18px;
+      border-top: 5px solid var(--sunny-yellow);
+    }
+
+    .yc-footer p {
+      color: #CBD5E1;
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 780px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 26px 18px;
+      }
+
+      .hero-objectives {
+        text-align: start;
+      }
+
+      .metaphor-box {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .mission-section {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =========================================================================
+       STICKY BRANDED HEADER
+       ========================================================================= -->
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <!-- Official YC School Inspired SVG Logo -->
+        <svg width="42" height="42" viewBox="0 0 100 100" aria-label="YC School Logo">
+          <defs>
+            <linearGradient id="ycBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13A8E8" />
+              <stop offset="100%" stop-color="#0755E8" />
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="22" r="13" fill="#FFCC00" />
+          <path d="M26 36 C36 42, 43 52, 45 64 C41 53, 33 45, 26 36 Z" fill="#13A8E8" />
+          <path d="M74 28 C58 38, 44 54, 42 74 C41 84, 52 90, 62 84 C70 79, 75 70, 77 62 C72 68, 64 74, 56 72 C50 70, 52 58, 74 28 Z" fill="url(#ycBlue)" />
+          <path d="M30 35 C42 42, 49 54, 49 68 L43 72 C42 58, 36 46, 30 35 Z" fill="#13A8E8" />
+          <circle cx="22" cy="30" r="4" fill="#13A8E8" />
+          <circle cx="17" cy="44" r="3.5" fill="#13A8E8" />
+          <circle cx="78" cy="48" r="4.5" fill="#0755E8" />
+          <path d="M82 14 L84 20 L90 22 L84 24 L82 30 L80 24 L74 22 L80 20 Z" fill="#13A8E8" />
+        </svg>
+        <div class="brand-title">
+          <span class="brand-name">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="headerSub">Python Session 2 • Memory Box & Data Types</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="star-pill" id="star-pill" title="Your Coder Stars">
+          <span>⭐</span>
+          <span id="star-count">0</span> / <span>25</span>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+          <button type="button" class="lang-btn" id="btn-ar" onclick="setLang('ar')">عربي + English</button>
+        </div>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =========================================================================
+         1. HERO SECTION & LEARNING OBJECTIVES
+         ========================================================================= -->
+    <section class="hero-section">
+      <div class="hero-card">
+        <div>
+          <div class="hero-badge" data-i18n="heroBadge">📦 Python Session 2 • Memory Laboratory</div>
+          <h1 data-i18n="heroTitle">The Magic Memory Boxes: Variables, Data Types & type()!</h1>
+          <p data-i18n="heroDesc">
+            Welcome back, Young Coder! Today you will learn how Python stores secrets inside labeled Memory Boxes, follow the Golden Naming Rules, sort 4 Data Types, and use the X-Ray type() Scanner!
+          </p>
+
+          <div class="hero-objectives">
+            <div class="obj-chip">📦 <span data-i18n="obj1">Variables (Memory Boxes)</span></div>
+            <div class="obj-chip">🏷️ <span data-i18n="obj2">Variable Naming Rules</span></div>
+            <div class="obj-chip">🧩 <span data-i18n="obj3">int, float, str & bool</span></div>
+            <div class="obj-chip">🔬 <span data-i18n="obj4">The X-Ray type() Scanner</span></div>
+          </div>
+
+          <a href="#mission-1" class="btn btn-yellow" data-i18n="heroCta">🚀 Enter the Memory Lab!</a>
+        </div>
+
+        <div class="hero-mascot-wrap">
+          <div class="speech-bubble" data-i18n="mascotIntro">
+            Let's warm up from Session 1 first! Answer the quick flash question below!
+          </div>
+          <!-- Lab Coder Mascot SVG -->
+          <svg class="mascot-float" width="165" height="165" viewBox="0 0 200 200" aria-label="Lab Coder Mascot">
+            <!-- Body -->
+            <path d="M52 176 C52 134, 148 134, 148 176 Z" fill="#FFFFFF" stroke="#13A8E8" stroke-width="4" />
+            <path d="M88 136 L100 162 L112 136 Z" fill="#FF9638" />
+            <!-- Head -->
+            <circle cx="100" cy="92" r="44" fill="#FFE0BD" stroke="#142D60" stroke-width="4" />
+            <!-- Hair -->
+            <path d="M56 84 C56 44, 144 44, 144 84 C132 64, 68 64, 56 84 Z" fill="#142D60" />
+            <!-- Smart Glasses -->
+            <rect x="68" y="80" width="26" height="18" rx="6" fill="#DCEBFF" stroke="#0755E8" stroke-width="3.5" />
+            <rect x="106" y="80" width="26" height="18" rx="6" fill="#DCEBFF" stroke="#0755E8" stroke-width="3.5" />
+            <line x1="94" y1="88" x2="106" y2="88" stroke="#0755E8" stroke-width="3.5" />
+            <!-- Eyes & Smile -->
+            <circle cx="81" cy="89" r="3.5" fill="#142D60" />
+            <circle cx="119" cy="89" r="3.5" fill="#142D60" />
+            <path d="M86 110 Q100 122 114 110" fill="none" stroke="#142D60" stroke-width="4" stroke-linecap="round" />
+            <!-- Floating Box Icon -->
+            <rect x="136" y="114" width="34" height="30" rx="7" fill="#FFCC00" stroke="#142D60" stroke-width="3.5" />
+            <line x1="136" y1="125" x2="170" y2="125" stroke="#142D60" stroke-width="3" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         2. MISSION 1: SESSION 1 WARM-UP REVISION
+         ========================================================================= -->
+    <section class="mission-section" id="mission-1">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m1Tag">Warm-Up • Session 1 Recap</span>
+          <h2 class="mission-title" data-i18n="m1Title">Mission 1: Quick Flashback to Session 1!</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m1">⭐ +2 Stars</div>
+      </div>
+
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>⚡</span>
+          <span data-i18n="m1GameTitle">Mini-Game 1: Unlock the Lab Door!</span>
+        </div>
+
+        <div class="code-card">
+          <span class="tok-cm"># How do we print "Hello World" on the screen in Python?</span><br/>
+          <span class="tok-fn">print</span>(<span class="tok-str">"Hello World"</span>)
+        </div>
+
+        <p style="font-weight:700;" data-i18n="m1Q">
+          Which language does the computer understand inside after the Compiler translates our code?
+        </p>
+        <div class="choice-row" style="justify-content:flex-start;">
+          <button type="button" class="btn btn-outline btn-sm code-font" onclick="solveWarmup(true)">0 and 1 (Binary)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="solveWarmup(false)">Only Pictures</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="solveWarmup(false)">French</button>
+        </div>
+        <div class="feedback-banner" id="fb-m1"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         3. MISSION 2: VARIABLES (THE MAGIC MEMORY BOXES)
+         ========================================================================= -->
+    <section class="mission-section" id="mission-2">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m2Tag">Concept 1 • Variables</span>
+          <h2 class="mission-title" data-i18n="m2Title">Mission 2: What is a Variable? (The Magic Memory Box!)</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m2">⭐ +4 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">📦</div>
+        <div>
+          <h3 data-i18n="m2MetaTitle">Variable = A Labeled Storage Box in Computer Memory!</h3>
+          <p data-i18n="m2MetaDesc">
+            Imagine a storage box with a sticker label on the front! You can put a number, a word, or anything inside it—and later change what's inside! For example, if age = 51 and then we write age = 9, the new value 9 replaces 51!
+          </p>
+        </div>
+      </div>
+
+      <div class="code-card">
+        myNum = <span class="tok-num">4</span><br/>
+        greeting = <span class="tok-str">"Hello"</span><br/>
+        animal = <span class="tok-str">"panda"</span><br/>
+        age = <span class="tok-num">51</span><br/>
+        age = <span class="tok-num">9</span> &nbsp;&nbsp;<span class="tok-cm"># Updated! Now age holds 9 instead of 51!</span>
+      </div>
+
+      <!-- Interactive Memory Boxes Visual + Updater Toy -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>🎁</span>
+          <span data-i18n="m2ToyTitle">Interactive Memory Shelf: Update the "age" Box Live!</span>
+        </div>
+
+        <div class="memory-boxes-grid" id="memory-shelf">
+          <div class="mem-box">
+            <div class="mem-label">myNum</div>
+            <div class="mem-value">4</div>
+          </div>
+          <div class="mem-box">
+            <div class="mem-label">greeting</div>
+            <div class="mem-value" style="color:#16A34A;">"Hello"</div>
+          </div>
+          <div class="mem-box">
+            <div class="mem-label">animal</div>
+            <div class="mem-value" style="color:#16A34A;">"panda" 🐼</div>
+          </div>
+          <div class="mem-box" id="age-mem-box" style="border-color:var(--royal-blue);">
+            <div class="mem-label" style="background:var(--warm-orange);">age</div>
+            <div class="mem-value" id="age-mem-val">51</div>
+          </div>
+        </div>
+
+        <div class="choice-row" style="margin-top:16px;">
+          <button type="button" class="btn btn-primary btn-sm code-font" onclick="setAgeBox(9)">Run: age = 9</button>
+          <button type="button" class="btn btn-outline btn-sm code-font" onclick="setAgeBox(10)">Run: age = 10</button>
+          <button type="button" class="btn btn-outline btn-sm code-font" onclick="setAgeBox(51)">Reset: age = 51</button>
+        </div>
+        <div class="feedback-banner" id="fb-m2"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         4. MISSION 3: VARIABLE NAMING RULES (NAMING GUARD GAME)
+         ========================================================================= -->
+    <section class="mission-section" id="mission-3">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m3Tag">Concept 2 • Naming Rules</span>
+          <h2 class="mission-title" data-i18n="m3Title">Mission 3: Variable Naming Rules (The Label Police!)</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m3">⭐ +5 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">🏷️</div>
+        <div>
+          <h3 data-i18n="m3MetaTitle">4 Golden Rules for Naming Your Boxes!</h3>
+          <p data-i18n="m3MetaDesc">
+            Python is super picky about the sticker names we put on boxes! Follow these 4 rules so Python never gets confused:
+          </p>
+        </div>
+      </div>
+
+      <div class="rules-list">
+        <div class="rule-pill" data-i18n="rule1">1️⃣ Only letters (A-Z, a-z), numbers (0-9), and underscores (_) are allowed (NO spaces!).</div>
+        <div class="rule-pill" data-i18n="rule2">2️⃣ NEVER start with a number! (age1 ✅ is great, 1age ❌ is illegal!).</div>
+        <div class="rule-pill" data-i18n="rule3">3️⃣ Case-Sensitive! myvar and myVar are TWO different boxes!</div>
+        <div class="rule-pill" data-i18n="rule4">4️⃣ Don't use Python's special commands (like print) as variable names!</div>
+      </div>
+
+      <!-- Mini-Game 3: Variable Name Inspector -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>👮‍♂️</span>
+          <span data-i18n="m3GameTitle">Mini-Game 3: Naming Inspector! Approve or Reject 5 Box Labels!</span>
+        </div>
+
+        <div class="quiz-card">
+          <div style="font-size:0.88rem; font-weight:800; color:var(--royal-blue);" id="name-rule-progress">Label 1 of 5</div>
+          <div class="name-badge-sample" id="name-rule-sample">age1</div>
+          <p style="font-weight:700; margin-bottom:10px;" data-i18n="m3Prompt">Is this variable name allowed in Python?</p>
+          <div class="choice-row">
+            <button type="button" class="btn btn-green" onclick="answerNameRule(true)" data-i18n="btnValidName">Valid Name ✅</button>
+            <button type="button" class="btn btn-orange" onclick="answerNameRule(false)" data-i18n="btnInvalidName">Invalid Name ❌</button>
+          </div>
+          <div class="feedback-banner" id="fb-m3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         5. MISSION 4: THE 4 DATA TYPES (INT, FLOAT, STR, BOOL)
+         ========================================================================= -->
+    <section class="mission-section" id="mission-4">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m4Tag">Concept 3 • Data Types</span>
+          <h2 class="mission-title" data-i18n="m4Title">Mission 4: The 4 Data Types in Python!</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m4">⭐ +5 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">🧩</div>
+        <div>
+          <h3 data-i18n="m4MetaTitle">Every Treasure Inside a Box Has a Type!</h3>
+          <p data-i18n="m4MetaDesc">
+            Just like toys, books, and snacks go into different bins, Python organizes data into 4 main types: int (whole numbers), float (decimal numbers), str (text in quotes), and bool (True or False)!
+          </p>
+        </div>
+      </div>
+
+      <div class="types-grid">
+        <div class="type-card">
+          <span class="type-pill" style="background:#FFEDD5; color:#C2410C;">int (Integer)</span>
+          <h4 data-i18n="dtIntTitle">Whole Numbers</h4>
+          <div class="code-card" style="font-size:0.88rem; padding:10px;">
+            myInt = <span class="tok-num">4</span><br/>
+            my_age = <span class="tok-num">10</span>
+          </div>
+        </div>
+
+        <div class="type-card">
+          <span class="type-pill" style="background:#E0F2FE; color:#0369A1;">float (Decimal)</span>
+          <h4 data-i18n="dtFloatTitle">Numbers with a Dot</h4>
+          <div class="code-card" style="font-size:0.88rem; padding:10px;">
+            myReal = <span class="tok-num">2.5</span><br/>
+            Height = <span class="tok-num">1.5</span>
+          </div>
+        </div>
+
+        <div class="type-card">
+          <span class="type-pill" style="background:#DCFCE7; color:#15803D;">str (String)</span>
+          <h4 data-i18n="dtStrTitle">Text Inside Quotes</h4>
+          <div class="code-card" style="font-size:0.88rem; padding:10px;">
+            my_name = <span class="tok-str">"Mohamed"</span><br/>
+            Char = <span class="tok-str">"M"</span>
+          </div>
+        </div>
+
+        <div class="type-card">
+          <span class="type-pill" style="background:#F3E8FF; color:#7E22CE;">bool (Boolean)</span>
+          <h4 data-i18n="dtBoolTitle">True or False Switch</h4>
+          <div class="code-card" style="font-size:0.88rem; padding:10px;">
+            is_coder = <span class="tok-bool">True</span><br/>
+            is_sleepy = <span class="tok-bool">False</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini-Game 4: Data Type Sorter -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>🎯</span>
+          <span data-i18n="m4GameTitle">Mini-Game 4: Data Type Sorter! (4 Rounds)</span>
+        </div>
+
+        <div class="quiz-card">
+          <div style="font-size:0.88rem; font-weight:800; color:var(--royal-blue);" id="dt-progress">Value 1 of 4</div>
+          <div class="name-badge-sample" id="dt-sample">1.5</div>
+          <p style="font-weight:700; margin-bottom:10px;" data-i18n="m4Prompt">Which Data Type is this value?</p>
+          <div class="choice-row">
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerDataType('int')">int</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerDataType('float')">float</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerDataType('str')">str</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerDataType('bool')">bool</button>
+          </div>
+          <div class="feedback-banner" id="fb-m4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         6. MISSION 5: THE TYPE() X-RAY SCANNER + OFFICIAL PDF TASK
+         ========================================================================= -->
+    <section class="mission-section" id="mission-5">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m5Tag">Concept 4 • type() & Official Task</span>
+          <h2 class="mission-title" data-i18n="m5Title">Mission 5: The X-Ray type() Scanner & Your Name Task!</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m5">⭐ +5 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">🔬</div>
+        <div>
+          <h3 data-i18n="m5MetaTitle">type() = X-Ray Vision for Your Variables!</h3>
+          <p data-i18n="m5MetaDesc">
+            Want to peek inside a box and ask Python what Data Type is hiding inside? Use print(type(variable_name))! Let's scan the variables from your lesson sheet AND complete your official task: store your name and print its type!
+          </p>
+        </div>
+      </div>
+
+      <div class="code-card">
+        name = <span class="tok-str">"mohamed"</span><br/>
+        age = <span class="tok-num">10</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-fn">type</span>(age)) &nbsp;&nbsp;&nbsp;<span class="tok-cm"># Output: &lt;class 'int'&gt;</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-fn">type</span>(name)) &nbsp;&nbsp;<span class="tok-cm"># Output: &lt;class 'str'&gt;</span>
+      </div>
+
+      <!-- Interactive X-Ray Scanner + PDF Task -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>📡</span>
+          <span data-i18n="m5ToyTitle">Interactive X-Ray Scanner: Click Any Variable to Scan It!</span>
+        </div>
+
+        <div class="choice-row" style="justify-content:flex-start;">
+          <button type="button" class="btn btn-primary btn-sm code-font" onclick="scanVariable('age', '10', 'int')">Scan: age = 10</button>
+          <button type="button" class="btn btn-primary btn-sm code-font" onclick="scanVariable('Height', '1.5', 'float')">Scan: Height = 1.5</button>
+          <button type="button" class="btn btn-primary btn-sm code-font" onclick="scanVariable('is_fun', 'True', 'bool')">Scan: is_fun = True</button>
+          <button type="button" class="btn btn-orange btn-sm code-font" onclick="scanVariable('name', '&quot;mohamed&quot;', 'str')">Scan: name = "mohamed"</button>
+        </div>
+
+        <div class="scanner-stage">
+          <div style="font-size:0.85rem; color:#94A3B8;" id="scan-code-line">print(type(age))</div>
+          <div class="scanner-beam" id="scan-result-line">&lt;class 'int'&gt;</div>
+        </div>
+
+        <!-- Official PDF Task Box -->
+        <div class="quiz-card" style="margin-top:16px; border-color:var(--warm-orange);">
+          <h4 style="color:var(--warm-orange-dark); margin-bottom:6px;" data-i18n="taskTitle">📝 Official Session Task: Store Your Name & Print Its Type!</h4>
+          <p style="font-size:0.94rem; margin-bottom:10px;" data-i18n="taskDesc">
+            Type your name below to generate and test your official task code:
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+            <input type="text" id="task-name-input" class="kid-input" style="max-width:260px;" value="mohamed" maxlength="20" />
+            <button type="button" class="btn btn-orange btn-sm" onclick="runTaskTypeCheck()" data-i18n="btnRunTask">🔬 Run print(type(name))</button>
+          </div>
+          <div class="code-card" id="task-code-output" style="margin-top:12px;">
+            name = <span class="tok-str">"mohamed"</span><br/>
+            <span class="tok-fn">print</span>(<span class="tok-fn">type</span>(name)) &nbsp;<span class="tok-cm"># Output: &lt;class 'str'&gt;</span>
+          </div>
+          <div class="feedback-banner" id="fb-m5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         7. MISSION 6: FINAL BOSS CHALLENGE & RECAP NOTEBOOK
+         ========================================================================= -->
+    <section class="mission-section boss-card" id="mission-6">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" style="background:var(--sunny-yellow); color:var(--deep-navy);" data-i18n="m6Tag">Final Boss Challenge 🏆</span>
+          <h2 class="mission-title" data-i18n="m6Title">Mission 6: Master of Variables & Data Types Quiz!</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m6">⭐ +4 Stars</div>
+      </div>
+
+      <div class="quiz-card">
+        <div style="font-size:0.88rem; font-weight:800; color:var(--warm-orange-dark);" id="boss-progress">Question 1 of 4</div>
+        <h3 style="margin:10px 0;" id="boss-question">Which of these variable names is INVALID in Python?</h3>
+        <div class="choice-row" id="boss-options"></div>
+        <div class="feedback-banner" id="fb-m6"></div>
+      </div>
+
+      <div class="certificate-box" id="grad-cert">
+        <div style="font-size:3rem;">🏆📦🎉</div>
+        <h2 style="color:var(--sunny-yellow); margin:8px 0;" data-i18n="certTitle">PYTHON VARIABLES & DATA TYPES MASTER!</h2>
+        <p style="color:#E2ECFF; max-width:560px; margin:0 auto 12px;" data-i18n="certDesc">
+          Incredible job! You mastered Variables, Naming Rules, int, float, str, bool, and the type() function at YC School!
+        </p>
+        <div style="display:inline-block; background:rgba(255,255,255,0.14); padding:8px 18px; border-radius:999px; font-weight:800; color:var(--sunny-yellow);">
+          YC SCHOOL • PYTHON SESSION 2 CHAMPION
+        </div>
+      </div>
+
+      <!-- Pocket Recap Notebook -->
+      <div style="margin-top:24px;">
+        <h3 style="margin-bottom:8px;" data-i18n="recapTitle">📓 Session 2 Coder's Pocket Notebook</h3>
+        <div class="recap-grid">
+          <div class="recap-item">
+            <h4>📦 Variable</h4>
+            <p data-i18n="recap1">A labeled storage box in memory (e.g., age = 10) whose value can be updated anytime.</p>
+          </div>
+          <div class="recap-item">
+            <h4>🏷️ Naming Rules</h4>
+            <p data-i18n="recap2">Letters, numbers, and _ only. Cannot start with a number (1age ❌). Case-sensitive!</p>
+          </div>
+          <div class="recap-item">
+            <h4>🧩 4 Data Types</h4>
+            <p data-i18n="recap3">int (10), float (1.5), str ("Mohamed"), and bool (True / False).</p>
+          </div>
+          <div class="recap-item">
+            <h4>🔬 type()</h4>
+            <p data-i18n="recap4">print(type(x)) reveals the Data Type inside variable x!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         8. INTERACTIVE HOMEWORK STUDIO
+         ========================================================================= -->
+    <section class="mission-section" id="homework-section">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="hwTag">Home Mission 🏠</span>
+          <h2 class="mission-title" data-i18n="hwTitle">Your Homework: Build Your Coder Profile Variables!</h2>
+        </div>
+        <div class="star-reward-tag">📝 YC Homework</div>
+      </div>
+
+      <p style="font-weight:700; margin-bottom:14px;" data-i18n="hwDesc">
+        Create 4 variables representing all 4 Data Types (your name as str, your age as int, your height as float, and is_coder = True as bool), then print their types using type()! Customize and test your homework below:
+      </p>
+
+      <div class="playground-box">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <input type="text" id="hw-name" class="kid-input" value="Ali" placeholder="Name (str)" oninput="updateHomework()" />
+          <input type="number" id="hw-age" class="kid-input" value="9" placeholder="Age (int)" oninput="updateHomework()" />
+          <input type="text" id="hw-height" class="kid-input" value="1.4" placeholder="Height (float)" oninput="updateHomework()" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="copyHomeworkCode()" data-i18n="hwCopyBtn">📋 Copy Python Code</button>
+        </div>
+
+        <div class="code-card" id="hw-code-box"></div>
+        <div class="feedback-banner" id="fb-hw"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="yc-footer">
+    <strong style="font-size:1.15rem; color:var(--sunny-yellow);">YC SCHOOL — Young Coders Academy</strong>
+    <p data-i18n="footerTag">Learn, Create, Explore • Python Programming Session 2</p>
+  </footer>
+
+  <!-- =========================================================================
+       JAVASCRIPT: BILINGUAL ENGINE, INTERACTIVE GAMES & CONFETTI
+       ========================================================================= -->
+  <script>
+    /* -------------------------------------------------------------------------
+       1. STATE MANAGEMENT
+       ------------------------------------------------------------------------- */
+    const state = {
+      lang: 'en',
+      stars: 0,
+      flags: {
+        warmupDone: false,
+        boxUpdated: false,
+        nameRulesDone: false,
+        dtSorterDone: false,
+        scannerUsed: false,
+        taskDone: false,
+        bossDone: false
+      },
+      nameRuleStep: 0,
+      dtStep: 0,
+      bossStep: 0
+    };
+
+    /* -------------------------------------------------------------------------
+       2. BILINGUAL DICTIONARY (EN & EGYPTIAN ARABIC + ENGLISH)
+       ------------------------------------------------------------------------- */
+    const i18n = {
+      en: {
+        headerSub: "Python Session 2 • Memory Box & Data Types",
+        heroBadge: "📦 Python Session 2 • Memory Laboratory",
+        heroTitle: "The Magic Memory Boxes: Variables, Data Types & type()!",
+        heroDesc: "Welcome back, Young Coder! Today you will learn how Python stores secrets inside labeled Memory Boxes, follow the Golden Naming Rules, sort 4 Data Types, and use the X-Ray type() Scanner!",
+        obj1: "Variables (Memory Boxes)",
+        obj2: "Variable Naming Rules",
+        obj3: "int, float, str & bool",
+        obj4: "The X-Ray type() Scanner",
+        heroCta: "🚀 Enter the Memory Lab!",
+        mascotIntro: "Let's warm up from Session 1 first! Answer the quick flash question below!",
+        m1Tag: "Warm-Up • Session 1 Recap",
+        m1Title: "Mission 1: Quick Flashback to Session 1!",
+        m1GameTitle: "Mini-Game 1: Unlock the Lab Door!",
+        m1Q: "Which language does the computer understand inside after the Compiler translates our code?",
+        m2Tag: "Concept 1 • Variables",
+        m2Title: "Mission 2: What is a Variable? (The Magic Memory Box!)",
+        m2MetaTitle: "Variable = A Labeled Storage Box in Computer Memory!",
+        m2MetaDesc: "Imagine a storage box with a sticker label on the front! You can put a number, a word, or anything inside it—and later change what's inside! For example, if age = 51 and then we write age = 9, the new value 9 replaces 51!",
+        m2ToyTitle: "Interactive Memory Shelf: Update the \"age\" Box Live!",
+        m3Tag: "Concept 2 • Naming Rules",
+        m3Title: "Mission 3: Variable Naming Rules (The Label Police!)",
+        m3MetaTitle: "4 Golden Rules for Naming Your Boxes!",
+        m3MetaDesc: "Python is super picky about the sticker names we put on boxes! Follow these 4 rules so Python never gets confused:",
+        rule1: "1️⃣ Only letters (A-Z, a-z), numbers (0-9), and underscores (_) are allowed (NO spaces!).",
+        rule2: "2️⃣ NEVER start with a number! (age1 ✅ is great, 1age ❌ is illegal!).",
+        rule3: "3️⃣ Case-Sensitive! myvar and myVar are TWO different boxes!",
+        rule4: "4️⃣ Don't use Python's special commands (like print) as variable names!",
+        m3GameTitle: "Mini-Game 3: Naming Inspector! Approve or Reject 5 Box Labels!",
+        m3Prompt: "Is this variable name allowed in Python?",
+        btnValidName: "Valid Name ✅",
+        btnInvalidName: "Invalid Name ❌",
+        m4Tag: "Concept 3 • Data Types",
+        m4Title: "Mission 4: The 4 Data Types in Python!",
+        m4MetaTitle: "Every Treasure Inside a Box Has a Type!",
+        m4MetaDesc: "Just like toys, books, and snacks go into different bins, Python organizes data into 4 main types: int (whole numbers), float (decimal numbers), str (text in quotes), and bool (True or False)!",
+        dtIntTitle: "Whole Numbers",
+        dtFloatTitle: "Numbers with a Dot",
+        dtStrTitle: "Text Inside Quotes",
+        dtBoolTitle: "True or False Switch",
+        m4GameTitle: "Mini-Game 4: Data Type Sorter! (4 Rounds)",
+        m4Prompt: "Which Data Type is this value?",
+        m5Tag: "Concept 4 • type() & Official Task",
+        m5Title: "Mission 5: The X-Ray type() Scanner & Your Name Task!",
+        m5MetaTitle: "type() = X-Ray Vision for Your Variables!",
+        m5MetaDesc: "Want to peek inside a box and ask Python what Data Type is hiding inside? Use print(type(variable_name))! Let's scan the variables from your lesson sheet AND complete your official task: store your name and print its type!",
+        m5ToyTitle: "Interactive X-Ray Scanner: Click Any Variable to Scan It!",
+        taskTitle: "📝 Official Session Task: Store Your Name & Print Its Type!",
+        taskDesc: "Type your name below to generate and test your official task code:",
+        btnRunTask: "🔬 Run print(type(name))",
+        m6Tag: "Final Boss Challenge 🏆",
+        m6Title: "Mission 6: Master of Variables & Data Types Quiz!",
+        certTitle: "PYTHON VARIABLES & DATA TYPES MASTER!",
+        certDesc: "Incredible job! You mastered Variables, Naming Rules, int, float, str, bool, and the type() function at YC School!",
+        recapTitle: "📓 Session 2 Coder's Pocket Notebook",
+        recap1: "A labeled storage box in memory (e.g., age = 10) whose value can be updated anytime.",
+        recap2: "Letters, numbers, and _ only. Cannot start with a number (1age ❌). Case-sensitive!",
+        recap3: "int (10), float (1.5), str (\"Mohamed\"), and bool (True / False).",
+        recap4: "print(type(x)) reveals the Data Type inside variable x!",
+        hwTag: "Home Mission 🏠",
+        hwTitle: "Your Homework: Build Your Coder Profile Variables!",
+        hwDesc: "Create 4 variables representing all 4 Data Types (your name as str, your age as int, your height as float, and is_coder = True as bool), then print their types using type()! Customize and test your homework below:",
+        hwCopyBtn: "📋 Copy Python Code",
+        footerTag: "Learn, Create, Explore • Python Programming Session 2"
+      },
+      ar: {
+        headerSub: "بايثون سيشن 2 • صناديق الذاكرة وأنواع البيانات",
+        heroBadge: "📦 بايثون سيشن 2 • معمل الذاكرة السحري",
+        heroTitle: "صناديق الذاكرة السحرية: Variables, Data Types & type()!",
+        heroDesc: "أهلاً بيك من تاني يا بطل YC School! النهاردة هنتعلم إزاي بايثون بيخزن البيانات جوه صناديق لها أسماء (Variables)، وقواعد التسمية الذهبية، والـ 4 أنواع للبيانات، وجهاز الأشعة type()!",
+        obj1: "المتغيرات Variables (صناديق الذاكرة)",
+        obj2: "قواعد تسمية المتغيرات",
+        obj3: "الأنواع int, float, str & bool",
+        obj4: "جهاز الأشعة type()",
+        heroCta: "🚀 ادخل معمل الذاكرة!",
+        mascotIntro: "يلا نعمل تسخين سريع على سيشن 1 الأول! جاوب على السؤال السريع اللي تحت!",
+        m1Tag: "تسخين • مراجعة سيشن 1",
+        m1Title: "المهمة 1: فلاش باك سريع لسيشن 1!",
+        m1GameTitle: "لعبة 1: افتح باب المعمل!",
+        m1Q: "إيه اللغة اللي الكمبيوتر بيفهمها من جوه بعد ما المترجم Compiler يحوّل الكود بتاعنا؟",
+        m2Tag: "المفهوم الأول • Variables",
+        m2Title: "المهمة 2: إيه هو الـ Variable؟ (صندوق الذاكرة السحري!)",
+        m2MetaTitle: "Variable = صندوق تخزين عليه اسم في ذاكرة الكمبيوتر 📦!",
+        m2MetaDesc: "تخيل صندوق تخزين عليه ستيكر باسمه من بره! تقدر تحط جواه رقم أو كلمة—وكمان تقدر تغيّر اللي جواه في أي وقت! مثلاً لو كتبنا age = 51 وبعدين كتبنا age = 9، القيمة الجديدة 9 بتقعد مكان 51!",
+        m2ToyTitle: "رف الذاكرة التفاعلي: غيّر قيمة صندوق age بنفسك!",
+        m3Tag: "المفهوم الثاني • قواعد التسمية",
+        m3Title: "المهمة 3: قواعد تسمية المتغيرات (شرطة الأسماء!)",
+        m3MetaTitle: "4 قواعد ذهبية لتسمية الصناديق بتاعتك 🏷️!",
+        m3MetaDesc: "بايثون دقيق جداً في الأسماء اللي بنكتبها على الصناديق! امشي على الـ 4 قواعد دول عشان الكود يشتغل من غير أخطاء:",
+        rule1: "1️⃣ مسموح بالحروف (A-Z, a-z) والأرقام (0-9) والـ underscore (_) بس (ممنوع المسافات!).",
+        rule2: "2️⃣ ممنوع الاسم يبدأ برقم أبداً! (age1 ✅ صح، لكن 1age ❌ غلط!).",
+        rule3: "3️⃣ الحروف الكبيرة والصغيرة بتفرق (Case-Sensitive)! يعني myvar غير myVar تماماً!",
+        rule4: "4️⃣ ممنوع تستخدم أوامر بايثون المحجوزة (زي print) كاسم لمتغير!",
+        m3GameTitle: "لعبة 3: مفتش الأسماء! اقبل أو ارفض 5 أسماء صناديق!",
+        m3Prompt: "هل اسم المتغير ده مسموح بيه في بايثون؟",
+        btnValidName: "اسم صحيح ✅",
+        btnInvalidName: "اسم مرفوض ❌",
+        m4Tag: "المفهوم الثالث • أنواع البيانات Data Types",
+        m4Title: "المهمة 4: الـ 4 أنواع الأساسية للبيانات في بايثون!",
+        m4MetaTitle: "كل كنز جوه الصندوق ليه نوع Data Type! 🧩",
+        m4MetaDesc: "زي ما بنرتب اللعب والكتب والأكل في صناديق مختلفة، بايثون بيقسم البيانات لـ 4 أنواع: int (أرقام صحيحة)، float (أرقام عشرية بنقطة)، str (كلام جوه علامات تنصيص)، و bool (صح True أو غلط False)!",
+        dtIntTitle: "أرقام صحيحة (رقم صحيح)",
+        dtFloatTitle: "أرقام عشرية (فيها نقطة)",
+        dtStrTitle: "كلمات ونصوص (جوه تنصيص)",
+        dtBoolTitle: "صح أو خطأ (True / False)",
+        m4GameTitle: "لعبة 4: مصنّف أنواع البيانات! (4 جولات)",
+        m4Prompt: "إيه نوع البيانات (Data Type) للقيمة دي؟",
+        m5Tag: "المفهوم الرابع • دالة type() وتاسك الحصة",
+        m5Title: "المهمة 5: جهاز الأشعة type() وتاسك طباعة نوع اسمك!",
+        m5MetaTitle: "دالة type() = أشعة إكس بتكشف نوع اللي جوه الصندوق 🔬!",
+        m5MetaDesc: "عايز تعرف إيه نوع البيانات اللي مستخبي جوه أي Variable؟ استخدم print(type(variable_name))! يلا نفحص المتغيرات بالجهاز ونحل تاسك الحصة الرسمي!",
+        m5ToyTitle: "جهاز الأشعة التفاعلي: دوس على أي متغير عشان تفحصه!",
+        taskTitle: "📝 تاسك السيشن الرسمي: خزّن اسمك واطبع نوعه!",
+        taskDesc: "اكتب اسمك تحت عشان نكوّن الكود ونشغّل print(type(name)):",
+        btnRunTask: "🔬 شغّل print(type(name))",
+        m6Tag: "تحدي الزعيم النهائي 🏆",
+        m6Title: "المهمة 6: اختبار أبطال المتغيرات وأنواع البيانات!",
+        certTitle: "بطل المتغيرات وأنواع البيانات في بايثون! 🏆",
+        certDesc: "عاش يا مبرمج! إنت كده أتقنت Variables وقواعد التسمية و int و float و str و bool ودالة type() في YC School!",
+        recapTitle: "📓 نوتة المبرمج السريعة — سيشن 2",
+        recap1: "Variable هو صندوق متسمي في الذاكرة (زي age = 10) ونقدر نغيّر قيمته في أي وقت.",
+        recap2: "حروف وأرقام و _ بس. ممنوع يبدأ برقم (1age ❌). والحروف الكبيرة تفرق عن الصغيرة!",
+        recap3: "الـ 4 أنواع: int (10)، float (1.5)، str (\"Mohamed\")، و bool (True / False).",
+        recap4: "أمر print(type(x)) بيكشف لنا نوع البيانات جوه x!",
+        hwTag: "مهمة البيت 🏠",
+        hwTitle: "الواجب (Homework): اعمل بروفايلك بالـ 4 أنواع!",
+        hwDesc: "اعمل 4 متغيرات بيمثلوا الـ 4 أنواع (اسمك str، عمرك int، طولك float، و is_coder = True كـ bool)، واطبع نوع كل واحد باستخدام type()! جرّب وانسخ الكود بتاعك من هنا:",
+        hwCopyBtn: "📋 انسخ كود بايثون",
+        footerTag: "تعلّم، ابتكر، استكشف • كورس بايثون سيشن 2"
+      }
+    };
+
+    function setLang(lang) {
+      state.lang = lang;
+      const htmlEl = document.documentElement;
+      htmlEl.lang = lang === 'ar' ? 'ar' : 'en';
+      htmlEl.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) {
+          el.textContent = i18n[lang][key];
+        }
+      });
+
+      renderNameRuleCard();
+      renderDtCard();
+      renderBossQuestion();
+      updateHomework();
+    }
+
+    /* -------------------------------------------------------------------------
+       3. STARS, PROGRESS & CONFETTI
+       ------------------------------------------------------------------------- */
+    function awardStars(flagKey, amount, badgeId) {
+      if (state.flags[flagKey]) return;
+      state.flags[flagKey] = true;
+      state.stars = Math.min(25, state.stars + amount);
+
+      const starCountEl = document.getElementById('star-count');
+      const starPillEl = document.getElementById('star-pill');
+      const progressFill = document.getElementById('progress-fill');
+
+      starCountEl.textContent = state.stars;
+      progressFill.style.width = `${(state.stars / 25) * 100}%`;
+
+      starPillEl.classList.remove('pop');
+      void starPillEl.offsetWidth;
+      starPillEl.classList.add('pop');
+
+      if (badgeId) {
+        const b = document.getElementById(badgeId);
+        if (b) {
+          b.style.background = '#DCFCE7';
+          b.style.borderColor = '#22C55E';
+          b.textContent = state.lang === 'ar' ? '✅ تم الإنجاز!' : '✅ Completed!';
+        }
+      }
+
+      if (state.stars >= 25) {
+        launchConfetti();
+      }
+    }
+
+    function showFeedback(id, type, msgEn, msgAr) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      box.className = `feedback-banner show feedback-${type}`;
+      box.textContent = state.lang === 'ar' ? msgAr : msgEn;
+      if (type === 'warn') {
+        box.classList.remove('shake');
+        void box.offsetWidth;
+        box.classList.add('shake');
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#0755E8', '#13A8E8', '#FFCC00', '#FF9638', '#22C55E'];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 7 + 4,
+        d: Math.random() * 4 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+          p.y += p.d;
+          p.x += Math.sin(frames * 0.05 + p.tilt) * 1.5;
+        });
+        frames++;
+        if (frames < 150) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    /* -------------------------------------------------------------------------
+       4. MISSION 1: WARM-UP
+       ------------------------------------------------------------------------- */
+    function solveWarmup(isCorrect) {
+      if (isCorrect) {
+        awardStars('warmupDone', 2, 'badge-m1');
+        showFeedback(
+          'fb-m1',
+          'success',
+          '🔓 Lab Door Unlocked! Yes—computers think in 0 and 1 (Binary)! +2 Stars!',
+          '🔓 باب المعمل اتفتح! صح—الكمبيوتر بيفهم لغة الـ 0 و 1! +2 نجمة!'
+        );
+      } else {
+        showFeedback(
+          'fb-m1',
+          'warn',
+          '💡 Remember Session 1: Computers only speak two digits (0 and 1)!',
+          '💡 افتكر سيشن 1: الكمبيوتر بيفهم رقمين بس (0 و 1)!'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       5. MISSION 2: MEMORY BOX UPDATER
+       ------------------------------------------------------------------------- */
+    function setAgeBox(newVal) {
+      const valEl = document.getElementById('age-mem-val');
+      const boxEl = document.getElementById('age-mem-box');
+      valEl.textContent = newVal;
+      boxEl.style.transform = 'scale(1.08)';
+      setTimeout(() => (boxEl.style.transform = ''), 220);
+
+      if (newVal !== 51) {
+        awardStars('boxUpdated', 4, 'badge-m2');
+        showFeedback(
+          'fb-m2',
+          'success',
+          `📦 Awesome! The old value 51 was replaced by ${newVal} inside the "age" box! +4 Stars!`,
+          `📦 ممتاز! القيمة القديمة 51 اتبدلت وبقت ${newVal} جوه صندوق "age"! +4 نجوم!`
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       6. MISSION 3: VARIABLE NAMING INSPECTOR
+       ------------------------------------------------------------------------- */
+    const nameRulesSamples = [
+      {
+        label: 'age1',
+        valid: true,
+        whyEn: 'Valid! Starting with a letter and ending with a number is 100% allowed!',
+        whyAr: 'صح! الاسم بدأ بحرف والرقم جه في الآخر، وده مسموح 100%!'
+      },
+      {
+        label: '1age',
+        valid: false,
+        whyEn: 'Rejected! Variable names can NEVER start with a number!',
+        whyAr: 'مرفوض! ممنوع اسم المتغير يبدأ برقم أبداً!'
+      },
+      {
+        label: 'my_name',
+        valid: true,
+        whyEn: 'Valid! Using an underscore (_) instead of a space is great Python style!',
+        whyAr: 'صح! استخدام الـ underscore (_) بدل المسافة ممتاز في بايثون!'
+      },
+      {
+        label: 'my name',
+        valid: false,
+        whyEn: 'Rejected! Spaces are NOT allowed inside variable names!',
+        whyAr: 'مرفوض! المسافات ممنوعة جوه أسماء المتغيرات!'
+      },
+      {
+        label: 'print',
+        valid: false,
+        whyEn: 'Rejected! "print" is a reserved Python command word!',
+        whyAr: 'مرفوض! كلمة "print" أمر محجوز في بايثون مينفعش نسمي بيه صندوق!'
+      }
+    ];
+
+    function renderNameRuleCard() {
+      const idx = Math.min(state.nameRuleStep, nameRulesSamples.length - 1);
+      document.getElementById('name-rule-progress').textContent =
+        state.lang === 'ar'
+          ? `اسم ${idx + 1} من ${nameRulesSamples.length}`
+          : `Label ${idx + 1} of ${nameRulesSamples.length}`;
+      document.getElementById('name-rule-sample').textContent = nameRulesSamples[idx].label;
+    }
+
+    function answerNameRule(userSaysValid) {
+      const item = nameRulesSamples[state.nameRuleStep];
+      if (userSaysValid === item.valid) {
+        showFeedback('fb-m3', 'success', `✅ ${item.whyEn}`, `✅ ${item.whyAr}`);
+        if (state.nameRuleStep < nameRulesSamples.length - 1) {
+          state.nameRuleStep++;
+          setTimeout(renderNameRuleCard, 950);
+        } else {
+          awardStars('nameRulesDone', 5, 'badge-m3');
+          showFeedback(
+            'fb-m3',
+            'success',
+            '👮‍♂️ Chief Naming Inspector! All 5 labels checked! +5 Stars!',
+            '👮‍♂️ مفتش أسماء محترف! فحصت الـ 5 أسماء بنجاح! +5 نجوم!'
+          );
+        }
+      } else {
+        showFeedback(
+          'fb-m3',
+          'warn',
+          '🔍 Check the 4 Golden Rules above (no starting numbers, no spaces, no reserved words)!',
+          '🔍 راجع الـ 4 قواعد الذهبية اللي فوق (مفيش رقم في الأول، مفيش مسافات، ومفيش أوامر محجوزة)!'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       7. MISSION 4: DATA TYPE SORTER
+       ------------------------------------------------------------------------- */
+    const dtItems = [
+      { val: '1.5', type: 'float', whyEn: '1.5 has a decimal point—so it is a float!', whyAr: 'الرقم 1.5 فيه علامة عشرية (نقطة)، يبقى نوعه float!' },
+      { val: '"panda"', type: 'str', whyEn: '"panda" is wrapped in quotation marks—so it is a str (String)!', whyAr: 'كلمة "panda" جوه علامات تنصيص، يبقى نوعها str!' },
+      { val: 'True', type: 'bool', whyEn: 'True (and False) are Boolean (bool) values!', whyAr: 'كلمة True (أو False) نوعها bool!' },
+      { val: '10', type: 'int', whyEn: '10 is a whole number with no decimal dot—so it is an int!', whyAr: 'الرقم 10 رقم صحيح من غير نقطة عشريّة، يبقى نوعه int!' }
+    ];
+
+    function renderDtCard() {
+      const idx = Math.min(state.dtStep, dtItems.length - 1);
+      document.getElementById('dt-progress').textContent =
+        state.lang === 'ar' ? `قيمة ${idx + 1} من ${dtItems.length}` : `Value ${idx + 1} of ${dtItems.length}`;
+      document.getElementById('dt-sample').textContent = dtItems[idx].val;
+    }
+
+    function answerDataType(choice) {
+      const item = dtItems[state.dtStep];
+      if (choice === item.type) {
+        showFeedback('fb-m4', 'success', `✅ ${item.whyEn}`, `✅ ${item.whyAr}`);
+        if (state.dtStep < dtItems.length - 1) {
+          state.dtStep++;
+          setTimeout(renderDtCard, 900);
+        } else {
+          awardStars('dtSorterDone', 5, 'badge-m4');
+          showFeedback(
+            'fb-m4',
+            'success',
+            '🧩 Data Type Champion! You mastered int, float, str, and bool! +5 Stars!',
+            '🧩 بطل أنواع البيانات! أتقنت int و float و str و bool! +5 نجوم!'
+          );
+        }
+      } else {
+        showFeedback(
+          'fb-m4',
+          'warn',
+          '💡 Look at the 4 Data Type cards above for a quick clue!',
+          '💡 بص على الـ 4 كروت بتوع أنواع البيانات اللي فوق وهتعرف الإجابة!'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       8. MISSION 5: X-RAY TYPE() SCANNER & PDF TASK
+       ------------------------------------------------------------------------- */
+    function scanVariable(varName, valDisplay, pyType) {
+      document.getElementById('scan-code-line').textContent = `${varName} = ${valDisplay}  ➔  print(type(${varName}))`;
+      document.getElementById('scan-result-line').textContent = `<class '${pyType}'>`;
+      awardStars('scannerUsed', 2);
+      checkMission5Complete();
+    }
+
+    function runTaskTypeCheck() {
+      let name = document.getElementById('task-name-input').value.trim();
+      if (!name) name = 'mohamed';
+      const safeName = name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      document.getElementById('task-code-output').innerHTML = `
+        name = <span class="tok-str">"${safeName}"</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-fn">type</span>(name)) &nbsp;<span class="tok-cm"># Output: &lt;class 'str'&gt;</span>
+      `;
+      document.getElementById('scan-code-line').textContent = `name = "${name}"  ➔  print(type(name))`;
+      document.getElementById('scan-result-line').textContent = `<class 'str'>`;
+
+      awardStars('taskDone', 3);
+      checkMission5Complete();
+      showFeedback(
+        'fb-m5',
+        'success',
+        `🔬 Scanned! Because "${name}" is inside quotes, Python outputs <class 'str'>! +3 Stars!`,
+        `🔬 تم الفحص! عشان "${name}" جوه علامات تنصيص، بايثون طلع <class 'str'>! +3 نجوم!`
+      );
+    }
+
+    function checkMission5Complete() {
+      if (state.flags.scannerUsed && state.flags.taskDone) {
+        document.getElementById('badge-m5').textContent = '✅ +5 Stars';
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       9. MISSION 6: FINAL BOSS QUIZ
+       ------------------------------------------------------------------------- */
+    const bossQuestions = [
+      {
+        qEn: '1. Which of these variable names is INVALID in Python?',
+        qAr: '1. أنهي اسم متغير من دول غير مسموح بيه في بايثون؟',
+        options: ['1age', 'age1', 'my_age', 'myAge'],
+        ans: '1age'
+      },
+      {
+        qEn: '2. If age = 51 and then age = 9, what is inside age now?',
+        qAr: '2. لو كتبنا age = 51 وبعدها age = 9، إيه القيمة اللي جوه age دلوقتي؟',
+        options: ['9', '51', '60', 'Error'],
+        ans: '9'
+      },
+      {
+        qEn: '3. What does print(type(1.5)) output?',
+        qAr: '3. أمر print(type(1.5)) هيطبع إيه؟',
+        options: ["<class 'float'>", "<class 'int'>", "<class 'str'>", "<class 'bool'>"],
+        ans: "<class 'float'>"
+      },
+      {
+        qEn: '4. Are myvar and myVar the same variable in Python?',
+        qAr: '4. هل myvar و myVar نفس المتغير في بايثون؟',
+        options: ['No, Python is case-sensitive!', 'Yes, always identical'],
+        ans: 'No, Python is case-sensitive!'
+      }
+    ];
+
+    function renderBossQuestion() {
+      const idx = Math.min(state.bossStep, bossQuestions.length - 1);
+      const q = bossQuestions[idx];
+      document.getElementById('boss-progress').textContent =
+        state.lang === 'ar' ? `سؤال ${idx + 1} من 4` : `Question ${idx + 1} of 4`;
+      document.getElementById('boss-question').textContent = state.lang === 'ar' ? q.qAr : q.qEn;
+
+      const wrap = document.getElementById('boss-options');
+      wrap.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-outline btn-sm code-font';
+        btn.textContent = opt;
+        btn.onclick = () => answerBoss(opt);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function answerBoss(choice) {
+      const q = bossQuestions[state.bossStep];
+      if (choice === q.ans) {
+        if (state.bossStep < bossQuestions.length - 1) {
+          state.bossStep++;
+          renderBossQuestion();
+          showFeedback('fb-m6', 'success', '🔥 Brilliant! Next Boss Question!', '🔥 إجابة عبقرية! السؤال اللي بعده!');
+        } else {
+          awardStars('bossDone', 4, 'badge-m6');
+          document.getElementById('grad-cert').classList.add('show');
+          launchConfetti();
+          showFeedback(
+            'fb-m6',
+            'success',
+            '🏆 CHAMPION! You completed Python Session 2 and unlocked your certificate!',
+            '🏆 بطل! أتممت بايثون سيشن 2 بنجاح وفتحت شهادتك!'
+          );
+        }
+      } else {
+        showFeedback(
+          'fb-m6',
+          'warn',
+          '💡 Peek at the Session 2 Pocket Notebook below for a hint and try again!',
+          '💡 بص في نوتة سيشن 2 اللي تحت عشان تفتكر القاعدة وجرّب تاني!'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       10. INTERACTIVE HOMEWORK BUILDER
+       ------------------------------------------------------------------------- */
+    function updateHomework() {
+      const name = document.getElementById('hw-name').value.trim() || 'Ali';
+      const age = document.getElementById('hw-age').value.trim() || '9';
+      let height = document.getElementById('hw-height').value.trim() || '1.4';
+      if (!height.includes('.')) height += '.0';
+
+      document.getElementById('hw-code-box').innerHTML = `
+        <span class="tok-cm"># YC School — Python Session 2 Homework</span><br/>
+        my_name = <span class="tok-str">"${name.replace(/"/g, '\\"')}"</span><br/>
+        my_age = <span class="tok-num">${age}</span><br/>
+        my_height = <span class="tok-num">${height}</span><br/>
+        is_coder = <span class="tok-bool">True</span><br/><br/>
+        <span class="tok-fn">print</span>(<span class="tok-fn">type</span>(my_name)) &nbsp;&nbsp;&nbsp;<span class="tok-cm"># &lt;class 'str'&gt;</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-fn">type</span>(my_age)) &nbsp;&nbsp;&nbsp;&nbsp;<span class="tok-cm"># &lt;class 'int'&gt;</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-fn">type</span>(my_height)) &nbsp;<span class="tok-cm"># &lt;class 'float'&gt;</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-fn">type</span>(is_coder)) &nbsp;&nbsp;<span class="tok-cm"># &lt;class 'bool'&gt;</span>
+      `;
+    }
+
+    function copyHomeworkCode() {
+      const name = document.getElementById('hw-name').value.trim() || 'Ali';
+      const age = document.getElementById('hw-age').value.trim() || '9';
+      let height = document.getElementById('hw-height').value.trim() || '1.4';
+      if (!height.includes('.')) height += '.0';
+
+      const plain = `my_name = "${name}"\nmy_age = ${age}\nmy_height = ${height}\nis_coder = True\nprint(type(my_name))\nprint(type(my_age))\nprint(type(my_height))\nprint(type(is_coder))`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(plain).catch(() => {});
+      }
+      showFeedback(
+        'fb-hw',
+        'success',
+        '📋 Copied! Paste your code into Python and show your YC School instructor!',
+        '📋 تم نسخ الكود! الزقه في برنامج بايثون وورّيه لمدربك في YC School!'
+      );
+    }
+
+    /* -------------------------------------------------------------------------
+       11. INITIALIZATION
+       ------------------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNameRuleCard();
+      renderDtCard();
+      renderBossQuestion();
+      updateHomework();
+    });
+  </script>
+</body>
+</html>

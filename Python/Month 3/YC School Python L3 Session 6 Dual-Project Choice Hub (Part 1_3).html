@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Level 3 - Session 6 (Part 1/3): Dual-Project Choice Hub</title>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['Consolas', 'Monaco', 'Courier New', 'monospace'],
+          },
+          colors: {
+            yc: {
+              royal: '#0755E8',
+              sky: '#13A8E8',
+              navy: '#142D60',
+              yellow: '#FFCC00',
+              orange: '#FF9638',
+              mint: '#10B981',
+              purple: '#7C3AED',
+              ruby: '#EF4444',
+              lightblue: '#DCEBFF',
+              ice: '#F3F8FF',
+              canvas: '#F7F9FC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #F7F9FC;
+      color: #142D60;
+      scroll-behavior: smooth;
+    }
+    code, pre, .font-mono {
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+      direction: ltr !important;
+      text-align: left !important;
+    }
+    @keyframes floatPulse {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .float-slow {
+      animation: floatPulse 2.6s infinite ease-in-out;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #DCEBFF; }
+    ::-webkit-scrollbar-thumb { background: #0755E8; border-radius: 9999px; }
+
+    /* RTL Alignment & Layout Safeguards */
+    [dir="rtl"] .rtl-flip-border {
+      border-left-width: 0 !important;
+      border-right-width: 4px !important;
+    }
+    [dir="rtl"] .match-left-btn,
+    [dir="rtl"] .match-right-btn {
+      text-align: right;
+    }
+    [dir="rtl"] input[type="number"],
+    [dir="rtl"] input[type="text"],
+    [dir="rtl"] select {
+      direction: ltr;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-yc-yellow selection:text-yc-navy">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-2 border-yc-lightblue shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <!-- YC School Official SVG Brand Logo -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-12 h-12 rounded-2xl bg-yc-ice border border-yc-lightblue flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg viewBox="0 0 120 120" class="w-10 h-10" aria-label="YC School Logo">
+            <defs>
+              <linearGradient id="ycBlueMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#13A8E8" />
+                <stop offset="100%" stop-color="#0755E8" />
+              </linearGradient>
+              <linearGradient id="ycBlueDark" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0755E8" />
+                <stop offset="100%" stop-color="#142D60" />
+              </linearGradient>
+            </defs>
+            <circle cx="58" cy="28" r="15" fill="#FFCC00" />
+            <path d="M28 45 C42 48, 53 58, 58 70 C50 66, 38 56, 28 45 Z" fill="#13A8E8" />
+            <path d="M90 36 C70 42, 46 65, 46 88 C46 102, 62 106, 76 96 C88 88, 94 76, 92 73 C89 71, 80 83, 68 85 C58 86, 56 75, 65 62 C73 50, 86 42, 90 36 Z" fill="url(#ycBlueMain)" />
+            <path d="M58 78 C59 90, 67 96, 76 96 C64 104, 49 102, 47 89 C46 82, 52 78, 58 78 Z" fill="url(#ycBlueDark)" />
+            <path d="M98 18 Q98 28 108 28 Q98 28 98 38 Q98 28 88 28 Q98 28 98 18 Z" fill="#13A8E8" />
+            <circle cx="22" cy="34" r="4.5" fill="#13A8E8" />
+            <circle cx="15" cy="50" r="5" fill="#38BDF8" />
+            <circle cx="24" cy="66" r="4" fill="#0755E8" />
+            <circle cx="31" cy="78" r="2.5" fill="#13A8E8" />
+            <circle cx="96" cy="55" r="5.5" fill="#1D4ED8" />
+            <circle cx="83" cy="71" r="3.5" fill="#3B82F6" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-black text-lg sm:text-xl tracking-tight text-yc-navy leading-none">YC SCHOOL</span>
+          <span class="text-xs font-bold text-yc-royal mt-0.5" data-i18n="academySub">Young Coders Academy</span>
+        </div>
+      </a>
+
+      <!-- Center Session Badge -->
+      <div class="hidden md:flex items-center gap-2 bg-yc-ice border border-yc-lightblue px-4 py-1.5 rounded-full">
+        <span class="w-2.5 h-2.5 rounded-full bg-yc-yellow animate-pulse"></span>
+        <span class="font-extrabold text-sm text-yc-navy" data-i18n="sessionBadge">Level 3 • Session 6 (Part 1/3)</span>
+      </div>
+
+      <!-- Right Controls: Live Stars + Language Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="starCounterBox" class="flex items-center gap-1.5 bg-amber-50 border-2 border-yc-yellow px-3 py-1.5 rounded-2xl shadow-sm transition-transform">
+          <span class="text-lg">⭐</span>
+          <span id="starCount" class="font-black text-sm sm:text-base text-yc-navy">0 / 8</span>
+        </div>
+
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="flex items-center gap-1.5 bg-yc-royal hover:bg-yc-navy text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer">
+          <span>🌐</span>
+          <span id="langToggleLabel">عربي + English</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+    <!-- 1. HERO & CAPSTONE PART 1 MISSION BRIEF -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-yc-navy via-yc-royal to-yc-sky text-white p-6 sm:p-9 shadow-xl">
+      <div class="absolute -right-12 -top-12 w-64 h-64 bg-yc-yellow/20 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold">
+            <span>🚀</span>
+            <span data-i18n="heroPill">Python Level 3 • Session 6 (Capstone Part 1 of 3)</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight" data-i18n="heroTitle">
+            Project Kickoff (Part 1): Dictionary Data + First Two Functions! 🛠️
+          </h1>
+          <p class="text-blue-100 text-sm sm:text-base font-semibold leading-relaxed" data-i18n="heroDesc">
+            Today we start a 3-session Python project! Choose either the <strong>Official ATM Project</strong> or the <strong>Kid-Friendly Mini Quiz Game</strong>, build your Dictionary brain, and code your first 2 superpowers!
+          </p>
+          <div class="bg-amber-400/20 border border-yc-yellow rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold text-yc-yellow inline-flex items-center gap-2">
+            <span>💾</span>
+            <span data-i18n="saveBanner">Save your .py file in your IDE today — we will upgrade it in Session 7 &amp; Session 8!</span>
+          </div>
+        </div>
+
+        <!-- Quick Revision Toolkit Card -->
+        <div class="lg:col-span-5 bg-white/12 backdrop-blur-md border border-white/25 rounded-3xl p-5 space-y-3">
+          <h2 class="font-black text-base sm:text-lg flex items-center gap-2 text-yc-yellow">
+            <span>⚡</span>
+            <span data-i18n="revTitle">Quick Revision Before We Code</span>
+          </h2>
+          <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
+            <div class="bg-white/15 p-3 rounded-2xl">
+              <div class="font-mono text-yc-yellow font-black">{key: value}</div>
+              <div class="text-blue-100 mt-0.5" data-i18n="rev1">Dictionary Storage</div>
+            </div>
+            <div class="bg-white/15 p-3 rounded-2xl">
+              <div class="font-mono text-yc-yellow font-black">def func():</div>
+              <div class="text-blue-100 mt-0.5" data-i18n="rev2">Reusable Functions</div>
+            </div>
+            <div class="bg-white/15 p-3 rounded-2xl">
+              <div class="font-mono text-yc-yellow font-black">if / else</div>
+              <div class="text-blue-100 mt-0.5" data-i18n="rev3">Smart Decisions</div>
+            </div>
+            <div class="bg-white/15 p-3 rounded-2xl">
+              <div class="font-mono text-yc-yellow font-black">+= / -= / for</div>
+              <div class="text-blue-100 mt-0.5" data-i18n="rev4">Update &amp; Loop</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. IN-SESSION DUAL-PROJECT CHOICE SWITCHER -->
+    <section class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 sm:p-7 shadow-md space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-yc-royal bg-yc-ice px-3 py-1 rounded-full" data-i18n="choiceBadge">Choose Your Session 6 Project Track</span>
+          <h2 class="text-xl sm:text-2xl font-black text-yc-navy mt-1.5" data-i18n="choiceTitle">Which Project Will Your Class Build Today?</h2>
+        </div>
+
+        <!-- 3-Way Switcher Buttons -->
+        <div class="flex flex-wrap gap-2 bg-yc-ice p-1.5 rounded-2xl border-2 border-yc-lightblue">
+          <button id="btnTrackA" onclick="selectProjectTrack('trackA')" class="px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-yc-royal text-white shadow cursor-pointer transition-all" data-i18n="tabTrackA">
+            🏧 Track A: ATM Project (Part 1)
+          </button>
+          <button id="btnTrackB" onclick="selectProjectTrack('trackB')" class="px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm text-yc-navy hover:bg-white cursor-pointer transition-all" data-i18n="tabTrackB">
+            🏆 Track B: Mini Quiz Game (Part 1)
+          </button>
+          <button id="btnTrackBoth" onclick="selectProjectTrack('both')" class="px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm text-yc-navy hover:bg-white cursor-pointer transition-all" data-i18n="tabBoth">
+            ⚖️ Side-by-Side
+          </button>
+        </div>
+      </div>
+
+      <!-- 2-Card Comparison Overview -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div onclick="selectProjectTrack('trackA')" class="cursor-pointer bg-blue-50/70 hover:bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 flex items-start gap-3.5 transition-all">
+          <div class="text-3xl shrink-0">🏧</div>
+          <div>
+            <div class="font-black text-yc-navy text-base" data-i18n="cardATitle">Track A: Official Slides ATM Project (Part 1)</div>
+            <p class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5" data-i18n="cardADesc">
+              Build <code class="text-yc-royal">accounts</code> dictionary + <code class="text-yc-orange">withdrawal(user)</code> + <code class="text-yc-mint">deposit(user)</code> with <code class="text-yc-purple">sleep(1)</code>.
+            </p>
+          </div>
+        </div>
+
+        <div onclick="selectProjectTrack('trackB')" class="cursor-pointer bg-emerald-50/70 hover:bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 flex items-start gap-3.5 transition-all">
+          <div class="text-3xl shrink-0">🏆</div>
+          <div>
+            <div class="font-black text-yc-navy text-base" data-i18n="cardBTitle">Track B: Kid-Friendly Mini Quiz Game (Part 1 • ~12 Lines)</div>
+            <p class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5" data-i18n="cardBDesc">
+              Invent your <code class="text-yc-mint">quiz</code> dictionary + <code class="text-yc-royal">add_q()</code> + <code class="text-yc-orange">play()</code> with <code class="text-yc-purple">.lower()</code> smart checking!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TRACKS WORKSPACE CONTAINER -->
+    <section id="tracksWorkspace" class="grid grid-cols-1 gap-10 items-start">
+
+      <!-- ==================== TRACK A: ATM PROJECT (PART 1 OF 3) ==================== -->
+      <div id="trackASection" class="space-y-8">
+        <!-- Track A Banner -->
+        <div class="bg-gradient-to-r from-yc-navy to-yc-royal text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🏧</span>
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-yc-yellow">Track A • Official Slides (Session 6 — Part 1 of 3)</span>
+              <h2 class="text-xl sm:text-2xl font-black" data-i18n="aMainTitle">ATM System: Accounts, Withdraw &amp; Deposit</h2>
+            </div>
+          </div>
+          <span class="bg-white/15 px-3.5 py-1 rounded-full text-xs font-black">Step 1 to 3</span>
+        </div>
+
+        <!-- STEP A1: USERS DATA (accounts Dictionary) -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+          <div class="bg-yc-ice border-b-2 border-yc-lightblue px-6 py-4 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-yc-royal text-white font-black flex items-center justify-center">1</span>
+            <h3 class="text-lg sm:text-xl font-black text-yc-navy" data-i18n="aStep1Title">Step 1: Users Data (<code class="text-yc-royal">accounts</code> Dictionary)</h3>
+          </div>
+          <div class="p-6 space-y-5">
+            <!-- Custom SVG Visual: Bank Vault Boxes -->
+            <div class="bg-slate-900 rounded-2xl p-4" dir="ltr">
+              <svg viewBox="0 0 620 155" class="w-full h-auto select-none">
+                <text x="310" y="24" text-anchor="middle" fill="#FFCC00" font-family="Cairo, sans-serif" font-size="14" font-weight="800">🏦 YC Bank Vault — accounts = { "user": balance }</text>
+                <!-- Account 1: sama -->
+                <rect x="25" y="40" width="175" height="98" rx="16" fill="#1E293B" stroke="#38BDF8" stroke-width="2.5" />
+                <text x="112" y="68" text-anchor="middle" fill="#7DD3FC" font-family="Consolas, monospace" font-size="15" font-weight="bold">Key: "sama"</text>
+                <rect x="45" y="82" width="135" height="38" rx="10" fill="#0F172A" />
+                <text x="112" y="106" text-anchor="middle" fill="#34D399" font-family="Consolas, monospace" font-size="17" font-weight="bold">💰 2000</text>
+                <!-- Account 2: saif -->
+                <rect x="222" y="40" width="175" height="98" rx="16" fill="#1E293B" stroke="#38BDF8" stroke-width="2.5" />
+                <text x="310" y="68" text-anchor="middle" fill="#7DD3FC" font-family="Consolas, monospace" font-size="15" font-weight="bold">Key: "saif"</text>
+                <rect x="242" y="82" width="135" height="38" rx="10" fill="#0F172A" />
+                <text x="310" y="106" text-anchor="middle" fill="#34D399" font-family="Consolas, monospace" font-size="17" font-weight="bold">💰 4000</text>
+                <!-- Account 3: joiria -->
+                <rect x="420" y="40" width="175" height="98" rx="16" fill="#1E293B" stroke="#38BDF8" stroke-width="2.5" />
+                <text x="507" y="68" text-anchor="middle" fill="#7DD3FC" font-family="Consolas, monospace" font-size="15" font-weight="bold">Key: "joiria"</text>
+                <rect x="440" y="82" width="135" height="38" rx="10" fill="#0F172A" />
+                <text x="507" y="106" text-anchor="middle" fill="#34D399" font-family="Consolas, monospace" font-size="17" font-weight="bold">💰 3800</text>
+              </svg>
+            </div>
+            <!-- Exact Slide Code -->
+            <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-950 text-slate-100 p-4 rounded-2xl border border-slate-800 overflow-x-auto leading-relaxed"><span class="text-indigo-400">from</span> time <span class="text-indigo-400">import</span> sleep
+
+accounts = {
+    <span class="text-emerald-300">"sama"</span>: <span class="text-purple-300">2000</span>,
+    <span class="text-emerald-300">"saif"</span>: <span class="text-purple-300">4000</span>,
+    <span class="text-emerald-300">"joiria"</span>: <span class="text-purple-300">3800</span>
+}</pre>
+          </div>
+        </div>
+
+        <!-- STEP A2: WITHDRAW FUNCTION -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+          <div class="bg-yc-ice border-b-2 border-yc-lightblue px-6 py-4 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-yc-orange text-white font-black flex items-center justify-center">2</span>
+            <h3 class="text-lg sm:text-xl font-black text-yc-navy" data-i18n="aStep2Title">Step 2: Withdraw Function (<code class="text-yc-orange">withdrawal(user)</code>)</h3>
+          </div>
+          <div class="p-6 space-y-5">
+            <!-- Custom SVG Visual: ATM Dispenser Check Flow -->
+            <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4" dir="ltr">
+              <svg viewBox="0 0 640 135" class="w-full h-auto select-none">
+                <rect x="15" y="25" width="165" height="82" rx="14" fill="#142D60" />
+                <text x="97" y="58" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="12" font-weight="bold">1. user in</text>
+                <text x="97" y="78" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="12" font-weight="bold">accounts.keys()?</text>
+
+                <path d="M180 66 L225 66" stroke="#0755E8" stroke-width="3" />
+                <polygon points="225,60 237,66 225,72" fill="#0755E8" />
+
+                <rect x="238" y="25" width="175" height="82" rx="14" fill="#FF9638" />
+                <text x="325" y="58" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="12" font-weight="bold">2. amount &lt;=</text>
+                <text x="325" y="78" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="12" font-weight="bold">accounts[user]?</text>
+
+                <path d="M413 66 L458 66" stroke="#10B981" stroke-width="3" />
+                <polygon points="458,60 470,66 458,72" fill="#10B981" />
+
+                <rect x="472" y="25" width="152" height="82" rx="14" fill="#10B981" />
+                <text x="548" y="58" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="12" font-weight="bold">3. -= amount</text>
+                <text x="548" y="78" text-anchor="middle" fill="#ECFDF5" font-family="Consolas, monospace" font-size="12" font-weight="bold">💵 Dispense!</text>
+              </svg>
+            </div>
+            <!-- Exact Slide Code -->
+            <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-950 text-slate-100 p-4 rounded-2xl border border-slate-800 overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">withdrawal</span>(user):
+    <span class="text-indigo-400">if</span> user <span class="text-indigo-400">in</span> accounts.keys():
+        amount = <span class="text-amber-300">float</span>(<span class="text-amber-300">input</span>(<span class="text-emerald-300">"Enter the amount to withdraw : "</span>))
+        <span class="text-indigo-400">if</span> amount &lt;= accounts[user]:
+            accounts[user] -= amount
+            sleep(<span class="text-purple-300">1</span>)
+            <span class="text-amber-300">print</span>(<span class="text-emerald-300">"Succesful Withdraw , New Balance"</span>, accounts[user])
+        <span class="text-indigo-400">else</span>:
+            <span class="text-amber-300">print</span>(<span class="text-emerald-300">"Not Enough Balance to Withdraw"</span>)
+    <span class="text-indigo-400">else</span>:
+        <span class="text-amber-300">print</span>(<span class="text-emerald-300">"User Not Found"</span>)</pre>
+          </div>
+        </div>
+
+        <!-- STEP A3: DEPOSIT FUNCTION -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+          <div class="bg-yc-ice border-b-2 border-yc-lightblue px-6 py-4 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-yc-mint text-white font-black flex items-center justify-center">3</span>
+            <h3 class="text-lg sm:text-xl font-black text-yc-navy" data-i18n="aStep3Title">Step 3: Deposit Function (<code class="text-yc-mint">deposit(user)</code>)</h3>
+          </div>
+          <div class="p-6 space-y-5">
+            <!-- Custom SVG Visual: Deposit Slot -->
+            <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4" dir="ltr">
+              <svg viewBox="0 0 600 115" class="w-full h-auto select-none">
+                <rect x="30" y="22" width="180" height="70" rx="14" fill="#0755E8" />
+                <text x="120" y="53" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="13" font-weight="bold">💵 Cash Input</text>
+                <text x="120" y="73" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="12">float(input(...))</text>
+
+                <path d="M210 57 L270 57" stroke="#10B981" stroke-width="4" />
+                <polygon points="270,50 284,57 270,64" fill="#10B981" />
+
+                <rect x="290" y="22" width="280" height="70" rx="14" fill="#10B981" />
+                <text x="430" y="52" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="14" font-weight="bold">accounts[user] += amount</text>
+                <text x="430" y="73" text-anchor="middle" fill="#ECFDF5" font-family="Consolas, monospace" font-size="12">sleep(1) ➔ Print New Balance!</text>
+              </svg>
+            </div>
+            <!-- Exact Slide Code -->
+            <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-950 text-slate-100 p-4 rounded-2xl border border-slate-800 overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">deposit</span>(user):
+    amount = <span class="text-amber-300">float</span>(<span class="text-amber-300">input</span>(<span class="text-emerald-300">"Enter the amount to deposit: "</span>))
+    accounts[user] += amount
+    sleep(<span class="text-purple-300">1</span>)
+    <span class="text-amber-300">print</span>(<span class="text-emerald-300">"Deposit successful! New balance:"</span>, accounts[user])</pre>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE ATM PART-1 SIMULATOR -->
+        <div class="bg-yc-ice border-2 border-yc-royal rounded-3xl p-6 shadow-md space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="font-black text-lg text-yc-navy flex items-center gap-2">
+              <span>🏧</span>
+              <span data-i18n="atmSimTitle">Interactive ATM Part-1 Simulator (Withdraw &amp; Deposit)</span>
+            </h3>
+            <button onclick="resetAtmSim()" class="text-xs font-black text-yc-royal hover:underline cursor-pointer">🔄 Reset Balances</button>
+          </div>
+
+          <!-- Live Balances -->
+          <div id="atmBalancesBar" dir="ltr" class="grid grid-cols-3 gap-3 font-mono text-xs sm:text-sm">
+            <div class="bg-white border-2 border-yc-lightblue p-3 rounded-2xl text-center font-bold">"sama": <span class="text-yc-mint font-black">2000</span></div>
+            <div class="bg-white border-2 border-yc-lightblue p-3 rounded-2xl text-center font-bold">"saif": <span class="text-yc-mint font-black">4000</span></div>
+            <div class="bg-white border-2 border-yc-lightblue p-3 rounded-2xl text-center font-bold">"joiria": <span class="text-yc-mint font-black">3800</span></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <select id="atmUser" class="px-3 py-2.5 rounded-xl border-2 border-yc-lightblue font-mono text-xs font-bold bg-white">
+              <option value="sama">user = "sama"</option>
+              <option value="saif">user = "saif"</option>
+              <option value="joiria">user = "joiria"</option>
+              <option value="omar">user = "omar" (Test Error)</option>
+            </select>
+            <select id="atmAction" class="px-3 py-2.5 rounded-xl border-2 border-yc-lightblue font-mono text-xs font-bold bg-white">
+              <option value="withdraw">withdrawal(user)</option>
+              <option value="deposit">deposit(user)</option>
+            </select>
+            <input id="atmAmount" type="number" value="500" class="px-3 py-2.5 rounded-xl border-2 border-yc-lightblue font-mono text-xs font-bold text-center bg-white" />
+            <button onclick="runAtmPart1()" class="bg-yc-royal hover:bg-yc-navy text-white font-black py-2.5 px-4 rounded-xl text-xs sm:text-sm shadow cursor-pointer">
+              ▶️ Call Function
+            </button>
+          </div>
+
+          <div id="atmConsole" dir="ltr" class="font-mono text-xs sm:text-sm bg-black text-emerald-400 p-4 rounded-2xl min-h-[68px]">
+            &gt;&gt;&gt; Select a user and call withdrawal(user) or deposit(user)!
+          </div>
+        </div>
+
+        <!-- SESSION 6 HOMEWORK (TRACK A) -->
+        <div class="bg-amber-50 border-2 border-yc-orange rounded-3xl p-6 space-y-2">
+          <div class="font-black text-base sm:text-lg text-yc-navy flex items-center gap-2">
+            <span>🏠</span>
+            <span data-i18n="hwATitle">Session 6 Home Work (Track A — ATM Project)</span>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-slate-700" data-i18n="hwADesc">
+            Try to make a function <code class="bg-white px-1.5 py-0.5 rounded text-yc-royal">balanceInformation(user)</code> to print the user's balance on this project — and <strong>SAVE your <code class="text-yc-orange">.py</code> file</strong> for Session 7!
+          </p>
+        </div>
+      </div>
+
+      <!-- ==================== TRACK B: MINI QUIZ GAME (PART 1 OF 3) ==================== -->
+      <div id="trackBSection" class="hidden space-y-8">
+        <!-- Track B Banner -->
+        <div class="bg-gradient-to-r from-emerald-600 to-yc-mint text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🏆</span>
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-amber-200">Track B • Kid-Friendly Parallel Project (Session 6 — Part 1 of 3)</span>
+              <h2 class="text-xl sm:text-2xl font-black" data-i18n="bMainTitle">Mini Quiz Game: Quiz Brain, Add &amp; Play (~12 Lines!)</h2>
+            </div>
+          </div>
+          <span class="bg-white/20 px-3.5 py-1 rounded-full text-xs font-black">Step 1 to 3</span>
+        </div>
+
+        <!-- STEP B1: THE QUIZ BRAIN (quiz Dictionary) -->
+        <div class="bg-white rounded-3xl border-2 border-emerald-200 shadow-md overflow-hidden">
+          <div class="bg-emerald-50 border-b-2 border-emerald-200 px-6 py-4 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-yc-mint text-white font-black flex items-center justify-center">1</span>
+            <h3 class="text-lg sm:text-xl font-black text-yc-navy" data-i18n="bStep1Title">Step 1: The Quiz Brain (<code class="text-yc-mint">quiz</code> Dictionary)</h3>
+          </div>
+          <div class="p-6 space-y-5">
+            <!-- Custom SVG Visual: Quiz Treasure Chest -->
+            <div class="bg-slate-900 rounded-2xl p-4" dir="ltr">
+              <svg viewBox="0 0 600 155" class="w-full h-auto select-none">
+                <text x="300" y="24" text-anchor="middle" fill="#FFCC00" font-family="Cairo, sans-serif" font-size="14" font-weight="800">🗝️ Quiz Treasure Chest — quiz = { "Question": "Answer" }</text>
+                <!-- Pair 1 -->
+                <rect x="28" y="42" width="255" height="94" rx="16" fill="#1E293B" stroke="#10B981" stroke-width="2.5" />
+                <text x="155" y="70" text-anchor="middle" fill="#7DD3FC" font-family="Consolas, monospace" font-size="13" font-weight="bold">Key: "What is 5 + 7?"</text>
+                <rect x="55" y="84" width="200" height="36" rx="10" fill="#064E3B" />
+                <text x="155" y="107" text-anchor="middle" fill="#6EE7B7" font-family="Consolas, monospace" font-size="15" font-weight="bold">💎 Value: "12"</text>
+                <!-- Pair 2 -->
+                <rect x="317" y="42" width="255" height="94" rx="16" fill="#1E293B" stroke="#10B981" stroke-width="2.5" />
+                <text x="445" y="70" text-anchor="middle" fill="#7DD3FC" font-family="Consolas, monospace" font-size="13" font-weight="bold">Key: "Capital of Egypt?"</text>
+                <rect x="345" y="84" width="200" height="36" rx="10" fill="#064E3B" />
+                <text x="445" y="107" text-anchor="middle" fill="#6EE7B7" font-family="Consolas, monospace" font-size="15" font-weight="bold">💎 Value: "Cairo"</text>
+              </svg>
+            </div>
+            <!-- Code -->
+            <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-950 text-slate-100 p-4 rounded-2xl border border-slate-800 overflow-x-auto leading-relaxed">quiz = {
+    <span class="text-emerald-300">"What is 5 + 7?"</span>: <span class="text-amber-300">"12"</span>,
+    <span class="text-emerald-300">"Capital of Egypt?"</span>: <span class="text-amber-300">"Cairo"</span>
+}</pre>
+          </div>
+        </div>
+
+        <!-- STEP B2: ADD QUESTION MACHINE (add_q()) -->
+        <div class="bg-white rounded-3xl border-2 border-emerald-200 shadow-md overflow-hidden">
+          <div class="bg-emerald-50 border-b-2 border-emerald-200 px-6 py-4 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-yc-royal text-white font-black flex items-center justify-center">2</span>
+            <h3 class="text-lg sm:text-xl font-black text-yc-navy" data-i18n="bStep2Title">Step 2: Superpower 1 — Add New Question (<code class="text-yc-royal">add_q()</code>)</h3>
+          </div>
+          <div class="p-6 space-y-5">
+            <!-- Custom SVG Visual: Question Maker Machine -->
+            <div class="bg-blue-50/70 border-2 border-blue-200 rounded-2xl p-4" dir="ltr">
+              <svg viewBox="0 0 620 120" class="w-full h-auto select-none">
+                <rect x="20" y="22" width="165" height="74" rx="14" fill="#0755E8" />
+                <text x="102" y="54" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="13" font-weight="bold">q = input(...)</text>
+                <text x="102" y="75" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-size="12" font-weight="bold">New Question Key</text>
+
+                <rect x="205" y="22" width="165" height="74" rx="14" fill="#13A8E8" />
+                <text x="287" y="54" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="13" font-weight="bold">a = input(...)</text>
+                <text x="287" y="75" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-size="12" font-weight="bold">Right Answer Value</text>
+
+                <path d="M370 59 L415 59" stroke="#10B981" stroke-width="4" />
+                <polygon points="415,52 429,59 415,66" fill="#10B981" />
+
+                <rect x="434" y="22" width="166" height="74" rx="14" fill="#10B981" />
+                <text x="517" y="55" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="14" font-weight="bold">quiz[q] = a</text>
+                <text x="517" y="76" text-anchor="middle" fill="#ECFDF5" font-family="Cairo, sans-serif" font-size="12" font-weight="bold">Saved in Chest! ✨</text>
+              </svg>
+            </div>
+            <!-- Code -->
+            <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-950 text-slate-100 p-4 rounded-2xl border border-slate-800 overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">add_q</span>():
+    q = <span class="text-amber-300">input</span>(<span class="text-emerald-300">"New question: "</span>)
+    a = <span class="text-amber-300">input</span>(<span class="text-emerald-300">"Answer: "</span>)
+    quiz[q] = a</pre>
+          </div>
+        </div>
+
+        <!-- STEP B3: PLAY THE QUIZ (play()) -->
+        <div class="bg-white rounded-3xl border-2 border-emerald-200 shadow-md overflow-hidden">
+          <div class="bg-emerald-50 border-b-2 border-emerald-200 px-6 py-4 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-yc-orange text-white font-black flex items-center justify-center">3</span>
+            <h3 class="text-lg sm:text-xl font-black text-yc-navy" data-i18n="bStep3Title">Step 3: Superpower 2 — Play the Quiz (<code class="text-yc-orange">play()</code>)</h3>
+          </div>
+          <div class="p-6 space-y-5">
+            <!-- Custom SVG Visual: Quiz Host Robot -->
+            <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4" dir="ltr">
+              <svg viewBox="0 0 620 120" class="w-full h-auto select-none">
+                <rect x="20" y="22" width="180" height="74" rx="14" fill="#142D60" />
+                <text x="110" y="54" text-anchor="middle" fill="#7DD3FC" font-family="Consolas, monospace" font-size="13" font-weight="bold">🤖 for q in quiz:</text>
+                <text x="110" y="75" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-size="12" font-weight="bold">Asks Every Question</text>
+
+                <path d="M200 59 L235 59" stroke="#FF9638" stroke-width="3.5" />
+                <polygon points="235,53 247,59 235,65" fill="#FF9638" />
+
+                <rect x="250" y="22" width="185" height="74" rx="14" fill="#FF9638" />
+                <text x="342" y="54" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="12" font-weight="bold">ans.lower() ==</text>
+                <text x="342" y="74" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="12" font-weight="bold">quiz[q].lower()</text>
+
+                <path d="M435 59 L470 59" stroke="#10B981" stroke-width="3.5" />
+                <polygon points="470,53 482,59 470,65" fill="#10B981" />
+
+                <rect x="485" y="22" width="115" height="74" rx="14" fill="#10B981" />
+                <text x="542" y="64" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-size="15" font-weight="900">Bravo! ⭐</text>
+              </svg>
+            </div>
+            <!-- Code -->
+            <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-950 text-slate-100 p-4 rounded-2xl border border-slate-800 overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">play</span>():
+    <span class="text-indigo-400">for</span> q <span class="text-indigo-400">in</span> quiz:
+        ans = <span class="text-amber-300">input</span>(q + <span class="text-emerald-300">" "</span>)
+        <span class="text-indigo-400">if</span> ans.lower() == quiz[q].lower():
+            <span class="text-amber-300">print</span>(<span class="text-emerald-300">"Bravo! ⭐"</span>)
+        <span class="text-indigo-400">else</span>:
+            <span class="text-amber-300">print</span>(<span class="text-emerald-300">"Wrong! Answer:"</span>, quiz[q])</pre>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE MINI QUIZ PART-1 PLAYGROUND -->
+        <div class="bg-emerald-50/80 border-2 border-yc-mint rounded-3xl p-6 shadow-md space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="font-black text-lg text-yc-navy flex items-center gap-2">
+              <span>🎮</span>
+              <span data-i18n="quizSimTitle">Interactive Mini Quiz Part-1 Playground (add_q &amp; play)</span>
+            </h3>
+            <span id="quizCountBadge" class="bg-white border border-emerald-300 px-3 py-1 rounded-full font-mono text-xs font-bold text-emerald-800">2 Questions</span>
+          </div>
+
+          <!-- Invent & Add Question -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="newQuizQ" type="text" placeholder='Invent question (e.g. "10 * 3 = ?")' class="sm:col-span-5 px-3 py-2.5 rounded-xl border-2 border-emerald-200 font-mono text-xs bg-white" />
+            <input id="newQuizA" type="text" placeholder='Answer (e.g. "30")' class="sm:col-span-4 px-3 py-2.5 rounded-xl border-2 border-emerald-200 font-mono text-xs bg-white" />
+            <button onclick="addQuizPart1()" class="sm:col-span-3 bg-yc-royal hover:bg-yc-navy text-white font-black py-2.5 px-3 rounded-xl text-xs shadow cursor-pointer">
+              ➕ Call add_q()
+            </button>
+          </div>
+
+          <!-- Play Button -->
+          <button onclick="startQuizPart1()" class="w-full bg-yc-mint hover:bg-emerald-600 text-white font-black py-3 rounded-2xl text-sm shadow cursor-pointer">
+            ▶️ Call play() &amp; Challenge Yourself!
+          </button>
+
+          <!-- Active Question Prompt -->
+          <div id="quizPlayBox" class="hidden bg-white border-2 border-yc-royal rounded-2xl p-4 space-y-2.5">
+            <div id="quizPromptText" class="font-mono text-xs sm:text-sm font-bold text-yc-navy"></div>
+            <div class="flex gap-2">
+              <input id="quizUserAnswer" type="text" placeholder="Type your answer..." class="flex-1 px-3 py-2 rounded-xl border-2 border-yc-lightblue font-mono text-xs" />
+              <button onclick="submitQuizPart1Answer()" class="bg-yc-orange hover:bg-orange-500 text-white font-black px-4 py-2 rounded-xl text-xs cursor-pointer">Submit</button>
+            </div>
+          </div>
+
+          <div id="quizConsole" dir="ltr" class="font-mono text-xs sm:text-sm bg-black text-emerald-400 p-4 rounded-2xl min-h-[68px] space-y-1">
+            <div>&gt;&gt;&gt; Ready! Add a question with add_q() or click "Call play()".</div>
+          </div>
+        </div>
+
+        <!-- SESSION 6 HOMEWORK (TRACK B) -->
+        <div class="bg-amber-50 border-2 border-yc-orange rounded-3xl p-6 space-y-2">
+          <div class="font-black text-base sm:text-lg text-yc-navy flex items-center gap-2">
+            <span>🏠</span>
+            <span data-i18n="hwBTitle">Session 6 Home Work (Track B — Mini Quiz Game)</span>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-slate-700" data-i18n="hwBDesc">
+            Invent <strong>3 fun questions</strong> in your <code class="bg-white px-1.5 py-0.5 rounded text-yc-mint">quiz</code> dictionary, test <code class="bg-white px-1.5 py-0.5 rounded text-yc-royal">add_q()</code> and <code class="bg-white px-1.5 py-0.5 rounded text-yc-orange">play()</code> — and <strong>SAVE your <code class="text-yc-orange">.py</code> file</strong> for Session 7!
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 4. SHARED INTERACTIVE SVG LINE-DRAWING MATCHING GAME -->
+    <section id="sec-game" class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+      <div class="bg-gradient-to-r from-yc-navy to-yc-royal text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🎮</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black" data-i18n="gameTitle">Interactive Session 6 Connector Game</h2>
+            <p id="gameSubLabel" class="text-xs sm:text-sm text-blue-100 font-bold" data-i18n="gameSub">Click a Python code piece on the left, then click its matching job on the right!</p>
+          </div>
+        </div>
+        <button onclick="resetMatchGame()" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer" data-i18n="btnResetGame">
+          🔄 Reset Game
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <div id="matchBoardWrapper" class="relative bg-yc-ice border-2 border-yc-lightblue rounded-3xl p-4 sm:p-6">
+          <svg id="matchSvgOverlay" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+          <div class="relative z-20 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <!-- Left Column (Dynamically populated for Track A or Track B) -->
+            <div id="matchLeftCol" class="md:col-span-5 space-y-3"></div>
+            <div class="hidden md:block md:col-span-2"></div>
+            <!-- Right Column (Dynamically populated for Track A or Track B) -->
+            <div id="matchRightCol" class="md:col-span-5 space-y-3"></div>
+          </div>
+
+          <div id="matchFeedbackMsg" class="mt-4 text-center font-black text-sm text-yc-royal min-h-[24px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SUMMARY & BRANDED YC SCHOOL FOOTER -->
+    <section class="bg-yc-navy text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/15 pb-6">
+        <div>
+          <span class="text-xs font-black uppercase tracking-widest text-yc-yellow">Session 6 Golden Rules (Part 1/3)</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1" data-i18n="summaryTitle">What Did We Build Today? 🏆</h2>
+        </div>
+        <div class="bg-white/10 border border-white/20 px-4 py-2.5 rounded-2xl text-sm font-black text-yc-yellow">
+          YC School — Learn, Create, Explore.
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">🗂️</div>
+          <div class="font-black text-yc-yellow mb-1">1. Dictionary Brain</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum1">
+            Stored our project data in <code class="text-white">accounts</code> or <code class="text-white">quiz</code> using <code class="text-white">{key: value}</code>.
+          </p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">⚙️⚙️</div>
+          <div class="font-black text-yc-sky mb-1">2. First Two Functions</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum2">
+            Built two core functions (<code class="text-white">withdrawal</code> &amp; <code class="text-white">deposit</code> or <code class="text-white">add_q</code> &amp; <code class="text-white">play</code>).
+          </p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">💾</div>
+          <div class="font-black text-yc-mint mb-1">3. Save Your File!</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum3">
+            Saved our <code class="text-white">.py</code> file in the IDE so we can add 2 more functions in Session 7!
+          </p>
+        </div>
+      </div>
+
+      <footer class="pt-2 text-center text-xs text-blue-200 font-bold">
+        © Young Coders Academy (YC School) • Python Programming Course — Level 3, Session 6 (Part 1 of 3)
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ==================== JAVASCRIPT INTERACTIVITY ENGINE ==================== -->
+  <script>
+    let currentLang = 'en';
+    let currentTrack = 'trackA';
+    const earnedStars = new Set();
+
+    function awardStar(key) {
+      if (!earnedStars.has(key)) {
+        earnedStars.add(key);
+        const countEl = document.getElementById('starCount');
+        const boxEl = document.getElementById('starCounterBox');
+        countEl.textContent = `${earnedStars.size} / 8`;
+        boxEl.classList.add('scale-110', 'bg-amber-100');
+        setTimeout(() => boxEl.classList.remove('scale-110', 'bg-amber-100'), 400);
+      }
+    }
+
+    // ---------- 1. DUAL-PROJECT TRACK SWITCHER ----------
+    function selectProjectTrack(track) {
+      currentTrack = track;
+      const secA = document.getElementById('trackASection');
+      const secB = document.getElementById('trackBSection');
+      const workspace = document.getElementById('tracksWorkspace');
+      const btnA = document.getElementById('btnTrackA');
+      const btnB = document.getElementById('btnTrackB');
+      const btnBoth = document.getElementById('btnTrackBoth');
+
+      [btnA, btnB, btnBoth].forEach(b => {
+        b.className = 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm text-yc-navy hover:bg-white cursor-pointer transition-all';
+      });
+
+      if (track === 'trackA') {
+        secA.classList.remove('hidden');
+        secB.classList.add('hidden');
+        workspace.className = 'grid grid-cols-1 gap-10 items-start';
+        btnA.className = 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-yc-royal text-white shadow cursor-pointer transition-all';
+      } else if (track === 'trackB') {
+        secA.classList.add('hidden');
+        secB.classList.remove('hidden');
+        workspace.className = 'grid grid-cols-1 gap-10 items-start';
+        btnB.className = 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-yc-mint text-white shadow cursor-pointer transition-all';
+      } else {
+        secA.classList.remove('hidden');
+        secB.classList.remove('hidden');
+        workspace.className = 'grid grid-cols-1 lg:grid-cols-2 gap-8 items-start';
+        btnBoth.className = 'px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-yc-navy text-white shadow cursor-pointer transition-all';
+      }
+
+      renderMatchBoard();
+    }
+
+    // ---------- 2. TRACK A ATM PART-1 SIMULATOR ----------
+    let atmAccounts = { sama: 2000, saif: 4000, joiria: 3800 };
+
+    function renderAtmBalances() {
+      document.getElementById('atmBalancesBar').innerHTML = Object.entries(atmAccounts)
+        .map(([k, v]) => `<div class="bg-white border-2 border-yc-lightblue p-3 rounded-2xl text-center font-bold">"${k}": <span class="text-yc-mint font-black">${v}</span></div>`)
+        .join('');
+    }
+
+    function runAtmPart1() {
+      const user = document.getElementById('atmUser').value;
+      const action = document.getElementById('atmAction').value;
+      const amount = parseFloat(document.getElementById('atmAmount').value) || 0;
+      const out = document.getElementById('atmConsole');
+
+      if (action === 'withdraw') {
+        if (atmAccounts[user] !== undefined) {
+          if (amount <= atmAccounts[user] && amount > 0) {
+            atmAccounts[user] -= amount;
+            out.className = 'font-mono text-xs sm:text-sm bg-black text-emerald-400 p-4 rounded-2xl min-h-[68px]';
+            out.innerHTML = `<div>Enter the amount to withdraw : <span class="text-amber-300">${amount}</span></div><div class="font-bold text-white">&gt;&gt;&gt; Succesful Withdraw , New Balance ${atmAccounts[user]}</div>`;
+            awardStar('atmWithdraw');
+          } else {
+            out.className = 'font-mono text-xs sm:text-sm bg-black text-rose-400 p-4 rounded-2xl min-h-[68px]';
+            out.innerHTML = `&gt;&gt;&gt; Not Enough Balance to Withdraw`;
+          }
+        } else {
+          out.className = 'font-mono text-xs sm:text-sm bg-black text-rose-400 p-4 rounded-2xl min-h-[68px]';
+          out.innerHTML = `&gt;&gt;&gt; User Not Found`;
+          awardStar('atmUserCheck');
+        }
+      } else {
+        if (atmAccounts[user] !== undefined && amount > 0) {
+          atmAccounts[user] += amount;
+          out.className = 'font-mono text-xs sm:text-sm bg-black text-emerald-400 p-4 rounded-2xl min-h-[68px]';
+          out.innerHTML = `<div>Enter the amount to deposit: <span class="text-amber-300">${amount}</span></div><div class="font-bold text-white">&gt;&gt;&gt; Deposit successful! New balance: ${atmAccounts[user]}</div>`;
+          awardStar('atmDeposit');
+        } else {
+          out.className = 'font-mono text-xs sm:text-sm bg-black text-rose-400 p-4 rounded-2xl min-h-[68px]';
+          out.innerHTML = `&gt;&gt;&gt; User Not Found`;
+        }
+      }
+      renderAtmBalances();
+    }
+
+    function resetAtmSim() {
+      atmAccounts = { sama: 2000, saif: 4000, joiria: 3800 };
+      renderAtmBalances();
+      document.getElementById('atmConsole').className = 'font-mono text-xs sm:text-sm bg-black text-emerald-400 p-4 rounded-2xl min-h-[68px]';
+      document.getElementById('atmConsole').innerHTML = '&gt;&gt;&gt; Balances reset to initial slide values!';
+    }
+
+    // ---------- 3. TRACK B MINI QUIZ PART-1 PLAYGROUND ----------
+    let quizBank = [
+      { q: 'What is 5 + 7?', a: '12' },
+      { q: 'Capital of Egypt?', a: 'Cairo' }
+    ];
+    let quizIdx = 0;
+
+    function addQuizPart1() {
+      const q = document.getElementById('newQuizQ').value.trim();
+      const a = document.getElementById('newQuizA').value.trim();
+      const out = document.getElementById('quizConsole');
+      if (!q || !a) {
+        out.innerHTML = `<div class="text-amber-300">&gt;&gt;&gt; Type both a Question and an Answer first!</div>`;
+        return;
+      }
+      quizBank.push({ q, a });
+      document.getElementById('newQuizQ').value = '';
+      document.getElementById('newQuizA').value = '';
+      document.getElementById('quizCountBadge').textContent = `${quizBank.length} Questions`;
+      out.innerHTML = `<div>&gt;&gt;&gt; Saved to dictionary: <span class="text-white">quiz["${q}"] = "${a}"</span></div>`;
+      awardStar('quizAdd');
+    }
+
+    function startQuizPart1() {
+      quizIdx = 0;
+      const playBox = document.getElementById('quizPlayBox');
+      playBox.classList.remove('hidden');
+      document.getElementById('quizPromptText').textContent = `Question ${quizIdx + 1}/${quizBank.length}: ${quizBank[0].q}`;
+      document.getElementById('quizUserAnswer').value = '';
+      document.getElementById('quizConsole').innerHTML = `<div>&gt;&gt;&gt; Running play()... Answer the question above!</div>`;
+    }
+
+    function submitQuizPart1Answer() {
+      const userAns = document.getElementById('quizUserAnswer').value.trim();
+      const correctAns = quizBank[quizIdx].a;
+      const out = document.getElementById('quizConsole');
+
+      if (userAns.toLowerCase() === correctAns.toLowerCase()) {
+        out.innerHTML += `<div class="text-yc-yellow font-bold">&gt;&gt;&gt; Bravo! ⭐</div>`;
+      } else {
+        out.innerHTML += `<div class="text-rose-400">&gt;&gt;&gt; Wrong! Answer: ${correctAns}</div>`;
+      }
+
+      quizIdx++;
+      if (quizIdx < quizBank.length) {
+        document.getElementById('quizPromptText').textContent = `Question ${quizIdx + 1}/${quizBank.length}: ${quizBank[quizIdx].q}`;
+        document.getElementById('quizUserAnswer').value = '';
+      } else {
+        document.getElementById('quizPlayBox').classList.add('hidden');
+        out.innerHTML += `<div class="text-emerald-300 font-bold">&gt;&gt;&gt; Finished looping through all questions in quiz!</div>`;
+        awardStar('quizPlay');
+      }
+    }
+
+    // ---------- 4. DYNAMIC SVG LINE-DRAWING MATCHING GAME ----------
+    const matchData = {
+      trackA: [
+        { id: 'keys', code: '1. accounts.keys()', en: '🔑 Checks if the user exists in the bank dictionary', ar: '🔑 بتتأكد إن اسم المستخدم موجود جوه قاموس البنك' },
+        { id: 'sub', code: '2. accounts[user] -= amount', en: '💸 Subtracts withdrawn cash from user balance', ar: '💸 بتخصم المبلغ المسحوب من رصيد المستخدم' },
+        { id: 'add', code: '3. accounts[user] += amount', en: '💰 Adds deposited cash into user balance', ar: '💰 بتزود مبلغ الإيداع على رصيد المستخدم' },
+        { id: 'sleep', code: '4. sleep(1)', en: '⏳ Pauses 1 second like a real ATM machine', ar: '⏳ بتستنى ثانية واحدة زي ماكينة الصراف الحقيقية' },
+        { id: 'float', code: '5. float(input(...))', en: '🔢 Converts typed money input into a decimal number', ar: '🔢 بتحول المبلغ اللي كتبه المستخدم لرقم عشري' }
+      ],
+      trackB: [
+        { id: 'dict', code: '1. quiz[q] = a', en: '💾 Stores a new Question (Key) and Answer (Value)', ar: '💾 بتخزن السؤال الجديد (Key) وإجابته (Value) في القاموس' },
+        { id: 'loop', code: '2. for q in quiz:', en: '🤖 Loops through every question inside the quiz', ar: '🤖 بتلف على كل الأسئلة الموجودة جوه قاموس الكويز' },
+        { id: 'lower', code: '3. .lower()', en: '✨ Makes "Cairo" and "cairo" match cleanly', ar: '✨ بتخلي الحروف الكبيرة والصغيرة تتطابق بسهولة' },
+        { id: 'addq', code: '4. def add_q():', en: '➕ Function that asks user to invent a new question', ar: '➕ دالة بتاخد سؤال جديد وإجابته من المستخدم' },
+        { id: 'play', code: '5. def play():', en: '🎮 Function that runs the quiz and prints Bravo! ⭐', ar: '🎮 دالة بتشغل اللعبة وتطبع Bravo! ⭐' }
+      ]
+    };
+
+    let selectedLeftBtn = null;
+    const solvedPairs = new Set();
+
+    function renderMatchBoard() {
+      solvedPairs.clear();
+      selectedLeftBtn = null;
+      document.getElementById('matchSvgOverlay').innerHTML = '';
+      document.getElementById('matchFeedbackMsg').textContent = '';
+
+      const activeKey = currentTrack === 'trackB' ? 'trackB' : 'trackA';
+      const items = matchData[activeKey];
+      const shuffled = [...items].sort(() => Math.random() - 0.5);
+
+      document.getElementById('matchLeftCol').innerHTML = items.map(item => `
+        <button data-pair="${item.id}" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+          <span dir="ltr">${item.code}</span>
+          <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+        </button>
+      `).join('');
+
+      document.getElementById('matchRightCol').innerHTML = shuffled.map(item => `
+        <button data-pair="${item.id}" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+          <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+          <span>${currentLang === 'ar' ? item.ar : item.en}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectMatchLeft(btn) {
+      const pair = btn.getAttribute('data-pair');
+      if (solvedPairs.has(pair)) return;
+      document.querySelectorAll('.match-left-btn').forEach(b => {
+        if (!solvedPairs.has(b.getAttribute('data-pair'))) {
+          b.classList.remove('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal');
+        }
+      });
+      selectedLeftBtn = btn;
+      btn.classList.add('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal');
+      document.getElementById('matchFeedbackMsg').textContent = currentLang === 'en'
+        ? 'Now click its matching meaning on the right! 👉'
+        : 'دلوقتي اضغط على المعنى المناسب على اليمين! 👈';
+    }
+
+    function selectMatchRight(rightBtn) {
+      const msg = document.getElementById('matchFeedbackMsg');
+      if (!selectedLeftBtn) {
+        msg.textContent = currentLang === 'en'
+          ? '👈 First click a Python snippet on the left!'
+          : '👉 الأول اضغط على الكود على الشمال!';
+        return;
+      }
+      const leftPair = selectedLeftBtn.getAttribute('data-pair');
+      const rightPair = rightBtn.getAttribute('data-pair');
+
+      if (leftPair === rightPair) {
+        solvedPairs.add(leftPair);
+        selectedLeftBtn.classList.remove('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal', 'border-yc-lightblue');
+        selectedLeftBtn.classList.add('border-yc-mint', 'bg-emerald-50', 'text-emerald-900');
+        rightBtn.classList.remove('border-yc-lightblue');
+        rightBtn.classList.add('border-yc-mint', 'bg-emerald-50', 'text-emerald-900');
+        selectedLeftBtn = null;
+        redrawMatchLines();
+
+        if (solvedPairs.size === 5) {
+          msg.textContent = currentLang === 'en'
+            ? '🎉 Awesome! All 5 Session 6 concepts matched! +1 Star!'
+            : '🎉 ممتاز يا بطل! وصلت كل مفاهيم الحصة السادسة صح! كسبت نجمة ⭐';
+          awardStar('matchGame');
+        } else {
+          msg.textContent = currentLang === 'en'
+            ? `✅ Great match! (${solvedPairs.size} / 5 connected)`
+            : `✅ توصيل صحيح! (${solvedPairs.size} من 5)`;
+        }
+      } else {
+        rightBtn.classList.add('border-rose-500', 'bg-rose-50');
+        msg.textContent = currentLang === 'en'
+          ? '❌ Not quite! Try another match.'
+          : '❌ مش ده المعنى الصح! جرّب اختيار تاني.';
+        setTimeout(() => rightBtn.classList.remove('border-rose-500', 'bg-rose-50'), 550);
+      }
+    }
+
+    function redrawMatchLines() {
+      const svg = document.getElementById('matchSvgOverlay');
+      const wrapper = document.getElementById('matchBoardWrapper');
+      if (!svg || !wrapper) return;
+      svg.innerHTML = '';
+      const wrapRect = wrapper.getBoundingClientRect();
+
+      solvedPairs.forEach(pair => {
+        const leftBtn = document.querySelector(`.match-left-btn[data-pair="${pair}"]`);
+        const rightBtn = document.querySelector(`.match-right-btn[data-pair="${pair}"]`);
+        if (!leftBtn || !rightBtn) return;
+        const leftDot = leftBtn.querySelector('.dot-anchor') || leftBtn;
+        const rightDot = rightBtn.querySelector('.dot-anchor') || rightBtn;
+        const lRect = leftDot.getBoundingClientRect();
+        const rRect = rightDot.getBoundingClientRect();
+
+        const x1 = lRect.left - wrapRect.left + lRect.width / 2;
+        const y1 = lRect.top - wrapRect.top + lRect.height / 2;
+        const x2 = rRect.left - wrapRect.left + rRect.width / 2;
+        const y2 = rRect.top - wrapRect.top + rRect.height / 2;
+        const cx1 = x1 + (x2 - x1) * 0.45;
+        const cx2 = x2 - (x2 - x1) * 0.45;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#10B981');
+        path.setAttribute('stroke-width', '3.5');
+        path.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(path);
+      });
+    }
+
+    function resetMatchGame() {
+      renderMatchBoard();
+    }
+
+    window.addEventListener('resize', redrawMatchLines);
+
+    // ---------- 5. BILINGUAL TOGGLE ----------
+    const i18n = {
+      en: {
+        academySub: 'Young Coders Academy',
+        sessionBadge: 'Level 3 • Session 6 (Part 1/3)',
+        heroPill: 'Python Level 3 • Session 6 (Capstone Part 1 of 3)',
+        heroTitle: 'Project Kickoff (Part 1): Dictionary Data + First Two Functions! 🛠️',
+        heroDesc: 'Today we start a 3-session Python project! Choose either the <strong>Official ATM Project</strong> or the <strong>Kid-Friendly Mini Quiz Game</strong>, build your Dictionary brain, and code your first 2 superpowers!',
+        saveBanner: 'Save your .py file in your IDE today — we will upgrade it in Session 7 & Session 8!',
+        revTitle: 'Quick Revision Before We Code',
+        rev1: 'Dictionary Storage',
+        rev2: 'Reusable Functions',
+        rev3: 'Smart Decisions',
+        rev4: 'Update & Loop',
+        choiceBadge: 'Choose Your Session 6 Project Track',
+        choiceTitle: 'Which Project Will Your Class Build Today?',
+        tabTrackA: '🏧 Track A: ATM Project (Part 1)',
+        tabTrackB: '🏆 Track B: Mini Quiz Game (Part 1)',
+        tabBoth: '⚖️ Side-by-Side',
+        cardATitle: 'Track A: Official Slides ATM Project (Part 1)',
+        cardADesc: 'Build <code class="text-yc-royal">accounts</code> dictionary + <code class="text-yc-orange">withdrawal(user)</code> + <code class="text-yc-mint">deposit(user)</code> with <code class="text-yc-purple">sleep(1)</code>.',
+        cardBTitle: 'Track B: Kid-Friendly Mini Quiz Game (Part 1 • ~12 Lines)',
+        cardBDesc: 'Invent your <code class="text-yc-mint">quiz</code> dictionary + <code class="text-yc-royal">add_q()</code> + <code class="text-yc-orange">play()</code> with <code class="text-yc-purple">.lower()</code> smart checking!',
+        aMainTitle: 'ATM System: Accounts, Withdraw & Deposit',
+        aStep1Title: 'Step 1: Users Data (<code class="text-yc-royal">accounts</code> Dictionary)',
+        aStep2Title: 'Step 2: Withdraw Function (<code class="text-yc-orange">withdrawal(user)</code>)',
+        aStep3Title: 'Step 3: Deposit Function (<code class="text-yc-mint">deposit(user)</code>)',
+        atmSimTitle: 'Interactive ATM Part-1 Simulator (Withdraw & Deposit)',
+        hwATitle: 'Session 6 Home Work (Track A — ATM Project)',
+        hwADesc: 'Try to make a function <code class="bg-white px-1.5 py-0.5 rounded text-yc-royal">balanceInformation(user)</code> to print the user\'s balance on this project — and <strong>SAVE your <code class="text-yc-orange">.py</code> file</strong> for Session 7!',
+        bMainTitle: 'Mini Quiz Game: Quiz Brain, Add & Play (~12 Lines!)',
+        bStep1Title: 'Step 1: The Quiz Brain (<code class="text-yc-mint">quiz</code> Dictionary)',
+        bStep2Title: 'Step 2: Superpower 1 — Add New Question (<code class="text-yc-royal">add_q()</code>)',
+        bStep3Title: 'Step 3: Superpower 2 — Play the Quiz (<code class="text-yc-orange">play()</code>)',
+        quizSimTitle: 'Interactive Mini Quiz Part-1 Playground (add_q & play)',
+        hwBTitle: 'Session 6 Home Work (Track B — Mini Quiz Game)',
+        hwBDesc: 'Invent <strong>3 fun questions</strong> in your <code class="bg-white px-1.5 py-0.5 rounded text-yc-mint">quiz</code> dictionary, test <code class="bg-white px-1.5 py-0.5 rounded text-yc-royal">add_q()</code> and <code class="bg-white px-1.5 py-0.5 rounded text-yc-orange">play()</code> — and <strong>SAVE your <code class="text-yc-orange">.py</code> file</strong> for Session 7!',
+        gameTitle: 'Interactive Session 6 Connector Game',
+        gameSub: 'Click a Python code piece on the left, then click its matching job on the right!',
+        btnResetGame: '🔄 Reset Game',
+        summaryTitle: 'What Did We Build Today? 🏆',
+        sum1: 'Stored our project data in <code class="text-white">accounts</code> or <code class="text-white">quiz</code> using <code class="text-white">{key: value}</code>.',
+        sum2: 'Built two core functions (<code class="text-white">withdrawal</code> & <code class="text-white">deposit</code> or <code class="text-white">add_q</code> & <code class="text-white">play</code>).',
+        sum3: 'Saved our <code class="text-white">.py</code> file in the IDE so we can add 2 more functions in Session 7!'
+      },
+      ar: {
+        academySub: 'أكاديمية المبرمجين الصغار (YC School)',
+        sessionBadge: 'المستوى 3 • الحصة 6 (الجزء 1 من 3)',
+        heroPill: 'بايثون المستوى 3 • الحصة 6 (الجزء الأول من المشروع النهائي)',
+        heroTitle: 'بداية المشروع (الجزء 1): قاموس البيانات + أول دالتين! 🛠️',
+        heroDesc: 'النهاردة بنبدأ مشروعنا الكبير على 3 حصص! اختار بين <strong>مشروع الـ ATM الرسمي</strong> أو <strong>لعبة الأسئلة المبسطة للأطفال</strong>، وابني القاموس وأول دالتين!',
+        saveBanner: 'احفظ ملف .py في البرنامج (IDE) النهاردة — عشان هنكمل عليه في الحصة 7 والحصة 8!',
+        revTitle: 'مراجعة سريعة قبل ما نبدأ الكود',
+        rev1: 'تخزين البيانات في القاموس',
+        rev2: 'بناء الدوال وإعادة استخدامها',
+        rev3: 'اتخاذ القرارات الذكية',
+        rev4: 'تعديل القيم والتكرار',
+        choiceBadge: 'اختار مسار مشروع الحصة السادسة',
+        choiceTitle: 'أي مشروع هتبنيه مع فصلك النهاردة؟',
+        tabTrackA: '🏧 Track A: مشروع الـ ATM (الجزء 1)',
+        tabTrackB: '🏆 Track B: لعبة الأسئلة (الجزء 1)',
+        tabBoth: '⚖️ عرض الاثنين معًا',
+        cardATitle: 'Track A: مشروع الـ ATM من السلايدز الرسمي (الجزء 1)',
+        cardADesc: 'بناء قاموس <code class="text-yc-royal">accounts</code> + دالة السحب <code class="text-yc-orange">withdrawal(user)</code> + الإيداع <code class="text-yc-mint">deposit(user)</code> مع <code class="text-yc-purple">sleep(1)</code>.',
+        cardBTitle: 'Track B: لعبة الأسئلة المبسطة للأطفال (الجزء 1 • 12 سطر!)',
+        cardBDesc: 'ألف قاموس <code class="text-yc-mint">quiz</code> + دالة إضافة سؤال <code class="text-yc-royal">add_q()</code> + دالة اللعب <code class="text-yc-orange">play()</code> مع <code class="text-yc-purple">.lower()</code>!',
+        aMainTitle: 'نظام الصراف الآلي ATM: الحسابات، السحب والإيداع',
+        aStep1Title: 'الخطوة 1: بيانات المستخدمين (قاموس <code class="text-yc-royal">accounts</code>)',
+        aStep2Title: 'الخطوة 2: دالة السحب (<code class="text-yc-orange">withdrawal(user)</code>)',
+        aStep3Title: 'الخطوة 3: دالة الإيداع (<code class="text-yc-mint">deposit(user)</code>)',
+        atmSimTitle: 'محاكي الـ ATM التفاعلي للجزء الأول (سحب وإيداع)',
+        hwATitle: 'واجب الحصة السادسة (Track A — مشروع الـ ATM)',
+        hwADesc: 'حاول تعمل دالة <code class="bg-white px-1.5 py-0.5 rounded text-yc-royal">balanceInformation(user)</code> لطباعة رصيد المستخدم في نفس المشروع — و<strong>احفظ ملف <code class="text-yc-orange">.py</code></strong> عشان الحصة الجاية!',
+        bMainTitle: 'لعبة الأسئلة الذكية: القاموس، الإضافة واللعب (12 سطر!)',
+        bStep1Title: 'الخطوة 1: عقل اللعبة (قاموس <code class="text-yc-mint">quiz</code>)',
+        bStep2Title: 'الخطوة 2: القوة الأولى — إضافة سؤال جديد (<code class="text-yc-royal">add_q()</code>)',
+        bStep3Title: 'الخطوة 3: القوة الثانية — تشغيل اللعبة (<code class="text-yc-orange">play()</code>)',
+        quizSimTitle: 'مختبر لعبة الأسئلة التفاعلي للجزء الأول (add_q & play)',
+        hwBTitle: 'واجب الحصة السادسة (Track B — لعبة الأسئلة)',
+        hwBDesc: 'ألف <strong>3 أسئلة ممتعة</strong> في قاموس <code class="bg-white px-1.5 py-0.5 rounded text-yc-mint">quiz</code>، وجرب <code class="bg-white px-1.5 py-0.5 rounded text-yc-royal">add_q()</code> و <code class="bg-white px-1.5 py-0.5 rounded text-yc-orange">play()</code> — و<strong>احفظ ملف <code class="text-yc-orange">.py</code></strong> للحصة الجاية!',
+        gameTitle: 'لعبة توصيل مفاهيم الحصة السادسة',
+        gameSub: 'اضغط على جزء الكود على الشمال، وبعدين اضغط على وظيفته الصح على اليمين!',
+        btnResetGame: '🔄 إعادة اللعبة',
+        summaryTitle: 'إيه اللي بنيناه النهاردة؟ 🏆',
+        sum1: 'خزّنا بيانات المشروع في قاموس <code class="text-white">accounts</code> أو <code class="text-white">quiz</code> باستخدام <code class="text-white">{key: value}</code>.',
+        sum2: 'كتبنا أول دالتين أساسيتين (<code class="text-white">withdrawal</code> و <code class="text-white">deposit</code> أو <code class="text-white">add_q</code> و <code class="text-white">play</code>).',
+        sum3: 'حفظنا ملف <code class="text-white">.py</code> في البرنامج عشان نضيف دالتين كمان في الحصة 7!'
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      const htmlEl = document.documentElement;
+      htmlEl.lang = currentLang;
+      htmlEl.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+      document.getElementById('langToggleLabel').textContent =
+        currentLang === 'en' ? 'عربي + English' : 'English Mode';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.innerHTML = i18n[currentLang][key];
+        }
+      });
+
+      renderMatchBoard();
+    }
+
+    // Initialize matching board on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMatchBoard();
+    });
+  </script>
+</body>
+</html>

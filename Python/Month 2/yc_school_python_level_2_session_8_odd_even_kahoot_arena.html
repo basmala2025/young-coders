@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YC School | Python Level 2 – Session 8: Mini Odd / Even Project &amp; Kahoot Review Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --royal-blue: #0755E8;
+    --sky-blue: #13A8E8;
+    --deep-navy: #142D60;
+    --sunny-yellow: #FFCC00;
+    --warm-orange: #FF9638;
+    --light-blue: #DCEBFF;
+    --ice-blue: #F3F8FF;
+    --white: #FFFFFF;
+    --canvas-bg: #F7F9FC;
+    --border-color: #E5EAF2;
+    --muted-text: #64748B;
+    --success-green: #10B981;
+    --success-bg: #ECFDF5;
+    --danger-red: #EF4444;
+    --danger-bg: #FEF2F2;
+    --code-bg: #0F172A;
+    --code-header: #1E293B;
+    --shadow-sm: 0 2px 8px rgba(20, 45, 96, 0.06);
+    --shadow-md: 0 8px 24px rgba(7, 85, 232, 0.09);
+    --shadow-lg: 0 16px 36px rgba(20, 45, 96, 0.12);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background-color: var(--canvas-bg);
+    color: var(--deep-navy);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* Strict LTR isolation for code, terminals, SVGs & inline code pills */
+  code, pre, .code-box, .code-block, .terminal-box, .ltr-inline, svg {
+    font-family: 'Consolas', 'Courier New', monospace;
+    direction: ltr !important;
+    text-align: left !important;
+    unicode-bidi: isolate;
+  }
+
+  svg text {
+    direction: ltr;
+    unicode-bidi: plaintext;
+  }
+
+  p code, span code, label code, h3 code {
+    background: var(--ice-blue);
+    border: 1px solid var(--light-blue);
+    color: var(--royal-blue);
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.88em;
+    font-weight: 700;
+    display: inline-block;
+    margin: 0 2px;
+  }
+
+  /* Sticky Header */
+  .yc-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .header-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-title-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-name {
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: var(--deep-navy);
+    line-height: 1.1;
+    letter-spacing: 0.4px;
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--royal-blue);
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .session-pill {
+    background: var(--ice-blue);
+    border: 1.5px solid var(--light-blue);
+    color: var(--royal-blue);
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+
+  .star-counter {
+    background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+    border: 1.5px solid var(--sunny-yellow);
+    color: #92400E;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.25s ease;
+  }
+
+  .star-counter.bump {
+    transform: scale(1.16);
+  }
+
+  .lang-toggle {
+    display: inline-flex;
+    background: var(--ice-blue);
+    border: 1.5px solid var(--light-blue);
+    border-radius: 999px;
+    padding: 3px;
+    cursor: pointer;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    color: var(--muted-text);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .lang-btn.active {
+    background: var(--royal-blue);
+    color: var(--white);
+    box-shadow: 0 2px 6px rgba(7, 85, 232, 0.3);
+  }
+
+  /* Layout Container */
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  .section-card {
+    background: var(--white);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .section-badge {
+    background: var(--royal-blue);
+    color: var(--white);
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-badge.orange { background: var(--warm-orange); color: var(--white); }
+  .section-badge.yellow { background: var(--sunny-yellow); color: var(--deep-navy); }
+  .section-badge.sky { background: var(--sky-blue); color: var(--white); }
+  .section-badge.green { background: var(--success-green); color: var(--white); }
+
+  .section-title {
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: var(--deep-navy);
+    line-height: 1.3;
+  }
+
+  .section-desc {
+    color: var(--muted-text);
+    font-size: 1.05rem;
+    margin-bottom: 22px;
+    font-weight: 600;
+  }
+
+  /* Hero Section */
+  .hero-section {
+    background: linear-gradient(135deg, var(--deep-navy) 0%, var(--royal-blue) 60%, var(--sky-blue) 100%);
+    border-radius: var(--radius-lg);
+    padding: 38px 34px;
+    color: var(--white);
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    display: grid;
+    grid-template-columns: 1.3fr 0.9fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255, 204, 0, 0.2);
+    border: 1.5px solid var(--sunny-yellow);
+    color: var(--sunny-yellow);
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+
+  .hero-title {
+    font-size: 2.1rem;
+    font-weight: 900;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+
+  .hero-subtitle {
+    font-size: 1.06rem;
+    color: #E2EEFF;
+    margin-bottom: 22px;
+    font-weight: 600;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 0.94rem;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .btn:hover { transform: translateY(-2px); }
+  .btn-yellow { background: var(--sunny-yellow); color: var(--deep-navy); box-shadow: 0 4px 14px rgba(255, 204, 0, 0.35); }
+  .btn-primary { background: var(--royal-blue); color: var(--white); box-shadow: 0 4px 12px rgba(7, 85, 232, 0.25); }
+  .btn-sky { background: var(--sky-blue); color: var(--white); }
+  .btn-orange { background: var(--warm-orange); color: var(--white); }
+  .btn-success { background: var(--success-green); color: var(--white); }
+  .btn-outline { background: var(--ice-blue); color: var(--royal-blue); border: 1.5px solid var(--light-blue); }
+  .btn-ghost-white { background: rgba(255, 255, 255, 0.14); color: var(--white); border: 1.5px solid rgba(255, 255, 255, 0.35); }
+
+  /* 3 Superpowers Toolkit Cards */
+  .superpowers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  .power-card {
+    background: var(--ice-blue);
+    border: 2px solid var(--light-blue);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .power-card h3 {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: var(--deep-navy);
+    margin-bottom: 8px;
+  }
+
+  .mod-tester-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    background: var(--white);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--light-blue);
+    flex-wrap: wrap;
+  }
+
+  /* Visual + Live Code Pair Container */
+  .visual-code-pair {
+    background: var(--ice-blue);
+    border: 2px solid var(--light-blue);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .pair-topbar {
+    background: var(--white);
+    padding: 14px 20px;
+    border-bottom: 1.5px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .visual-stage {
+    padding: 22px;
+    background: linear-gradient(180deg, #F3F8FF 0%, #FFFFFF 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .status-pill {
+    background: var(--deep-navy);
+    color: var(--sunny-yellow);
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    margin-bottom: 14px;
+    display: inline-block;
+    text-align: center;
+  }
+
+  .num-inputs-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 14px;
+    direction: ltr;
+  }
+
+  .num-box-input {
+    width: 62px;
+    height: 44px;
+    text-align: center;
+    font-family: 'Consolas', monospace;
+    font-weight: 900;
+    font-size: 1.05rem;
+    border: 2px solid var(--royal-blue);
+    border-radius: 10px;
+    color: var(--deep-navy);
+    background: var(--white);
+  }
+
+  .controls-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  /* Live Code & Terminal Directly Beneath Visual */
+  .live-code-pane {
+    background: var(--code-bg);
+    color: #F8FAFC;
+    border-top: 3px solid var(--royal-blue);
+    direction: ltr;
+    text-align: left;
+  }
+
+  .code-pane-header {
+    background: var(--code-header);
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #94A3B8;
+    border-bottom: 1px solid #334155;
+  }
+
+  .dots-row { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #EF4444; }
+  .dot.y { background: #F59E0B; }
+  .dot.g { background: #10B981; }
+
+  .code-grid-2col {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+  }
+
+  .code-lines {
+    padding: 16px 18px;
+    font-size: 0.89rem;
+    line-height: 1.65;
+    border-right: 1px solid #334155;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    padding: 2px 8px;
+    border-radius: 5px;
+    transition: background 0.25s ease;
+    white-space: pre;
+  }
+
+  .code-line.active-line {
+    background: rgba(255, 204, 0, 0.22);
+    border-left: 3px solid var(--sunny-yellow);
+  }
+
+  .code-line.active-even {
+    background: rgba(16, 185, 129, 0.25);
+    border-left: 3px solid var(--success-green);
+  }
+
+  .code-line.active-odd {
+    background: rgba(255, 150, 56, 0.26);
+    border-left: 3px solid var(--warm-orange);
+  }
+
+  .kw { color: #38BDF8; font-weight: 700; }
+  .fn { color: #FBBF24; font-weight: 700; }
+  .str { color: #34D399; }
+  .num { color: #FB923C; }
+  .cmt { color: #64748B; font-style: italic; }
+
+  .console-pane {
+    padding: 16px 18px;
+    background: #090D16;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .console-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--sky-blue);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .console-output {
+    font-size: 0.88rem;
+    color: #4ADE80;
+    white-space: pre-wrap;
+    line-height: 1.52;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  /* Kahoot / Live Review Game Arena */
+  .kahoot-arena-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .kahoot-launcher-card {
+    background: linear-gradient(145deg, #142D60 0%, #0755E8 100%);
+    color: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow-lg);
+    border: 2.5px solid var(--sunny-yellow);
+  }
+
+  .kahoot-big-btn {
+    background: var(--sunny-yellow);
+    color: var(--deep-navy);
+    font-family: 'Cairo', sans-serif;
+    font-weight: 900;
+    font-size: 1.15rem;
+    padding: 15px 24px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(255, 204, 0, 0.42);
+    transition: transform 0.2s ease;
+    width: 100%;
+    margin: 16px 0 12px;
+  }
+
+  .kahoot-big-btn:hover {
+    transform: translateY(-3px) scale(1.01);
+  }
+
+  .link-tools-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .url-edit-drawer {
+    display: none;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 12px;
+  }
+
+  .url-edit-drawer.open {
+    display: block;
+  }
+
+  .url-input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Consolas', monospace;
+    font-size: 0.9rem;
+    direction: ltr;
+    margin-bottom: 8px;
+  }
+
+  /* Mini Offline Warm-Up Quiz */
+  .quiz-card {
+    background: var(--ice-blue);
+    border: 2px solid var(--light-blue);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .quiz-opt-btn {
+    background: var(--white);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: start;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: var(--deep-navy);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .quiz-opt-btn:hover {
+    border-color: var(--royal-blue);
+  }
+
+  .quiz-opt-btn.correct {
+    background: var(--success-bg);
+    border-color: var(--success-green);
+    color: #065F46;
+  }
+
+  .quiz-opt-btn.wrong {
+    background: var(--danger-bg);
+    border-color: var(--danger-red);
+    color: #991B1B;
+  }
+
+  /* Homework Positive / Negative Project */
+  .mini-code {
+    background: var(--code-bg);
+    color: #F8FAFC;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    line-height: 1.62;
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+
+  .collapsible-box {
+    margin-top: 16px;
+    border: 1.5px solid var(--light-blue);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .collapsible-btn {
+    width: 100%;
+    background: var(--ice-blue);
+    border: none;
+    padding: 13px 18px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 0.98rem;
+    color: var(--royal-blue);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .collapsible-content {
+    display: none;
+    padding: 18px;
+    background: var(--white);
+    border-top: 1.5px solid var(--light-blue);
+  }
+
+  .collapsible-content.open { display: block; }
+
+  /* Toast Notification */
+  .toast-msg {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: var(--deep-navy);
+    color: var(--sunny-yellow);
+    font-weight: 800;
+    padding: 12px 24px;
+    border-radius: 999px;
+    box-shadow: var(--shadow-lg);
+    z-index: 2000;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+  }
+
+  .toast-msg.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Footer */
+  .yc-footer {
+    background: var(--deep-navy);
+    color: var(--white);
+    padding: 32px 20px;
+    text-align: center;
+    margin-top: 40px;
+  }
+
+  .footer-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .footer-tagline { color: var(--sunny-yellow); font-weight: 800; font-size: 1.05rem; }
+  .footer-sub { color: #94A3B8; font-size: 0.88rem; }
+
+  @media (max-width: 860px) {
+    .hero-section { grid-template-columns: 1fr; padding: 28px 22px; }
+    .code-grid-2col { grid-template-columns: 1fr; }
+    .code-lines { border-right: none; border-bottom: 1px solid #334155; }
+    .kahoot-arena-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- STICKY BRANDED HEADER -->
+<header class="yc-header">
+  <div class="header-inner">
+    <div class="brand-group">
+      <!-- Official YC School Brand SVG Logo -->
+      <svg width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+        <defs>
+          <linearGradient id="ycBlueGrad" x1="25" y1="35" x2="85" y2="105" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#13A8E8"/>
+            <stop offset="100%" stop-color="#0755E8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="58" cy="24" r="14" fill="#FFCC00"/>
+        <path d="M32 42 C44 45, 54 56, 56 70 C50 62, 41 53, 32 42 Z" fill="#13A8E8"/>
+        <path d="M84 34 C66 44, 48 64, 49 88 C50 102, 66 104, 78 90 C84 82, 85 75, 81 74 C76 73, 72 84, 63 85 C56 85, 57 73, 66 61 C74 50, 84 42, 87 37 C88 35, 86 33, 84 34 Z" fill="url(#ycBlueGrad)"/>
+        <path d="M96 14 L99 22 L107 25 L99 28 L96 36 L93 28 L85 25 L93 22 Z" fill="#13A8E8"/>
+        <circle cx="26" cy="30" r="5" fill="#13A8E8"/>
+        <circle cx="20" cy="46" r="5.5" fill="#38BDF8"/>
+        <circle cx="28" cy="61" r="4.2" fill="#0755E8"/>
+        <circle cx="34" cy="73" r="2.8" fill="#13A8E8"/>
+        <circle cx="93" cy="52" r="7.5" fill="#1D4ED8"/>
+        <circle cx="80" cy="70" r="4.2" fill="#3B82F6"/>
+      </svg>
+      <div class="brand-title-wrap">
+        <span class="brand-name">YC SCHOOL</span>
+        <span class="brand-sub" data-i18n="academySub">Young Coders Academy</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <span class="session-pill" data-i18n="sessionBadge">Level 2 • Session 8</span>
+      <div class="star-counter" id="starCounter">
+        <span>⭐</span>
+        <span id="starCountText">0 / 10</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language Switcher">
+        <button class="lang-btn active" id="btnEn" onclick="setLanguage('en')">EN</button>
+        <button class="lang-btn" id="btnAr" onclick="setLanguage('ar')">عربي + English</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- HERO SECTION -->
+  <section class="hero-section">
+    <div>
+      <span class="hero-tag" data-i18n="heroTag">Python Programming • Level 2 — Session 8</span>
+      <h1 class="hero-title" data-i18n="heroTitle">Mini Odd / Even Project &amp; Kahoot Review Arena</h1>
+      <p class="hero-subtitle" data-i18n="heroSubtitle">Collect 6 numbers in a list, scan every number with the Modulus % 2 machine, count Even vs. Odd scores, and battle in the Kahoot Review Arena!</p>
+      <div class="hero-cta-row">
+        <a href="#sorter-machine" class="btn btn-yellow" data-i18n="heroBtn1">⚙️ Run Odd / Even Sorter Machine</a>
+        <a href="#kahoot-arena" class="btn btn-ghost-white" data-i18n="heroBtn2">🎮 Jump to Kahoot Review Game</a>
+      </div>
+    </div>
+
+    <!-- Custom Odd/Even Machine Hero SVG -->
+    <div style="display:flex; justify-content:center;">
+      <svg width="295" height="205" viewBox="0 0 295 205" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="275" height="185" rx="22" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+        <!-- Scanner Badge -->
+        <rect x="74" y="24" width="147" height="36" rx="12" fill="#FFCC00"/>
+        <text x="147" y="47" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-weight="900" font-size="15">num % 2 == 0</text>
+        <!-- Arrows -->
+        <path d="M105 64 L78 96" stroke="#10B981" stroke-width="4" stroke-linecap="round"/>
+        <path d="M190 64 L217 96" stroke="#FF9638" stroke-width="4" stroke-linecap="round"/>
+        <!-- Even Bin -->
+        <rect x="26" y="100" width="110" height="74" rx="14" fill="#10B981"/>
+        <text x="81" y="128" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-weight="900" font-size="14">EVEN (% 2 == 0)</text>
+        <text x="81" y="154" text-anchor="middle" fill="#ECFDF5" font-family="Consolas, monospace" font-weight="800" font-size="13">[6, 8, 4, 6]</text>
+        <!-- Odd Bin -->
+        <rect x="159" y="100" width="110" height="74" rx="14" fill="#FF9638"/>
+        <text x="214" y="128" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-weight="900" font-size="14">ODD (else)</text>
+        <text x="214" y="154" text-anchor="middle" fill="#FFF7ED" font-family="Consolas, monospace" font-weight="800" font-size="13">[3, 5]</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION 1: NEW SUPERPOWERS TOOLKIT (3 VISUAL CONCEPT CARDS) -->
+  <section class="section-card">
+    <div class="section-header">
+      <span class="section-badge" data-i18n="spBadge">⚡ New Superpowers Toolkit</span>
+      <h2 class="section-title" data-i18n="spTitle">3 Core Tools Behind the Odd / Even Project</h2>
+    </div>
+
+    <div class="superpowers-grid">
+      <!-- Card 1: Modulus % 2 -->
+      <div class="power-card">
+        <div>
+          <h3 data-i18n="p1Title">1. Modulus Remainder (<code>num % 2 == 0</code>)</h3>
+          <p style="font-size:0.92rem; color:var(--muted-text);" data-i18n="p1Desc">The <code>%</code> operator divides a number by <code>2</code> and gives the remainder! Remainder <code>0</code> means <strong>Even</strong>; remainder <code>1</code> means <strong>Odd</strong>.</p>
+        </div>
+        <div class="mod-tester-row">
+          <span style="font-weight:800; font-size:0.88rem;" data-i18n="testNumLbl">Test:</span>
+          <input type="number" id="modTestInput" value="6" class="num-box-input" style="width:68px; height:38px;" oninput="updateModTester()" />
+          <span id="modTestResult" class="ltr-inline" style="font-weight:900; color:var(--success-green); font-size:0.92rem;">6 % 2 == 0 → Even ✅</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Collecting Inputs in a List -->
+      <div class="power-card">
+        <div>
+          <h3 data-i18n="p2Title">2. Collecting 6 Inputs (<code>range(6)</code> + <code>.append()</code>)</h3>
+          <p style="font-size:0.92rem; color:var(--muted-text);" data-i18n="p2Desc">Start with an empty list <code>numbers = []</code>, loop 6 times with <code>for i in range(6):</code>, convert input using <code>int()</code>, and append it!</p>
+        </div>
+        <div class="mini-code" style="margin-top:10px; font-size:0.82rem;">
+numbers = []<br>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">6</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;num = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Enter Number : "</span>))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;numbers.<span class="fn">append</span>(num)
+        </div>
+      </div>
+
+      <!-- Card 3: Counter Variables -->
+      <div class="power-card">
+        <div>
+          <h3 data-i18n="p3Title">3. Counter Variables (<code>+= 1</code>)</h3>
+          <p style="font-size:0.92rem; color:var(--muted-text);" data-i18n="p3Desc">Create two counters starting at <code>0</code>: <code>even_count = 0</code> and <code>odd_count = 0</code>. Every match adds <code>1</code> using <code>+= 1</code>!</p>
+        </div>
+        <div class="mini-code" style="margin-top:10px; font-size:0.82rem;">
+even_count = <span class="num">0</span><br>
+odd_count = <span class="num">0</span><br>
+even_count += <span class="num">1</span>  <span class="cmt"># +1 Even!</span><br>
+odd_count += <span class="num">1</span>   <span class="cmt"># +1 Odd!</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: ODD / EVEN NUMBER SORTER MACHINE (VISUAL + LIVE CODE PAIR) -->
+  <section class="section-card" id="sorter-machine">
+    <div class="section-header">
+      <span class="section-badge yellow" data-i18n="machBadge">⚙️ Interactive Project Lab</span>
+      <h2 class="section-title" data-i18n="machTitle">Odd / Even Number Sorter Machine (odd_even_project.py)</h2>
+    </div>
+    <p class="section-desc" data-i18n="machDesc">Enter any 6 numbers (or load the slide example <code>[3, 5, 6, 8, 4, 6]</code>), then step through or run the machine to watch how Python checks each number and updates the counters!</p>
+
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--royal-blue);" data-i18n="machTopLabel">🏭 Phase 1 → Phase 2 → Phase 3 Live Sorter</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="loadSlideNumbers()" data-i18n="btnSlideNums">📋 Slide Example [3, 5, 6, 8, 4, 6]</button>
+          <button class="btn btn-outline" onclick="randomizeNumbers()" data-i18n="btnRandNums">🎲 Random 6 Numbers</button>
+        </div>
+      </div>
+
+      <div class="visual-stage">
+        <!-- 6 Editable Input Boxes -->
+        <div style="font-weight:800; font-size:0.9rem; margin-bottom:6px; color:var(--deep-navy);" data-i18n="input6Label">Edit your 6 input numbers (numbers = [...]):</div>
+        <div class="num-inputs-row" id="numInputsRow">
+          <input type="number" class="num-box-input" id="nIn0" value="3" onchange="resetSorterState()" />
+          <input type="number" class="num-box-input" id="nIn1" value="5" onchange="resetSorterState()" />
+          <input type="number" class="num-box-input" id="nIn2" value="6" onchange="resetSorterState()" />
+          <input type="number" class="num-box-input" id="nIn3" value="8" onchange="resetSorterState()" />
+          <input type="number" class="num-box-input" id="nIn4" value="4" onchange="resetSorterState()" />
+          <input type="number" class="num-box-input" id="nIn5" value="6" onchange="resetSorterState()" />
+        </div>
+
+        <div class="status-pill" id="sorterStatusPill">Ready! Click "Step Next Number ▶" or "Run All 6 ⚡"</div>
+
+        <!-- Animated Inline SVG Sorter Machine -->
+        <svg width="100%" height="245" viewBox="0 0 680 245" style="max-width:680px; background:#F3F8FF; border-radius:18px; border:2px solid #DCEBFF;" xmlns="http://www.w3.org/2000/svg" id="sorterSvg"></svg>
+
+        <div class="controls-row">
+          <button class="btn btn-primary" onclick="stepSorterMachine()" id="btnStepSorter" data-i18n="btnStepNext">Step Next Number ▶</button>
+          <button class="btn btn-success" onclick="runAllSorterMachine()" data-i18n="btnRunAll">⚡ Run All 6 Numbers</button>
+          <button class="btn btn-outline" onclick="resetSorterState()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+
+      <!-- Exact Complete Python Code (Lines 1-23) + Live Console -->
+      <div class="live-code-pane">
+        <div class="code-pane-header">
+          <div class="dots-row"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:8px;">odd_even_project.py</span></div>
+          <span data-i18n="liveSyncLabel">⚡ Live Visual + Code Sync</span>
+        </div>
+        <div class="code-grid-2col">
+          <div class="code-lines" id="sorterCodeLines">
+            <div class="code-line"><span class="cmt"># Ask the user to enter 6 numbers</span></div>
+            <div class="code-line" id="scL1">numbers = []</div>
+            <div class="code-line" id="scL2"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">6</span>):</div>
+            <div class="code-line" id="scL3">    num = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">f"Enter Number : "</span>))</div>
+            <div class="code-line" id="scL4">    numbers.<span class="fn">append</span>(num)</div>
+            <div class="code-line"></div>
+            <div class="code-line"><span class="cmt"># Check even/odd and count</span></div>
+            <div class="code-line" id="scL7"><span class="fn">print</span> (<span class="str">"&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt; Show Result and Count &lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;"</span>)</div>
+            <div class="code-line" id="scL8">even_count = <span class="num">0</span></div>
+            <div class="code-line" id="scL9">odd_count = <span class="num">0</span></div>
+            <div class="code-line"></div>
+            <div class="code-line" id="scL11"><span class="kw">for</span> num <span class="kw">in</span> numbers:</div>
+            <div class="code-line" id="scL12">    <span class="kw">if</span> num % <span class="num">2</span> == <span class="num">0</span>:</div>
+            <div class="code-line" id="scL13">        <span class="fn">print</span>(<span class="str">f"{num} is Even"</span>)</div>
+            <div class="code-line" id="scL14">        even_count += <span class="num">1</span></div>
+            <div class="code-line" id="scL15">    <span class="kw">else</span>:</div>
+            <div class="code-line" id="scL16">        <span class="fn">print</span>(<span class="str">f"{num} is Odd"</span>)</div>
+            <div class="code-line" id="scL17">        odd_count += <span class="num">1</span></div>
+            <div class="code-line"></div>
+            <div class="code-line" id="scL19"><span class="fn">print</span>(<span class="str">"&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt; Show Count &lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;"</span>)</div>
+            <div class="code-line" id="scL20"><span class="fn">print</span>(<span class="str">f"Total Even numbers: {even_count}"</span>)</div>
+            <div class="code-line" id="scL21"><span class="fn">print</span>(<span class="str">f"Total Odd numbers: {odd_count}"</span>)</div>
+          </div>
+          <div class="console-pane">
+            <span class="console-label">Programiz Terminal Output</span>
+            <div class="console-output" id="sorterConsoleOut"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: TIME TO HAVE FUN — KAHOOT REVIEW ARENA -->
+  <section class="section-card" id="kahoot-arena">
+    <div class="section-header">
+      <span class="section-badge orange" data-i18n="funBadge">🎉 No Task Today — Time to Have Fun!</span>
+      <h2 class="section-title" data-i18n="funTitle">Level 2 Kahoot Review Arena &amp; Offline Warm-Up</h2>
+    </div>
+    <p class="section-desc" data-i18n="funDesc">Celebrate finishing the Mini Odd / Even Project! Join the live Kahoot battle with your instructor or take the link home to challenge yourself.</p>
+
+    <div class="kahoot-arena-grid">
+      <!-- Kahoot Launcher Card -->
+      <div class="kahoot-launcher-card">
+        <div>
+          <span style="background:rgba(255,204,0,0.2); border:1.5px solid #FFCC00; color:#FFCC00; padding:4px 12px; border-radius:999px; font-weight:800; font-size:0.82rem;" data-i18n="kahootTag">🏆 Live &amp; Home Review Game</span>
+          <h3 style="font-size:1.5rem; font-weight:900; margin:12px 0 8px;" data-i18n="kahootCardTitle">Ready for the Level 2 Kahoot Showdown?</h3>
+          <p style="color:#DCEBFF; font-size:0.95rem;" data-i18n="kahootCardDesc">Test your speed on Lists, Indexing, Slicing, Loops, and % 2 Modulus! Click below to launch the game in a new tab.</p>
+
+          <!-- Big Primary Action Button -->
+          <a id="kahootLaunchBtn" href="https://create.kahoot.it/share/coding-competition/b89f815b-1412-461c-bcf4-ffed185a815c" target="_blank" rel="noopener noreferrer" class="kahoot-big-btn" onclick="awardStar('double_kahoot')">
+            <span data-i18n="kahootBtnText">🎮 Launch Review Game (Kahoot)</span>
+          </a>
+
+          <div style="font-size:0.8rem; color:#93C5FD; margin-bottom:10px; direction:ltr; text-align:left; word-break:break-all;">
+            Active Link: <span id="activeGameUrlDisplay" style="color:#FFCC00; font-family:Consolas, monospace;">https://create.kahoot.it/share/coding-competition/b89f815b-1412-461c-bcf4-ffed185a815c</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="link-tools-row">
+            <button class="btn btn-ghost-white" style="font-size:0.84rem; padding:7px 12px;" onclick="toggleUrlDrawer()" data-i18n="btnSetLink">✏️ Set / Paste Game Link</button>
+            <button class="btn btn-ghost-white" style="font-size:0.84rem; padding:7px 12px;" onclick="copyReviewLink()" data-i18n="btnCopyLink">📋 Copy Link for Homework</button>
+          </div>
+
+          <div class="url-edit-drawer" id="urlEditDrawer">
+            <input type="url" id="customGameUrlInput" class="url-input" value="https://create.kahoot.it/share/coding-competition/b89f815b-1412-461c-bcf4-ffed185a815c" placeholder="https://kahoot.it/challenge/..." />
+            <button class="btn btn-yellow" style="padding:6px 14px; font-size:0.85rem;" onclick="saveCustomGameUrl()" data-i18n="btnSaveLink">💾 Save Game Link</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Built-in Mini Level 2 Warm-Up Quiz -->
+      <div class="quiz-card">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="section-badge" data-i18n="quizBadge">⚡ Offline Warm-Up Quiz</span>
+            <span id="quizProgressText" style="font-weight:900; color:var(--royal-blue); font-size:0.9rem;">Q 1 / 4</span>
+          </div>
+          <h3 id="quizQuestionText" style="font-size:1.1rem; font-weight:900; color:var(--deep-navy);"></h3>
+          <div class="quiz-options" id="quizOptionsBox"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+          <span id="quizFeedbackText" style="font-weight:800; font-size:0.9rem;"></span>
+          <button class="btn btn-primary" id="btnNextQuiz" onclick="nextWarmupQuestion()" style="display:none;" data-i18n="btnNextQ">Next Question ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: HOMEWORK — POSITIVE & NEGATIVE NUMBERS COUNTER -->
+  <section class="section-card" id="homework">
+    <div class="section-header">
+      <span class="section-badge green" data-i18n="hwBadge">🏠 Session 8 Homework</span>
+      <h2 class="section-title" data-i18n="hwTitle">Homework: Positive &amp; Negative Numbers Counter</h2>
+    </div>
+    <p class="section-desc" data-i18n="hwDesc">Using the exact same pattern as our Odd / Even project: ask the user to enter 6 numbers, store them in a list, and count how many are <strong>Positive (<code>num &gt; 0</code>)</strong> vs. <strong>Negative (<code>num &lt; 0</code>)</strong>!</p>
+
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--royal-blue);" data-i18n="hwSimTitle">➕➖ Positive &amp; Negative Numbers Preview (+2 Stars!)</strong>
+        <button class="btn btn-primary" onclick="runPosNegDemo()" data-i18n="hwRunBtn">▶️ Test Sample [12, -5, 8, -3, -9, 4]</button>
+      </div>
+      <div class="live-code-pane" style="border-top:none;">
+        <div class="code-grid-2col">
+          <div class="code-lines">
+            <div class="code-line">numbers = [<span class="num">12</span>, <span class="num">-5</span>, <span class="num">8</span>, <span class="num">-3</span>, <span class="num">-9</span>, <span class="num">4</span>]</div>
+            <div class="code-line">pos_count = <span class="num">0</span></div>
+            <div class="code-line">neg_count = <span class="num">0</span></div>
+            <div class="code-line"><span class="kw">for</span> num <span class="kw">in</span> numbers:</div>
+            <div class="code-line active-even">    <span class="kw">if</span> num &gt; <span class="num">0</span>:</div>
+            <div class="code-line">        <span class="fn">print</span>(<span class="str">f"{num} is Positive"</span>)</div>
+            <div class="code-line">        pos_count += <span class="num">1</span></div>
+            <div class="code-line active-odd">    <span class="kw">elif</span> num &lt; <span class="num">0</span>:</div>
+            <div class="code-line">        <span class="fn">print</span>(<span class="str">f"{num} is Negative"</span>)</div>
+            <div class="code-line">        neg_count += <span class="num">1</span></div>
+            <div class="code-line"><span class="fn">print</span>(<span class="str">f"Total Positive: {pos_count}"</span>)</div>
+            <div class="code-line"><span class="fn">print</span>(<span class="str">f"Total Negative: {neg_count}"</span>)</div>
+          </div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="hwPosNegOut">Click "Test Sample" to see the Positive &amp; Negative report!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapsible-box">
+      <button class="collapsible-btn" onclick="toggleCollapsible('hwHintBox', this)">
+        <span data-i18n="hwHintBtn">💡 Need a Hint? Click to View Full Homework Starter Code</span>
+        <span>▼</span>
+      </button>
+      <div class="collapsible-content" id="hwHintBox">
+        <div class="mini-code">
+numbers = []<br>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">6</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;num = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Enter Number: "</span>))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;numbers.<span class="fn">append</span>(num)<br><br>
+pos_count = <span class="num">0</span><br>
+neg_count = <span class="num">0</span><br>
+<span class="kw">for</span> num <span class="kw">in</span> numbers:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> num &gt; <span class="num">0</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pos_count += <span class="num">1</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">elif</span> num &lt; <span class="num">0</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;neg_count += <span class="num">1</span><br>
+<span class="fn">print</span>(<span class="str">"Total Positive:"</span>, pos_count)<br>
+<span class="fn">print</span>(<span class="str">"Total Negative:"</span>, neg_count)
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- BRANDED FOOTER -->
+<footer class="yc-footer">
+  <div class="footer-inner">
+    <div style="font-weight:900; font-size:1.2rem; letter-spacing:0.5px;">YC SCHOOL — YOUNG CODERS ACADEMY</div>
+    <div class="footer-tagline" data-i18n="footerTagline">YC School — Learn, Create, Explore.</div>
+    <div class="footer-sub" data-i18n="footerSub">Python Course • Level 2 — Session 8: Mini Odd / Even Project &amp; Kahoot Review Arena</div>
+  </div>
+</footer>
+
+<div class="toast-msg" id="toastMsg"></div>
+
+<script>
+  // ==========================================
+  // CONFIGURABLE KAHOOT / REVIEW GAME URL
+  // ==========================================
+  let REVIEW_GAME_URL = "https://create.kahoot.it/share/coding-competition/b89f815b-1412-461c-bcf4-ffed185a815c";
+
+  // ==========================================
+  // BILINGUAL SYSTEM (EN & ARABIC + ENGLISH)
+  // ==========================================
+  let currentLang = 'en';
+  let earnedStars = new Set();
+
+  const i18n = {
+    en: {
+      academySub: "Young Coders Academy",
+      sessionBadge: "Level 2 • Session 8",
+      heroTag: "Python Programming • Level 2 — Session 8",
+      heroTitle: "Mini Odd / Even Project & Kahoot Review Arena",
+      heroSubtitle: "Collect 6 numbers in a list, scan every number with the Modulus % 2 machine, count Even vs. Odd scores, and battle in the Kahoot Review Arena!",
+      heroBtn1: "⚙️ Run Odd / Even Sorter Machine",
+      heroBtn2: "🎮 Jump to Kahoot Review Game",
+      spBadge: "⚡ New Superpowers Toolkit",
+      spTitle: "3 Core Tools Behind the Odd / Even Project",
+      p1Title: "1. Modulus Remainder (num % 2 == 0)",
+      p1Desc: "The % operator divides a number by 2 and gives the remainder! Remainder 0 means Even; remainder 1 means Odd.",
+      testNumLbl: "Test:",
+      p2Title: "2. Collecting 6 Inputs (range(6) + .append())",
+      p2Desc: "Start with an empty list numbers = [], loop 6 times with for i in range(6):, convert input using int(), and append it!",
+      p3Title: "3. Counter Variables (+= 1)",
+      p3Desc: "Create two counters starting at 0: even_count = 0 and odd_count = 0. Every match adds 1 using += 1!",
+      machBadge: "⚙️ Interactive Project Lab",
+      machTitle: "Odd / Even Number Sorter Machine (odd_even_project.py)",
+      machDesc: "Enter any 6 numbers (or load the slide example [3, 5, 6, 8, 4, 6]), then step through or run the machine to watch how Python checks each number and updates the counters!",
+      machTopLabel: "🏭 Phase 1 → Phase 2 → Phase 3 Live Sorter",
+      btnSlideNums: "📋 Slide Example [3, 5, 6, 8, 4, 6]",
+      btnRandNums: "🎲 Random 6 Numbers",
+      input6Label: "Edit your 6 input numbers (numbers = [...]):",
+      btnStepNext: "Step Next Number ▶",
+      btnRunAll: "⚡ Run All 6 Numbers",
+      btnReset: "🔄 Reset",
+      liveSyncLabel: "⚡ Live Visual + Code Sync",
+      funBadge: "🎉 No Task Today — Time to Have Fun!",
+      funTitle: "Level 2 Kahoot Review Arena & Offline Warm-Up",
+      funDesc: "Celebrate finishing the Mini Odd / Even Project! Join the live Kahoot battle with your instructor or take the link home to challenge yourself.",
+      kahootTag: "🏆 Live & Home Review Game",
+      kahootCardTitle: "Ready for the Level 2 Kahoot Showdown?",
+      kahootCardDesc: "Test your speed on Lists, Indexing, Slicing, Loops, and % 2 Modulus! Click below to launch the game in a new tab.",
+      kahootBtnText: "🎮 Launch Review Game (Kahoot)",
+      btnSetLink: "✏️ Set / Paste Game Link",
+      btnCopyLink: "📋 Copy Link for Homework",
+      btnSaveLink: "💾 Save Game Link",
+      quizBadge: "⚡ Offline Warm-Up Quiz",
+      btnNextQ: "Next Question ▶",
+      hwBadge: "🏠 Session 8 Homework",
+      hwTitle: "Homework: Positive & Negative Numbers Counter",
+      hwDesc: "Using the exact same pattern as our Odd / Even project: ask the user to enter 6 numbers, store them in a list, and count how many are Positive (num > 0) vs. Negative (num < 0)!",
+      hwSimTitle: "➕➖ Positive & Negative Numbers Preview (+2 Stars!)",
+      hwRunBtn: "▶️ Test Sample [12, -5, 8, -3, -9, 4]",
+      hwHintBtn: "💡 Need a Hint? Click to View Full Homework Starter Code",
+      footerTagline: "YC School — Learn, Create, Explore.",
+      footerSub: "Python Course • Level 2 — Session 8: Mini Odd / Even Project & Kahoot Review Arena"
+    },
+    ar: {
+      academySub: "أكاديمية المبرمجين الصغار",
+      sessionBadge: "المستوى 2 • الحصة 8",
+      heroTag: "برمجة بايثون • المستوى 2 — الحصة 8",
+      heroTitle: "مشروع الأعداد الزوجية والفردية وساحة مراجعة Kahoot",
+      heroSubtitle: "اجمع 6 أرقام في قائمة، وافحص كل رقم بماكينة باقي القسمة % 2، واحسب عدد الزوجي والفردي، وادخل تحدي Kahoot!",
+      heroBtn1: "⚙️ شغّل ماكينة فرز الأرقام",
+      heroBtn2: "🎮 انتقل للعبة Kahoot",
+      spBadge: "⚡ أدوات القوة الجديدة",
+      spTitle: "3 أدوات أساسية في مشروع Odd / Even",
+      p1Title: "1. باقي القسمة (num % 2 == 0)",
+      p1Desc: "علامة % بتقسم الرقم على 2 وتدينا الباقي! لو الباقي 0 يبقى الرقم زوجي (Even)، ولو 1 يبقى فردي (Odd).",
+      testNumLbl: "جرّب:",
+      p2Title: "2. تجميع 6 أرقام في قائمة (range(6) + .append())",
+      p2Desc: "نبدأ بقائمة فاضية numbers = []، ونكرر الإدخال 6 مرات باستخدام for i in range(6): ونضيف كل رقم بـ .append().",
+      p3Title: "3. متغيرات العدّاد (+= 1)",
+      p3Desc: "بنعمل عدادين يبدأوا من 0: even_count = 0 و odd_count = 0، وكل ما نلاقي رقم مطابق نزود 1 بـ += 1!",
+      machBadge: "⚙️ معمل المشروع التفاعلي",
+      machTitle: "ماكينة فرز الأعداد الزوجية والفردية (odd_even_project.py)",
+      machDesc: "اكتب أي 6 أرقام (أو حمّل مثال الشرح [3, 5, 6, 8, 4, 6])، وشغّل الماكينة خطوة بخطوة عشان تشوف بايثون بتفحصهم إزاي!",
+      machTopLabel: "🏭 الفرز الحي: المرحلة 1 ← المرحلة 2 ← المرحلة 3",
+      btnSlideNums: "📋 مثال الشرح [3, 5, 6, 8, 4, 6]",
+      btnRandNums: "🎲 6 أرقام عشوائية",
+      input6Label: "عدّل الـ 6 أرقام المدخلة (numbers = [...]):",
+      btnStepNext: "الرقم التالي ▶",
+      btnRunAll: "⚡ تشغيل الكل (6 أرقام)",
+      btnReset: "🔄 إعادة",
+      liveSyncLabel: "⚡ تزامن حي بين الرسمة والكود",
+      funBadge: "🎉 مفيش تاسك النهاردة — وقت اللعب!",
+      funTitle: "ساحة مراجعة المستوى الثاني على Kahoot",
+      funDesc: "احتفل بإنهاء المشروع! ادخل تحدي Kahoot المباشر مع المدرب أو انسخ الرابط للعب والمراجعة في البيت.",
+      kahootTag: "🏆 لعبة المراجعة المباشرة والمنزلية",
+      kahootCardTitle: "جاهز لتحدي Kahoot للمستوى الثاني؟",
+      kahootCardDesc: "اختبر سرعتك في القوائم والفهرسة والحلقات وباقي القسمة % 2! اضغط الزر بالأسفل لفتح اللعبة.",
+      kahootBtnText: "🎮 ابدأ لعبة المراجعة (Kahoot)",
+      btnSetLink: "✏️ تعديل / لصق رابط اللعبة",
+      btnCopyLink: "📋 نسخ الرابط للواجب",
+      btnSaveLink: "💾 حفظ الرابط",
+      quizBadge: "⚡ اختبار سريع بدون إنترنت",
+      btnNextQ: "السؤال التالي ▶",
+      hwBadge: "🏠 واجب الحصة 8",
+      hwTitle: "الواجب: عدّاد الأعداد الموجبة والسالبة (Positive & Negative)",
+      hwDesc: "بنفس فكرة مشروع Odd / Even: اطلب من المستخدم 6 أرقام، واحسب كام رقم موجب (num > 0) وكام رقم سالب (num < 0)!",
+      hwSimTitle: "➕➖ معاينة الأعداد الموجبة والسالبة (+2 نجمة!)",
+      hwRunBtn: "▶️ تجربة المثال [12, -5, 8, -3, -9, 4]",
+      hwHintBtn: "💡 محتاج مساعدة؟ اضغط لإظهار كود البداية للواجب",
+      footerTagline: "YC School — تعلم، ابتكر، استكشف.",
+      footerSub: "كورس بايثون • المستوى 2 — الحصة 8: مشروع Odd / Even وساحة مراجعة Kahoot"
+    }
+  };
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+    document.getElementById('btnAr').classList.toggle('active', lang === 'ar');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (i18n[lang][key]) {
+        el.textContent = i18n[lang][key];
+      }
+    });
+
+    updateModTester();
+    renderSorterSvg();
+    renderWarmupQuiz();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toastMsg');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function awardStar(id) {
+    if (!earnedStars.has(id)) {
+      earnedStars.add(id);
+      let total = 0;
+      earnedStars.forEach(item => {
+        total += item.startsWith('double_') ? 2 : 1;
+      });
+      if (total > 10) total = 10;
+      document.getElementById('starCountText').textContent = `${total} / 10`;
+      const box = document.getElementById('starCounter');
+      box.classList.add('bump');
+      setTimeout(() => box.classList.remove('bump'), 300);
+    }
+  }
+
+  // ==========================================
+  // 1. MODULUS % 2 LIVE TESTER
+  // ==========================================
+  function updateModTester() {
+    const val = parseInt(document.getElementById('modTestInput').value, 10);
+    const resEl = document.getElementById('modTestResult');
+    if (isNaN(val)) {
+      resEl.textContent = 'Enter a number';
+      return;
+    }
+    const rem = Math.abs(val % 2);
+    if (rem === 0) {
+      resEl.style.color = '#10B981';
+      resEl.textContent = `${val} % 2 == 0 → Even ✅`;
+    } else {
+      resEl.style.color = '#FF9638';
+      resEl.textContent = `${val} % 2 == 1 → Odd 🔶`;
+    }
+  }
+
+  // ==========================================
+  // 2. ODD / EVEN SORTER MACHINE SIMULATOR
+  // ==========================================
+  let sorterIdx = -1;
+  let evenBin = [];
+  let oddBin = [];
+  let consoleLines = [];
+
+  function getSixNumbers() {
+    const arr = [];
+    for (let i = 0; i < 6; i++) {
+      const v = parseInt(document.getElementById('nIn' + i).value, 10);
+      arr.push(isNaN(v) ? 0 : v);
+    }
+    return arr;
+  }
+
+  function loadSlideNumbers() {
+    const slideArr = [3, 5, 6, 8, 4, 6];
+    slideArr.forEach((n, i) => {
+      document.getElementById('nIn' + i).value = n;
+    });
+    resetSorterState();
+  }
+
+  function randomizeNumbers() {
+    for (let i = 0; i < 6; i++) {
+      document.getElementById('nIn' + i).value = Math.floor(Math.random() * 49) + 1;
+    }
+    resetSorterState();
+  }
+
+  function highlightSorterLines(lines, cls) {
+    const allIds = ['scL1','scL2','scL3','scL4','scL7','scL8','scL9','scL11','scL12','scL13','scL14','scL15','scL16','scL17','scL19','scL20','scL21'];
+    allIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.className = 'code-line' + (lines.includes(id) ? ' ' + cls : '');
+    });
+  }
+
+  function renderSorterSvg() {
+    const nums = getSixNumbers();
+    const svg = document.getElementById('sorterSvg');
+    const curVal = (sorterIdx >= 0 && sorterIdx < 6) ? nums[sorterIdx] : null;
+    const isEven = curVal !== null ? (curVal % 2 === 0) : null;
+
+    let markup = `
+      <!-- Top Input Queue -->
+      <text x="340" y="24" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-weight="900" font-size="13">numbers = ${JSON.stringify(nums)}</text>
+    `;
+
+    nums.forEach((n, idx) => {
+      const x = 115 + idx * 78;
+      let fill = '#FFFFFF';
+      let stroke = '#0755E8';
+      let textFill = '#142D60';
+      if (idx < sorterIdx) {
+        fill = n % 2 === 0 ? '#ECFDF5' : '#FFF7ED';
+        stroke = n % 2 === 0 ? '#10B981' : '#FF9638';
+      } else if (idx === sorterIdx) {
+        fill = '#FFCC00';
+        stroke = '#142D60';
+      }
+      markup += `
+        <rect x="${x}" y="34" width="64" height="36" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+        <text x="${x + 32}" y="57" text-anchor="middle" fill="${textFill}" font-family="Consolas, monospace" font-weight="900" font-size="14">${n}</text>
+      `;
+    });
+
+    // Center % 2 Scanner Box
+    const scannerFill = curVal === null ? '#142D60' : (isEven ? '#10B981' : '#FF9638');
+    const scannerText = curVal === null
+      ? 'Scanner: num % 2 == 0'
+      : `${curVal} % 2 == ${Math.abs(curVal % 2)} (${isEven ? 'EVEN!' : 'ODD!'})`;
+
+    markup += `
+      <rect x="200" y="88" width="280" height="42" rx="14" fill="${scannerFill}" stroke="#FFCC00" stroke-width="2.5"/>
+      <text x="340" y="114" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="900" font-size="14">${scannerText}</text>
+      <path d="M260 130 L175 156" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M420 130 L505 156" stroke="#FF9638" stroke-width="3.5" stroke-linecap="round"/>
+
+      <!-- Left Bin: Even -->
+      <rect x="28" y="158" width="295" height="72" rx="16" fill="#ECFDF5" stroke="#10B981" stroke-width="2.5"/>
+      <text x="44" y="182" text-anchor="start" fill="#065F46" font-family="Consolas, monospace" font-weight="900" font-size="13">✅ Even Bin (even_count = ${evenBin.length})</text>
+      <text x="44" y="210" text-anchor="start" fill="#047857" font-family="Consolas, monospace" font-weight="800" font-size="13">${JSON.stringify(evenBin)}</text>
+
+      <!-- Right Bin: Odd -->
+      <rect x="357" y="158" width="295" height="72" rx="16" fill="#FFF7ED" stroke="#FF9638" stroke-width="2.5"/>
+      <text x="373" y="182" text-anchor="start" fill="#9A3412" font-family="Consolas, monospace" font-weight="900" font-size="13">🔶 Odd Bin (odd_count = ${oddBin.length})</text>
+      <text x="373" y="210" text-anchor="start" fill="#C2410C" font-family="Consolas, monospace" font-weight="800" font-size="13">${JSON.stringify(oddBin)}</text>
+    `;
+
+    svg.innerHTML = markup;
+  }
+
+  function stepSorterMachine() {
+    const nums = getSixNumbers();
+    if (sorterIdx === -1) {
+      consoleLines = [];
+      nums.forEach(n => consoleLines.push(`Enter Number : ${n}`));
+      consoleLines.push('>>>>>>>>>>>> Show Result and Count <<<<<<<<<<<');
+    }
+
+    if (sorterIdx < 5) {
+      sorterIdx++;
+      const n = nums[sorterIdx];
+      if (n % 2 === 0) {
+        evenBin.push(n);
+        consoleLines.push(`${n} is Even`);
+        highlightSorterLines(['scL12', 'scL13', 'scL14'], 'active-even');
+        document.getElementById('sorterStatusPill').textContent = currentLang === 'ar'
+          ? `✅ الرقم ${n}: باقي القسمة على 2 يساوي 0 ← Even (even_count = ${evenBin.length})`
+          : `✅ ${n} % 2 == 0 → ${n} is Even! (even_count = ${evenBin.length})`;
+      } else {
+        oddBin.push(n);
+        consoleLines.push(`${n} is Odd`);
+        highlightSorterLines(['scL15', 'scL16', 'scL17'], 'active-odd');
+        document.getElementById('sorterStatusPill').textContent = currentLang === 'ar'
+          ? `🔶 الرقم ${n}: باقي القسمة على 2 لا يساوي 0 ← Odd (odd_count = ${oddBin.length})`
+          : `🔶 ${n} % 2 != 0 → ${n} is Odd! (odd_count = ${oddBin.length})`;
+      }
+
+      if (sorterIdx === 5) {
+        consoleLines.push('>>>>>>>>>>>> Show Count <<<<<<<<<<<<<<<');
+        consoleLines.push(`Total Even numbers: ${evenBin.length}`);
+        consoleLines.push(`Total Odd numbers: ${oddBin.length}`);
+        highlightSorterLines(['scL19', 'scL20', 'scL21'], 'active-line');
+        awardStar('double_sorter');
+      }
+
+      renderSorterSvg();
+      document.getElementById('sorterConsoleOut').textContent = consoleLines.join('\n');
+    }
+  }
+
+  function runAllSorterMachine() {
+    resetSorterState();
+    for (let i = 0; i < 6; i++) {
+      stepSorterMachine();
+    }
+  }
+
+  function resetSorterState() {
+    sorterIdx = -1;
+    evenBin = [];
+    oddBin = [];
+    consoleLines = [];
+    highlightSorterLines(['scL1', 'scL2', 'scL3', 'scL4'], 'active-line');
+    document.getElementById('sorterStatusPill').textContent = currentLang === 'ar'
+      ? 'جاهز! اضغط "الرقم التالي ▶" أو "تشغيل الكل ⚡"'
+      : 'Ready! Click "Step Next Number ▶" or "Run All 6 Numbers ⚡"';
+    document.getElementById('sorterConsoleOut').textContent = '(Press Step or Run All 6 to execute odd_even_project.py)';
+    renderSorterSvg();
+  }
+
+  // ==========================================
+  // 3. KAHOOT LINK CONTROLS & OFFLINE QUIZ
+  // ==========================================
+  function toggleUrlDrawer() {
+    document.getElementById('urlEditDrawer').classList.toggle('open');
+  }
+
+  function saveCustomGameUrl() {
+    const val = document.getElementById('customGameUrlInput').value.trim();
+    if (val) {
+      REVIEW_GAME_URL = val;
+      document.getElementById('kahootLaunchBtn').href = REVIEW_GAME_URL;
+      document.getElementById('activeGameUrlDisplay').textContent = REVIEW_GAME_URL;
+      document.getElementById('urlEditDrawer').classList.remove('open');
+      showToast(currentLang === 'ar' ? '✅ تم حفظ رابط اللعبة بنجاح!' : '✅ Game link updated!');
+    }
+  }
+
+  function copyReviewLink() {
+    const tempInput = document.createElement('input');
+    tempInput.value = REVIEW_GAME_URL;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    document.execCommand('copy');
+    document.body.removeChild(tempInput);
+    awardStar('copy_link');
+    showToast(currentLang === 'ar' ? '📋 تم نسخ رابط Kahoot للواجب!' : '📋 Kahoot link copied to clipboard!');
+  }
+
+  const warmupQuestions = [
+    {
+      qEn: '1. What does 7 % 2 evaluate to in Python?',
+      qAr: '1. ما ناتج العملية 7 % 2 في لغة بايثون؟',
+      opts: ['0', '1', '3.5', '2'],
+      ans: 1
+    },
+    {
+      qEn: '2. Which method adds an item to the END of a list?',
+      qAr: '2. أي دالة تضيف عنصر جديد في نهاية القائمة (List)؟',
+      opts: ['numbers.remove(num)', 'numbers.pop()', 'numbers.append(num)', 'del numbers[0]'],
+      ans: 2
+    },
+    {
+      qEn: '3. How many times does "for i in range(6):" repeat?',
+      qAr: '3. كم مرة تتكرر الحلقة "for i in range(6):"؟',
+      opts: ['5 times', '6 times', '7 times', '1 time'],
+      ans: 1
+    },
+    {
+      qEn: '4. Which keyword immediately stops a loop early?',
+      qAr: '4. ما الكلمة التي توقف الحلقة التكرارية فوراً؟',
+      opts: ['continue', 'append', 'break', 'range'],
+      ans: 2
+    }
+  ];
+
+  let qIdx = 0;
+  let qAnswered = false;
+
+  function renderWarmupQuiz() {
+    const item = warmupQuestions[qIdx];
+    document.getElementById('quizProgressText').textContent = `Q ${qIdx + 1} / ${warmupQuestions.length}`;
+    document.getElementById('quizQuestionText').textContent = currentLang === 'ar' ? item.qAr : item.qEn;
+    document.getElementById('quizFeedbackText').textContent = '';
+    document.getElementById('btnNextQuiz').style.display = 'none';
+    qAnswered = false;
+
+    const box = document.getElementById('quizOptionsBox');
+    box.innerHTML = item.opts.map((opt, idx) => `
+      <button class="quiz-opt-btn ltr-inline" onclick="checkWarmupAnswer(${idx}, this)">${opt}</button>
+    `).join('');
+  }
+
+  function checkWarmupAnswer(idx, btn) {
+    if (qAnswered) return;
+    qAnswered = true;
+    const item = warmupQuestions[qIdx];
+    const buttons = document.querySelectorAll('#quizOptionsBox .quiz-opt-btn');
+
+    if (idx === item.ans) {
+      btn.classList.add('correct');
+      document.getElementById('quizFeedbackText').style.color = '#059669';
+      document.getElementById('quizFeedbackText').textContent = currentLang === 'ar' ? '✅ إجابة صحيحة!' : '✅ Correct!';
+      awardStar('quiz_q_' + qIdx);
+    } else {
+      btn.classList.add('wrong');
+      buttons[item.ans].classList.add('correct');
+      document.getElementById('quizFeedbackText').style.color = '#DC2626';
+      document.getElementById('quizFeedbackText').textContent = currentLang === 'ar' ? '❌ حاول في السؤال القادم!' : '❌ Check the green answer!';
+    }
+    document.getElementById('btnNextQuiz').style.display = 'inline-flex';
+  }
+
+  function nextWarmupQuestion() {
+    qIdx = (qIdx + 1) % warmupQuestions.length;
+    renderWarmupQuiz();
+  }
+
+  // ==========================================
+  // 4. HOMEWORK DEMO & COLLAPSIBLES
+  // ==========================================
+  function runPosNegDemo() {
+    const sample = [12, -5, 8, -3, -9, 4];
+    let pos = 0;
+    let neg = 0;
+    const out = [];
+    sample.forEach(n => {
+      if (n > 0) {
+        out.push(`${n} is Positive`);
+        pos++;
+      } else if (n < 0) {
+        out.push(`${n} is Negative`);
+        neg++;
+      }
+    });
+    out.push(`Total Positive: ${pos}`);
+    out.push(`Total Negative: ${neg}`);
+    document.getElementById('hwPosNegOut').textContent = out.join('\n');
+    awardStar('double_hw8');
+  }
+
+  function toggleCollapsible(id, btn) {
+    const el = document.getElementById(id);
+    const isOpen = el.classList.toggle('open');
+    btn.querySelector('span:last-child').textContent = isOpen ? '▲' : '▼';
+  }
+
+  // Initialize Everything on Load
+  window.addEventListener('DOMContentLoaded', () => {
+    updateModTester();
+    resetSorterState();
+    renderWarmupQuiz();
+  });
+</script>
+</body>
+</html>

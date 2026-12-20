@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YC School | Python L4 S8 — Catch the Apple Game (Finale & Graduation!)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo (Arabic), Fredoka (English), Fira Code (Python) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Fira+Code:wght@500;600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        ar: ['Cairo', 'sans-serif'],
+                        en: ['Fredoka', 'sans-serif'],
+                        code: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        ycRoyal: '#0755E8',
+                        ycSky: '#13A8E8',
+                        ycNavy: '#142D60',
+                        ycYellow: '#FFCC00',
+                        ycOrange: '#FF9638',
+                        ycMint: '#10B981',
+                        ycRed: '#EF4444',
+                        ycLightBlue: '#DCEBFF',
+                        ycIce: '#F3F8FF',
+                        ycCanvas: '#F7F9FC',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Fredoka', sans-serif;
+            background-color: #F7F9FC;
+            color: #142D60;
+            overflow-x: hidden;
+        }
+        html[lang="en"] body {
+            font-family: 'Fredoka', 'Cairo', sans-serif;
+        }
+
+        /* Strictly LTR for all Python Code & Terminal */
+        .code-ltr {
+            direction: ltr !important;
+            text-align: left !important;
+            font-family: 'Fira Code', Consolas, monospace;
+        }
+
+        /* Syntax Highlighting */
+        .py-kw { color: #c084fc; font-weight: 700; }
+        .py-cls { color: #FFCC00; font-weight: 700; }
+        .py-fn { color: #38bdf8; font-weight: 600; }
+        .py-str { color: #4ade80; }
+        .py-num { color: #fb923c; }
+        .py-cmt { color: #94a3b8; font-style: italic; }
+
+        /* Catch Flash */
+        @keyframes catchFlash {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); box-shadow: 0 0 20px rgba(16, 185, 129, 0.7); }
+        }
+        .catch-flash {
+            animation: catchFlash 0.25s ease-out;
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-ycYellow shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Official YC School SVG Logo -->
+            <div class="flex items-center gap-3">
+                <svg width="52" height="52" viewBox="0 0 120 120" class="shrink-0 drop-shadow-sm bg-white rounded-2xl p-1 border border-ycLightBlue" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="ycBlueGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#13A8E8"/>
+                            <stop offset="100%" stop-color="#0755E8"/>
+                        </linearGradient>
+                        <linearGradient id="ycBlueGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#13A8E8"/>
+                            <stop offset="60%" stop-color="#0755E8"/>
+                            <stop offset="100%" stop-color="#0434B5"/>
+                        </linearGradient>
+                        <linearGradient id="ycSunGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFD800"/>
+                            <stop offset="100%" stop-color="#FFBB00"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="30" cy="30" r="4.5" fill="#13A8E8"/>
+                    <circle cx="24" cy="43" r="4" fill="#38BDF8"/>
+                    <circle cx="32" cy="54" r="3" fill="#0755E8"/>
+                    <circle cx="38" cy="63" r="2" fill="#38BDF8"/>
+                    <path d="M90 18 L92.5 27.5 L102 30 L92.5 32.5 L90 42 L87.5 32.5 L78 30 L87.5 27.5 Z" fill="#13A8E8"/>
+                    <circle cx="88" cy="48" r="5" fill="#1D4ED8"/>
+                    <circle cx="78" cy="60" r="3" fill="#0284C7"/>
+                    <circle cx="60" cy="29" r="11.5" fill="url(#ycSunGrad)"/>
+                    <path d="M36 42 C46 43, 55 52, 60 65 L49 72 C46 58, 41 49, 36 42 Z" fill="url(#ycBlueGrad1)"/>
+                    <path d="M84 34 C66 44, 48 64, 50 82 C52 94, 67 96, 80 80 C84 74, 86 67, 81 66 C76 65, 70 77, 63 79 C58 80, 56 75, 59 68 C64 56, 75 44, 84 34 Z" fill="url(#ycBlueGrad2)"/>
+                    <text x="60" y="109" fill="#142D60" font-family="Fredoka, Cairo, sans-serif" font-weight="900" font-size="14.5" text-anchor="middle" letter-spacing="0.5">YC SCHOOL</text>
+                </svg>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-xl font-black text-ycNavy leading-none">YC School</h1>
+                        <span class="bg-ycYellow text-ycNavy text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+                            Level 4 • Session 8 (Finale 🏆)
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-bold mt-0.5"
+                       data-ar="أكاديمية المبرمجين الصغار — الحلقة النهائية وحفل التخرج! 🍎🎓"
+                       data-en="Young Coders Academy — Catch the Apple Finale & Graduation! 🍎🎓">
+                        أكاديمية المبرمجين الصغار — الحلقة النهائية وحفل التخرج! 🍎🎓
+                    </p>
+                </div>
+            </div>
+
+            <!-- Stars Counter + Language Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-ycIce border-2 border-ycYellow rounded-full px-4 py-1.5 flex items-center gap-1.5 shadow-sm">
+                    <span class="text-lg">⭐</span>
+                    <span id="stars-display" class="font-black text-ycNavy text-sm sm:text-base code-ltr">0 / 10</span>
+                </div>
+                <button onclick="toggleLanguage()" class="bg-ycRoyal hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full shadow transition flex items-center gap-1">
+                    🌐 <span id="lang-label">EN</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification (No alert()) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-ycNavy text-white font-bold px-6 py-3 rounded-2xl shadow-2xl border-2 border-ycYellow flex items-center gap-2">
+        <span>🌟</span>
+        <span id="toast-msg">أحسنت!</span>
+    </div>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main class="max-w-6xl mx-auto px-4 mt-8 space-y-10">
+
+        <!-- HERO SECTION -->
+        <section class="bg-gradient-to-br from-ycRoyal via-blue-700 to-ycNavy rounded-3xl p-6 sm:p-10 text-white shadow-xl border-b-8 border-ycYellow">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-4 text-center md:text-start">
+                    <span class="inline-block bg-ycYellow text-ycNavy font-black text-xs px-3.5 py-1 rounded-full uppercase tracking-wider">
+                        Grand Finale • Part 3 of 3
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-black leading-tight"
+                        data-ar="شغّل لعبة التقط التفاحة بالكامل! (while True + تخرج Level 4) 🍎🏆"
+                        data-en="Launch Catch the Apple! (while True Game Loop & Graduation!) 🍎🏆">
+                        شغّل لعبة التقط التفاحة بالكامل! (while True + تخرج Level 4) 🍎🏆
+                    </h2>
+                    <p class="text-blue-100 text-sm sm:text-base font-semibold max-w-2xl"
+                       data-ar="النهاردة بنربط كل شغل Sessions 6 & 7 جوه قلب اللعبة (while True) عشان التفاحة تقع، السلة تلتقطها، السرعة تزيد، والـ Game Over يشتغل!"
+                       data-en="Today we connect Sessions 6 & 7 inside the real-time while True game loop so apples fall, catches score +10, speed ramps up, and Game Over resets cleanly!">
+                        النهاردة بنربط كل شغل Sessions 6 & 7 جوه قلب اللعبة (while True) عشان التفاحة تقع، السلة تلتقطها، السرعة تزيد، والـ Game Over يشتغل!
+                    </p>
+                    <div class="flex flex-wrap gap-2 justify-center md:justify-start pt-1">
+                        <span class="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs font-bold">✅ Session 6: Setup</span>
+                        <span class="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs font-bold">✅ Session 7: Controls & Reset</span>
+                        <span class="bg-ycYellow text-ycNavy px-3 py-1 rounded-full text-xs font-black">🔥 Session 8: while True!</span>
+                    </div>
+                </div>
+                <div class="text-7xl sm:text-8xl select-none drop-shadow-lg">🏆🍎🎮</div>
+            </div>
+        </section>
+
+        <!-- ==================== TOPIC 2: 3 INSIDE-LOOP SUPERPOWERS ==================== -->
+        <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-ycLightBlue space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ycIce pb-4">
+                <div>
+                    <span class="text-xs font-black text-ycRoyal bg-ycLightBlue px-3 py-1 rounded-full">Topic 2 — while True Loop</span>
+                    <h3 class="text-2xl font-black text-ycNavy mt-2"
+                        data-ar="أجزاء حلقة اللعبة (while True) بالتفصيل ⚙️"
+                        data-en="Inside the while True Game Loop ⚙️">
+                        أجزاء حلقة اللعبة (while True) بالتفصيل ⚙️
+                    </h3>
+                </div>
+                <button onclick="copyCompleteGameCode()" class="bg-ycMint hover:bg-emerald-600 text-white font-black text-xs sm:text-sm px-4 py-2 rounded-xl shadow transition">
+                    📋 Copy Complete Game Code (All 3 Sessions)
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Pair 1: Gravity & Speed Up -->
+                <div class="bg-ycNavy rounded-2xl overflow-hidden border-2 border-slate-700 shadow flex flex-col">
+                    <div class="bg-slate-900 px-4 py-2 border-b border-slate-700 code-ltr flex justify-between items-center">
+                        <span class="text-xs font-bold text-ycYellow">1. Gravity & Speed Up</span>
+                        <span class="text-[10px] bg-ycRoyal text-white px-2 py-0.5 rounded-full">&gt; 8 sec</span>
+                    </div>
+                    <pre class="p-4 text-[11px] sm:text-xs text-white code-ltr overflow-x-auto leading-relaxed flex-1"><span class="py-kw">while True</span>:
+    window.<span class="py-fn">update</span>()
+
+    <span class="py-cmt"># حركة التفاحة</span>
+    apple.<span class="py-fn">sety</span>(apple.<span class="py-fn">ycor</span>() - fall_distance * speed)
+
+    <span class="py-cmt"># زيادة السرعة كل 8 ثوانٍ</span>
+    <span class="py-kw">if</span> time.<span class="py-fn">time</span>() - level_up_timer &gt; <span class="py-num">8</span>:
+        speed += <span class="py-num">0.01</span>
+        level_up_timer = time.<span class="py-fn">time</span>()</pre>
+                </div>
+
+                <!-- Pair 2: Game Over -->
+                <div class="bg-ycNavy rounded-2xl overflow-hidden border-2 border-rose-500/60 shadow flex flex-col">
+                    <div class="bg-slate-900 px-4 py-2 border-b border-slate-700 code-ltr flex justify-between items-center">
+                        <span class="text-xs font-bold text-rose-400">2. Game Over</span>
+                        <span class="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-full">sleep(2)</span>
+                    </div>
+                    <pre class="p-4 text-[11px] sm:text-xs text-white code-ltr overflow-x-auto leading-relaxed flex-1">    <span class="py-kw">if</span> apple.<span class="py-fn">ycor</span>() &lt; <span class="py-num">-300</span>:
+        pen.<span class="py-fn">goto</span>(<span class="py-num">0</span>, <span class="py-num">0</span>)
+        pen.<span class="py-fn">color</span>(<span class="py-str">"red"</span>)
+        pen.<span class="py-fn">write</span>(<span class="py-str">"Game Over"</span>, align=<span class="py-str">"center"</span>,
+                  font=(<span class="py-str">"Comic Sans MS"</span>, <span class="py-num">30</span>, <span class="py-str">"bold"</span>))
+        time.<span class="py-fn">sleep</span>(<span class="py-num">2</span>)
+        pen.<span class="py-fn">clear</span>()
+        <span class="py-fn">reset_game</span>()</pre>
+                </div>
+
+                <!-- Pair 3: Catching the Apple -->
+                <div class="bg-ycNavy rounded-2xl overflow-hidden border-2 border-emerald-500/60 shadow flex flex-col">
+                    <div class="bg-slate-900 px-4 py-2 border-b border-slate-700 code-ltr flex justify-between items-center">
+                        <span class="text-xs font-bold text-emerald-400">3. Catching the Apple</span>
+                        <span class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full">+10 Score</span>
+                    </div>
+                    <pre class="p-4 text-[11px] sm:text-xs text-white code-ltr overflow-x-auto leading-relaxed flex-1">    <span class="py-kw">if</span> apple.<span class="py-fn">distance</span>(basket) &lt; <span class="py-num">40</span>:
+        apple.<span class="py-fn">goto</span>(random.<span class="py-fn">randint</span>(<span class="py-num">-250</span>, <span class="py-num">250</span>), <span class="py-num">250</span>)
+        score += <span class="py-num">10</span>
+        pen.<span class="py-fn">clear</span>()
+        pen.<span class="py-fn">goto</span>(<span class="py-num">0</span>, <span class="py-num">250</span>)
+        pen.<span class="py-fn">color</span>(<span class="py-str">"darkgreen"</span>)
+        pen.<span class="py-fn">write</span>(<span class="py-str">f"Score: {score}"</span>, align=<span class="py-str">"center"</span>,
+                  font=(<span class="py-str">"Comic Sans MS"</span>, <span class="py-num">24</span>, <span class="py-str">"bold"</span>))
+        speed += <span class="py-num">0.03</span>
+
+    <span class="py-cmt"># وقت التحديث (كل إطار)</span>
+    time.<span class="py-fn">sleep</span>(<span class="py-num">0.02</span>)</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TOPIC 3: FULL PLAYABLE CATCH THE APPLE GAME ==================== -->
+        <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-ycMint space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ycIce pb-4">
+                <div>
+                    <span class="text-xs font-black text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">Playable Finale Game!</span>
+                    <h3 class="text-2xl font-black text-ycNavy mt-2"
+                        data-ar="🎮 العب لعبة التقط التفاحة الكاملة لايف!"
+                        data-en="🎮 Play Catch the Apple Live!">
+                        🎮 العب لعبة التقط التفاحة الكاملة لايف!
+                    </h3>
+                </div>
+                <span class="bg-ycYellow text-ycNavy text-xs font-black px-3 py-1 rounded-full">+2 ⭐</span>
+            </div>
+
+            <!-- Controls Row -->
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="startGame()" id="btn-start" class="bg-ycMint hover:bg-emerald-600 text-white font-black px-5 py-2.5 rounded-xl shadow transition">
+                    ▶️ Start Game
+                </button>
+                <button onclick="pauseGame()" class="bg-ycOrange hover:bg-orange-500 text-white font-black px-4 py-2.5 rounded-xl shadow transition">
+                    ⏸️ Pause
+                </button>
+                <button onclick="resetFullGame()" class="bg-ycRoyal hover:bg-blue-700 text-white font-black px-4 py-2.5 rounded-xl shadow transition">
+                    🔄 Reset
+                </button>
+            </div>
+
+            <!-- Live Game Arena -->
+            <div class="flex flex-col items-center gap-4">
+                <!-- HUD -->
+                <div class="flex gap-3 flex-wrap justify-center">
+                    <span id="hud-score" class="bg-ycIce border-2 border-ycMint text-emerald-800 font-black px-4 py-1.5 rounded-full text-sm code-ltr">Score: 0</span>
+                    <span id="hud-speed" class="bg-ycIce border-2 border-ycSky text-ycRoyal font-black px-4 py-1.5 rounded-full text-sm code-ltr">Speed: 1.0x</span>
+                </div>
+
+                <!-- 600x600 Styled Playfield -->
+                <div id="game-arena" class="w-full max-w-[440px] aspect-square rounded-3xl border-4 border-ycNavy bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-200 relative overflow-hidden shadow-2xl">
+                    <!-- Score banner inside canvas -->
+                    <div id="canvas-score" class="absolute top-4 left-1/2 -translate-x-1/2 font-black text-green-800 text-2xl drop-shadow-sm" style="font-family: 'Comic Sans MS', Fredoka, sans-serif;">
+                        Score: 0
+                    </div>
+
+                    <!-- Game Over Overlay -->
+                    <div id="gameover-overlay" class="hidden absolute inset-0 bg-ycNavy/75 backdrop-blur-sm flex flex-col items-center justify-center z-20 text-center p-4">
+                        <div class="text-red-400 text-4xl font-black drop-shadow" style="font-family: 'Comic Sans MS', Fredoka, sans-serif;">Game Over</div>
+                        <p class="text-white font-bold text-sm mt-2">Restarting in 2 seconds...</p>
+                    </div>
+
+                    <!-- Falling Apple -->
+                    <div id="game-apple" class="absolute w-7 h-7 bg-red-600 rounded-full border-2 border-red-800 shadow-lg flex items-center justify-center" style="top: 52px; left: 50%; transform: translateX(-50%);">
+                        <div class="w-1.5 h-3 bg-emerald-700 rounded-full -mt-6"></div>
+                    </div>
+
+                    <!-- Basket -->
+                    <div id="game-basket" class="absolute bottom-6 w-28 h-6 bg-[#8B4513] rounded-md border-2 border-amber-950 shadow-md transition-all duration-100" style="left: 50%; transform: translateX(-50%);"></div>
+                </div>
+
+                <!-- On-Screen Mobile Controls -->
+                <div class="flex gap-4">
+                    <button onclick="moveGameBasket(-55)" class="bg-ycRoyal hover:bg-blue-700 text-white font-black px-8 py-3 rounded-2xl shadow-lg active:scale-95 transition text-lg">
+                        ⬅️ Left
+                    </button>
+                    <button onclick="moveGameBasket(55)" class="bg-ycRoyal hover:bg-blue-700 text-white font-black px-8 py-3 rounded-2xl shadow-lg active:scale-95 transition text-lg">
+                        Right ➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== INTERACTIVE GAMES ==================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Game 1: What Happens Next? -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-ycYellow space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-black text-ycNavy"
+                        data-ar="🎲 لعبة 1: توقع ناتج الكود!"
+                        data-en="🎲 Game 1: What Happens Next?">
+                        🎲 لعبة 1: توقع ناتج الكود!
+                    </h3>
+                    <span class="bg-ycYellow text-ycNavy text-xs font-black px-2.5 py-1 rounded-full">+4 ⭐</span>
+                </div>
+                <div id="sorter-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Game 2: Matching Game -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-ycMint space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-black text-ycNavy"
+                        data-ar="🔗 لعبة 2: وصّل أمر حلقة اللعبة بدوره!"
+                        data-en="🔗 Game 2: Match the Loop Command!">
+                        🔗 لعبة 2: وصّل أمر حلقة اللعبة بدوره!
+                    </h3>
+                    <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-1 rounded-full">+4 ⭐</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3" id="match-grid"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TASK, HOMEWORK & GRADUATION ==================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-ycRoyal space-y-2">
+                <h3 class="text-lg font-black text-ycNavy" data-ar="🛠️ مهمة الحصة (In-Session Task)" data-en="🛠️ In-Session Task">🛠️ مهمة الحصة (In-Session Task)</h3>
+                <p class="text-xs sm:text-sm text-slate-700 font-semibold leading-relaxed"
+                   data-ar="كمّل حلقة while True في Thonny IDE، والتقط 5 تفاحات على الأقل (Score: 50+)، واتحدى أصحابك!"
+                   data-en="Complete the while True loop in Thonny IDE, catch at least 5 apples (Score: 50+), and challenge your classmates!">
+                    كمّل حلقة while True في Thonny IDE، والتقط 5 تفاحات على الأقل (Score: 50+)، واتحدى أصحابك!
+                </p>
+            </div>
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-ycOrange space-y-2">
+                <h3 class="text-lg font-black text-ycNavy" data-ar="🏠 الواجب المنزلي (Home Work)" data-en="🏠 Homework">🏠 الواجب المنزلي (Home Work)</h3>
+                <p class="text-xs sm:text-sm text-slate-700 font-semibold leading-relaxed"
+                   data-ar="عدّل لعبتك بطريقتك! غيّر لون التفاحة، سرعة السلة، أو خلي النقاط تزيد +20 بدل +10!"
+                   data-en="Customize your Apple Game! Change the apple color, basket speed, or make the score increase by +20 instead of +10!">
+                    عدّل لعبتك بطريقتك! غيّر لون التفاحة، سرعة السلة، أو خلي النقاط تزيد +20 بدل +10!
+                </p>
+            </div>
+        </section>
+
+        <!-- GRADUATION & WHAT'S NEXT BANNER -->
+        <section class="bg-gradient-to-r from-ycNavy via-ycRoyal to-ycSky rounded-3xl p-6 sm:p-10 text-white shadow-2xl border-4 border-ycYellow text-center space-y-4">
+            <div class="text-6xl">🎓🎉🌐</div>
+            <h3 class="text-3xl sm:text-4xl font-black"
+                data-ar="مبروك التخرج من Python Level 4!"
+                data-en="Congratulations! Python Level 4 Complete!">
+                مبروك التخرج من Python Level 4!
+            </h3>
+            <p class="text-blue-100 font-semibold max-w-2xl mx-auto text-sm sm:text-base"
+               data-ar="أنت دلوقتي أتقنت البرمجة كائنية التوجه (OOP) وبنيت ألعاب حقيقية بـ Turtle! جاهز للمغامرة الجاية؟"
+               data-en="You mastered OOP & built real Turtle games! Ready for your next coding adventure?">
+                أنت دلوقتي أتقنت البرمجة كائنية التوجه (OOP) وبنيت ألعاب حقيقية بـ Turtle! جاهز للمغامرة الجاية؟
+            </p>
+            <div class="inline-block bg-ycYellow text-ycNavy font-black px-6 py-3 rounded-2xl text-sm sm:text-base shadow-lg">
+                🚀 What's Next: Web Application Course (HTML, CSS & JavaScript) 🌐
+            </div>
+        </section>
+
+        <footer class="text-center pt-6 text-slate-500 font-bold text-sm">
+            YC School — Learn, Create, Explore. 🚀
+        </footer>
+    </main>
+
+    <script>
+        let stars = 0;
+        let currentLang = 'ar';
+        const MAX_STARS = 10;
+        let gameRewarded = false;
+
+        function addStars(n, msg) {
+            stars = Math.min(MAX_STARS, stars + n);
+            document.getElementById('stars-display').textContent = `${stars} / ${MAX_STARS}`;
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 2400);
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const html = document.documentElement;
+            html.lang = currentLang;
+            html.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-label').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+            document.querySelectorAll('[data-ar]').forEach(el => {
+                el.textContent = currentLang === 'ar' ? el.dataset.ar : el.dataset.en;
+            });
+        }
+
+        // ==================== PLAYABLE CATCH THE APPLE GAME ====================
+        let gameRunning = false;
+        let gameTimer = null;
+        let gScore = 0;
+        let gSpeed = 0.1;
+        let gBasketX = 0;      // -250 .. 250
+        let gAppleX = 0;       // -250 .. 250
+        let gAppleY = 52;      // px from top of 440px arena
+        let gGameOverLock = false;
+
+        function updateHUD() {
+            document.getElementById('hud-score').textContent = `Score: ${gScore}`;
+            document.getElementById('canvas-score').textContent = `Score: ${gScore}`;
+            document.getElementById('hud-speed').textContent = `Speed: ${(gSpeed * 10).toFixed(1)}x`;
+        }
+
+        function renderGameObjects() {
+            const pctBasket = ((gBasketX + 250) / 500) * 68 + 16;
+            document.getElementById('game-basket').style.left = `${pctBasket}%`;
+
+            const pctAppleX = ((gAppleX + 250) / 500) * 76 + 12;
+            const appleEl = document.getElementById('game-apple');
+            appleEl.style.left = `${pctAppleX}%`;
+            appleEl.style.top = `${gAppleY}px`;
+        }
+
+        function respawnApple() {
+            gAppleX = Math.floor(Math.random() * 501) - 250;
+            gAppleY = 52;
+        }
+
+        function moveGameBasket(delta) {
+            gBasketX = Math.max(-250, Math.min(250, gBasketX + delta));
+            renderGameObjects();
+        }
+
+        function startGame() {
+            if (gameRunning || gGameOverLock) return;
+            gameRunning = true;
+            if (!gameRewarded) {
+                gameRewarded = true;
+                addStars(2, 'بدأت لعبة التقط التفاحة لايف! +2 ⭐');
+            }
+            gameTimer = setInterval(gameTick, 25);
+        }
+
+        function pauseGame() {
+            gameRunning = false;
+            clearInterval(gameTimer);
+        }
+
+        function resetFullGame() {
+            pauseGame();
+            gScore = 0;
+            gSpeed = 0.1;
+            gBasketX = 0;
+            gGameOverLock = false;
+            document.getElementById('gameover-overlay').classList.add('hidden');
+            respawnApple();
+            updateHUD();
+            renderGameObjects();
+        }
+
+        function gameTick() {
+            if (!gameRunning || gGameOverLock) return;
+
+            const arena = document.getElementById('game-arena');
+            const arenaH = arena.clientHeight || 440;
+            gAppleY += 28 * gSpeed;
+
+            // Check catch near basket
+            const basketTop = arenaH - 48;
+            if (gAppleY >= basketTop - 22 && gAppleY <= basketTop + 18 && Math.abs(gAppleX - gBasketX) < 75) {
+                gScore += 10;
+                gSpeed += 0.03;
+                const bEl = document.getElementById('game-basket');
+                bEl.classList.remove('catch-flash');
+                void bEl.offsetWidth;
+                bEl.classList.add('catch-flash');
+                respawnApple();
+                updateHUD();
+            } else if (gAppleY > arenaH - 12) {
+                // Game Over!
+                gGameOverLock = true;
+                pauseGame();
+                document.getElementById('gameover-overlay').classList.remove('hidden');
+                setTimeout(() => {
+                    resetFullGame();
+                    startGame();
+                }, 2000);
+            }
+
+            renderGameObjects();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                moveGameBasket(-55);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                moveGameBasket(55);
+            }
+        });
+
+        // Copy Complete Game Code (All 3 Sessions Combined!)
+        const completeGameCode = `import turtle
+import random
+import time
+
+# إعداد النافذة
+window = turtle.Screen()
+window.title("Catch the Apple Game")
+window.setup(width=600, height=600)
+window.tracer(0)
+
+# السلة
+basket = turtle.Turtle()
+basket.shape("square")
+basket.color("saddlebrown")
+basket.shapesize(stretch_wid=1, stretch_len=5)
+basket.penup()
+basket.goto(0, -250)
+
+# التفاحة
+apple = turtle.Turtle()
+apple.shape("circle")
+apple.color("red")
+apple.penup()
+apple.goto(random.randint(-250, 250), 250)
+
+# المتغيرات
+score = 0
+speed = 0.1
+level_up_timer = time.time()
+fall_distance = 30
+
+# كتابة النقاط
+pen = turtle.Turtle()
+pen.hideturtle()
+pen.penup()
+pen.color("darkgreen")
+pen.goto(0, 250)
+pen.write(f"Score: {score}", align="center", font=("Comic Sans MS", 24, "bold"))
+
+def go_left():
+    x = basket.xcor() - 55
+    if x < -260:
+        x = -260
+    basket.setx(x)
+
+def go_right():
+    x = basket.xcor() + 55
+    if x > 260:
+        x = 260
+    basket.setx(x)
+
+window.listen()
+window.onkeypress(go_left, "Left")
+window.onkeypress(go_right, "Right")
+
+def reset_game():
+    global score, speed
+    score = 0
+    speed = 0.1
+    apple.goto(random.randint(-250, 250), 250)
+    pen.clear()
+    pen.goto(0, 250)
+    pen.color("darkgreen")
+    pen.write(f"Score: {score}", align="center", font=("Comic Sans MS", 24, "bold"))
+
+# حلقة اللعبة الرئيسية
+while True:
+    window.update()
+    apple.sety(apple.ycor() - fall_distance * speed)
+
+    if time.time() - level_up_timer > 8:
+        speed += 0.01
+        level_up_timer = time.time()
+
+    if apple.ycor() < -300:
+        pen.goto(0, 0)
+        pen.color("red")
+        pen.write("Game Over", align="center", font=("Comic Sans MS", 30, "bold"))
+        time.sleep(2)
+        pen.clear()
+        reset_game()
+
+    if apple.distance(basket) < 40:
+        apple.goto(random.randint(-250, 250), 250)
+        score += 10
+        pen.clear()
+        pen.goto(0, 250)
+        pen.color("darkgreen")
+        pen.write(f"Score: {score}", align="center", font=("Comic Sans MS", 24, "bold"))
+        speed += 0.03
+
+    time.sleep(0.02)`;
+
+        function copyCompleteGameCode() {
+            const ta = document.createElement('textarea');
+            ta.value = completeGameCode;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            addStars(0, 'تم نسخ كود اللعبة الكامل (3 حصص)! 📋');
+        }
+
+        // Game 1: What Happens Next?
+        const sorterItems = [
+            { label: 'apple.distance(basket) < 40', ans: 'Score +10' },
+            { label: 'apple.ycor() < -300', ans: 'Game Over' },
+            { label: 'speed += 0.03', ans: 'Score +10' },
+            { label: 'pen.write("Game Over")', ans: 'Game Over' }
+        ];
+        const sorterDone = {};
+        function renderSorter() {
+            document.getElementById('sorter-list').innerHTML = sorterItems.map((item, idx) => `
+                <div class="bg-ycIce rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 border border-ycLightBlue" id="sort-row-${idx}">
+                    <code class="font-bold text-ycNavy code-ltr text-[11px] sm:text-xs">${item.label}</code>
+                    <div class="flex gap-1.5">
+                        <button onclick="checkSort(${idx}, 'Score +10', this)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-ycMint text-white">Score +10</button>
+                        <button onclick="checkSort(${idx}, 'Game Over', this)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-ycRed text-white">Game Over</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function checkSort(idx, choice, btn) {
+            if (sorterDone[idx]) return;
+            if (sorterItems[idx].ans === choice) {
+                sorterDone[idx] = true;
+                document.getElementById(`sort-row-${idx}`).classList.replace('bg-ycIce', 'bg-emerald-50');
+                btn.parentElement.innerHTML = '<span class="text-emerald-700 font-black text-xs">✅ Correct!</span>';
+                addStars(1, 'إجابة صحيحة! +1 ⭐');
+            } else {
+                addStars(0, 'حاول تاني! 💪');
+            }
+        }
+
+        // Game 2: Matching
+        const matchPairs = [
+            { id: 1, code: 'window.update()', desc: 'يحدّث شاشة اللعبة' },
+            { id: 2, code: 'apple.distance(basket) < 40', desc: 'التقاط التفاحة' },
+            { id: 3, code: 'apple.ycor() < -300', desc: 'التفاحة خرجت بره الشاشة' },
+            { id: 4, code: 'time.sleep(0.02)', desc: 'وقت انتظار كل إطار' }
+        ];
+        let selectedCode = null;
+        const matchedIds = {};
+        function renderMatching() {
+            const shuffled = [...matchPairs].sort(() => 0.5 - Math.random());
+            let html = '';
+            matchPairs.forEach((p, i) => {
+                const d = shuffled[i];
+                html += `
+                    <button onclick="selectMatchCode(${p.id}, this)" id="mc-${p.id}" class="bg-ycNavy text-ycYellow text-[11px] sm:text-xs p-3 rounded-xl code-ltr font-bold border-2 border-transparent hover:border-ycSky transition text-left">${p.code}</button>
+                    <button onclick="selectMatchDesc(${d.id}, this)" id="md-${d.id}" class="bg-ycIce text-ycNavy text-xs p-3 rounded-xl font-bold border-2 border-ycLightBlue hover:border-ycMint transition">${d.desc}</button>
+                `;
+            });
+            document.getElementById('match-grid').innerHTML = html;
+        }
+        function selectMatchCode(id, btn) {
+            if (matchedIds[id]) return;
+            document.querySelectorAll('[id^="mc-"]').forEach(el => el.classList.remove('border-ycYellow', 'scale-95'));
+            selectedCode = id;
+            btn.classList.add('border-ycYellow', 'scale-95');
+        }
+        function selectMatchDesc(id, btn) {
+            if (!selectedCode || matchedIds[id]) return;
+            if (selectedCode === id) {
+                matchedIds[id] = true;
+                document.getElementById(`mc-${id}`).classList.add('opacity-50', 'border-ycMint');
+                btn.classList.replace('bg-ycIce', 'bg-emerald-100');
+                btn.classList.add('border-ycMint', 'text-emerald-800');
+                selectedCode = null;
+                addStars(1, 'توصيل ممتاز! +1 ⭐');
+            } else {
+                addStars(0, 'مش متطابقين، جرب تاني! 🔄');
+            }
+        }
+
+        // Init
+        respawnApple();
+        renderGameObjects();
+        renderSorter();
+        renderMatching();
+    </script>
+</body>
+</html>

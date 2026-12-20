@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School — Scratch Loops Interactive Adventure</title>
+  <!-- Google Font: Cairo for modern, playful, child-friendly English & Arabic typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. YC SCHOOL OFFICIAL DESIGN TOKENS & VARIABLES
+       ========================================================================== */
+    :root {
+      /* Primary Brand Palette */
+      --yc-royal-blue: #0755E8;
+      --yc-sky-blue: #13A8E8;
+      --yc-deep-navy: #142D60;
+      --yc-sunny-yellow: #FFCC00;
+
+      /* Supporting Brand Palette */
+      --yc-warm-orange: #FF9638;
+      --yc-light-blue: #DCEBFF;
+      --yc-ice-blue: #F3F8FF;
+      --yc-white: #FFFFFF;
+      --yc-canvas: #F7F9FC;
+
+      /* Lesson-Specific Supporting Accents */
+      --scratch-purple: #855CD6;
+      --scratch-purple-dark: #6B42C1;
+      --scratch-control: #FFAB19;
+      --scratch-control-dark: #CF8B17;
+      --scratch-looks: #9966FF;
+      --scratch-motion: #4C97FF;
+      --scratch-sensing: #5CB1D6;
+      --success-green: #16A34A;
+      --success-bg: #DCFCE7;
+      --error-red: #DC2626;
+      --error-bg: #FEE2E2;
+
+      /* Layout & Elevation */
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 26px;
+      --radius-pill: 9999px;
+      --shadow-soft: 0 10px 25px -5px rgba(20, 45, 96, 0.08), 0 4px 10px -2px rgba(7, 85, 232, 0.05);
+      --shadow-card: 0 14px 32px -6px rgba(20, 45, 96, 0.10);
+      --shadow-glow: 0 0 0 4px rgba(255, 204, 0, 0.45);
+      --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* ==========================================================================
+       2. BASE STYLES & ACCESSIBILITY
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--yc-canvas);
+      color: var(--yc-deep-navy);
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(19, 168, 232, 0.08) 0%, transparent 25%),
+        radial-gradient(circle at 88% 42%, rgba(255, 204, 0, 0.10) 0%, transparent 28%),
+        radial-gradient(circle at 20% 85%, rgba(7, 85, 232, 0.07) 0%, transparent 30%);
+    }
+
+    button {
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      box-shadow: var(--shadow-glow);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ==========================================================================
+       3. TOP NAVIGATION BAR & PROGRESS TRACKER
+       ========================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--yc-light-blue);
+      box-shadow: 0 4px 16px rgba(20, 45, 96, 0.06);
+    }
+
+    .top-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 20px;
+      max-width: 1140px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    /* Official YC School Logo Badge (Header & Footer Only) */
+    .yc-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      background: var(--yc-white);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .yc-logo-svg {
+      height: 54px;
+      width: auto;
+      display: block;
+    }
+
+    .progress-hud {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      max-width: 520px;
+      background: var(--yc-ice-blue);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--yc-light-blue);
+    }
+
+    .progress-label {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--yc-deep-navy);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 14px;
+      background: var(--yc-white);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1.5px solid var(--yc-light-blue);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--yc-royal-blue), var(--yc-sky-blue), var(--yc-sunny-yellow));
+      border-radius: var(--radius-pill);
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .star-counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--yc-sunny-yellow);
+      color: var(--yc-deep-navy);
+      font-weight: 900;
+      font-size: 1rem;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 3px 0 #d9ad00;
+      white-space: nowrap;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-pill-btn {
+      background: var(--yc-ice-blue);
+      color: var(--yc-deep-navy);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-pill-btn:hover {
+      background: var(--yc-light-blue);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       4. HERO SECTION — LET'S LEARN LOOPS!
+       ========================================================================== */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, var(--yc-royal-blue) 0%, #0968F2 55%, var(--yc-sky-blue) 100%);
+      color: var(--yc-white);
+      padding: 48px 0 64px;
+      border-bottom-left-radius: 40px;
+      border-bottom-right-radius: 40px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(7, 85, 232, 0.22);
+    }
+
+    /* Decorative Floating Stars */
+    .floating-star {
+      position: absolute;
+      color: var(--yc-sunny-yellow);
+      opacity: 0.85;
+      pointer-events: none;
+      animation: floatGentle 4.5s ease-in-out infinite;
+    }
+
+    .star-1 { top: 14%; left: 6%; font-size: 1.8rem; animation-delay: 0s; }
+    .star-2 { top: 22%; right: 8%; font-size: 2.2rem; animation-delay: 1.2s; }
+    .star-3 { bottom: 18%; left: 12%; font-size: 1.4rem; animation-delay: 2.1s; }
+    .star-4 { bottom: 20%; right: 16%; font-size: 1.7rem; animation-delay: 0.7s; }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(8deg); }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .adventure-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      color: var(--yc-sunny-yellow);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 4.5vw, 3.3rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      text-shadow: 0 4px 12px rgba(20, 45, 96, 0.25);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 700;
+      color: var(--yc-light-blue);
+      margin-bottom: 18px;
+    }
+
+    .welcome-box {
+      background: rgba(20, 45, 96, 0.32);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      font-size: 1.02rem;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .btn-sunny {
+      background: var(--yc-sunny-yellow);
+      color: var(--yc-deep-navy);
+      font-weight: 900;
+      font-size: 1.1rem;
+      padding: 14px 28px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 5px 0 #d4a800;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .btn-sunny:hover {
+      transform: translateY(-2px);
+      background: #ffd633;
+    }
+
+    .btn-sunny:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #d4a800;
+    }
+
+    /* Mascot Stage in Hero */
+    .hero-mascot-card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 3px solid rgba(255, 255, 255, 0.32);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      backdrop-filter: blur(6px);
+    }
+
+    .mascot-speech {
+      background: var(--yc-white);
+      color: var(--yc-deep-navy);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(20, 45, 96, 0.18);
+    }
+
+    .mascot-speech::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 10px 0;
+      border-style: solid;
+      border-color: var(--yc-white) transparent transparent;
+    }
+
+    /* Cute Original Coding Cat SVG Animation */
+    .cat-wave-arm {
+      transform-origin: 145px 128px;
+      animation: catWave 1.8s ease-in-out infinite;
+    }
+
+    @keyframes catWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-22deg); }
+      50% { transform: rotate(8deg); }
+      75% { transform: rotate(-18deg); }
+    }
+
+    /* ==========================================================================
+       5. SHARED SECTION & CARD ARCHITECTURE
+       ========================================================================== */
+    section.lesson-section {
+      padding: 56px 0 16px;
+    }
+
+    .section-card {
+      background: var(--yc-white);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-card);
+      border: 2px solid var(--yc-light-blue);
+      position: relative;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 740px;
+      margin: 0 auto 32px;
+    }
+
+    .step-pill {
+      display: inline-block;
+      background: var(--yc-light-blue);
+      color: var(--yc-royal-blue);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 5px 16px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+      font-weight: 900;
+      color: var(--yc-deep-navy);
+      margin-bottom: 10px;
+    }
+
+    .section-header p {
+      font-size: 1.1rem;
+      color: #3b5280;
+      font-weight: 600;
+    }
+
+    /* Reusable Action Buttons */
+    .btn-primary {
+      background: var(--yc-royal-blue);
+      color: var(--yc-white);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 4px 0 #043ba3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0b63ff;
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-orange {
+      background: var(--yc-warm-orange);
+      color: var(--yc-white);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 4px 0 #d47119;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-orange:hover:not(:disabled) {
+      background: #ffa34f;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: var(--yc-ice-blue);
+      color: var(--yc-deep-navy);
+      border: 2px solid var(--yc-light-blue);
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--yc-light-blue);
+    }
+
+    /* ==========================================================================
+       6. SECTION ONE — WHAT IS A LOOP?
+       ========================================================================== */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .compare-box {
+      border-radius: var(--radius-md);
+      padding: 24px;
+      border: 3px solid var(--yc-light-blue);
+      background: var(--yc-ice-blue);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .compare-box.with-loop {
+      background: linear-gradient(180deg, #F3F8FF 0%, #E7F2FF 100%);
+      border-color: var(--yc-sky-blue);
+    }
+
+    .compare-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+      width: fit-content;
+    }
+
+    .badge-without {
+      background: #FFE4E6;
+      color: #BE123C;
+    }
+
+    .badge-with {
+      background: var(--yc-sunny-yellow);
+      color: var(--yc-deep-navy);
+    }
+
+    .code-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 225px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .hello-line {
+      background: var(--yc-white);
+      border: 2px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 800;
+      color: var(--yc-deep-navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0.35;
+      transform: scale(0.98);
+      transition: all 0.25s ease;
+    }
+
+    .hello-line.active {
+      opacity: 1;
+      transform: scale(1);
+      border-color: var(--yc-royal-blue);
+      background: #EFF6FF;
+      box-shadow: 0 4px 10px rgba(7, 85, 232, 0.12);
+    }
+
+    /* Scratch-Style C-Block CSS */
+    .scratch-c-block {
+      background: var(--scratch-control);
+      border: 2px solid var(--scratch-control-dark);
+      border-radius: 14px;
+      padding: 12px;
+      color: var(--yc-white);
+      font-weight: 800;
+      box-shadow: 0 5px 0 var(--scratch-control-dark);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .scratch-c-block.pulse-active {
+      transform: scale(1.03);
+      box-shadow: 0 0 0 5px rgba(255, 204, 0, 0.65), 0 6px 0 var(--scratch-control-dark);
+    }
+
+    .scratch-block-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    .scratch-input-oval {
+      background: var(--yc-white);
+      color: var(--yc-deep-navy);
+      padding: 2px 12px;
+      border-radius: var(--radius-pill);
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+
+    .scratch-c-mouth {
+      margin-left: 18px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    [dir="rtl"] .scratch-c-mouth {
+      margin-left: 0;
+      margin-right: 18px;
+    }
+
+    .scratch-inner-block {
+      background: var(--scratch-looks);
+      border: 2px solid #774DCB;
+      border-radius: 10px;
+      padding: 9px 14px;
+      color: var(--yc-white);
+      font-weight: 800;
+      box-shadow: 0 3px 0 #774DCB;
+      transition: transform 0.2s ease;
+    }
+
+    .scratch-inner-block.active-step {
+      transform: scale(1.04);
+      outline: 3px solid var(--yc-sunny-yellow);
+    }
+
+    .loop-counter-readout {
+      background: var(--yc-white);
+      color: var(--yc-deep-navy);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      font-weight: 800;
+      border: 2px solid var(--yc-light-blue);
+      margin-top: 12px;
+    }
+
+    .concept-callout {
+      background: linear-gradient(135deg, var(--yc-ice-blue), var(--yc-light-blue));
+      border-left: 6px solid var(--yc-royal-blue);
+      border-radius: var(--radius-md);
+      padding: 22px 26px;
+      margin-bottom: 24px;
+    }
+
+    [dir="rtl"] .concept-callout {
+      border-left: none;
+      border-right: 6px solid var(--yc-royal-blue);
+    }
+
+    .concept-callout h3 {
+      font-size: 1.3rem;
+      color: var(--yc-royal-blue);
+      margin-bottom: 6px;
+    }
+
+    .analogy-check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .mini-panel {
+      background: var(--yc-canvas);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .mini-panel h4 {
+      font-size: 1.1rem;
+      color: var(--yc-deep-navy);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-quiz-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .feedback-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      display: none;
+    }
+
+    .feedback-banner.show {
+      display: block;
+      animation: popIn 0.25s ease;
+    }
+
+    .feedback-banner.success {
+      background: var(--success-bg);
+      color: var(--success-green);
+      border: 2px solid #86EFAC;
+    }
+
+    .feedback-banner.error {
+      background: var(--error-bg);
+      color: var(--error-red);
+      border: 2px solid #FCA5A5;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       7. SECTION TWO — THREE TYPES OF LOOPS (INTERACTIVE CARDS)
+       ========================================================================== */
+    .three-loops-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .loop-type-card {
+      background: var(--yc-white);
+      border-radius: var(--radius-lg);
+      border: 3px solid var(--yc-light-blue);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-soft);
+      transition: var(--transition-smooth);
+    }
+
+    .loop-type-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .loop-type-card.card-repeat { border-top: 8px solid var(--yc-royal-blue); }
+    .loop-type-card.card-forever { border-top: 8px solid var(--yc-warm-orange); }
+    .loop-type-card.card-until { border-top: 8px solid var(--scratch-purple); }
+
+    .loop-card-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .story-tag {
+      background: var(--yc-ice-blue);
+      color: var(--yc-deep-navy);
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    /* Interactive Stage Windows inside Cards */
+    .stage-window {
+      background: linear-gradient(180deg, #EBF5FF 0%, #DCEBFF 100%);
+      border: 2px solid #BFD9FF;
+      border-radius: var(--radius-md);
+      height: 195px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Rabbit & Carrots Stage */
+    .rabbit-character {
+      font-size: 3.4rem;
+      transition: transform 0.25s ease;
+      user-select: none;
+    }
+
+    .rabbit-character.chomp {
+      transform: scale(1.22) rotate(-6deg);
+    }
+
+    .carrots-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 1.85rem;
+    }
+
+    .carrot-item {
+      transition: all 0.3s ease;
+    }
+
+    .carrot-item.eaten {
+      opacity: 0.2;
+      transform: scale(0.65) rotate(25deg);
+      filter: grayscale(1);
+    }
+
+    /* Heart Beating Stage */
+    .beating-heart {
+      font-size: 4.5rem;
+      user-select: none;
+      display: inline-block;
+    }
+
+    .beating-heart.is-beating {
+      animation: heartPulse 0.75s ease-in-out infinite;
+    }
+
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.26); }
+      60% { transform: scale(1.06); }
+    }
+
+    /* Child Walking to Door Stage */
+    .walk-track {
+      width: 100%;
+      height: 95px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 12px 10px;
+      border-bottom: 4px solid #93C5FD;
+    }
+
+    .walker-sprite {
+      font-size: 2.8rem;
+      position: absolute;
+      bottom: 8px;
+      left: 8%;
+      transition: left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+    }
+
+    .door-sprite {
+      font-size: 3.2rem;
+      position: absolute;
+      bottom: 6px;
+      right: 8%;
+      user-select: none;
+    }
+
+    .stage-status {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--yc-deep-navy);
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 3px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .loop-explain-box {
+      background: var(--yc-canvas);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      border: 1.5px solid var(--yc-light-blue);
+    }
+
+    .examples-list {
+      list-style: none;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      color: #334155;
+    }
+
+    .examples-list li {
+      padding: 3px 0;
+      font-weight: 700;
+    }
+
+    .examples-list li::before {
+      content: "⭐ ";
+    }
+
+    .card-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-btn-group button {
+      flex: 1;
+    }
+
+    /* ==========================================================================
+       8. SECTION THREE — LOOP DETECTIVE GAME
+       ========================================================================== */
+    .detective-arena {
+      background: linear-gradient(135deg, #F3F8FF 0%, #E6F0FF 100%);
+      border: 3px solid var(--yc-light-blue);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .game-hud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hud-pill {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-light-blue);
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      color: var(--yc-deep-navy);
+    }
+
+    .detective-progress-bar {
+      width: 100%;
+      height: 12px;
+      background: var(--yc-white);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 24px;
+      border: 1.5px solid var(--yc-light-blue);
+    }
+
+    .detective-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yc-sky-blue), var(--yc-royal-blue));
+      transition: width 0.4s ease;
+    }
+
+    .clue-card {
+      background: var(--yc-white);
+      border: 3px solid var(--yc-sky-blue);
+      border-radius: var(--radius-md);
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .clue-prompt-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--yc-royal-blue);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .clue-situation-text {
+      font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+      font-weight: 900;
+      color: var(--yc-deep-navy);
+    }
+
+    .detective-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .choice-btn {
+      background: var(--yc-white);
+      border: 3px solid var(--yc-light-blue);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--yc-deep-navy);
+      box-shadow: 0 4px 0 var(--yc-light-blue);
+    }
+
+    .choice-btn:hover {
+      border-color: var(--yc-royal-blue);
+      background: var(--yc-ice-blue);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================================================
+       9. SECTION FOUR — MATCH THE LOOP! (DRAG & DROP + TAP SUPPORT)
+       ========================================================================== */
+    .matching-instructions {
+      text-align: center;
+      background: var(--yc-ice-blue);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--yc-deep-navy);
+      margin-bottom: 22px;
+      border: 1.5px solid var(--yc-light-blue);
+    }
+
+    .cards-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      min-height: 76px;
+      padding: 16px;
+      background: var(--yc-canvas);
+      border: 2px dashed #93C5FD;
+      border-radius: var(--radius-md);
+      margin-bottom: 24px;
+    }
+
+    .match-chip {
+      background: var(--yc-white);
+      border: 2.5px solid var(--yc-royal-blue);
+      color: var(--yc-deep-navy);
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      cursor: grab;
+      box-shadow: 0 4px 0 rgba(7, 85, 232, 0.18);
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .match-chip:hover {
+      transform: translateY(-2px);
+      background: var(--yc-ice-blue);
+    }
+
+    .match-chip.selected {
+      background: var(--yc-sunny-yellow);
+      border-color: var(--yc-deep-navy);
+      transform: scale(1.06);
+      box-shadow: 0 0 0 4px rgba(255, 204, 0, 0.5);
+    }
+
+    .drop-zones-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .drop-bucket {
+      background: var(--yc-ice-blue);
+      border: 3px dashed var(--yc-sky-blue);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .drop-bucket.drag-over {
+      background: #DCEBFF;
+      border-style: solid;
+      border-color: var(--yc-royal-blue);
+      transform: scale(1.02);
+    }
+
+    .bucket-header {
+      text-align: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      color: var(--yc-white);
+    }
+
+    .bucket-repeat .bucket-header { background: var(--yc-royal-blue); }
+    .bucket-forever .bucket-header { background: var(--yc-warm-orange); }
+    .bucket-until .bucket-header { background: var(--scratch-purple); }
+
+    .bucket-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .matched-item-pill {
+      background: var(--success-bg);
+      border: 2px solid #4ADE80;
+      color: #14532D;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 8px 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: popIn 0.25s ease;
+    }
+
+    /* ==========================================================================
+       10. SECTION FIVE — SCRATCH BLOCKS EXAMPLES
+       ========================================================================== */
+    .scratch-examples-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .scratch-demo-card {
+      background: var(--yc-canvas);
+      border: 2.5px solid var(--yc-light-blue);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .scratch-demo-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--yc-royal-blue);
+      margin-bottom: 12px;
+    }
+
+    .scratch-sensing-pill {
+      background: var(--scratch-sensing);
+      border: 2px solid #3E8FB3;
+      color: var(--yc-white);
+      padding: 2px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .scratch-motion-block {
+      background: var(--scratch-motion);
+      border: 2px solid #3373CC;
+      border-radius: 10px;
+      padding: 9px 14px;
+      color: var(--yc-white);
+      font-weight: 800;
+      box-shadow: 0 3px 0 #3373CC;
+      transition: transform 0.2s ease;
+    }
+
+    .scratch-motion-block.active-step {
+      transform: scale(1.04);
+      outline: 3px solid var(--yc-sunny-yellow);
+    }
+
+    .scratch-preview-stage {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-md);
+      height: 135px;
+      margin: 14px 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage-cat-sprite {
+      font-size: 2.8rem;
+      position: relative;
+      transition: left 0.25s linear;
+    }
+
+    .stage-bubble {
+      position: absolute;
+      top: 12px;
+      background: var(--yc-sunny-yellow);
+      color: var(--yc-deep-navy);
+      font-weight: 900;
+      font-size: 0.92rem;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--yc-deep-navy);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: all 0.2s ease;
+    }
+
+    .stage-bubble.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .block-explain-note {
+      font-size: 0.92rem;
+      color: #334155;
+      font-weight: 700;
+      background: var(--yc-white);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--yc-light-blue);
+      margin-bottom: 14px;
+    }
+
+    /* ==========================================================================
+       11. SECTION SIX — MINI CHALLENGE (LOOP CREATOR)
+       ========================================================================== */
+    .creator-box {
+      max-width: 720px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 3px solid var(--yc-sunny-yellow);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      text-align: center;
+    }
+
+    .creator-type-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .creator-choice {
+      background: var(--yc-white);
+      border: 2.5px solid var(--yc-light-blue);
+      color: var(--yc-deep-navy);
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+    }
+
+    .creator-choice.active {
+      background: var(--yc-royal-blue);
+      color: var(--yc-white);
+      border-color: var(--yc-royal-blue);
+      transform: scale(1.05);
+    }
+
+    .creator-input-area {
+      display: none;
+      margin-top: 16px;
+      animation: popIn 0.3s ease;
+    }
+
+    .creator-input-area.show {
+      display: block;
+    }
+
+    .creator-input {
+      width: 100%;
+      max-width: 520px;
+      padding: 14px 18px;
+      border-radius: var(--radius-pill);
+      border: 3px solid var(--yc-sky-blue);
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--yc-deep-navy);
+      margin-bottom: 14px;
+      background: var(--yc-white);
+    }
+
+    .creator-showcase {
+      margin-top: 18px;
+      background: var(--yc-white);
+      border: 2px solid #4ADE80;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: none;
+    }
+
+    .creator-showcase.show {
+      display: block;
+      animation: popIn 0.3s ease;
+    }
+
+    /* ==========================================================================
+       12. FINAL CELEBRATION — LOOP MASTER!
+       ========================================================================== */
+    .celebration-section {
+      padding: 56px 0 64px;
+    }
+
+    .trophy-card {
+      background: linear-gradient(135deg, var(--yc-deep-navy) 0%, var(--yc-royal-blue) 100%);
+      color: var(--yc-white);
+      border-radius: var(--radius-lg);
+      padding: 42px 32px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(20, 45, 96, 0.25);
+      border: 4px solid var(--yc-sunny-yellow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .trophy-icon {
+      font-size: 4.5rem;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: floatGentle 3s ease-in-out infinite;
+    }
+
+    .trophy-card h2 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 900;
+      color: var(--yc-sunny-yellow);
+      margin-bottom: 10px;
+    }
+
+    .final-stars-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 2px solid var(--yc-sunny-yellow);
+      padding: 10px 24px;
+      border-radius: var(--radius-pill);
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin: 16px 0 28px;
+    }
+
+    .summary-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+      text-align: start;
+    }
+
+    .pillar-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .pillar-box h3 {
+      color: var(--yc-sunny-yellow);
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .pillar-box p {
+      font-size: 0.95rem;
+      color: var(--yc-light-blue);
+    }
+
+    /* ==========================================================================
+       13. OFFICIAL YC SCHOOL FOOTER
+       ========================================================================== */
+    .yc-footer {
+      background: var(--yc-white);
+      border-top: 3px solid var(--yc-light-blue);
+      padding: 28px 0;
+      text-align: center;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-note {
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       14. CONFETTI CANVAS OVERLAY
+       ========================================================================== */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ==========================================================================
+       15. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .three-loops-grid,
+      .scratch-examples-grid,
+      .summary-pillars {
+        grid-template-columns: 1fr;
+      }
+
+      .comparison-grid,
+      .analogy-check-grid,
+      .drop-zones-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .section-card {
+        padding: 22px 16px;
+      }
+
+      .detective-choices {
+        grid-template-columns: 1fr;
+      }
+
+      .top-bar-inner {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Confetti Canvas for Celebrations -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ========================================================================
+       STICKY HEADER WITH OFFICIAL YC SCHOOL LOGO & PROGRESS HUD
+       ======================================================================== -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <!-- Official YC School Logo (Header) -->
+      <a href="#top" class="yc-logo-wrap" aria-label="YC School Home">
+        <svg class="yc-logo-svg" viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="YC School Official Logo">
+          <defs>
+            <linearGradient id="ycLeftArm" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#19B5F6" />
+              <stop offset="100%" stop-color="#0A7CE8" />
+            </linearGradient>
+            <linearGradient id="ycRightSweesh" x1="80%" y1="0%" x2="20%" y2="100%">
+              <stop offset="0%" stop-color="#14A8F0" />
+              <stop offset="55%" stop-color="#0755E8" />
+              <stop offset="100%" stop-color="#0339B8" />
+            </linearGradient>
+          </defs>
+          <!-- Sunny Yellow Head Circle -->
+          <circle cx="130" cy="48" r="22" fill="#FFCC00" />
+          <!-- Left Blue Dots -->
+          <circle cx="72" cy="58" r="8" fill="#13A8E8" />
+          <circle cx="62" cy="82" r="9.5" fill="#2699F8" />
+          <circle cx="77" cy="104" r="6.5" fill="#1289F2" />
+          <circle cx="88" cy="120" r="4.5" fill="#3BA4FA" />
+          <!-- Right Star Sparkle & Dots -->
+          <path d="M196 34 C198 46, 200 48, 212 50 C200 52, 198 54, 196 66 C194 54, 192 52, 180 50 C192 48, 194 46, 196 34 Z" fill="#13A8E8" />
+          <circle cx="192" cy="88" r="9" fill="#1A4DF2" />
+          <circle cx="174" cy="112" r="5" fill="#1877F2" />
+          <!-- Left Arm of Y -->
+          <path d="M84 74 C102 76, 118 88, 126 102 L111 124 C102 106, 92 88, 84 74 Z" fill="url(#ycLeftArm)" />
+          <!-- Main Sweeping C/Y Ribbon -->
+          <path d="M182 64 C150 76, 112 108, 108 138 C105 158, 124 166, 146 156 C164 148, 178 132, 185 120 C189 113, 181 108, 175 114 C164 126, 150 137, 137 137 C127 137, 124 128, 130 116 C140 97, 164 78, 184 68 C187 66, 185 63, 182 64 Z" fill="url(#ycRightSweesh)" />
+          <!-- Official Typography: YC SCHOOL -->
+          <text x="130" y="198" text-anchor="middle" font-family="'Cairo', sans-serif" font-weight="900" font-size="31" letter-spacing="1.5" fill="#142D60">YC SCHOOL</text>
+        </svg>
+      </a>
+
+      <!-- Learning Progress Indicator -->
+      <div class="progress-hud" role="region" aria-label="Adventure Progress">
+        <span class="progress-label" id="progressText">Adventure: 10%</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="star-counter-pill" title="Stars Earned">
+          <span>⭐</span>
+          <span id="starCount">0</span>
+        </div>
+      </div>
+
+      <!-- Sound & Language Toggle Controls -->
+      <div class="hud-controls">
+        <button type="button" class="icon-pill-btn" id="soundToggleBtn" aria-label="Toggle Sound Effects">
+          🔊 <span id="soundLabel">Sound On</span>
+        </button>
+        <button type="button" class="icon-pill-btn" id="dirToggleBtn" aria-label="Switch LTR or RTL Direction">
+          🌐 <span id="dirLabel">LTR</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HERO SECTION — LET'S LEARN LOOPS!
+       ======================================================================== -->
+  <section class="hero" id="top">
+    <span class="floating-star star-1" aria-hidden="true">⭐</span>
+    <span class="floating-star star-2" aria-hidden="true">✨</span>
+    <span class="floating-star star-3" aria-hidden="true">🌟</span>
+    <span class="floating-star star-4" aria-hidden="true">⭐</span>
+
+    <div class="container hero-grid">
+      <div>
+        <div class="adventure-badge">🚀 YC School Coding Adventure • Ages 7–10</div>
+        <h1>🔁 Let's Learn Loops!</h1>
+        <p class="hero-subtitle">Loops help us repeat actions without writing the same code again!</p>
+        <div class="welcome-box">
+          👋 <strong>Welcome, Young Coder!</strong> Join <strong>Byte the Coding Cat</strong> on an exciting quest to unlock the superpower of <strong>Loops</strong> in Scratch. Play mini-games, control cartoon characters, and earn stars!
+        </div>
+        <div class="hero-cta-row">
+          <a href="#section-what-is-loop" class="btn-sunny" id="startQuestBtn">
+            <span>🎮 Start the Adventure</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Cute Original Waving Cat Character -->
+      <div class="hero-mascot-card">
+        <div class="mascot-speech" id="mascotSpeech">
+          "Hi! Ready to repeat awesome actions with me? Let's go!"
+        </div>
+        <svg width="210" height="190" viewBox="0 0 210 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Byte the friendly coding cat waving">
+          <!-- Shadow -->
+          <ellipse cx="105" cy="176" rx="52" ry="10" fill="rgba(20,45,96,0.28)" />
+          <!-- Tail -->
+          <path d="M62 145 C32 140, 26 112, 46 105" fill="none" stroke="#FF9638" stroke-width="12" stroke-linecap="round" />
+          <!-- Body -->
+          <rect x="68" y="106" width="74" height="62" rx="30" fill="#FF9638" />
+          <!-- Tummy Patch -->
+          <ellipse cx="105" cy="140" rx="22" ry="20" fill="#FFF3D6" />
+          <!-- YC Star Badge on Shirt -->
+          <polygon points="105,127 109,136 119,137 111,143 114,153 105,147 96,153 99,143 91,137 101,136" fill="#0755E8" />
+          <!-- Left Arm -->
+          <rect x="52" y="114" width="20" height="36" rx="10" fill="#FF9638" transform="rotate(14 52 114)" />
+          <!-- Right Waving Arm -->
+          <g class="cat-wave-arm">
+            <rect x="136" y="88" width="20" height="42" rx="10" fill="#FF9638" transform="rotate(28 145 128)" />
+            <circle cx="159" cy="88" r="10" fill="#FFF3D6" />
+          </g>
+          <!-- Cat Ears -->
+          <polygon points="62,64 72,26 96,52" fill="#FF9638" />
+          <polygon points="69,58 75,35 90,51" fill="#FFCC00" />
+          <polygon points="148,64 138,26 114,52" fill="#FF9638" />
+          <polygon points="141,58 135,35 120,51" fill="#FFCC00" />
+          <!-- Cat Head -->
+          <ellipse cx="105" cy="76" rx="46" ry="38" fill="#FF9638" />
+          <!-- Cheeks -->
+          <ellipse cx="75" cy="84" rx="8" ry="5" fill="#FF6B6B" opacity="0.55" />
+          <ellipse cx="135" cy="84" rx="8" ry="5" fill="#FF6B6B" opacity="0.55" />
+          <!-- Eyes -->
+          <circle cx="88" cy="70" r="8.5" fill="#142D60" />
+          <circle cx="91" cy="67" r="3" fill="#FFFFFF" />
+          <circle cx="122" cy="70" r="8.5" fill="#142D60" />
+          <circle cx="125" cy="67" r="3" fill="#FFFFFF" />
+          <!-- Cute Nose & Smile -->
+          <polygon points="101,79 109,79 105,84" fill="#142D60" />
+          <path d="M95 87 Q105 96 115 87" fill="none" stroke="#142D60" stroke-width="3.5" stroke-linecap="round" />
+          <!-- Whiskers -->
+          <line x1="48" y1="74" x2="66" y2="77" stroke="#142D60" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="48" y1="84" x2="66" y2="83" stroke="#142D60" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="162" y1="74" x2="144" y2="77" stroke="#142D60" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="162" y1="84" x2="144" y2="83" stroke="#142D60" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- ======================================================================
+         SECTION ONE — WHAT IS A LOOP?
+         ====================================================================== -->
+    <section class="lesson-section" id="section-what-is-loop">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="step-pill">Step 1 • Big Idea</span>
+          <h2>🤔 What is a Loop?</h2>
+          <p>See why smart programmers use Loops instead of typing the same thing over and over!</p>
+        </div>
+
+        <!-- Animated Comparison: Without a Loop vs With a Loop -->
+        <div class="comparison-grid">
+          <!-- WITHOUT A LOOP -->
+          <div class="compare-box">
+            <div>
+              <span class="compare-badge badge-without">😫 WITHOUT A LOOP (5 Blocks)</span>
+              <div class="code-stack" id="withoutLoopStack">
+                <div class="hello-line" data-step="1"><span>1. Say "Hello"</span><span>💬</span></div>
+                <div class="hello-line" data-step="2"><span>2. Say "Hello"</span><span>💬</span></div>
+                <div class="hello-line" data-step="3"><span>3. Say "Hello"</span><span>💬</span></div>
+                <div class="hello-line" data-step="4"><span>4. Say "Hello"</span><span>💬</span></div>
+                <div class="hello-line" data-step="5"><span>5. Say "Hello"</span><span>💬</span></div>
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" id="playWithoutBtn">
+              ▶️ Play Without Loop
+            </button>
+          </div>
+
+          <!-- WITH A LOOP -->
+          <div class="compare-box with-loop">
+            <div>
+              <span class="compare-badge badge-with">⚡ WITH A LOOP (Only 2 Blocks!)</span>
+              <div class="code-stack">
+                <div class="scratch-c-block" id="demoRepeatBlock">
+                  <div class="scratch-block-header">
+                    <span>🔁 Repeat</span>
+                    <span class="scratch-input-oval">5</span>
+                  </div>
+                  <div class="scratch-c-mouth">
+                    <div class="scratch-inner-block" id="demoSayBlock">
+                      💬 Say "Hello"
+                    </div>
+                  </div>
+                  <div style="font-size: 0.85rem; opacity: 0.9;">↻ Loop back up!</div>
+                </div>
+                <div class="loop-counter-readout" id="demoLoopReadout">
+                  Cat says: Ready! (0 / 5)
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn-primary" id="playWithLoopBtn">
+              ✨ Play With Loop!
+            </button>
+          </div>
+        </div>
+
+        <!-- Simple Kid-Friendly Explanation -->
+        <div class="concept-callout">
+          <h3>💡 Remember This Rule:</h3>
+          <p style="font-size: 1.15rem; font-weight: 800;">
+            "A Loop tells the computer to repeat the same action for us."
+          </p>
+        </div>
+
+        <!-- Real-Life Analogy & Quick Check -->
+        <div class="analogy-check-grid">
+          <div class="mini-panel">
+            <h4>👟 Real-Life Analogy: Tying Your Shoes!</h4>
+            <p>
+              Imagine your coach says: <strong>"Do 10 jumping jacks!"</strong> Instead of shouting <em>"Jump! Jump! Jump!"</em> ten times, the coach gives you <strong>one smart instruction</strong> with a number! That's a Loop!
+            </p>
+          </div>
+
+          <div class="mini-panel">
+            <h4>🧠 Quick Check!</h4>
+            <p>Why do programmers love using Loops?</p>
+            <div class="quick-quiz-btns">
+              <button type="button" class="btn-secondary quick-check-opt" data-correct="true">
+                ✨ It saves time &amp; avoids repeating code
+              </button>
+              <button type="button" class="btn-secondary quick-check-opt" data-correct="false">
+                🐢 It makes the computer slower
+              </button>
+            </div>
+            <div class="feedback-banner" id="quickCheckFeedback"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION TWO — DISCOVER THE THREE TYPES OF LOOPS
+         ====================================================================== -->
+    <section class="lesson-section" id="section-three-loops">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="step-pill">Step 2 • Explore &amp; Play</span>
+          <h2>🧭 Discover the Three Types of Loops</h2>
+          <p>Try each interactive card to see how <strong>Repeat</strong>, <strong>Forever</strong>, and <strong>Repeat Until</strong> work differently!</p>
+        </div>
+
+        <div class="three-loops-grid">
+          <!-- CARD 1: REPEAT -->
+          <article class="loop-type-card card-repeat">
+            <div>
+              <h3 class="loop-card-title" style="color: var(--yc-royal-blue);">🔁 1. Repeat</h3>
+              <div class="story-tag">📖 Story: "A happy rabbit eats 5 carrots."</div>
+
+              <div class="stage-window">
+                <div class="rabbit-character" id="rabbitSprite" aria-label="Happy rabbit">🐰</div>
+                <div class="carrots-row" id="carrotsContainer" aria-label="5 carrots">
+                  <span class="carrot-item">🥕</span>
+                  <span class="carrot-item">🥕</span>
+                  <span class="carrot-item">🥕</span>
+                  <span class="carrot-item">🥕</span>
+                  <span class="carrot-item">🥕</span>
+                </div>
+                <div class="stage-status" id="rabbitStatus">Carrots left: 5</div>
+              </div>
+
+              <div class="loop-explain-box">
+                "Repeat means: Do something a specific number of times, then stop."
+              </div>
+
+              <ul class="examples-list">
+                <li>Eat 5 bites.</li>
+                <li>Clap 5 times.</li>
+                <li>Jump 10 times.</li>
+              </ul>
+            </div>
+
+            <div class="card-btn-group">
+              <button type="button" class="btn-primary" id="eatCarrotBtn">🥕 Eat 1 Carrot</button>
+              <button type="button" class="btn-secondary" id="resetRabbitBtn">↺ Reset</button>
+            </div>
+          </article>
+
+          <!-- CARD 2: FOREVER -->
+          <article class="loop-type-card card-forever">
+            <div>
+              <h3 class="loop-card-title" style="color: #D97706;">♾️ 2. Forever</h3>
+              <div class="story-tag">📖 Story: "The heart keeps beating."</div>
+
+              <div class="stage-window">
+                <div class="beating-heart is-beating" id="heartSprite" aria-label="Beating heart">❤️</div>
+                <div class="stage-status" id="heartStatus">Status: Beating Forever! 💓</div>
+              </div>
+
+              <div class="loop-explain-box">
+                "Forever means: Keep doing something again and again until the program stops."
+              </div>
+
+              <ul class="examples-list">
+                <li>Heart beats.</li>
+                <li>Clock keeps ticking.</li>
+                <li>Fish keeps swimming.</li>
+              </ul>
+            </div>
+
+            <div class="card-btn-group">
+              <button type="button" class="btn-orange" id="startHeartBtn">▶️ Start</button>
+              <button type="button" class="btn-secondary" id="stopHeartBtn">⏹️ Stop</button>
+            </div>
+          </article>
+
+          <!-- CARD 3: REPEAT UNTIL -->
+          <article class="loop-type-card card-until">
+            <div>
+              <h3 class="loop-card-title" style="color: var(--scratch-purple);">🎯 3. Repeat Until</h3>
+              <div class="story-tag">📖 Story: "A child walks until reaching the door."</div>
+
+              <div class="stage-window">
+                <div class="walk-track">
+                  <div class="walker-sprite" id="walkerSprite" aria-label="Child walking">🧒</div>
+                  <div class="door-sprite" id="doorSprite" aria-label="Colorful door">🚪</div>
+                </div>
+                <div class="stage-status" id="walkStatus">Distance to door: 4 steps</div>
+              </div>
+
+              <div class="loop-explain-box">
+                "Repeat Until means: Keep repeating until a condition becomes true."
+              </div>
+
+              <ul class="examples-list">
+                <li>Brush teeth until clean.</li>
+                <li>Walk until the door.</li>
+                <li>Find the treasure.</li>
+              </ul>
+            </div>
+
+            <div class="card-btn-group">
+              <button type="button" class="btn-primary" style="background: var(--scratch-purple); box-shadow: 0 4px 0 var(--scratch-purple-dark);" id="walkStepBtn">
+                👣 Take 1 Step
+              </button>
+              <button type="button" class="btn-secondary" id="resetWalkBtn">↺ Reset</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION THREE — LOOP DETECTIVE GAME
+         ====================================================================== -->
+    <section class="lesson-section" id="section-detective">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="step-pill">Step 3 • Mini-Game 1</span>
+          <h2>🕵️ Loop Detective!</h2>
+          <p>Read each clue carefully and choose which Loop solves the mystery!</p>
+        </div>
+
+        <div class="detective-arena" id="detectiveArena">
+          <div class="game-hud-bar">
+            <span class="hud-pill" id="detectiveQNum">Question 1 of 6</span>
+            <span class="hud-pill" id="detectiveScore">Score: 0 / 6</span>
+          </div>
+
+          <div class="detective-progress-bar">
+            <div class="detective-progress-fill" id="detectiveProgressFill"></div>
+          </div>
+
+          <div id="detectivePlayArea">
+            <div class="clue-card">
+              <div class="clue-prompt-label">🔍 Mystery Situation:</div>
+              <div class="clue-situation-text" id="detectiveQuestionText">🍎 Eat 5 bites.</div>
+            </div>
+
+            <div class="detective-choices">
+              <button type="button" class="choice-btn" data-answer="repeat">🔁 Repeat</button>
+              <button type="button" class="choice-btn" data-answer="forever">♾️ Forever</button>
+              <button type="button" class="choice-btn" data-answer="until">🎯 Repeat Until</button>
+            </div>
+
+            <div class="feedback-banner" id="detectiveFeedback" style="text-align: center; font-size: 1.08rem;"></div>
+          </div>
+
+          <!-- Completion View -->
+          <div id="detectiveCompleteArea" style="display: none; text-align: center; padding: 16px 0;">
+            <div style="font-size: 3.5rem; margin-bottom: 8px;">🎉🕵️⭐</div>
+            <h3 style="font-size: 1.7rem; color: var(--yc-royal-blue); margin-bottom: 8px;">Case Closed, Super Detective!</h3>
+            <p id="detectiveFinalSummary" style="font-size: 1.15rem; font-weight: 800; margin-bottom: 18px;"></p>
+            <button type="button" class="btn-primary" id="restartDetectiveBtn">🔄 Play Again (New Order)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION FOUR — MATCH THE LOOP! (DRAG & DROP + MOBILE TAP)
+         ====================================================================== -->
+    <section class="lesson-section" id="section-matching">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="step-pill">Step 4 • Mini-Game 2</span>
+          <h2>🎯 Match the Loop!</h2>
+          <p>Sort all 9 everyday actions into the right Loop box to earn stars!</p>
+        </div>
+
+        <div class="matching-instructions">
+          💡 <strong>How to Play:</strong> Drag a card into its matching Loop box — OR <strong>tap a card</strong> and then <strong>tap a box</strong>!
+        </div>
+
+        <!-- Unmatched Cards Pool -->
+        <div class="cards-pool" id="matchCardsPool" aria-label="Cards to match"></div>
+
+        <!-- Feedback Message -->
+        <div class="feedback-banner" id="matchFeedback" style="text-align: center; margin-bottom: 18px;"></div>
+
+        <!-- Three Category Drop Zones -->
+        <div class="drop-zones-grid">
+          <div class="drop-bucket bucket-repeat" data-category="repeat" tabindex="0" role="button" aria-label="Repeat Drop Zone">
+            <div class="bucket-header">🔁 REPEAT</div>
+            <div class="bucket-items" id="bucket-repeat"></div>
+          </div>
+
+          <div class="drop-bucket bucket-forever" data-category="forever" tabindex="0" role="button" aria-label="Forever Drop Zone">
+            <div class="bucket-header">♾️ FOREVER</div>
+            <div class="bucket-items" id="bucket-forever"></div>
+          </div>
+
+          <div class="drop-bucket bucket-until" data-category="until" tabindex="0" role="button" aria-label="Repeat Until Drop Zone">
+            <div class="bucket-header">🎯 REPEAT UNTIL</div>
+            <div class="bucket-items" id="bucket-until"></div>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+          <button type="button" class="btn-secondary" id="resetMatchBtn">🔄 Reset Matching Game</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION FIVE — SCRATCH BLOCKS EXAMPLES
+         ====================================================================== -->
+    <section class="lesson-section" id="section-scratch-blocks">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="step-pill">Step 5 • Real Code Blocks</span>
+          <h2>💻 Let's See Loops in Scratch!</h2>
+          <p>Press <strong>Play</strong> on each Scratch code stack and watch how the blocks light up!</p>
+        </div>
+
+        <div class="scratch-examples-grid">
+          <!-- EXAMPLE 1: REPEAT -->
+          <div class="scratch-demo-card">
+            <div>
+              <div class="scratch-demo-title">EXAMPLE 1 — REPEAT</div>
+              <div class="scratch-c-block" id="sbRepeatOuter">
+                <div class="scratch-block-header">
+                  <span>Repeat</span>
+                  <span class="scratch-input-oval">5</span>
+                </div>
+                <div class="scratch-c-mouth">
+                  <div class="scratch-inner-block" id="sbRepeatInner">Say "Hello!"</div>
+                </div>
+              </div>
+
+              <div class="scratch-preview-stage">
+                <div class="stage-bubble" id="sbRepeatBubble">Hello! (1)</div>
+                <div class="stage-cat-sprite" id="sbRepeatCat">🐱</div>
+              </div>
+
+              <div class="block-explain-note">
+                <strong>How it works:</strong> Starts, repeats <em>Say "Hello!"</em> 5 times, and stops automatically on #5!
+              </div>
+            </div>
+            <button type="button" class="btn-primary" id="sbRepeatPlayBtn">▶️ Play Repeat (5)</button>
+          </div>
+
+          <!-- EXAMPLE 2: FOREVER -->
+          <div class="scratch-demo-card">
+            <div>
+              <div class="scratch-demo-title" style="color: #D97706;">EXAMPLE 2 — FOREVER</div>
+              <div class="scratch-c-block" id="sbForeverOuter">
+                <div class="scratch-block-header">
+                  <span>Forever</span>
+                </div>
+                <div class="scratch-c-mouth">
+                  <div class="scratch-motion-block" id="sbForeverInner">Move 10 Steps</div>
+                </div>
+              </div>
+
+              <div class="scratch-preview-stage">
+                <div class="stage-cat-sprite" id="sbForeverCat" style="position: absolute; left: 12%;">🐱</div>
+              </div>
+
+              <div class="block-explain-note">
+                <strong>How it works:</strong> Keeps moving 10 steps again and again without stopping until you click <strong>Stop</strong>!
+              </div>
+            </div>
+            <div class="card-btn-group">
+              <button type="button" class="btn-orange" id="sbForeverPlayBtn">▶️ Play</button>
+              <button type="button" class="btn-secondary" id="sbForeverStopBtn">⏹️ Stop</button>
+            </div>
+          </div>
+
+          <!-- EXAMPLE 3: REPEAT UNTIL -->
+          <div class="scratch-demo-card">
+            <div>
+              <div class="scratch-demo-title" style="color: var(--scratch-purple);">EXAMPLE 3 — REPEAT UNTIL</div>
+              <div class="scratch-c-block" id="sbUntilOuter">
+                <div class="scratch-block-header" style="flex-wrap: wrap;">
+                  <span>Repeat Until</span>
+                  <span class="scratch-sensing-pill">Touching Door?</span>
+                </div>
+                <div class="scratch-c-mouth">
+                  <div class="scratch-motion-block" id="sbUntilInner">Move 10 Steps</div>
+                </div>
+              </div>
+
+              <div class="scratch-preview-stage">
+                <div class="stage-cat-sprite" id="sbUntilCat" style="position: absolute; left: 10%;">🐱</div>
+                <div style="font-size: 2.8rem; position: absolute; right: 10%;">🚪</div>
+              </div>
+
+              <div class="block-explain-note">
+                <strong>How it works:</strong> Moves 10 steps over and over <em>until</em> touching the door — then stops right away!
+              </div>
+            </div>
+            <button type="button" class="btn-primary" style="background: var(--scratch-purple); box-shadow: 0 4px 0 var(--scratch-purple-dark);" id="sbUntilPlayBtn">
+              ▶️ Play Repeat Until
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION SIX — MINI CHALLENGE (BECOME A LOOP CREATOR!)
+         ====================================================================== -->
+    <section class="lesson-section" id="section-creator">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="step-pill">Step 6 • Creative Challenge</span>
+          <h2>🌟 Become a Loop Creator!</h2>
+          <p>Can you invent your own example?</p>
+        </div>
+
+        <div class="creator-box">
+          <h3 style="font-size: 1.25rem; color: var(--yc-deep-navy);">1. Pick a Loop Type:</h3>
+          <div class="creator-type-pills">
+            <button type="button" class="creator-choice" data-loop="Repeat">🔁 Repeat</button>
+            <button type="button" class="creator-choice" data-loop="Forever">♾️ Forever</button>
+            <button type="button" class="creator-choice" data-loop="Repeat Until">🎯 Repeat Until</button>
+          </div>
+
+          <div class="creator-input-area" id="creatorInputArea">
+            <label for="creatorTextInput" style="display: block; font-weight: 800; margin-bottom: 8px; color: var(--yc-deep-navy);" id="creatorPromptLabel">
+              Write your own Loop idea:
+            </label>
+            <input
+              type="text"
+              id="creatorTextInput"
+              class="creator-input"
+              maxlength="90"
+              placeholder="Example: Clap my hands 8 times!"
+            />
+            <div>
+              <button type="button" class="btn-primary" id="submitCreatorBtn">🚀 Submit My Loop!</button>
+            </div>
+          </div>
+
+          <div class="creator-showcase" id="creatorShowcase">
+            <div style="font-size: 1.2rem; font-weight: 900; color: var(--success-green); margin-bottom: 6px;">
+              🌟 Great Job! You're thinking like a programmer!
+            </div>
+            <p id="creatorResultText" style="font-weight: 800; color: var(--yc-deep-navy); font-size: 1.05rem;"></p>
+            <p style="font-size: 0.9rem; color: #475569; margin-top: 6px;">
+              Want to invent another one? Edit your text or pick a different Loop above!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FINAL CELEBRATION — LOOP MASTER!
+         ====================================================================== -->
+    <section class="celebration-section" id="section-celebration">
+      <div class="trophy-card">
+        <div class="trophy-icon" aria-hidden="true">🏆</div>
+        <h2>🏆 Loop Master!</h2>
+        <p style="font-size: 1.2rem; font-weight: 700; max-width: 680px; margin: 0 auto;">
+          You did it! Now you know how to make characters repeat actions like a real programmer!
+        </p>
+
+        <div class="final-stars-badge">
+          <span>⭐ Total Stars Earned:</span>
+          <span id="finalStarDisplay">0</span>
+        </div>
+
+        <div class="summary-pillars">
+          <div class="pillar-box">
+            <h3>🔁 Repeat</h3>
+            <p>Repeats an action an exact number of times (like eating 5 carrots), then stops.</p>
+          </div>
+          <div class="pillar-box">
+            <h3>♾️ Forever</h3>
+            <p>Keeps repeating non-stop (like a beating heart) until the program stops.</p>
+          </div>
+          <div class="pillar-box">
+            <h3>🎯 Repeat Until</h3>
+            <p>Keeps repeating until a goal or condition becomes true (like reaching a door).</p>
+          </div>
+        </div>
+
+        <button type="button" class="btn-sunny" id="celebrateBtn">
+          🎉 Celebrate My Achievement!
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       OFFICIAL YC SCHOOL FOOTER (LOGO IN HEADER & FOOTER ONLY)
+       ======================================================================== -->
+  <footer class="yc-footer">
+    <div class="container footer-inner">
+      <div class="yc-logo-wrap">
+        <svg class="yc-logo-svg" viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="YC School Official Logo">
+          <defs>
+            <linearGradient id="ycLeftArmFooter" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#19B5F6" />
+              <stop offset="100%" stop-color="#0A7CE8" />
+            </linearGradient>
+            <linearGradient id="ycRightSweeshFooter" x1="80%" y1="0%" x2="20%" y2="100%">
+              <stop offset="0%" stop-color="#14A8F0" />
+              <stop offset="55%" stop-color="#0755E8" />
+              <stop offset="100%" stop-color="#0339B8" />
+            </linearGradient>
+          </defs>
+          <circle cx="130" cy="48" r="22" fill="#FFCC00" />
+          <circle cx="72" cy="58" r="8" fill="#13A8E8" />
+          <circle cx="62" cy="82" r="9.5" fill="#2699F8" />
+          <circle cx="77" cy="104" r="6.5" fill="#1289F2" />
+          <circle cx="88" cy="120" r="4.5" fill="#3BA4FA" />
+          <path d="M196 34 C198 46, 200 48, 212 50 C200 52, 198 54, 196 66 C194 54, 192 52, 180 50 C192 48, 194 46, 196 34 Z" fill="#13A8E8" />
+          <circle cx="192" cy="88" r="9" fill="#1A4DF2" />
+          <circle cx="174" cy="112" r="5" fill="#1877F2" />
+          <path d="M84 74 C102 76, 118 88, 126 102 L111 124 C102 106, 92 88, 84 74 Z" fill="url(#ycLeftArmFooter)" />
+          <path d="M182 64 C150 76, 112 108, 108 138 C105 158, 124 166, 146 156 C164 148, 178 132, 185 120 C189 113, 181 108, 175 114 C164 126, 150 137, 137 137 C127 137, 124 128, 130 116 C140 97, 164 78, 184 68 C187 66, 185 63, 182 64 Z" fill="url(#ycRightSweeshFooter)" />
+          <text x="130" y="198" text-anchor="middle" font-family="'Cairo', sans-serif" font-weight="900" font-size="31" letter-spacing="1.5" fill="#142D60">YC SCHOOL</text>
+        </svg>
+      </div>
+      <p class="footer-note">YC School Interactive Coding Curriculum • Scratch Loops Adventure (Ages 7–10)</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT — INTERACTIVE LOGIC, WEB AUDIO, GAMES & CONFETTI
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. GLOBAL STATE & PROGRESS MANAGEMENT
+         ---------------------------------------------------------------------- */
+      const appState = {
+        stars: 0,
+        soundEnabled: true,
+        milestones: {
+          introDemo: false,
+          rabbitComplete: false,
+          heartTested: false,
+          walkComplete: false,
+          detectiveComplete: false,
+          matchingComplete: false,
+          scratchBlocksTested: false,
+          creatorSubmitted: false
+        }
+      };
+
+      function addStars(amount) {
+        appState.stars += amount;
+        document.getElementById("starCount").textContent = appState.stars;
+        document.getElementById("finalStarDisplay").textContent = appState.stars;
+      }
+
+      function completeMilestone(key, bonusStars = 1) {
+        if (!appState.milestones[key]) {
+          appState.milestones[key] = true;
+          addStars(bonusStars);
+          updateProgressHUD();
+        }
+      }
+
+      function updateProgressHUD() {
+        const keys = Object.keys(appState.milestones);
+        const completed = keys.filter((k) => appState.milestones[k]).length;
+        const pct = Math.min(100, Math.round(10 + (completed / keys.length) * 90));
+        document.getElementById("progressFill").style.width = pct + "%";
+        document.getElementById("progressText").textContent = `Adventure: ${pct}%`;
+      }
+
+      /* ----------------------------------------------------------------------
+         2. OFFLINE WEB AUDIO SOUND EFFECTS (WITH MUTE TOGGLE)
+         ---------------------------------------------------------------------- */
+      let audioCtx = null;
+
+      function playTone(freq, type = "sine", duration = 0.14, delay = 0) {
+        if (!appState.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) audioCtx = new AudioContextClass();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {
+          // Graceful fallback if audio is blocked
+        }
+      }
+
+      function playSuccessSound() {
+        playTone(523.25, "triangle", 0.14, 0);
+        playTone(659.25, "triangle", 0.14, 0.1);
+        playTone(783.99, "triangle", 0.22, 0.2);
+      }
+
+      function playErrorSound() {
+        playTone(240, "sawtooth", 0.18, 0);
+        playTone(190, "sawtooth", 0.22, 0.14);
+      }
+
+      function playPopSound() {
+        playTone(440, "sine", 0.09, 0);
+      }
+
+      // Sound & RTL/LTR Toggle Buttons
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      soundToggleBtn.addEventListener("click", () => {
+        appState.soundEnabled = !appState.soundEnabled;
+        document.getElementById("soundLabel").textContent = appState.soundEnabled ? "Sound On" : "Muted";
+        soundToggleBtn.firstChild.textContent = appState.soundEnabled ? "🔊 " : "🔇 ";
+        if (appState.soundEnabled) playPopSound();
+      });
+
+      const dirToggleBtn = document.getElementById("dirToggleBtn");
+      dirToggleBtn.addEventListener("click", () => {
+        const htmlEl = document.documentElement;
+        const nextDir = htmlEl.getAttribute("dir") === "rtl" ? "ltr" : "rtl";
+        htmlEl.setAttribute("dir", nextDir);
+        document.getElementById("dirLabel").textContent = nextDir.toUpperCase();
+        playPopSound();
+      });
+
+      /* ----------------------------------------------------------------------
+         3. LIGHTWEIGHT CONFETTI CELEBRATION ENGINE
+         ---------------------------------------------------------------------- */
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const ctx = confettiCanvas.getContext("2d");
+      let confettiPieces = [];
+      let confettiAnimating = false;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti(count = 75) {
+        const colors = ["#0755E8", "#13A8E8", "#FFCC00", "#FF9638", "#855CD6", "#16A34A"];
+        for (let i = 0; i < count; i++) {
+          confettiPieces.push({
+            x: Math.random() * confettiCanvas.width,
+            y: -20 - Math.random() * 140,
+            w: 8 + Math.random() * 7,
+            h: 6 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vy: 2.5 + Math.random() * 3.5,
+            vx: (Math.random() - 0.5) * 2.5,
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 8
+          });
+        }
+        if (!confettiAnimating) {
+          confettiAnimating = true;
+          animateConfetti();
+        }
+      }
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiPieces = confettiPieces.filter((p) => p.y < confettiCanvas.height + 30);
+        if (confettiPieces.length > 0) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          confettiAnimating = false;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         4. SECTION ONE — WHAT IS A LOOP? COMPARISON ANIMATIONS
+         ---------------------------------------------------------------------- */
+      let withoutRunning = false;
+      document.getElementById("playWithoutBtn").addEventListener("click", () => {
+        if (withoutRunning) return;
+        withoutRunning = true;
+        const lines = document.querySelectorAll("#withoutLoopStack .hello-line");
+        lines.forEach((l) => l.classList.remove("active"));
+
+        lines.forEach((line, idx) => {
+          setTimeout(() => {
+            line.classList.add("active");
+            playPopSound();
+            if (idx === lines.length - 1) {
+              withoutRunning = false;
+            }
+          }, idx * 420);
+        });
+      });
+
+      let withLoopRunning = false;
+      document.getElementById("playWithLoopBtn").addEventListener("click", () => {
+        if (withLoopRunning) return;
+        withLoopRunning = true;
+        const repeatBlock = document.getElementById("demoRepeatBlock");
+        const sayBlock = document.getElementById("demoSayBlock");
+        const readout = document.getElementById("demoLoopReadout");
+
+        repeatBlock.classList.add("pulse-active");
+        let count = 0;
+
+        const timer = setInterval(() => {
+          count++;
+          sayBlock.classList.add("active-step");
+          readout.textContent = `🐱 Cat says: "Hello!" (${count} / 5)`;
+          playTone(380 + count * 55, "triangle", 0.14);
+
+          setTimeout(() => sayBlock.classList.remove("active-step"), 260);
+
+          if (count >= 5) {
+            clearInterval(timer);
+            setTimeout(() => {
+              repeatBlock.classList.remove("pulse-active");
+              readout.textContent = `✅ Done! Repeated 5 times with 1 Loop!`;
+              completeMilestone("introDemo", 2);
+              withLoopRunning = false;
+            }, 400);
+          }
+        }, 550);
+      });
+
+      // Quick Check Question
+      document.querySelectorAll(".quick-check-opt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const fb = document.getElementById("quickCheckFeedback");
+          const isCorrect = btn.getAttribute("data-correct") === "true";
+          fb.className = "feedback-banner show " + (isCorrect ? "success" : "error");
+          if (isCorrect) {
+            fb.textContent = "✅ Spot on! Loops make code shorter, cleaner, and super smart!";
+            playSuccessSound();
+            completeMilestone("introDemo", 1);
+          } else {
+            fb.textContent = "❌ Not quite! Loops actually make coding faster and easier. Try the other one!";
+            playErrorSound();
+          }
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         5. SECTION TWO — THREE TYPES OF LOOPS INTERACTIVE CARDS
+         ---------------------------------------------------------------------- */
+      // CARD 1: RABBIT EATS 5 CARROTS (REPEAT)
+      let carrotsEaten = 0;
+      const eatCarrotBtn = document.getElementById("eatCarrotBtn");
+      const resetRabbitBtn = document.getElementById("resetRabbitBtn");
+      const rabbitSprite = document.getElementById("rabbitSprite");
+      const rabbitStatus = document.getElementById("rabbitStatus");
+      const carrotEls = document.querySelectorAll("#carrotsContainer .carrot-item");
+
+      eatCarrotBtn.addEventListener("click", () => {
+        if (carrotsEaten >= 5) return;
+        carrotEls[carrotsEaten].classList.add("eaten");
+        carrotsEaten++;
+        rabbitSprite.classList.add("chomp");
+        playTone(460 + carrotsEaten * 40, "sine", 0.12);
+        setTimeout(() => rabbitSprite.classList.remove("chomp"), 240);
+
+        const left = 5 - carrotsEaten;
+        if (left > 0) {
+          rabbitStatus.textContent = `Yum! Carrots left: ${left}`;
+        } else {
+          rabbitStatus.textContent = `🎉 All 5 carrots eaten! Loop stopped!`;
+          eatCarrotBtn.disabled = true;
+          playSuccessSound();
+          launchConfetti(45);
+          completeMilestone("rabbitComplete", 2);
+        }
+      });
+
+      resetRabbitBtn.addEventListener("click", () => {
+        carrotsEaten = 0;
+        carrotEls.forEach((c) => c.classList.remove("eaten"));
+        eatCarrotBtn.disabled = false;
+        rabbitStatus.textContent = "Carrots left: 5";
+        playPopSound();
+      });
+
+      // CARD 2: HEART BEATING (FOREVER)
+      const heartSprite = document.getElementById("heartSprite");
+      const heartStatus = document.getElementById("heartStatus");
+      document.getElementById("startHeartBtn").addEventListener("click", () => {
+        heartSprite.classList.add("is-beating");
+        heartStatus.textContent = "Status: Beating Forever! 💓";
+        playPopSound();
+      });
+
+      document.getElementById("stopHeartBtn").addEventListener("click", () => {
+        heartSprite.classList.remove("is-beating");
+        heartStatus.textContent = "Status: Program Stopped ⏹️";
+        playTone(300, "sine", 0.15);
+        completeMilestone("heartTested", 2);
+      });
+
+      // CARD 3: CHILD WALKS UNTIL DOOR (REPEAT UNTIL)
+      let walkSteps = 0;
+      const maxWalkSteps = 4;
+      const walkStepBtn = document.getElementById("walkStepBtn");
+      const resetWalkBtn = document.getElementById("resetWalkBtn");
+      const walkerSprite = document.getElementById("walkerSprite");
+      const walkStatus = document.getElementById("walkStatus");
+
+      walkStepBtn.addEventListener("click", () => {
+        if (walkSteps >= maxWalkSteps) return;
+        walkSteps++;
+        const leftPct = 8 + walkSteps * 17;
+        walkerSprite.style.left = leftPct + "%";
+        playTone(350 + walkSteps * 65, "triangle", 0.12);
+
+        const remaining = maxWalkSteps - walkSteps;
+        if (remaining > 0) {
+          walkStatus.textContent = `Distance to door: ${remaining} step${remaining > 1 ? "s" : ""}`;
+        } else {
+          walkStatus.textContent = `🎉 Reached the door! Loop stopped!`;
+          walkStepBtn.disabled = true;
+          playSuccessSound();
+          launchConfetti(65);
+          completeMilestone("walkComplete", 2);
+        }
+      });
+
+      resetWalkBtn.addEventListener("click", () => {
+        walkSteps = 0;
+        walkerSprite.style.left = "8%";
+        walkStepBtn.disabled = false;
+        walkStatus.textContent = "Distance to door: 4 steps";
+        playPopSound();
+      });
+
+      /* ----------------------------------------------------------------------
+         6. SECTION THREE — LOOP DETECTIVE GAME
+         ---------------------------------------------------------------------- */
+      const detectiveBaseQuestions = [
+        { text: "🍎 Eat 5 bites.", answer: "repeat" },
+        { text: "❤️ A heart keeps beating.", answer: "forever" },
+        { text: "🦷 Brush teeth until clean.", answer: "until" },
+        { text: "🏀 Bounce the ball 10 times.", answer: "repeat" },
+        { text: "🚪 Walk until reaching the door.", answer: "until" },
+        { text: "🐠 A fish keeps swimming.", answer: "forever" }
+      ];
+
+      let detectiveDeck = [];
+      let detIndex = 0;
+      let detFirstTryScore = 0;
+      let detAttemptedCurrent = false;
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function initDetectiveGame() {
+        detectiveDeck = shuffleArray(detectiveBaseQuestions);
+        detIndex = 0;
+        detFirstTryScore = 0;
+        detAttemptedCurrent = false;
+        document.getElementById("detectivePlayArea").style.display = "block";
+        document.getElementById("detectiveCompleteArea").style.display = "none";
+        renderDetectiveQuestion();
+      }
+
+      function renderDetectiveQuestion() {
+        const total = detectiveDeck.length;
+        const current = detectiveDeck[detIndex];
+        detAttemptedCurrent = false;
+
+        document.getElementById("detectiveQNum").textContent = `Question ${detIndex + 1} of ${total}`;
+        document.getElementById("detectiveScore").textContent = `Score: ${detFirstTryScore} / ${total}`;
+        document.getElementById("detectiveProgressFill").style.width = `${(detIndex / total) * 100}%`;
+        document.getElementById("detectiveQuestionText").textContent = current.text;
+
+        const fb = document.getElementById("detectiveFeedback");
+        fb.className = "feedback-banner";
+        fb.textContent = "";
+      }
+
+      document.querySelectorAll(".choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const chosen = btn.getAttribute("data-answer");
+          const current = detectiveDeck[detIndex];
+          const fb = document.getElementById("detectiveFeedback");
+
+          if (chosen === current.answer) {
+            if (!detAttemptedCurrent) {
+              detFirstTryScore++;
+              addStars(1);
+            }
+            fb.className = "feedback-banner show success";
+            fb.textContent = "✅ Correct! Great Job!";
+            playSuccessSound();
+
+            // Disable buttons briefly while advancing
+            document.querySelectorAll(".choice-btn").forEach((b) => (b.disabled = true));
+
+            setTimeout(() => {
+              document.querySelectorAll(".choice-btn").forEach((b) => (b.disabled = false));
+              detIndex++;
+              if (detIndex < detectiveDeck.length) {
+                renderDetectiveQuestion();
+              } else {
+                document.getElementById("detectiveProgressFill").style.width = "100%";
+                document.getElementById("detectiveScore").textContent = `Score: ${detFirstTryScore} / ${detectiveDeck.length}`;
+                document.getElementById("detectivePlayArea").style.display = "none";
+                document.getElementById("detectiveCompleteArea").style.display = "block";
+                document.getElementById("detectiveFinalSummary").textContent =
+                  `You solved all 6 mysteries and scored ${detFirstTryScore} out of 6 on your first try!`;
+                launchConfetti(80);
+                completeMilestone("detectiveComplete", 3);
+              }
+            }, 950);
+          } else {
+            detAttemptedCurrent = true;
+            fb.className = "feedback-banner show error";
+            fb.textContent = "❌ Try Again! Think carefully!";
+            playErrorSound();
+          }
+        });
+      });
+
+      document.getElementById("restartDetectiveBtn").addEventListener("click", () => {
+        playPopSound();
+        initDetectiveGame();
+      });
+
+      initDetectiveGame();
+
+      /* ----------------------------------------------------------------------
+         7. SECTION FOUR — MATCH THE LOOP! (DRAG & DROP + TAP-TO-MATCH)
+         ---------------------------------------------------------------------- */
+      const matchingItemsData = [
+        { id: "m1", text: "🍎 Eat 5 apples.", category: "repeat" },
+        { id: "m2", text: "👏 Clap 3 times.", category: "repeat" },
+        { id: "m3", text: "🦘 Jump 10 times.", category: "repeat" },
+        { id: "m4", text: "❤️ A heart keeps beating.", category: "forever" },
+        { id: "m5", text: "⏰ A clock keeps ticking.", category: "forever" },
+        { id: "m6", text: "🐠 A fish keeps swimming.", category: "forever" },
+        { id: "m7", text: "🚪 Walk until reaching the door.", category: "until" },
+        { id: "m8", text: "🦷 Brush teeth until clean.", category: "until" },
+        { id: "m9", text: "💎 Continue until finding the treasure.", category: "until" }
+      ];
+
+      let selectedMatchChipId = null;
+      let matchedCount = 0;
+
+      function initMatchingGame() {
+        const pool = document.getElementById("matchCardsPool");
+        pool.innerHTML = "";
+        document.getElementById("bucket-repeat").innerHTML = "";
+        document.getElementById("bucket-forever").innerHTML = "";
+        document.getElementById("bucket-until").innerHTML = "";
+        selectedMatchChipId = null;
+        matchedCount = 0;
+
+        const fb = document.getElementById("matchFeedback");
+        fb.className = "feedback-banner";
+        fb.textContent = "";
+
+        const shuffled = shuffleArray(matchingItemsData);
+        shuffled.forEach((item) => {
+          const chip = document.createElement("div");
+          chip.className = "match-chip";
+          chip.textContent = item.text;
+          chip.setAttribute("draggable", "true");
+          chip.setAttribute("tabindex", "0");
+          chip.setAttribute("role", "button");
+          chip.dataset.id = item.id;
+          chip.dataset.category = item.category;
+
+          // Desktop Drag Events
+          chip.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("text/plain", item.id);
+            selectChip(chip);
+          });
+
+          // Tap / Keyboard Select for Mobile & Accessibility
+          chip.addEventListener("click", () => {
+            selectChip(chip);
+            playPopSound();
+          });
+
+          chip.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectChip(chip);
+            }
+          });
+
+          pool.appendChild(chip);
+        });
+      }
+
+      function selectChip(chipEl) {
+        document.querySelectorAll(".match-chip").forEach((c) => c.classList.remove("selected"));
+        chipEl.classList.add("selected");
+        selectedMatchChipId = chipEl.dataset.id;
+      }
+
+      function attemptPlaceItem(itemId, targetCategory) {
+        const chipEl = document.querySelector(`.match-chip[data-id="${itemId}"]`);
+        if (!chipEl) return;
+
+        const fb = document.getElementById("matchFeedback");
+        const correctCategory = chipEl.dataset.category;
+
+        if (correctCategory === targetCategory) {
+          // Correct Match!
+          const bucketList = document.getElementById(`bucket-${targetCategory}`);
+          const placedPill = document.createElement("div");
+          placedPill.className = "matched-item-pill";
+          placedPill.innerHTML = `<span>${chipEl.textContent}</span><span>⭐</span>`;
+          bucketList.appendChild(placedPill);
+
+          chipEl.remove();
+          selectedMatchChipId = null;
+          matchedCount++;
+          addStars(1);
+          playSuccessSound();
+
+          if (matchedCount === matchingItemsData.length) {
+            fb.className = "feedback-banner show success";
+            fb.textContent = "🎉 Amazing! All 9 actions matched! You earned 9 Stars!";
+            launchConfetti(85);
+            completeMilestone("matchingComplete", 3);
+          } else {
+            fb.className = "feedback-banner show success";
+            fb.textContent = `✅ Awesome match! (${matchedCount} / ${matchingItemsData.length} matched)`;
+          }
+        } else {
+          // Incorrect Match — Allow Retry
+          fb.className = "feedback-banner show error";
+          fb.textContent = "❌ Oops! That card belongs in a different Loop box. Try again!";
+          playErrorSound();
+        }
+      }
+
+      // Drop Zone Listeners (Drag & Drop + Tap to Place)
+      document.querySelectorAll(".drop-bucket").forEach((bucket) => {
+        const category = bucket.dataset.category;
+
+        bucket.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          bucket.classList.add("drag-over");
+        });
+
+        bucket.addEventListener("dragleave", () => {
+          bucket.classList.remove("drag-over");
+        });
+
+        bucket.addEventListener("drop", (e) => {
+          e.preventDefault();
+          bucket.classList.remove("drag-over");
+          const itemId = e.dataTransfer.getData("text/plain") || selectedMatchChipId;
+          if (itemId) attemptPlaceItem(itemId, category);
+        });
+
+        // Mobile Tap-to-Match
+        bucket.addEventListener("click", () => {
+          if (selectedMatchChipId) {
+            attemptPlaceItem(selectedMatchChipId, category);
+          }
+        });
+      });
+
+      document.getElementById("resetMatchBtn").addEventListener("click", () => {
+        playPopSound();
+        initMatchingGame();
+      });
+
+      initMatchingGame();
+
+      /* ----------------------------------------------------------------------
+         8. SECTION FIVE — SCRATCH BLOCKS INTERACTIVE EXAMPLES
+         ---------------------------------------------------------------------- */
+      // Example 1: Repeat (5) -> Say "Hello!"
+      let sbRepeatBusy = false;
+      document.getElementById("sbRepeatPlayBtn").addEventListener("click", () => {
+        if (sbRepeatBusy) return;
+        sbRepeatBusy = true;
+        const outer = document.getElementById("sbRepeatOuter");
+        const inner = document.getElementById("sbRepeatInner");
+        const bubble = document.getElementById("sbRepeatBubble");
+
+        outer.classList.add("pulse-active");
+        let step = 0;
+
+        const interval = setInterval(() => {
+          step++;
+          inner.classList.add("active-step");
+          bubble.textContent = `Hello! (${step}/5)`;
+          bubble.classList.add("visible");
+          playTone(440 + step * 45, "triangle", 0.14);
+
+          setTimeout(() => {
+            inner.classList.remove("active-step");
+            bubble.classList.remove("visible");
+          }, 340);
+
+          if (step >= 5) {
+            clearInterval(interval);
+            setTimeout(() => {
+              outer.classList.remove("pulse-active");
+              sbRepeatBusy = false;
+              completeMilestone("scratchBlocksTested", 2);
+            }, 420);
+          }
+        }, 620);
+      });
+
+      // Example 2: Forever -> Move 10 Steps
+      let sbForeverTimer = null;
+      let sbForeverPos = 12;
+      const sbForeverPlayBtn = document.getElementById("sbForeverPlayBtn");
+      const sbForeverStopBtn = document.getElementById("sbForeverStopBtn");
+
+      sbForeverPlayBtn.addEventListener("click", () => {
+        if (sbForeverTimer) return;
+        const outer = document.getElementById("sbForeverOuter");
+        const inner = document.getElementById("sbForeverInner");
+        const cat = document.getElementById("sbForeverCat");
+
+        outer.classList.add("pulse-active");
+        sbForeverTimer = setInterval(() => {
+          inner.classList.toggle("active-step");
+          sbForeverPos += 12;
+          if (sbForeverPos > 76) sbForeverPos = 10;
+          cat.style.left = sbForeverPos + "%";
+          playTone(500, "sine", 0.06);
+        }, 320);
+      });
+
+      sbForeverStopBtn.addEventListener("click", () => {
+        if (sbForeverTimer) {
+          clearInterval(sbForeverTimer);
+          sbForeverTimer = null;
+        }
+        document.getElementById("sbForeverOuter").classList.remove("pulse-active");
+        document.getElementById("sbForeverInner").classList.remove("active-step");
+        playTone(290, "sine", 0.12);
+        completeMilestone("scratchBlocksTested", 2);
+      });
+
+      // Example 3: Repeat Until (Touching Door?) -> Move 10 Steps
+      let sbUntilBusy = false;
+      document.getElementById("sbUntilPlayBtn").addEventListener("click", () => {
+        if (sbUntilBusy) return;
+        sbUntilBusy = true;
+        const outer = document.getElementById("sbUntilOuter");
+        const inner = document.getElementById("sbUntilInner");
+        const cat = document.getElementById("sbUntilCat");
+
+        let pos = 10;
+        cat.style.left = pos + "%";
+        outer.classList.add("pulse-active");
+
+        const interval = setInterval(() => {
+          inner.classList.toggle("active-step");
+          pos += 14;
+          cat.style.left = pos + "%";
+          playTone(400 + pos * 3, "triangle", 0.1);
+
+          if (pos >= 66) {
+            clearInterval(interval);
+            setTimeout(() => {
+              outer.classList.remove("pulse-active");
+              inner.classList.remove("active-step");
+              playSuccessSound();
+              sbUntilBusy = false;
+              completeMilestone("scratchBlocksTested", 2);
+            }, 350);
+          }
+        }, 420);
+      });
+
+      /* ----------------------------------------------------------------------
+         9. SECTION SIX — MINI CHALLENGE (BECOME A LOOP CREATOR!)
+         ---------------------------------------------------------------------- */
+      let chosenCreatorLoop = "";
+      const creatorPlaceholders = {
+        Repeat: "Example: Do 10 star jumps!",
+        Forever: "Example: Keep spinning like a windmill!",
+        "Repeat Until": "Example: Read my book until bedtime!"
+      };
+
+      document.querySelectorAll(".creator-choice").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".creator-choice").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          chosenCreatorLoop = btn.getAttribute("data-loop");
+
+          const inputArea = document.getElementById("creatorInputArea");
+          const inputEl = document.getElementById("creatorTextInput");
+          const labelEl = document.getElementById("creatorPromptLabel");
+
+          labelEl.textContent = `Write your "${chosenCreatorLoop}" example:`;
+          inputEl.placeholder = creatorPlaceholders[chosenCreatorLoop] || "Type your cool Loop idea here!";
+          inputArea.classList.add("show");
+          inputEl.focus();
+          playPopSound();
+        });
+      });
+
+      document.getElementById("submitCreatorBtn").addEventListener("click", () => {
+        const inputEl = document.getElementById("creatorTextInput");
+        const text = inputEl.value.trim();
+        if (!text) {
+          inputEl.focus();
+          playErrorSound();
+          return;
+        }
+        const showcase = document.getElementById("creatorShowcase");
+        const resultText = document.getElementById("creatorResultText");
+        resultText.textContent = `Your ${chosenCreatorLoop} Loop: "${text}"`;
+        showcase.classList.add("show");
+        playSuccessSound();
+        launchConfetti(60);
+        completeMilestone("creatorSubmitted", 3);
+      });
+
+      /* ----------------------------------------------------------------------
+         10. FINAL CELEBRATION BUTTON
+         ---------------------------------------------------------------------- */
+      document.getElementById("celebrateBtn").addEventListener("click", () => {
+        playSuccessSound();
+        launchConfetti(120);
+      });
+    })();
+  </script>
+</body>
+</html>

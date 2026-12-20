@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Level 3 - Session 3: Python Dictionaries &amp; The Lock &amp; Key Vault</title>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['Consolas', 'Monaco', 'Courier New', 'monospace'],
+          },
+          colors: {
+            yc: {
+              royal: '#0755E8',
+              sky: '#13A8E8',
+              navy: '#142D60',
+              yellow: '#FFCC00',
+              orange: '#FF9638',
+              mint: '#10B981',
+              ruby: '#EF4444',
+              lightblue: '#DCEBFF',
+              ice: '#F3F8FF',
+              canvas: '#F7F9FC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #F7F9FC;
+      color: #142D60;
+      scroll-behavior: smooth;
+    }
+    code, pre, .font-mono {
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+      direction: ltr !important;
+      text-align: left !important;
+    }
+
+    /* Key & Vault Animations */
+    @keyframes keyTurn {
+      0% { transform: rotate(0deg) scale(1); }
+      40% { transform: rotate(-18deg) scale(1.1); }
+      75% { transform: rotate(12deg) scale(1.05); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .key-turn {
+      transform-origin: center;
+      animation: keyTurn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes alarmShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .alarm-shake {
+      animation: alarmShake 0.45s ease-in-out;
+    }
+
+    @keyframes valuePop {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .value-pop {
+      animation: valuePop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #DCEBFF; }
+    ::-webkit-scrollbar-thumb { background: #0755E8; border-radius: 9999px; }
+
+    /* RTL Alignment & Layout Safeguards */
+    [dir="rtl"] .rtl-flip-border {
+      border-left-width: 0 !important;
+      border-right-width: 4px !important;
+    }
+    [dir="rtl"] .match-left-btn,
+    [dir="rtl"] .match-right-btn,
+    [dir="rtl"] .quiz-opt {
+      text-align: right;
+    }
+    [dir="rtl"] input[type="number"],
+    [dir="rtl"] input[type="text"] {
+      direction: ltr;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-yc-yellow selection:text-yc-navy">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-2 border-yc-lightblue shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <!-- YC School Official SVG Brand Logo -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-12 h-12 rounded-2xl bg-yc-ice border border-yc-lightblue flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg viewBox="0 0 120 120" class="w-10 h-10" aria-label="YC School Logo">
+            <defs>
+              <linearGradient id="ycBlueMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#13A8E8" />
+                <stop offset="100%" stop-color="#0755E8" />
+              </linearGradient>
+              <linearGradient id="ycBlueDark" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0755E8" />
+                <stop offset="100%" stop-color="#142D60" />
+              </linearGradient>
+            </defs>
+            <circle cx="58" cy="28" r="15" fill="#FFCC00" />
+            <path d="M28 45 C42 48, 53 58, 58 70 C50 66, 38 56, 28 45 Z" fill="#13A8E8" />
+            <path d="M90 36 C70 42, 46 65, 46 88 C46 102, 62 106, 76 96 C88 88, 94 76, 92 73 C89 71, 80 83, 68 85 C58 86, 56 75, 65 62 C73 50, 86 42, 90 36 Z" fill="url(#ycBlueMain)" />
+            <path d="M58 78 C59 90, 67 96, 76 96 C64 104, 49 102, 47 89 C46 82, 52 78, 58 78 Z" fill="url(#ycBlueDark)" />
+            <path d="M98 18 Q98 28 108 28 Q98 28 98 38 Q98 28 88 28 Q98 28 98 18 Z" fill="#13A8E8" />
+            <circle cx="22" cy="34" r="4.5" fill="#13A8E8" />
+            <circle cx="15" cy="50" r="5" fill="#38BDF8" />
+            <circle cx="24" cy="66" r="4" fill="#0755E8" />
+            <circle cx="31" cy="78" r="2.5" fill="#13A8E8" />
+            <circle cx="96" cy="55" r="5.5" fill="#1D4ED8" />
+            <circle cx="83" cy="71" r="3.5" fill="#3B82F6" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-black text-lg sm:text-xl tracking-tight text-yc-navy leading-none">YC SCHOOL</span>
+          <span class="text-xs font-bold text-yc-royal mt-0.5" data-i18n="academySub">Young Coders Academy</span>
+        </div>
+      </a>
+
+      <!-- Center Session Badge -->
+      <div class="hidden md:flex items-center gap-2 bg-yc-ice border border-yc-lightblue px-4 py-1.5 rounded-full">
+        <span class="w-2.5 h-2.5 rounded-full bg-yc-yellow animate-pulse"></span>
+        <span class="font-extrabold text-sm text-yc-navy" data-i18n="sessionBadge">Python • Level 3 • Session 3</span>
+      </div>
+
+      <!-- Right Controls: Live Stars + Language Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="starCounterBox" class="flex items-center gap-1.5 bg-amber-50 border-2 border-yc-yellow px-3 py-1.5 rounded-2xl shadow-sm transition-transform">
+          <span class="text-lg">⭐</span>
+          <span id="starCount" class="font-black text-sm sm:text-base text-yc-navy">0 / 8</span>
+        </div>
+
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="flex items-center gap-1.5 bg-yc-royal hover:bg-yc-navy text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer">
+          <span>🌐</span>
+          <span id="langToggleLabel">عربي + English</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+    <!-- 1. HERO & SESSION 3 ROADMAP -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-yc-navy via-yc-royal to-yc-sky text-white p-6 sm:p-10 shadow-xl">
+      <div class="absolute -right-14 -top-14 w-72 h-72 bg-yc-yellow/15 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-14 -bottom-14 w-72 h-72 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold">
+            <span>🗝️</span>
+            <span data-i18n="heroPill">Level 3 • Session 3 — Python Dictionaries {key: value}</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight" data-i18n="heroTitle">
+            Python Dictionaries: The Lock &amp; Key Treasure Lab! 🔐🗝️
+          </h1>
+          <p class="text-blue-100 text-base sm:text-lg font-semibold leading-relaxed" data-i18n="heroDesc">
+            Unlock secret treasure boxes using unique <code class="text-yc-yellow">Keys</code> to get their <code class="text-yc-yellow">Values</code>, dodge the <code class="text-rose-300">KeyError</code> alarm, and update data inside curly braces <code class="text-yc-yellow">{ }</code>!
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#sec-vault" class="bg-yc-yellow hover:bg-amber-300 text-yc-navy font-black px-5 py-3 rounded-2xl shadow-lg transition-transform hover:-translate-y-0.5 inline-flex items-center gap-2">
+              <span>🗝️</span>
+              <span data-i18n="heroCta">Enter Lock &amp; Key Vault</span>
+            </a>
+            <a href="#sec-update" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold px-5 py-3 rounded-2xl transition-colors inline-flex items-center gap-2">
+              <span>✏️</span>
+              <span data-i18n="heroUpdateBtn">Update Dictionary Lab</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Session 3 Roadmap -->
+        <div class="lg:col-span-5 bg-white/12 backdrop-blur-md border border-white/25 rounded-3xl p-5 sm:p-6 space-y-3">
+          <h2 class="font-black text-lg flex items-center gap-2 text-yc-yellow">
+            <span>🗺️</span>
+            <span data-i18n="roadmapTitle">Session 3 Treasure Map</span>
+          </h2>
+          <ul class="space-y-2.5 text-sm font-bold">
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-sky text-white font-black flex items-center justify-center text-xs">1</span>
+              <span data-i18n="road1">Quick Revision: if/else, while &amp; for loop</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-yellow text-yc-navy font-black flex items-center justify-center text-xs">2</span>
+              <span data-i18n="road2">Dictionaries { } &amp; 3 Golden Rules (Unordered, Unique, Mutable)</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-mint text-white font-black flex items-center justify-center text-xs">3</span>
+              <span data-i18n="road3">Keys &amp; Values + Avoiding KeyError Trap</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-orange text-white font-black flex items-center justify-center text-xs">4</span>
+              <span data-i18n="road4">Updating Items (book_details["year"] = 1999)</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-white text-yc-navy font-black flex items-center justify-center text-xs">★</span>
+              <span data-i18n="road5">Matching Game, Personal Details Task &amp; Restaurant Homework</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. QUICK REVISION STRIP (IF/ELSE, WHILE, FOR) -->
+    <section class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-yc-ice border border-yc-lightblue flex items-center justify-center text-2xl shrink-0">⚡</div>
+          <div>
+            <span class="text-xs font-black uppercase text-yc-royal" data-i18n="revBadge">Quick Revision Toolkit</span>
+            <h2 class="text-base sm:text-lg font-black text-yc-navy" data-i18n="revTitle">Tools We Already Mastered Before Dictionaries</h2>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <div class="bg-blue-50 border border-blue-200 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black text-yc-navy">
+            🔀 <code class="text-yc-royal">if / else</code> <span class="font-bold text-slate-600" data-i18n="revIf">(Smart Decisions)</span>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black text-yc-navy">
+            🔄 <code class="text-yc-orange">while</code> <span class="font-bold text-slate-600" data-i18n="revWhile">(Repeat While True)</span>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black text-yc-navy">
+            🔁 <code class="text-yc-mint">for</code> <span class="font-bold text-slate-600" data-i18n="revFor">(Loop Through Items)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. WHAT ARE DICTIONARIES? + INTERACTIVE LOCK & KEY TREASURE VAULT -->
+    <section id="sec-vault" class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+      <div class="bg-yc-ice border-b-2 border-yc-lightblue px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-yc-royal text-white font-black text-lg flex items-center justify-center shadow">1</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-yc-navy" data-i18n="t1Title">What is a Dictionary? — The Lock &amp; Key Vault</h2>
+            <p class="text-sm font-bold text-slate-600" data-i18n="t1Sub">Every <code class="text-yc-orange font-bold">Key</code> unlocks its secret <code class="text-yc-mint font-bold">Value</code> inside curly braces <code class="text-yc-royal font-bold">{ }</code>!</p>
+          </div>
+        </div>
+        <span id="vaultStatusBadge" class="px-4 py-1.5 rounded-full font-black text-xs sm:text-sm bg-amber-100 text-amber-900 border border-amber-300">
+          🗝️ Click a Key to Unlock!
+        </span>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-8">
+        <!-- 3 Golden Rules of Dictionaries (From Slides) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-blue-50/80 border-2 border-blue-200 rounded-2xl p-4">
+            <div class="flex items-center gap-2 font-black text-yc-navy text-base mb-1">
+              <span>🧭</span>
+              <span data-i18n="rule1Title">1. Unordered</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-700" data-i18n="rule1Desc">
+              No index numbers like <code>[0]</code> or <code>[1]</code>! We open items using their <strong>Key name</strong>: <code class="bg-white px-1 rounded text-yc-royal">d['a']</code>.
+            </p>
+          </div>
+
+          <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4">
+            <div class="flex items-center gap-2 font-black text-yc-navy text-base mb-1">
+              <span>🔑</span>
+              <span data-i18n="rule2Title">2. Unique Keys</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-700" data-i18n="rule2Desc">
+              Each Key inside <code class="bg-white px-1 rounded font-bold">{ }</code> must be <strong>unique</strong>—just like one master key per lock!
+            </p>
+          </div>
+
+          <div class="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4">
+            <div class="flex items-center gap-2 font-black text-yc-navy text-base mb-1">
+              <span>🛠️</span>
+              <span data-i18n="rule3Title">3. Mutable (Changeable)</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-700" data-i18n="rule3Desc">
+              We can add new pairs, update existing values, or delete items anytime after creating the dictionary!
+            </p>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SVG LOCK & KEY TREASURE VAULT + LIVE CODE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Left: SVG Vault & Keys -->
+          <div id="vaultCard" class="lg:col-span-7 bg-gradient-to-b from-yc-navy via-slate-900 to-blue-950 rounded-3xl border-2 border-yc-royal p-5 text-white flex flex-col justify-between shadow-lg">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <span class="text-xs font-black uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">
+                🔐 book_details = { "title", "author", "year" }
+              </span>
+              <span class="text-xs font-bold text-yc-yellow" data-i18n="vaultHint">Try clicking the wrong key "Type" too!</span>
+            </div>
+
+            <!-- Custom Inline SVG Treasure Locks -->
+            <div class="my-2" dir="ltr">
+              <svg viewBox="0 0 560 210" class="w-full h-auto select-none">
+                <!-- Vault Frame -->
+                <rect x="12" y="12" width="536" height="186" rx="22" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="6,4" />
+
+                <!-- Box 1: "title" -->
+                <g id="vaultBox_title">
+                  <rect x="30" y="32" width="154" height="145" rx="18" fill="#1E293B" stroke="#0755E8" stroke-width="3" />
+                  <text x="107" y="55" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="13" font-weight="bold">Key: "title"</text>
+                  <!-- Shackle -->
+                  <path id="shackle_title" d="M89 88 V75 A18 18 0 0 1 125 75 V88" fill="none" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" />
+                  <!-- Lock Body -->
+                  <rect id="lockBody_title" x="79" y="86" width="56" height="44" rx="10" fill="#FFCC00" />
+                  <circle cx="107" cy="105" r="5" fill="#142D60" />
+                  <rect x="105" y="108" width="4" height="10" rx="2" fill="#142D60" />
+                  <!-- Value Pill -->
+                  <rect x="40" y="138" width="134" height="28" rx="8" fill="#0F172A" />
+                  <text id="valText_title" x="107" y="156" text-anchor="middle" fill="#64748B" font-family="Consolas, monospace" font-size="12" font-weight="bold">🔒 Locked</text>
+                </g>
+
+                <!-- Box 2: "author" -->
+                <g id="vaultBox_author">
+                  <rect x="203" y="32" width="154" height="145" rx="18" fill="#1E293B" stroke="#0755E8" stroke-width="3" />
+                  <text x="280" y="55" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="13" font-weight="bold">Key: "author"</text>
+                  <path id="shackle_author" d="M262 88 V75 A18 18 0 0 1 298 75 V88" fill="none" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" />
+                  <rect id="lockBody_author" x="252" y="86" width="56" height="44" rx="10" fill="#FFCC00" />
+                  <circle cx="280" cy="105" r="5" fill="#142D60" />
+                  <rect x="278" y="108" width="4" height="10" rx="2" fill="#142D60" />
+                  <rect x="213" y="138" width="134" height="28" rx="8" fill="#0F172A" />
+                  <text id="valText_author" x="280" y="156" text-anchor="middle" fill="#64748B" font-family="Consolas, monospace" font-size="12" font-weight="bold">🔒 Locked</text>
+                </g>
+
+                <!-- Box 3: "year" -->
+                <g id="vaultBox_year">
+                  <rect x="376" y="32" width="154" height="145" rx="18" fill="#1E293B" stroke="#0755E8" stroke-width="3" />
+                  <text x="453" y="55" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="13" font-weight="bold">Key: "year"</text>
+                  <path id="shackle_year" d="M435 88 V75 A18 18 0 0 1 471 75 V88" fill="none" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" />
+                  <rect id="lockBody_year" x="425" y="86" width="56" height="44" rx="10" fill="#FFCC00" />
+                  <circle cx="453" cy="105" r="5" fill="#142D60" />
+                  <rect x="451" y="108" width="4" height="10" rx="2" fill="#142D60" />
+                  <rect x="386" y="138" width="134" height="28" rx="8" fill="#0F172A" />
+                  <text id="valText_year" x="453" y="156" text-anchor="middle" fill="#64748B" font-family="Consolas, monospace" font-size="12" font-weight="bold">🔒 Locked</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Keychain Buttons -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              <button onclick="useVaultKey('title')" class="bg-yc-yellow hover:bg-amber-300 text-yc-navy font-mono font-black py-2.5 px-2 rounded-2xl text-xs shadow cursor-pointer transition-transform active:scale-95">
+                🗝️ ["title"]
+              </button>
+              <button onclick="useVaultKey('author')" class="bg-yc-yellow hover:bg-amber-300 text-yc-navy font-mono font-black py-2.5 px-2 rounded-2xl text-xs shadow cursor-pointer transition-transform active:scale-95">
+                🗝️ ["author"]
+              </button>
+              <button onclick="useVaultKey('year')" class="bg-yc-yellow hover:bg-amber-300 text-yc-navy font-mono font-black py-2.5 px-2 rounded-2xl text-xs shadow cursor-pointer transition-transform active:scale-95">
+                🗝️ ["year"]
+              </button>
+              <button onclick="useVaultKey('Type')" class="bg-rose-500 hover:bg-rose-600 text-white font-mono font-black py-2.5 px-2 rounded-2xl text-xs shadow cursor-pointer transition-transform active:scale-95">
+                🚨 ["Type"]
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Live Python Code & Console Beneath/Beside -->
+          <div class="lg:col-span-5 bg-slate-900 rounded-3xl border-2 border-slate-700 p-5 text-white flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-3">
+                <span class="font-mono text-xs text-sky-400 font-bold">treasure_vault.py</span>
+                <span class="text-xs text-slate-400 font-bold">dict[key]</span>
+              </div>
+              <pre id="vaultCodePanel" dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-950 p-4 rounded-2xl border border-slate-800 overflow-x-auto leading-relaxed"><span class="text-sky-400">book_details</span> = {
+    <span class="text-amber-300">"title"</span>: <span class="text-emerald-300">"Harry Potter"</span>,
+    <span class="text-amber-300">"author"</span>: <span class="text-emerald-300">"J.K. Rowling"</span>,
+    <span class="text-amber-300">"year"</span>: <span class="text-purple-300">1997</span>
+}
+
+<span class="text-amber-300">print</span>(book_details[<span class="text-emerald-300">"title"</span>])</pre>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold text-slate-400 mb-1.5">💻 PYTHON CONSOLE OUTPUT</div>
+              <div id="vaultConsolePanel" dir="ltr" class="font-mono text-xs sm:text-sm bg-black text-emerald-400 p-4 rounded-2xl border border-slate-700 min-h-[76px]">
+                &gt;&gt;&gt; Click any Key button to unlock its value!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. KEYS & VALUES EXPLORER (ALL SLIDE EXAMPLES + KID-FRIENDLY EXAMPLES) -->
+    <section class="space-y-5">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-2xl bg-yc-sky text-white font-black text-lg flex items-center justify-center shadow">2</span>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-yc-navy" data-i18n="t2Title">Slide Examples &amp; Fun Kid-Friendly Dictionaries</h2>
+          <p class="text-sm font-bold text-slate-600" data-i18n="t2Sub">Pick any Key from the dropdown to inspect its Value in real time!</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Slide Example 1: d = {'a': 10, 'b': 20, 'c': 30} & Degree -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 shadow-md flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-blue-100 text-yc-royal font-black text-xs px-3 py-1 rounded-full">Slide 1 • Degree</span>
+              <span id="ex1Star" class="text-lg opacity-30">⭐</span>
+            </div>
+            <pre dir="ltr" class="font-mono text-xs bg-slate-900 text-slate-100 p-3.5 rounded-2xl overflow-x-auto leading-relaxed">Degree = {
+  <span class="text-amber-300">"Ahmed"</span>: <span class="text-emerald-300">88</span>,
+  <span class="text-amber-300">"Ali"</span>: <span class="text-emerald-300">93</span>,
+  <span class="text-amber-300">"Jana"</span>: <span class="text-emerald-300">89</span>
+}</pre>
+          </div>
+          <div class="space-y-2">
+            <div class="flex gap-1.5">
+              <select id="selDegree" class="flex-1 px-2.5 py-2 rounded-xl border-2 border-yc-lightblue font-mono text-xs font-bold text-yc-navy bg-white">
+                <option value="Ali">"Ali"</option>
+                <option value="Ahmed">"Ahmed"</option>
+                <option value="Jana">"Jana"</option>
+              </select>
+              <button onclick="runDictCard('degree')" class="bg-yc-royal hover:bg-yc-navy text-white font-black px-3 py-2 rounded-xl text-xs cursor-pointer">▶️ Get</button>
+            </div>
+            <div id="outDegree" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-2.5 rounded-xl">&gt;&gt;&gt; 93</div>
+          </div>
+        </div>
+
+        <!-- Slide Example 2: personal_details -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 shadow-md flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-amber-100 text-amber-900 font-black text-xs px-3 py-1 rounded-full">Slide 2 • Personal</span>
+              <span id="ex2Star" class="text-lg opacity-30">⭐</span>
+            </div>
+            <pre dir="ltr" class="font-mono text-xs bg-slate-900 text-slate-100 p-3.5 rounded-2xl overflow-x-auto leading-relaxed">personal_details = {
+  <span class="text-amber-300">"name"</span>: <span class="text-emerald-300">"Ali"</span>,
+  <span class="text-amber-300">"age"</span>: <span class="text-purple-300">12</span>,
+  <span class="text-amber-300">"city"</span>: <span class="text-emerald-300">"Cairo"</span>
+}</pre>
+          </div>
+          <div class="space-y-2">
+            <div class="flex gap-1.5">
+              <select id="selPersonal" class="flex-1 px-2.5 py-2 rounded-xl border-2 border-yc-lightblue font-mono text-xs font-bold text-yc-navy bg-white">
+                <option value="ALL">print(personal_details)</option>
+                <option value="name">"name"</option>
+                <option value="age">"age"</option>
+                <option value="city">"city"</option>
+              </select>
+              <button onclick="runDictCard('personal')" class="bg-yc-orange hover:bg-orange-500 text-white font-black px-3 py-2 rounded-xl text-xs cursor-pointer">▶️ Get</button>
+            </div>
+            <div id="outPersonal" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-2.5 rounded-xl truncate">&gt;&gt;&gt; {'name': 'Ali', 'age': 12...}</div>
+          </div>
+        </div>
+
+        <!-- Kid Example 1: hero_bag -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 shadow-md flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-emerald-100 text-emerald-900 font-black text-xs px-3 py-1 rounded-full">🎮 Game Hero Bag</span>
+              <span id="ex3Star" class="text-lg opacity-30">⭐</span>
+            </div>
+            <pre dir="ltr" class="font-mono text-xs bg-slate-900 text-slate-100 p-3.5 rounded-2xl overflow-x-auto leading-relaxed">hero_bag = {
+  <span class="text-amber-300">"health"</span>: <span class="text-purple-300">100</span>,
+  <span class="text-amber-300">"coins"</span>: <span class="text-purple-300">50</span>,
+  <span class="text-amber-300">"weapon"</span>: <span class="text-emerald-300">"Sword"</span>
+}</pre>
+          </div>
+          <div class="space-y-2">
+            <div class="flex gap-1.5">
+              <select id="selHero" class="flex-1 px-2.5 py-2 rounded-xl border-2 border-yc-lightblue font-mono text-xs font-bold text-yc-navy bg-white">
+                <option value="weapon">"weapon"</option>
+                <option value="health">"health"</option>
+                <option value="coins">"coins"</option>
+              </select>
+              <button onclick="runDictCard('hero')" class="bg-yc-mint hover:bg-emerald-600 text-white font-black px-3 py-2 rounded-xl text-xs cursor-pointer">▶️ Get</button>
+            </div>
+            <div id="outHero" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-2.5 rounded-xl">&gt;&gt;&gt; Sword</div>
+          </div>
+        </div>
+
+        <!-- Kid Example 2: animal_sounds -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 shadow-md flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-purple-100 text-purple-900 font-black text-xs px-3 py-1 rounded-full">🦁 Animal Sounds</span>
+              <span id="ex4Star" class="text-lg opacity-30">⭐</span>
+            </div>
+            <pre dir="ltr" class="font-mono text-xs bg-slate-900 text-slate-100 p-3.5 rounded-2xl overflow-x-auto leading-relaxed">animal_sounds = {
+  <span class="text-amber-300">"Cat"</span>: <span class="text-emerald-300">"Meow"</span>,
+  <span class="text-amber-300">"Dog"</span>: <span class="text-emerald-300">"Woof"</span>,
+  <span class="text-amber-300">"Lion"</span>: <span class="text-emerald-300">"Roar"</span>
+}</pre>
+          </div>
+          <div class="space-y-2">
+            <div class="flex gap-1.5">
+              <select id="selAnimal" class="flex-1 px-2.5 py-2 rounded-xl border-2 border-yc-lightblue font-mono text-xs font-bold text-yc-navy bg-white">
+                <option value="Lion">"Lion"</option>
+                <option value="Cat">"Cat"</option>
+                <option value="Dog">"Dog"</option>
+              </select>
+              <button onclick="runDictCard('animal')" class="bg-purple-600 hover:bg-purple-700 text-white font-black px-3 py-2 rounded-xl text-xs cursor-pointer">▶️ Get</button>
+            </div>
+            <div id="outAnimal" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-2.5 rounded-xl">&gt;&gt;&gt; Roar</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. UPDATING ONE ITEM INTERACTIVE LAB (book_details["year"] = 1999) -->
+    <section id="sec-update" class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+      <div class="bg-yc-ice border-b-2 border-yc-lightblue px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-yc-orange text-white font-black text-lg flex items-center justify-center shadow">3</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-yc-navy" data-i18n="t3Title">Updating an Existing Item in a Dictionary</h2>
+            <p class="text-sm font-bold text-slate-600" data-i18n="t3Sub">Dictionaries are <strong>Mutable</strong>! Assign a new value using <code class="text-yc-royal font-bold">book_details["year"] = 1999</code></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Left: Interactive Controls & Before/After Visual -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 space-y-3">
+            <label class="block text-sm font-black text-yc-navy" data-i18n="updateLabel">
+              ✏️ Choose a new value for <code class="text-yc-royal">book_details["year"]</code>:
+            </label>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="applyYearUpdate(1999)" class="bg-yc-orange hover:bg-orange-500 text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow cursor-pointer">
+                Set to 1999 (Slide)
+              </button>
+              <button onclick="applyYearUpdate(2026)" class="bg-yc-royal hover:bg-yc-navy text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow cursor-pointer">
+                Set to 2026
+              </button>
+              <button onclick="applyYearUpdate(1997)" class="bg-slate-600 hover:bg-slate-700 text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow cursor-pointer">
+                Reset 1997
+              </button>
+            </div>
+          </div>
+
+          <!-- Visual Before / After Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" dir="ltr">
+            <div class="bg-slate-100 border-2 border-slate-300 rounded-2xl p-4">
+              <div class="text-xs font-black text-slate-500 uppercase mb-1">BEFORE UPDATE</div>
+              <div class="font-mono text-xs text-slate-800 leading-relaxed">
+                {'title': 'Harry Potter',<br/>
+                'author': 'J.K. Rowling',<br/>
+                <span class="bg-rose-200 text-rose-900 px-1 rounded font-bold">'year': 1997</span>}
+              </div>
+            </div>
+            <div class="bg-emerald-50 border-2 border-yc-mint rounded-2xl p-4">
+              <div class="text-xs font-black text-emerald-700 uppercase mb-1">AFTER UPDATE ✨</div>
+              <div class="font-mono text-xs text-slate-900 leading-relaxed">
+                {'title': 'Harry Potter',<br/>
+                'author': 'J.K. Rowling',<br/>
+                <span id="afterYearBadge" class="bg-emerald-300 text-emerald-950 px-1 rounded font-bold">'year': 1999</span>}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Code & Output -->
+        <div class="lg:col-span-6 bg-slate-900 rounded-3xl border-2 border-slate-700 p-5 text-white space-y-4">
+          <div class="text-xs font-mono text-amber-300 font-bold">update_dictionary.py</div>
+          <pre id="updateCodePanel" dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-950 p-4 rounded-2xl border border-slate-800 overflow-x-auto leading-relaxed"><span class="text-amber-300">print</span>(book_details)
+book_details[<span class="text-emerald-300">"year"</span>] = <span class="text-yc-yellow font-bold">1999</span>
+<span class="text-amber-300">print</span>(book_details)</pre>
+          <div>
+            <div class="text-xs font-bold text-slate-400 mb-1.5">💻 CONSOLE OUTPUT</div>
+            <div id="updateConsolePanel" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-3.5 rounded-2xl border border-slate-700 space-y-1.5 overflow-x-auto">
+              <div class="text-slate-300">{'title': 'Harry Potter', 'author': 'J.K. Rowling', 'year': 1997}</div>
+              <div class="text-emerald-400 font-bold">{'title': 'Harry Potter', 'author': 'J.K. Rowling', 'year': 1999}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. INTERACTIVE SVG LINE-DRAWING MATCHING GAME & QUIZ -->
+    <section id="sec-game" class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+      <div class="bg-gradient-to-r from-yc-navy to-yc-royal text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🎮</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black" data-i18n="gameTitle">Interactive Lock &amp; Key Dictionary Game</h2>
+            <p class="text-xs sm:text-sm text-blue-100 font-bold" data-i18n="gameSub">Click a Dictionary term on the left, then click its matching meaning on the right!</p>
+          </div>
+        </div>
+        <button onclick="resetMatchGame()" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer" data-i18n="btnResetGame">
+          🔄 Reset Game
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-8">
+        <div id="matchBoardWrapper" class="relative bg-yc-ice border-2 border-yc-lightblue rounded-3xl p-4 sm:p-6">
+          <svg id="matchSvgOverlay" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+          <div class="relative z-20 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <!-- Left Column -->
+            <div class="md:col-span-5 space-y-3">
+              <button data-pair="braces" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">1. { }</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="key" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">2. Key</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="value" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">3. Value</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="update" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">4. book_details["year"] = 1999</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="keyerror" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">5. book_details["Type"]</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+            </div>
+
+            <div class="hidden md:block md:col-span-2"></div>
+
+            <!-- Right Column -->
+            <div class="md:col-span-5 space-y-3">
+              <button data-pair="keyerror" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mKeyError">🚨 Triggers KeyError because "Type" is not in the dictionary</span>
+              </button>
+              <button data-pair="braces" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mBraces">📦 Curly braces used to create a Python Dictionary</span>
+              </button>
+              <button data-pair="value" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mValue">💎 The treasure/data stored inside the box after the colon :</span>
+              </button>
+              <button data-pair="update" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mUpdate">✏️ Updates the value of "year" from 1997 to 1999</span>
+              </button>
+              <button data-pair="key" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mKey">🗝️ The unique label used to unlock and access a value</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="matchFeedbackMsg" class="mt-4 text-center font-black text-sm text-yc-royal min-h-[24px]"></div>
+        </div>
+
+        <!-- Quick Quiz -->
+        <div class="bg-amber-50 border-2 border-yc-yellow rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="font-black text-lg text-yc-navy flex items-center gap-2">
+              <span>🧠</span>
+              <span data-i18n="quizTitle">Brain Check: How do we get 30 from this dictionary?</span>
+            </h3>
+            <span class="text-xs font-black bg-white px-3 py-1 rounded-full border border-yc-yellow text-yc-navy">+1 ⭐ Challenge</span>
+          </div>
+          <pre dir="ltr" class="font-mono text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl">scores = {<span class="text-amber-300">'level1'</span>: <span class="text-emerald-300">10</span>, <span class="text-amber-300">'level2'</span>: <span class="text-emerald-300">30</span>}</pre>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="answerDictQuiz(this, false)" class="quiz-opt bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-sm text-yc-navy cursor-pointer transition-all">
+              A) scores[1]
+            </button>
+            <button onclick="answerDictQuiz(this, true)" class="quiz-opt bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-sm text-yc-navy cursor-pointer transition-all">
+              B) scores['level2']
+            </button>
+            <button onclick="answerDictQuiz(this, false)" class="quiz-opt bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-sm text-yc-navy cursor-pointer transition-all">
+              C) scores(30)
+            </button>
+          </div>
+          <p id="quizFeedback" class="font-black text-sm min-h-[20px]"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. IN-SESSION TASK (MY_INFO BUILDER) & HOMEWORK (RESTAURANT MENU) STUDIO -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- In-Session Task: Your Personal Details (my_info) -->
+      <div class="bg-white rounded-3xl border-2 border-yc-royal shadow-md overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="bg-yc-royal text-white px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🪪</span>
+              <h2 class="font-black text-lg" data-i18n="taskHeader">In-Session Task: Your Personal Details</h2>
+            </div>
+            <span id="taskStar" class="text-xl opacity-40">⭐</span>
+          </div>
+          <div class="p-6 space-y-4">
+            <p class="text-sm font-bold text-yc-navy bg-yc-ice p-3.5 rounded-2xl border border-yc-lightblue" data-i18n="taskPrompt">
+              <strong>Task:</strong> Create a dictionary <code class="text-yc-royal">my_info</code> storing your <code class="text-yc-orange">"name"</code>, <code class="text-yc-orange">"age"</code>, <code class="text-yc-orange">"city"</code>, and <code class="text-yc-orange">"hobby"</code>!
+            </p>
+
+            <!-- Interactive Personal Info Inputs -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="infoName" type="text" value="Ali" placeholder="name" class="px-3 py-2 rounded-xl border-2 border-yc-lightblue font-mono text-xs font-bold text-yc-navy" />
+              <input id="infoAge" type="number" value="12" placeholder="age" class="px-3 py-2 rounded-xl border-2 border-yc-lightblue font-mono text-xs font-bold text-yc-navy" />
+              <input id="infoCity" type="text" value="Cairo" placeholder="city" class="px-3 py-2 rounded-xl border-2 border-yc-lightblue font-mono text-xs font-bold text-yc-navy" />
+              <input id="infoHobby" type="text" value="Football" placeholder="hobby" class="px-3 py-2 rounded-xl border-2 border-yc-lightblue font-mono text-xs font-bold text-yc-navy" />
+            </div>
+
+            <pre id="myInfoCode" dir="ltr" class="font-mono text-xs bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto leading-relaxed"><span class="text-sky-400">my_info</span> = {
+    <span class="text-amber-300">"name"</span>: <span class="text-emerald-300">"Ali"</span>,
+    <span class="text-amber-300">"age"</span>: <span class="text-purple-300">12</span>,
+    <span class="text-amber-300">"city"</span>: <span class="text-emerald-300">"Cairo"</span>,
+    <span class="text-amber-300">"hobby"</span>: <span class="text-emerald-300">"Football"</span>
+}
+<span class="text-amber-300">print</span>(my_info)
+<span class="text-amber-300">print</span>(my_info[<span class="text-emerald-300">"hobby"</span>])</pre>
+          </div>
+        </div>
+
+        <div class="px-6 pb-6 space-y-3">
+          <button onclick="buildMyInfoDict()" class="w-full bg-yc-royal hover:bg-yc-navy text-white font-black py-3 rounded-2xl shadow cursor-pointer text-sm transition-transform active:scale-95">
+            🚀 Generate &amp; Run my_info
+          </button>
+          <div id="myInfoConsole" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-3.5 rounded-2xl space-y-1">
+            <div>&gt;&gt;&gt; {'name': 'Ali', 'age': 12, 'city': 'Cairo', 'hobby': 'Football'}</div>
+            <div class="text-white font-bold">&gt;&gt;&gt; Football</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Homework: Restaurant Food & Price Dictionary -->
+      <div class="bg-white rounded-3xl border-2 border-yc-orange shadow-md overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="bg-gradient-to-r from-yc-orange to-amber-500 text-white px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🍕</span>
+              <h2 class="font-black text-lg" data-i18n="hwHeader">Home Work: Restaurant Menu Dictionary</h2>
+            </div>
+            <span id="hwStar" class="text-xl opacity-40">⭐</span>
+          </div>
+          <div class="p-6 space-y-4">
+            <p class="text-sm font-bold text-yc-navy bg-amber-50 p-3.5 rounded-2xl border border-amber-200" data-i18n="hwPrompt">
+              <strong>Home Work:</strong> Create a dictionary <code class="text-yc-orange">menu</code> that stores each <strong>Food</strong> (as Key) and its <strong>Price</strong> (as Value)!
+            </p>
+
+            <!-- Starter Code Builder -->
+            <div class="bg-slate-900 text-slate-100 p-4 rounded-2xl font-mono text-xs sm:text-sm space-y-2" dir="ltr">
+              <div><span class="text-sky-400">menu</span> = {</div>
+              <div class="pl-4 flex items-center gap-2 flex-wrap">
+                <span class="text-amber-300">"Pizza"</span>
+                <input id="hwColonInput" type="text" placeholder=":" maxlength="1" class="bg-slate-800 border border-amber-400 text-yc-yellow px-2 py-0.5 rounded font-mono text-center w-9 focus:outline-none" />
+                <span class="text-purple-300">120</span>,
+              </div>
+              <div class="pl-4"><span class="text-amber-300">"Burger"</span>: <span class="text-purple-300">95</span>,</div>
+              <div class="pl-4"><span class="text-amber-300">"Juice"</span>: <span class="text-purple-300">30</span></div>
+              <div>}</div>
+              <div class="pt-1 flex items-center gap-1 flex-wrap">
+                <span class="text-amber-300">print</span>(menu[
+                <input id="hwKeyInput" type="text" placeholder='"Pizza"' class="bg-slate-800 border border-amber-400 text-emerald-300 px-2 py-0.5 rounded font-mono text-xs w-24 focus:outline-none" />
+                ])
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <button onclick="toggleHwHint()" class="text-xs font-black text-yc-orange hover:underline cursor-pointer" data-i18n="btnHwHint">
+                💡 Need a Hint?
+              </button>
+              <span id="hwHintText" class="hidden text-xs font-mono font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg">
+                Use : between Key &amp; Value, and "Pizza" inside []
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 pb-6 space-y-3">
+          <button onclick="checkHomework()" class="w-full bg-yc-orange hover:bg-orange-500 text-white font-black py-3 rounded-2xl shadow cursor-pointer text-sm transition-transform active:scale-95">
+            🚀 Check &amp; Run Restaurant Menu
+          </button>
+          <div id="hwConsole" dir="ltr" class="font-mono text-xs sm:text-sm bg-black text-emerald-400 p-3.5 rounded-2xl min-h-[60px]">
+            &gt;&gt;&gt; Fill in the colon (:) and Key name above, then click Check!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. SUMMARY & BRANDED YC SCHOOL FOOTER -->
+    <section class="bg-yc-navy text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/15 pb-6">
+        <div>
+          <span class="text-xs font-black uppercase tracking-widest text-yc-yellow">Session 3 Golden Rules</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1" data-i18n="summaryTitle">What Did We Master Today? 🏆</h2>
+        </div>
+        <div class="bg-white/10 border border-white/20 px-4 py-2.5 rounded-2xl text-sm font-black text-yc-yellow">
+          YC School — Learn, Create, Explore.
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">{ }</div>
+          <div class="font-black text-yc-yellow mb-1">Curly Braces</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum1">
+            Dictionaries use <code class="text-white">{key: value}</code> pairs separated by commas.
+          </p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">🧭 🔑 🛠️</div>
+          <div class="font-black text-yc-sky mb-1">3 Properties</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum2">
+            Dictionaries are <strong>Unordered</strong>, have <strong>Unique Keys</strong>, and are <strong>Mutable</strong>.
+          </p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">🗝️ ➔ 💎</div>
+          <div class="font-black text-yc-orange mb-1">Access &amp; KeyError</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum3">
+            Use <code class="text-white">dict["key"]</code> to get values; missing keys cause a <code class="text-rose-300">KeyError</code>.
+          </p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">✏️</div>
+          <div class="font-black text-yc-mint mb-1">Updating Items</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum4">
+            Update any item anytime with <code class="text-white">dict["key"] = new_value</code>.
+          </p>
+        </div>
+      </div>
+
+      <footer class="pt-2 text-center text-xs text-blue-200 font-bold">
+        © Young Coders Academy (YC School) • Python Programming Course — Level 3, Session 3
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ==================== JAVASCRIPT INTERACTIVITY ENGINE ==================== -->
+  <script>
+    // ---------- GLOBAL STATE & STARS ----------
+    let currentLang = 'en';
+    const earnedStars = new Set();
+
+    function awardStar(key) {
+      if (!earnedStars.has(key)) {
+        earnedStars.add(key);
+        const countEl = document.getElementById('starCount');
+        const boxEl = document.getElementById('starCounterBox');
+        countEl.textContent = `${earnedStars.size} / 8`;
+        boxEl.classList.add('scale-110', 'bg-amber-100');
+        setTimeout(() => boxEl.classList.remove('scale-110', 'bg-amber-100'), 400);
+      }
+    }
+
+    // ---------- BILINGUAL TRANSLATION DICTIONARY ----------
+    const i18n = {
+      en: {
+        academySub: 'Young Coders Academy',
+        sessionBadge: 'Python • Level 3 • Session 3',
+        heroPill: 'Level 3 • Session 3 — Python Dictionaries {key: value}',
+        heroTitle: 'Python Dictionaries: The Lock & Key Treasure Lab! 🔐🗝️',
+        heroDesc: 'Unlock secret treasure boxes using unique <code class="text-yc-yellow">Keys</code> to get their <code class="text-yc-yellow">Values</code>, dodge the <code class="text-rose-300">KeyError</code> alarm, and update data inside curly braces <code class="text-yc-yellow">{ }</code>!',
+        heroCta: 'Enter Lock & Key Vault',
+        heroUpdateBtn: 'Update Dictionary Lab',
+        roadmapTitle: 'Session 3 Treasure Map',
+        road1: 'Quick Revision: if/else, while & for loop',
+        road2: 'Dictionaries { } & 3 Golden Rules (Unordered, Unique, Mutable)',
+        road3: 'Keys & Values + Avoiding KeyError Trap',
+        road4: 'Updating Items (book_details["year"] = 1999)',
+        road5: 'Matching Game, Personal Details Task & Restaurant Homework',
+        revBadge: 'Quick Revision Toolkit',
+        revTitle: 'Tools We Already Mastered Before Dictionaries',
+        revIf: '(Smart Decisions)',
+        revWhile: '(Repeat While True)',
+        revFor: '(Loop Through Items)',
+        t1Title: 'What is a Dictionary? — The Lock & Key Vault',
+        t1Sub: 'Every <code class="text-yc-orange font-bold">Key</code> unlocks its secret <code class="text-yc-mint font-bold">Value</code> inside curly braces <code class="text-yc-royal font-bold">{ }</code>!',
+        rule1Title: '1. Unordered',
+        rule1Desc: 'No index numbers like <code>[0]</code> or <code>[1]</code>! We open items using their <strong>Key name</strong>: <code class="bg-white px-1 rounded text-yc-royal">d[\'a\']</code>.',
+        rule2Title: '2. Unique Keys',
+        rule2Desc: 'Each Key inside <code class="bg-white px-1 rounded font-bold">{ }</code> must be <strong>unique</strong>—just like one master key per lock!',
+        rule3Title: '3. Mutable (Changeable)',
+        rule3Desc: 'We can add new pairs, update existing values, or delete items anytime after creating the dictionary!',
+        vaultHint: 'Try clicking the wrong key "Type" too!',
+        t2Title: 'Slide Examples & Fun Kid-Friendly Dictionaries',
+        t2Sub: 'Pick any Key from the dropdown to inspect its Value in real time!',
+        t3Title: 'Updating an Existing Item in a Dictionary',
+        t3Sub: 'Dictionaries are <strong>Mutable</strong>! Assign a new value using <code class="text-yc-royal font-bold">book_details["year"] = 1999</code>',
+        updateLabel: '✏️ Choose a new value for <code class="text-yc-royal">book_details["year"]</code>:',
+        gameTitle: 'Interactive Lock & Key Dictionary Game',
+        gameSub: 'Click a Dictionary term on the left, then click its matching meaning on the right!',
+        btnResetGame: '🔄 Reset Game',
+        mKeyError: '🚨 Triggers KeyError because "Type" is not in the dictionary',
+        mBraces: '📦 Curly braces used to create a Python Dictionary',
+        mValue: '💎 The treasure/data stored inside the box after the colon :',
+        mUpdate: '✏️ Updates the value of "year" from 1997 to 1999',
+        mKey: '🗝️ The unique label used to unlock and access a value',
+        quizTitle: 'Brain Check: How do we get 30 from this dictionary?',
+        taskHeader: 'In-Session Task: Your Personal Details',
+        taskPrompt: '<strong>Task:</strong> Create a dictionary <code class="text-yc-royal">my_info</code> storing your <code class="text-yc-orange">"name"</code>, <code class="text-yc-orange">"age"</code>, <code class="text-yc-orange">"city"</code>, and <code class="text-yc-orange">"hobby"</code>!',
+        hwHeader: 'Home Work: Restaurant Menu Dictionary',
+        hwPrompt: '<strong>Home Work:</strong> Create a dictionary <code class="text-yc-orange">menu</code> that stores each <strong>Food</strong> (as Key) and its <strong>Price</strong> (as Value)!',
+        btnHwHint: '💡 Need a Hint?',
+        summaryTitle: 'What Did We Master Today? 🏆',
+        sum1: 'Dictionaries use <code class="text-white">{key: value}</code> pairs separated by commas.',
+        sum2: 'Dictionaries are <strong>Unordered</strong>, have <strong>Unique Keys</strong>, and are <strong>Mutable</strong>.',
+        sum3: 'Use <code class="text-white">dict["key"]</code> to get values; missing keys cause a <code class="text-rose-300">KeyError</code>.',
+        sum4: 'Update any item anytime with <code class="text-white">dict["key"] = new_value</code>.'
+      },
+      ar: {
+        academySub: 'أكاديمية المبرمجين الصغار (YC School)',
+        sessionBadge: 'بايثون • المستوى الثالث • الحصة الثالثة',
+        heroPill: 'المستوى 3 • الحصة 3 — القواميس في بايثون Dictionaries {key: value}',
+        heroTitle: 'قواميس بايثون: مختبر القفل والمفتاح السري! 🔐🗝️',
+        heroDesc: 'افتح صناديق الكنز باستخدام <code class="text-yc-yellow">المفاتيح (Keys)</code> عشان توصل لـ <code class="text-yc-yellow">القيم (Values)</code>، وتجنّب إنذار <code class="text-rose-300">KeyError</code>، وعدّل البيانات جوه الأقواس المعكوفة <code class="text-yc-yellow">{ }</code>!',
+        heroCta: 'ادخل خزنة القفل والمفتاح',
+        heroUpdateBtn: 'مختبر تعديل القاموس',
+        roadmapTitle: 'خريطة كنز الحصة الثالثة',
+        road1: 'مراجعة سريعة: if/else و while و for loop',
+        road2: 'القاموس { } والقواعد الذهبية الـ 3 (بدون ترتيب، مفتاح فريد، قابل للتعديل)',
+        road3: 'المفاتيح والقيم Keys & Values + فخ الـ KeyError',
+        road4: 'تعديل عنصر جوه القاموس (book_details["year"] = 1999)',
+        road5: 'لعبة التوصيل، تاسك بياناتك الشخصية، وهوم وورك منيو المطعم',
+        revBadge: 'مراجعة سريعة لأدواتنا',
+        revTitle: 'أدوات اتعلمناها قبل القواميس (Dictionaries)',
+        revIf: '(اتخاذ القرارات)',
+        revWhile: '(التكرار بشرط)',
+        revFor: '(المرور على العناصر)',
+        t1Title: 'يعني إيه Dictionary؟ — خزنة القفل والمفتاح',
+        t1Sub: 'كل <code class="text-yc-orange font-bold">مفتاح (Key)</code> بيفتح القفل بتاعه ويطلع لك <code class="text-yc-mint font-bold">القيمة (Value)</code> جوه <code class="text-yc-royal font-bold">{ }</code>!',
+        rule1Title: '1. بدون ترتيب أرقام (Unordered)',
+        rule1Desc: 'مفيش أرقام ترتيب زي <code>[0]</code> أو <code>[1]</code>! بنفتح العنصر باسم <strong>المفتاح (Key)</strong>: <code class="bg-white px-1 rounded text-yc-royal">d[\'a\']</code>.',
+        rule2Title: '2. مفتاح فريد لا يتكرر (Unique Keys)',
+        rule2Desc: 'كل مفتاح جوه <code class="bg-white px-1 rounded font-bold">{ }</code> لازم يكون <strong>فريد ومش متكرر</strong>—زي مفتاح واحد لكل قفل!',
+        rule3Title: '3. قابل للتعديل (Mutable)',
+        rule3Desc: 'نقدر نضيف عناصر جديدة، أو نعدّل قيمة موجودة، أو نحذف عنصر في أي وقت!',
+        vaultHint: 'جرّب تضغط على المفتاح الغلط "Type" وشوف هيحصل إيه!',
+        t2Title: 'أمثلة السلايدز + أمثلة ممتعة للأطفال',
+        t2Sub: 'اختار أي مفتاح (Key) من القائمة وشوف القيمة (Value) اللي هتطلع فوراً!',
+        t3Title: 'تعديل عنصر موجود جوه القاموس (Updating)',
+        t3Sub: 'القاموس <strong>قابل للتعديل (Mutable)</strong>! غيّر القيمة بسطر واحد: <code class="text-yc-royal font-bold">book_details["year"] = 1999</code>',
+        updateLabel: '✏️ اختار قيمة جديدة للمفتاح <code class="text-yc-royal">book_details["year"]</code>:',
+        gameTitle: 'لعبة توصيل القفل والمفتاح (Dictionaries)',
+        gameSub: 'اضغط على مصطلح القاموس على الشمال، وبعدين اضغط على معناه الصح على اليمين!',
+        btnResetGame: '🔄 إعادة اللعبة',
+        mKeyError: '🚨 بيطلع خطأ KeyError لأن مفتاح "Type" مش موجود في القاموس',
+        mBraces: '📦 الأقواس المعكوفة اللي بنعمل بيها القاموس في بايثون',
+        mValue: '💎 الكنز أو البيانات المتخزنة جوه الصندوق بعد النقطتين :',
+        mUpdate: '✏️ بتعدّل قيمة مفتاح "year" من 1997 إلى 1999',
+        mKey: '🗝️ الاسم الفريد اللي بنفتح بيه القفل ونوصل للقيمة',
+        quizTitle: 'اختبر تركيزك: إزاي نطلع رقم 30 من القاموس ده؟',
+        taskHeader: 'تاسك الحصة: بياناتك الشخصية (my_info)',
+        taskPrompt: '<strong>المطلوب:</strong> اعمل قاموس <code class="text-yc-royal">my_info</code> يخزن <code class="text-yc-orange">"name"</code> و <code class="text-yc-orange">"age"</code> و <code class="text-yc-orange">"city"</code> و <code class="text-yc-orange">"hobby"</code>!',
+        hwHeader: 'الواجب (Home Work): منيو المطعم (Restaurant Menu)',
+        hwPrompt: '<strong>الواجب:</strong> اعمل قاموس <code class="text-yc-orange">menu</code> يخزن كل <strong>أكلة (Key)</strong> وقدامها <strong>سعرها (Value)</strong>!',
+        btnHwHint: '💡 محتاج مساعدة (Hint)؟',
+        summaryTitle: 'ملخص أبطال القواميس النهاردة 🏆',
+        sum1: 'القاموس بيتكتب بين أقواس <code class="text-white">{key: value}</code> وبين كل عنصر والتاني فاصلة.',
+        sum2: 'القاموس <strong>بدون ترتيب أرقام</strong>، ومفاتيحه <strong>غير مكررة</strong>، و<strong>قابل للتعديل</strong>.',
+        sum3: 'بنستخدم <code class="text-white">dict["key"]</code> للوصول للقيمة، ولو المفتاح مش موجود بيظهر <code class="text-rose-300">KeyError</code>.',
+        sum4: 'نقدر نعدل أي عنصر بسهولة عن طريق <code class="text-white">dict["key"] = new_value</code>.'
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      const htmlEl = document.documentElement;
+      htmlEl.lang = currentLang;
+      htmlEl.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+      document.getElementById('langToggleLabel').textContent =
+        currentLang === 'en' ? 'عربي + English' : 'English Mode';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.innerHTML = i18n[currentLang][key];
+        }
+      });
+
+      requestAnimationFrame(() => {
+        setTimeout(redrawMatchLines, 60);
+      });
+    }
+
+    // ---------- 1. LOCK & KEY TREASURE VAULT ----------
+    const bookData = {
+      title: '"Harry Potter"',
+      author: '"J.K. Rowling"',
+      year: '1997'
+    };
+
+    function useVaultKey(keyName) {
+      const badge = document.getElementById('vaultStatusBadge');
+      const vaultCard = document.getElementById('vaultCard');
+      const codePanel = document.getElementById('vaultCodePanel');
+      const consolePanel = document.getElementById('vaultConsolePanel');
+
+      // Reset all locks first
+      ['title', 'author', 'year'].forEach(k => {
+        document.getElementById(`shackle_${k}`).setAttribute('transform', 'translate(0, 0)');
+        document.getElementById(`shackle_${k}`).setAttribute('stroke', '#94A3B8');
+        document.getElementById(`lockBody_${k}`).setAttribute('fill', '#FFCC00');
+        const vt = document.getElementById(`valText_${k}`);
+        vt.textContent = '🔒 Locked';
+        vt.setAttribute('fill', '#64748B');
+      });
+
+      codePanel.innerHTML =
+        `<span class="text-sky-400">book_details</span> = {\n` +
+        `    <span class="text-amber-300">"title"</span>: <span class="text-emerald-300">"Harry Potter"</span>,\n` +
+        `    <span class="text-amber-300">"author"</span>: <span class="text-emerald-300">"J.K. Rowling"</span>,\n` +
+        `    <span class="text-amber-300">"year"</span>: <span class="text-purple-300">1997</span>\n` +
+        `}\n\n` +
+        `<span class="text-amber-300">print</span>(book_details[<span class="text-emerald-300">"${keyName}"</span>])`;
+
+      if (bookData[keyName]) {
+        // Unlock matching padlock!
+        const shackle = document.getElementById(`shackle_${keyName}`);
+        const body = document.getElementById(`lockBody_${keyName}`);
+        const valText = document.getElementById(`valText_${keyName}`);
+
+        shackle.setAttribute('transform', 'translate(0, -10)');
+        shackle.setAttribute('stroke', '#10B981');
+        body.setAttribute('fill', '#10B981');
+        valText.textContent = bookData[keyName];
+        valText.setAttribute('fill', '#34D399');
+
+        badge.className = 'px-4 py-1.5 rounded-full font-black text-xs sm:text-sm bg-emerald-100 text-emerald-800 border border-emerald-300';
+        badge.textContent = currentLang === 'en'
+          ? `🔓 Unlocked "${keyName}"!`
+          : `🔓 تم فتح قفل "${keyName}" بنجاح!`;
+
+        consolePanel.className = 'font-mono text-xs sm:text-sm bg-black text-emerald-400 p-4 rounded-2xl border border-slate-700 min-h-[76px]';
+        consolePanel.innerHTML = `<div>&gt;&gt;&gt; ${bookData[keyName].replace(/"/g, '')}</div>`;
+        awardStar('vaultUnlock');
+      } else {
+        // Trigger KeyError!
+        vaultCard.classList.remove('alarm-shake');
+        void vaultCard.offsetWidth;
+        vaultCard.classList.add('alarm-shake');
+
+        badge.className = 'px-4 py-1.5 rounded-full font-black text-xs sm:text-sm bg-rose-100 text-rose-800 border border-rose-300';
+        badge.textContent = currentLang === 'en'
+          ? '🚨 KeyError: "Type" not found!'
+          : '🚨 خطأ KeyError: المفتاح "Type" مش موجود!';
+
+        consolePanel.className = 'font-mono text-xs sm:text-sm bg-black text-rose-400 p-4 rounded-2xl border border-rose-700 min-h-[76px]';
+        consolePanel.innerHTML = `<div class="font-bold">KeyError: 'Type'</div><div class="text-slate-400 text-xs mt-1"># Key "Type" does not exist in book_details!</div>`;
+        awardStar('vaultKeyError');
+      }
+    }
+
+    // ---------- 2. SLIDE & KID EXAMPLES EXPLORER ----------
+    function runDictCard(type) {
+      if (type === 'degree') {
+        const k = document.getElementById('selDegree').value;
+        const map = { Ahmed: 88, Ali: 93, Jana: 89 };
+        document.getElementById('outDegree').textContent = `>>> ${map[k]}`;
+        document.getElementById('ex1Star').classList.remove('opacity-30');
+        awardStar('exDegree');
+      } else if (type === 'personal') {
+        const k = document.getElementById('selPersonal').value;
+        const map = {
+          ALL: "{'name': 'Ali', 'age': 12, 'city': 'Cairo'}",
+          name: 'Ali',
+          age: '12',
+          city: 'Cairo'
+        };
+        document.getElementById('outPersonal').textContent = `>>> ${map[k]}`;
+        document.getElementById('ex2Star').classList.remove('opacity-30');
+        awardStar('exPersonal');
+      } else if (type === 'hero') {
+        const k = document.getElementById('selHero').value;
+        const map = { health: 100, coins: 50, weapon: 'Sword' };
+        document.getElementById('outHero').textContent = `>>> ${map[k]}`;
+        document.getElementById('ex3Star').classList.remove('opacity-30');
+        awardStar('exHero');
+      } else if (type === 'animal') {
+        const k = document.getElementById('selAnimal').value;
+        const map = { Cat: 'Meow', Dog: 'Woof', Lion: 'Roar' };
+        document.getElementById('outAnimal').textContent = `>>> ${map[k]}`;
+        document.getElementById('ex4Star').classList.remove('opacity-30');
+        awardStar('exAnimal');
+      }
+    }
+
+    // ---------- 3. UPDATING ONE ITEM LAB ----------
+    function applyYearUpdate(newYear) {
+      document.getElementById('afterYearBadge').textContent = `'year': ${newYear}`;
+      document.getElementById('updateCodePanel').innerHTML =
+        `<span class="text-amber-300">print</span>(book_details)\n` +
+        `book_details[<span class="text-emerald-300">"year"</span>] = <span class="text-yc-yellow font-bold">${newYear}</span>\n` +
+        `<span class="text-amber-300">print</span>(book_details)`;
+
+      document.getElementById('updateConsolePanel').innerHTML =
+        `<div class="text-slate-300">{'title': 'Harry Potter', 'author': 'J.K. Rowling', 'year': 1997}</div>` +
+        `<div class="text-emerald-400 font-bold">{'title': 'Harry Potter', 'author': 'J.K. Rowling', 'year': ${newYear}}</div>`;
+
+      awardStar('updateDict');
+    }
+
+    // ---------- 4. INTERACTIVE SVG LINE-DRAWING MATCHING GAME ----------
+    let selectedLeftBtn = null;
+    const solvedPairs = new Set();
+
+    function selectMatchLeft(btn) {
+      const pair = btn.getAttribute('data-pair');
+      if (solvedPairs.has(pair)) return;
+
+      document.querySelectorAll('.match-left-btn').forEach(b => {
+        if (!solvedPairs.has(b.getAttribute('data-pair'))) {
+          b.classList.remove('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal');
+        }
+      });
+
+      selectedLeftBtn = btn;
+      btn.classList.add('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal');
+      document.getElementById('matchFeedbackMsg').textContent = currentLang === 'en'
+        ? 'Now click its matching meaning on the right! 👉'
+        : 'دلوقتي اضغط على المعنى المناسب على اليمين! 👈';
+    }
+
+    function selectMatchRight(rightBtn) {
+      const msg = document.getElementById('matchFeedbackMsg');
+      if (!selectedLeftBtn) {
+        msg.textContent = currentLang === 'en'
+          ? '👈 First click a Dictionary term on the left!'
+          : '👉 الأول اضغط على المصطلح على الشمال!';
+        return;
+      }
+
+      const leftPair = selectedLeftBtn.getAttribute('data-pair');
+      const rightPair = rightBtn.getAttribute('data-pair');
+
+      if (leftPair === rightPair) {
+        solvedPairs.add(leftPair);
+        selectedLeftBtn.classList.remove('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal', 'border-yc-lightblue');
+        selectedLeftBtn.classList.add('border-yc-mint', 'bg-emerald-50', 'text-emerald-900');
+        rightBtn.classList.remove('border-yc-lightblue');
+        rightBtn.classList.add('border-yc-mint', 'bg-emerald-50', 'text-emerald-900');
+
+        selectedLeftBtn = null;
+        redrawMatchLines();
+
+        if (solvedPairs.size === 5) {
+          msg.textContent = currentLang === 'en'
+            ? '🎉 Awesome! You unlocked all 5 Dictionary pairs! +1 Star!'
+            : '🎉 ممتاز يا بطل! وصلت كل مفاتيح وقيم القاموس الخمسة صح! كسبت نجمة ⭐';
+          awardStar('matchGame');
+        } else {
+          msg.textContent = currentLang === 'en'
+            ? `✅ Great match! (${solvedPairs.size} / 5 connected)`
+            : `✅ توصيل صحيح! (${solvedPairs.size} من 5)`;
+        }
+      } else {
+        rightBtn.classList.add('border-rose-500', 'bg-rose-50');
+        msg.textContent = currentLang === 'en'
+          ? '❌ Wrong key! Try another match.'
+          : '❌ مفتاح غلط! جرّب اختيار تاني.';
+        setTimeout(() => rightBtn.classList.remove('border-rose-500', 'bg-rose-50'), 550);
+      }
+    }
+
+    function redrawMatchLines() {
+      const svg = document.getElementById('matchSvgOverlay');
+      const wrapper = document.getElementById('matchBoardWrapper');
+      if (!svg || !wrapper) return;
+
+      svg.innerHTML = '';
+      const wrapRect = wrapper.getBoundingClientRect();
+
+      solvedPairs.forEach(pair => {
+        const leftBtn = document.querySelector(`.match-left-btn[data-pair="${pair}"]`);
+        const rightBtn = document.querySelector(`.match-right-btn[data-pair="${pair}"]`);
+        if (!leftBtn || !rightBtn) return;
+
+        const leftDot = leftBtn.querySelector('.dot-anchor') || leftBtn;
+        const rightDot = rightBtn.querySelector('.dot-anchor') || rightBtn;
+
+        const lRect = leftDot.getBoundingClientRect();
+        const rRect = rightDot.getBoundingClientRect();
+
+        const x1 = lRect.left - wrapRect.left + lRect.width / 2;
+        const y1 = lRect.top - wrapRect.top + lRect.height / 2;
+        const x2 = rRect.left - wrapRect.left + rRect.width / 2;
+        const y2 = rRect.top - wrapRect.top + rRect.height / 2;
+
+        const cx1 = x1 + (x2 - x1) * 0.45;
+        const cx2 = x2 - (x2 - x1) * 0.45;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#10B981');
+        path.setAttribute('stroke-width', '3.5');
+        path.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(path);
+      });
+    }
+
+    function resetMatchGame() {
+      solvedPairs.clear();
+      selectedLeftBtn = null;
+      document.getElementById('matchSvgOverlay').innerHTML = '';
+      document.getElementById('matchFeedbackMsg').textContent = '';
+      document.querySelectorAll('.match-left-btn, .match-right-btn').forEach(btn => {
+        btn.className = btn.className
+          .replace(/border-yc-mint|bg-emerald-50|text-emerald-900|border-yc-royal|bg-blue-100|ring-2|ring-yc-royal/g, '')
+          .trim();
+        btn.classList.add('border-yc-lightblue', 'bg-white', 'text-yc-navy');
+      });
+    }
+
+    window.addEventListener('resize', redrawMatchLines);
+
+    // ---------- 5. MINI QUIZ ----------
+    function answerDictQuiz(btn, isCorrect) {
+      const fb = document.getElementById('quizFeedback');
+      document.querySelectorAll('.quiz-opt').forEach(b => {
+        b.classList.remove('border-yc-mint', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+      });
+
+      if (isCorrect) {
+        btn.classList.add('border-yc-mint', 'bg-emerald-50');
+        fb.className = 'font-black text-sm text-emerald-700';
+        fb.textContent = currentLang === 'en'
+          ? "🎉 Spot on! Dictionaries are unordered, so we unlock 30 using its Key 'level2'! +1 Star!"
+          : "🎉 إجابة عبقرية! القاموس مفيهوش ترتيب أرقام، بنفتح القيمة 30 باستخدام المفتاح 'level2'! كسبت نجمة ⭐";
+        awardStar('dictQuiz');
+      } else {
+        btn.classList.add('border-rose-500', 'bg-rose-50');
+        fb.className = 'font-black text-sm text-rose-600';
+        fb.textContent = currentLang === 'en'
+          ? "🗝️ Remember: Use square brackets with the exact Key name scores['level2']!"
+          : "🗝️ افتكر: بنستخدم الأقواس المربعة وجواها اسم المفتاح scores['level2']!";
+      }
+    }
+
+    // ---------- 6. IN-SESSION TASK: MY_INFO BUILDER ----------
+    function buildMyInfoDict() {
+      const name = document.getElementById('infoName').value.trim() || 'Ali';
+      const age = Number(document.getElementById('infoAge').value) || 12;
+      const city = document.getElementById('infoCity').value.trim() || 'Cairo';
+      const hobby = document.getElementById('infoHobby').value.trim() || 'Football';
+
+      document.getElementById('myInfoCode').innerHTML =
+        `<span class="text-sky-400">my_info</span> = {\n` +
+        `    <span class="text-amber-300">"name"</span>: <span class="text-emerald-300">"${name}"</span>,\n` +
+        `    <span class="text-amber-300">"age"</span>: <span class="text-purple-300">${age}</span>,\n` +
+        `    <span class="text-amber-300">"city"</span>: <span class="text-emerald-300">"${city}"</span>,\n` +
+        `    <span class="text-amber-300">"hobby"</span>: <span class="text-emerald-300">"${hobby}"</span>\n` +
+        `}\n` +
+        `<span class="text-amber-300">print</span>(my_info)\n` +
+        `<span class="text-amber-300">print</span>(my_info[<span class="text-emerald-300">"hobby"</span>])`;
+
+      document.getElementById('myInfoConsole').innerHTML =
+        `<div>&gt;&gt;&gt; {'name': '${name}', 'age': ${age}, 'city': '${city}', 'hobby': '${hobby}'}</div>` +
+        `<div class="text-white font-bold">&gt;&gt;&gt; ${hobby}</div>`;
+
+      document.getElementById('taskStar').classList.remove('opacity-40');
+      awardStar('sessionTask');
+    }
+
+    // ---------- 7. HOMEWORK: RESTAURANT MENU ----------
+    function toggleHwHint() {
+      document.getElementById('hwHintText').classList.toggle('hidden');
+    }
+
+    function checkHomework() {
+      const colonVal = document.getElementById('hwColonInput').value.trim();
+      const keyVal = document.getElementById('hwKeyInput').value.trim();
+      const out = document.getElementById('hwConsole');
+
+      const validKeys = {
+        '"Pizza"': 120,
+        "'Pizza'": 120,
+        '"Burger"': 95,
+        "'Burger'": 95,
+        '"Juice"': 30,
+        "'Juice'": 30
+      };
+
+      if (colonVal === ':' && validKeys[keyVal] !== undefined) {
+        out.innerHTML = `
+          <div class="text-emerald-300 font-bold">✅ Delicious! Your Restaurant Menu Dictionary works!</div>
+          <div class="text-white font-bold mt-1">&gt;&gt;&gt; menu[${keyVal}] ➔ ${validKeys[keyVal]} EGP</div>
+        `;
+        document.getElementById('hwStar').classList.remove('opacity-40');
+        awardStar('homework');
+      } else {
+        out.innerHTML = `
+          <div class="text-rose-400 font-bold">❌ Check two things: put <span class="text-yc-yellow">:</span> between "Pizza" and 120, and put <span class="text-emerald-300">"Pizza"</span> (with quotes!) inside [].</div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

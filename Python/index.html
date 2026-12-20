@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School — بوابة المناهج التفاعلية (Scratch & Python)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --royal-blue: #0755E8;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --warm-orange: #FF9638;
+      --scratch-orange: #FF8C1A;
+      --scratch-dark: #E06D00;
+      --python-blue: #306998;
+      --python-yellow: #FFD43B;
+      --light-blue: #DCEBFF;
+      --ice-blue: #F3F8FF;
+      --white: #FFFFFF;
+      --main-canvas: #F7F9FC;
+      --border: #E5EAF2;
+      --muted-text: #64748B;
+      --shadow-sm: 0 4px 14px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 12px 30px rgba(7, 85, 232, 0.12);
+      --shadow-lg: 0 22px 48px rgba(20, 45, 96, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--main-canvas);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(19, 168, 232, 0.10) 0%, transparent 28%),
+        radial-gradient(circle at 88% 82%, rgba(255, 204, 0, 0.12) 0%, transparent 32%),
+        radial-gradient(circle at 50% 0%, #DCEBFF 0%, transparent 45%);
+      color: var(--deep-navy);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--royal-blue);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill-badge {
+      background: var(--ice-blue);
+      color: var(--royal-blue);
+      border: 1.5px solid var(--light-blue);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-btn {
+      background: var(--deep-navy);
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lang-btn:hover {
+      background: var(--royal-blue);
+      transform: translateY(-2px);
+    }
+
+    /* Main Hero */
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-badge {
+      background: linear-gradient(135deg, #FFF7D6 0%, #FFEBA1 100%);
+      border: 1.5px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(255, 204, 0, 0.22);
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900;
+      color: var(--deep-navy);
+      text-align: center;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(120deg, var(--royal-blue), var(--sky-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      max-width: 680px;
+      text-align: center;
+      color: var(--muted-text);
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.7;
+      margin-bottom: 44px;
+    }
+
+    /* Mascot Course Buttons Grid */
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 36px;
+      width: 100%;
+      max-width: 980px;
+    }
+
+    .mascot-card-btn {
+      position: relative;
+      text-decoration: none;
+      background: var(--white);
+      border-radius: 32px;
+      padding: 28px 28px 32px;
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    /* Scratch Button Styling */
+    .scratch-btn {
+      border-color: #FFD7B0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF7EE 100%);
+    }
+
+    .scratch-btn::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 190px;
+      height: 190px;
+      background: radial-gradient(circle, rgba(255, 150, 56, 0.22) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .scratch-btn:hover {
+      transform: translateY(-10px) scale(1.02);
+      border-color: var(--warm-orange);
+      box-shadow: 0 24px 48px rgba(255, 140, 26, 0.24);
+    }
+
+    /* Python Button Styling */
+    .python-btn {
+      border-color: #C4DFFF;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F7FF 100%);
+    }
+
+    .python-btn::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      left: -60px;
+      width: 190px;
+      height: 190px;
+      background: radial-gradient(circle, rgba(7, 85, 232, 0.18) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .python-btn:hover {
+      transform: translateY(-10px) scale(1.02);
+      border-color: var(--royal-blue);
+      box-shadow: 0 24px 48px rgba(7, 85, 232, 0.22);
+    }
+
+    /* Interactive Character SVG Stage */
+    .mascot-stage {
+      width: 100%;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .mascot-svg {
+      width: 220px;
+      height: 220px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 12px 18px rgba(20, 45, 96, 0.14));
+    }
+
+    .mascot-card-btn:hover .mascot-svg {
+      transform: translateY(-6px) scale(1.07) rotate(-2deg);
+    }
+
+    .python-btn:hover .mascot-svg {
+      transform: translateY(-6px) scale(1.07) rotate(2deg);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .floating-tag {
+      position: absolute;
+      top: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    .scratch-tag {
+      right: 6px;
+      background: #FFF0DF;
+      color: #D45B00;
+      border: 1.5px solid #FFBE7D;
+    }
+
+    .python-tag {
+      left: 6px;
+      background: #E2EEFF;
+      color: var(--royal-blue);
+      border: 1.5px solid #9EC4FF;
+    }
+
+    .track-title {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      margin-bottom: 8px;
+    }
+
+    .track-subtitle {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted-text);
+      line-height: 1.6;
+      margin-bottom: 22px;
+      max-width: 340px;
+    }
+
+    .track-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .meta-chip {
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .scratch-chip {
+      background: #FFE7CC;
+      color: #B84D00;
+    }
+
+    .python-chip {
+      background: var(--light-blue);
+      color: var(--royal-blue);
+    }
+
+    .cta-pill {
+      width: 100%;
+      padding: 14px 24px;
+      border-radius: 18px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.25s ease;
+    }
+
+    .scratch-cta {
+      background: linear-gradient(135deg, #FF9638 0%, #FF7700 100%);
+      box-shadow: 0 8px 20px rgba(255, 136, 26, 0.35);
+    }
+
+    .python-cta {
+      background: linear-gradient(135deg, #0755E8 0%, #13A8E8 100%);
+      box-shadow: 0 8px 20px rgba(7, 85, 232, 0.32);
+    }
+
+    .mascot-card-btn:hover .cta-pill {
+      filter: brightness(1.06);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      padding: 20px 24px;
+      text-align: center;
+      color: var(--muted-text);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    footer strong {
+      color: var(--deep-navy);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <!-- Official YC School Emblem SVG -->
+        <svg width="46" height="46" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+          <path d="M32 42C46 44 56 54 60 66C50 68 42 56 32 42Z" fill="#13A8E8"/>
+          <path d="M88 33C64 46 46 68 48 86C50 102 74 100 88 76C92 69 86 66 82 72C72 86 58 86 58 74C58 60 74 44 90 36C92 35 90 32 88 33Z" fill="#0755E8"/>
+          <path d="M98 18L101 26L109 29L101 32L98 40L95 32L87 29L95 26L98 18Z" fill="#13A8E8"/>
+          <circle cx="26" cy="34" r="5" fill="#13A8E8"/>
+          <circle cx="21" cy="48" r="5.5" fill="#3B9EFF"/>
+          <circle cx="29" cy="61" r="4" fill="#0755E8"/>
+          <circle cx="94" cy="50" r="6" fill="#1D4ED8"/>
+          <circle cx="83" cy="66" r="4" fill="#3B9EFF"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="brandSub">أكاديمية المبرمجين الصغار</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <span class="pill-badge" data-i18n="portalBadge">🚀 بوابة المناهج التفاعلية</span>
+        <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">EN | عربي</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <h1 class="hero-title" data-i18n="heroTitle">أهلاً بيك في <span>YC School</span></h1>
+
+    <div class="tracks-grid">
+
+      <!-- SCRATCH CAT MASCOT BUTTON -->
+      <a href="yc_school_scratch_months_curriculum.html" class="mascot-card-btn scratch-btn" aria-label="Scratch Course">
+        <span class="floating-tag scratch-tag" data-i18n="scratchTag">شهرين • Block Coding</span>
+        <div class="mascot-stage">
+          <!-- Custom Creative Scratch Cat Mascot SVG -->
+          <svg class="mascot-svg" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soft Glow Aura -->
+            <circle cx="120" cy="124" r="96" fill="#FFE6C7"/>
+            <circle cx="120" cy="124" r="78" fill="#FFF3E3" stroke="#FFBE7D" stroke-width="3" stroke-dasharray="8 6"/>
+
+            <!-- Scratch Code Blocks Floating Behind -->
+            <rect x="18" y="54" width="54" height="22" rx="8" fill="#4C97FF"/>
+            <circle cx="32" cy="65" r="4" fill="#FFFFFF"/>
+            <rect x="42" y="62" width="22" height="6" rx="3" fill="#FFFFFF"/>
+
+            <rect x="166" y="156" width="56" height="22" rx="8" fill="#FFAB19"/>
+            <rect x="174" y="164" width="38" height="6" rx="3" fill="#FFFFFF"/>
+
+            <!-- Cat Tail -->
+            <path d="M168 164C194 162 204 138 190 124C182 116 174 126 180 134C186 142 178 150 164 150" stroke="#FF8C1A" stroke-width="14" stroke-linecap="round"/>
+            <path d="M190 124C184 118 176 125 181 132" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+
+            <!-- Cat Body -->
+            <ellipse cx="120" cy="166" rx="42" ry="34" fill="#FF8C1A" stroke="#142D60" stroke-width="4"/>
+            <ellipse cx="120" cy="170" rx="24" ry="22" fill="#FFF5E6"/>
+
+            <!-- Cat Paws -->
+            <ellipse cx="94" cy="194" rx="14" ry="9" fill="#FFFFFF" stroke="#142D60" stroke-width="3.5"/>
+            <ellipse cx="146" cy="194" rx="14" ry="9" fill="#FFFFFF" stroke="#142D60" stroke-width="3.5"/>
+
+            <!-- Cat Ears -->
+            <path d="M68 92L60 44L102 68Z" fill="#FF8C1A" stroke="#142D60" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M73 84L68 56L93 70Z" fill="#FFC285"/>
+            <path d="M172 92L180 44L138 68Z" fill="#FF8C1A" stroke="#142D60" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M167 84L172 56L147 70Z" fill="#FFC285"/>
+
+            <!-- Cat Head -->
+            <ellipse cx="120" cy="108" rx="62" ry="50" fill="#FF8C1A" stroke="#142D60" stroke-width="4"/>
+            <!-- White Muzzle / Cheeks -->
+            <path d="M66 116C66 138 92 152 120 152C148 152 174 138 174 116C162 106 142 110 120 116C98 110 78 106 66 116Z" fill="#FFFFFF"/>
+
+            <!-- Whiskers -->
+            <line x1="42" y1="112" x2="72" y2="116" stroke="#142D60" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="40" y1="126" x2="70" y2="124" stroke="#142D60" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="198" y1="112" x2="168" y2="116" stroke="#142D60" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="200" y1="126" x2="170" y2="124" stroke="#142D60" stroke-width="3.5" stroke-linecap="round"/>
+
+            <!-- Big Expressive Eyes -->
+            <ellipse cx="98" cy="96" rx="14" ry="18" fill="#FFFFFF" stroke="#142D60" stroke-width="3.5"/>
+            <circle cx="101" cy="97" r="7" fill="#142D60"/>
+            <circle cx="104" cy="93" r="2.8" fill="#FFFFFF"/>
+
+            <ellipse cx="142" cy="96" rx="14" ry="18" fill="#FFFFFF" stroke="#142D60" stroke-width="3.5"/>
+            <circle cx="139" cy="97" r="7" fill="#142D60"/>
+            <circle cx="142" cy="93" r="2.8" fill="#FFFFFF"/>
+
+            <!-- Cute Nose & Smile -->
+            <polygon points="114,116 126,116 120,123" fill="#FF6B4A"/>
+            <path d="M106 129C112 137 128 137 134 129" stroke="#142D60" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M112 132C115 140 125 140 128 132" fill="#FF758F"/>
+          </svg>
+        </div>
+
+        <h2 class="track-title">Scratch Junior & Pro</h2>
+        <p class="track-subtitle" data-i18n="scratchDesc">
+          تعلّم التفكير المنطقي وصناعة الألعاب والقصص التفاعلية بالبلوكات الملونة!
+        </p>
+
+        <div class="track-meta">
+          <span class="meta-chip scratch-chip" data-i18n="scratchMonths">📅 2 Months (شهرين)</span>
+          <span class="meta-chip scratch-chip" data-i18n="scratchLevel">🎮 المستوى التأسيسي</span>
+        </div>
+
+        <div class="cta-pill scratch-cta">
+          <span data-i18n="scratchBtnText">ادخل على شهور Scratch</span>
+          <span>➔</span>
+        </div>
+      </a>
+
+      <!-- PYTHON SNAKE MASCOT BUTTON -->
+      <a href="yc_school_curriculum_months.html" class="mascot-card-btn python-btn" aria-label="Python Course">
+        <span class="floating-tag python-tag" data-i18n="pythonTag">4 شهور • Real Code</span>
+        <div class="mascot-stage">
+          <!-- Custom Creative Twin-Python Mascot SVG -->
+          <svg class="mascot-svg" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soft Tech Glow Aura -->
+            <circle cx="120" cy="124" r="96" fill="#DCEBFF"/>
+            <circle cx="120" cy="124" r="78" fill="#F3F8FF" stroke="#80B5FF" stroke-width="3" stroke-dasharray="8 6"/>
+
+            <!-- Code Tags Floating -->
+            <rect x="166" y="48" width="54" height="24" rx="8" fill="#142D60"/>
+            <text x="193" y="64" fill="#FFCC00" font-family="Consolas, monospace" font-weight="bold" font-size="13" text-anchor="middle">&lt;py/&gt;</text>
+
+            <rect x="18" y="156" width="58" height="24" rx="8" fill="#0755E8"/>
+            <text x="47" y="172" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="bold" font-size="12" text-anchor="middle">print()</text>
+
+            <!-- Golden Python Snake Coiling Bottom/Right -->
+            <path d="M124 188C164 188 184 166 184 138C184 114 162 102 134 102H106C84 102 72 114 72 132C72 150 86 160 112 160H146"
+                  stroke="#FFCC00" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M124 188C164 188 184 166 184 138C184 114 162 102 134 102H106C84 102 72 114 72 132C72 150 86 160 112 160H146"
+                  stroke="#142D60" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.22"/>
+
+            <!-- Royal Blue Python Snake Coiling Top/Left (Hero Head) -->
+            <path d="M116 54C76 54 58 76 58 102C58 124 78 134 108 134H136C156 134 168 122 168 104C168 86 152 76 124 76H96"
+                  stroke="#0755E8" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- Cute Friendly Python Head (Top Left) -->
+            <rect x="68" y="36" width="66" height="44" rx="22" fill="#0755E8" stroke="#142D60" stroke-width="4"/>
+            <!-- Highlight on Head -->
+            <path d="M84 44H116" stroke="#13A8E8" stroke-width="5" stroke-linecap="round"/>
+
+            <!-- Cute Snake Eyes -->
+            <circle cx="88" cy="56" r="8" fill="#FFFFFF"/>
+            <circle cx="90" cy="56" r="4" fill="#142D60"/>
+            <circle cx="91.5" cy="54.5" r="1.5" fill="#FFFFFF"/>
+
+            <circle cx="114" cy="56" r="8" fill="#FFFFFF"/>
+            <circle cx="116" cy="56" r="4" fill="#142D60"/>
+            <circle cx="117.5" cy="54.5" r="1.5" fill="#FFFFFF"/>
+
+            <!-- Cute Forked Tongue -->
+            <path d="M68 62H54L48 57M54 62L48 67" stroke="#FF5E7E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- Golden Python Tail Head Accent (Bottom Right) -->
+            <circle cx="152" cy="160" r="13" fill="#FFCC00" stroke="#142D60" stroke-width="3.5"/>
+            <circle cx="155" cy="158" r="3" fill="#142D60"/>
+          </svg>
+        </div>
+
+        <h2 class="track-title">Python Programming</h2>
+        <p class="track-subtitle" data-i18n="pythonDesc">
+          اكتب كود بايثون حقيقي، وابني مشاريع ذكية خطوة بخطوة من الصفر للاحتراف!
+        </p>
+
+        <div class="track-meta">
+          <span class="meta-chip python-chip" data-i18n="pythonMonths">📅 4 Months (4 شهور)</span>
+          <span class="meta-chip python-chip" data-i18n="pythonLevel">🐍 البرمجة النصية</span>
+        </div>
+
+        <div class="cta-pill python-cta">
+          <span data-i18n="pythonBtnText">ادخل على شهور Python</span>
+          <span>➔</span>
+        </div>
+      </a>
+
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>YC School</strong> — Learn, Create, Explore. </p>
+  </footer>
+
+  <script>
+    const translations = {
+      ar: {
+        brandSub: "أكاديمية المبرمجين الصغار",
+        portalBadge: "🚀 بوابة المناهج التفاعلية",
+        heroBadge: "✨ اختار مسارك البرمجي وابدأ المغامرة!",
+        heroTitle: "أهلاً بيك في <span>YC School</span>",
+        heroDesc: "اضغط على الشخصية المفضلة ليك عشان تدخل على شهور الكورس والـ Sessions التفاعلية الجاهزة للشرح والتطبيق!",
+        scratchTag: "شهرين • Block Coding",
+        scratchDesc: "تعلّم التفكير المنطقي وصناعة الألعاب والقصص التفاعلية بالبلوكات الملونة!",
+        scratchMonths: "📅 2 Months (شهرين)",
+        scratchLevel: "🎮 المستوى التأسيسي",
+        scratchBtnText: "ادخل على شهور Scratch",
+        pythonTag: "4 شهور • Real Code",
+        pythonDesc: "اكتب كود بايثون حقيقي، وابني مشاريع ذكية خطوة بخطوة من الصفر للاحتراف!",
+        pythonMonths: "📅 4 Months (4 شهور)",
+        pythonLevel: "🐍 البرمجة النصية",
+        pythonBtnText: "ادخل على شهور Python",
+        footerNote: "منصة تنظيم المناهج والـ Sessions التفاعلية"
+      },
+      en: {
+        brandSub: "Young Coders Academy",
+        portalBadge: "🚀 Interactive Curriculum Portal",
+        heroBadge: "✨ Choose Your Coding Track & Start Exploring!",
+        heroTitle: "Welcome to <span>YC School</span>",
+        heroDesc: "Click on your favorite mascot below to explore course months and interactive ready-to-teach sessions!",
+        scratchTag: "2 Months • Block Coding",
+        scratchDesc: "Learn logical thinking and build interactive games and stories with colorful blocks!",
+        scratchMonths: "📅 2 Months",
+        scratchLevel: "🎮 Foundation Track",
+        scratchBtnText: "Explore Scratch Months",
+        pythonTag: "4 Months • Real Code",
+        pythonDesc: "Write real Python code and build smart projects step-by-step from beginner to pro!",
+        pythonMonths: "📅 4 Months",
+        pythonLevel: "🐍 Text-Based Coding",
+        pythonBtnText: "Explore Python Months",
+        footerNote: "Interactive Curriculum & Sessions Hub"
+      }
+    };
+
+    let currentLang = "ar";
+
+    function toggleLanguage() {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (translations[currentLang][key]) {
+          el.innerHTML = translations[currentLang][key];
+        }
+      });
+    }
+  </script>
+</body>
+</html>

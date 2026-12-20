@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School — Python Level 2 • Session 2: Logic Switchboard &amp; Bridge Jumper</title>
+  <!-- Google Fonts: Cairo (Unified Brand Font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       YC SCHOOL MASTER DESIGN SYSTEM — CSS VARIABLES & RESET
+       ========================================================================== */
+    :root {
+      --yc-royal: #0755E8;
+      --yc-sky: #13A8E8;
+      --yc-navy: #142D60;
+      --yc-yellow: #FFCC00;
+      --yc-orange: #FF9638;
+      --yc-light-blue: #DCEBFF;
+      --yc-ice-blue: #F3F8FF;
+      --yc-white: #FFFFFF;
+      --yc-canvas: #F7F9FC;
+      --yc-border: #E5EAF2;
+      --yc-muted: #64748B;
+      --yc-green: #10B981;
+      --yc-green-bg: #ECFDF5;
+      --yc-red: #EF4444;
+      --yc-red-bg: #FEF2F2;
+      --code-bg: #0F172A;
+      --code-header: #1E293B;
+      --shadow-sm: 0 2px 8px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 8px 24px rgba(7, 85, 232, 0.08);
+      --shadow-lg: 0 14px 36px rgba(20, 45, 96, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 9999px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--yc-canvas);
+      color: var(--yc-navy);
+      line-height: 1.65;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--yc-canvas);
+      color: var(--yc-navy);
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    /* ==========================================================================
+       BILINGUAL DISPLAY UTILITIES
+       ========================================================================== */
+    html[lang="en"] [data-lang="ar"] { display: none !important; }
+    html[lang="ar"] [data-lang="en"] { display: none !important; }
+
+    /* Inline code badges always LTR */
+    .py-inline {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: Consolas, 'Courier New', monospace;
+      font-weight: 700;
+      font-size: 0.9em;
+      background: var(--yc-light-blue);
+      color: var(--yc-royal);
+      padding: 1px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(7, 85, 232, 0.18);
+    }
+
+    /* ==========================================================================
+       STICKY BRANDED HEADER
+       ========================================================================== */
+    .yc-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--yc-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .yc-header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .yc-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .yc-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .yc-brand-name {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--yc-navy);
+      letter-spacing: 0.5px;
+    }
+
+    .yc-session-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--yc-ice-blue);
+      color: var(--yc-royal);
+      border: 1px solid var(--yc-light-blue);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      margin-top: 2px;
+    }
+
+    .yc-header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Live Stars Pill */
+    .stars-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+      border: 2px solid var(--yc-yellow);
+      color: var(--yc-navy);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 6px rgba(255, 204, 0, 0.25);
+      transition: transform 0.2s ease;
+    }
+
+    .stars-badge.pop {
+      transform: scale(1.12);
+    }
+
+    /* Language Switcher */
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--yc-navy);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .lang-btn.active {
+      background: var(--yc-royal);
+      color: var(--yc-white);
+      box-shadow: 0 2px 8px rgba(7, 85, 232, 0.3);
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT & SECTION CONTAINERS
+       ========================================================================== */
+    .yc-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* Hero Banner */
+    .yc-hero {
+      background: linear-gradient(135deg, var(--yc-navy) 0%, var(--yc-royal) 65%, var(--yc-sky) 100%);
+      color: var(--yc-white);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .yc-hero::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(255, 204, 0, 0.22) 0%, transparent 70%);
+      top: -60px;
+      right: -40px;
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: var(--yc-yellow);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+    }
+
+    .yc-hero h1 {
+      font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .yc-hero p {
+      font-size: 1.05rem;
+      color: #E2EEFF;
+      max-width: 620px;
+      margin-bottom: 20px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-chip {
+      background: rgba(20, 45, 96, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Section Card Wrapper */
+    .yc-section {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--yc-ice-blue);
+      flex-wrap: wrap;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--yc-light-blue);
+      color: var(--yc-royal);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: clamp(1.3rem, 2.3vw, 1.7rem);
+      font-weight: 900;
+      color: var(--yc-navy);
+      line-height: 1.3;
+    }
+
+    .section-subtitle {
+      color: var(--yc-muted);
+      font-size: 0.98rem;
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       ROADMAP NAVIGATION STRIP
+       ========================================================================== */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px;
+    }
+
+    .roadmap-card {
+      text-decoration: none;
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      color: var(--yc-navy);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .roadmap-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--yc-royal);
+      background: var(--yc-white);
+      box-shadow: var(--shadow-md);
+    }
+
+    .roadmap-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--yc-royal);
+      color: var(--yc-white);
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .roadmap-label {
+      font-weight: 800;
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    /* ==========================================================================
+       CODE BLOCKS & LIVE CONSOLE (ALWAYS LTR)
+       ========================================================================== */
+    .code-pair-box {
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid #1E293B;
+      direction: ltr;
+      text-align: left;
+      box-shadow: var(--shadow-md);
+      margin-top: 14px;
+    }
+
+    .code-topbar {
+      background: var(--code-header);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+    }
+
+    .code-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .code-dot.r { background: #FF5F56; }
+    .code-dot.y { background: #FFBD2E; }
+    .code-dot.g { background: #27C93F; }
+
+    .code-filename {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.8rem;
+      color: #94A3B8;
+      font-weight: 700;
+    }
+
+    .code-body {
+      padding: 14px 16px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: #F8FAFC;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      padding: 2px 8px;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+      white-space: pre;
+    }
+
+    .code-line.active-line {
+      background: rgba(19, 168, 232, 0.25);
+      border-left: 3px solid var(--yc-yellow);
+    }
+
+    .code-line.active-true {
+      background: rgba(16, 185, 129, 0.24);
+      border-left: 3px solid #10B981;
+    }
+
+    .code-line.active-false {
+      background: rgba(239, 68, 68, 0.24);
+      border-left: 3px solid #EF4444;
+    }
+
+    .kw { color: #38BDF8; font-weight: 700; }
+    .op { color: #FBBF24; font-weight: 700; }
+    .str { color: #34D399; }
+    .num { color: #F472B6; font-weight: 700; }
+    .fn { color: #A78BFA; }
+    .cm { color: #64748B; font-style: italic; }
+
+    .console-bar {
+      background: #020617;
+      border-top: 1px dashed #334155;
+      padding: 10px 16px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.9rem;
+      color: #34D399;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .console-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94A3B8;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       BUTTONS & INTERACTIVE CONTROLS
+       ========================================================================== */
+    .yc-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .yc-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .yc-btn-primary {
+      background: var(--yc-royal);
+      color: var(--yc-white);
+      box-shadow: 0 4px 12px rgba(7, 85, 232, 0.25);
+    }
+
+    .yc-btn-primary:hover:not(:disabled) {
+      background: #0645BD;
+      transform: translateY(-2px);
+    }
+
+    .yc-btn-sky {
+      background: var(--yc-sky);
+      color: var(--yc-white);
+    }
+
+    .yc-btn-sky:hover:not(:disabled) {
+      background: #0E93CC;
+      transform: translateY(-2px);
+    }
+
+    .yc-btn-orange {
+      background: var(--yc-orange);
+      color: var(--yc-white);
+      box-shadow: 0 4px 12px rgba(255, 150, 56, 0.3);
+    }
+
+    .yc-btn-orange:hover:not(:disabled) {
+      background: #F08222;
+      transform: translateY(-2px);
+    }
+
+    .yc-btn-outline {
+      background: var(--yc-white);
+      color: var(--yc-navy);
+      border: 2px solid var(--yc-border);
+    }
+
+    .yc-btn-outline:hover:not(:disabled) {
+      border-color: var(--yc-royal);
+      color: var(--yc-royal);
+    }
+
+    /* ==========================================================================
+       SECTION 1: COMPREHENSIVE REVISION & WARM-UP
+       ========================================================================== */
+    .rev-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .rev-card {
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .rev-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--yc-royal);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .quiz-card {
+      background: var(--yc-canvas);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .quiz-opt {
+      text-align: start;
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--yc-navy);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--yc-sky);
+      background: var(--yc-ice-blue);
+    }
+
+    .quiz-opt.correct {
+      background: var(--yc-green-bg);
+      border-color: var(--yc-green);
+      color: #065F46;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--yc-red-bg);
+      border-color: var(--yc-red);
+      color: #991B1B;
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .feedback-msg.show { display: block; }
+    .feedback-msg.ok { background: var(--yc-green-bg); color: #065F46; }
+    .feedback-msg.err { background: var(--yc-red-bg); color: #991B1B; }
+
+    /* ==========================================================================
+       SECTION 2: LOGICAL OPERATORS (AND, OR, NOT) & KID-LIFE SWITCHBOARD
+       ========================================================================== */
+    .distinction-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .op-pill-card {
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      border: 2px solid;
+    }
+
+    .op-pill-card.and-card {
+      background: #EFF6FF;
+      border-color: var(--yc-royal);
+    }
+
+    .op-pill-card.or-card {
+      background: #FFFBEB;
+      border-color: var(--yc-orange);
+    }
+
+    .op-pill-card.not-card {
+      background: #F0FDF4;
+      border-color: var(--yc-green);
+    }
+
+    .op-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Mode Tabs for Switchboard */
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .mode-tab {
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      color: var(--yc-navy);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .mode-tab.active {
+      background: var(--yc-royal);
+      border-color: var(--yc-royal);
+      color: var(--yc-white);
+      box-shadow: 0 4px 12px rgba(7, 85, 232, 0.25);
+    }
+
+    .switchboard-stage {
+      background: linear-gradient(180deg, var(--yc-ice-blue) 0%, #FFFFFF 100%);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .switch-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .toggle-card {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toggle-card.is-on {
+      border-color: var(--yc-green);
+      background: var(--yc-green-bg);
+    }
+
+    .toggle-switch {
+      width: 48px;
+      height: 26px;
+      background: #CBD5E1;
+      border-radius: var(--radius-pill);
+      position: relative;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .toggle-card.is-on .toggle-switch {
+      background: var(--yc-green);
+    }
+
+    .toggle-knob {
+      width: 20px;
+      height: 20px;
+      background: var(--yc-white);
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: var(--transition);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+
+    .toggle-card.is-on .toggle-knob {
+      transform: translateX(22px);
+    }
+
+    /* Slide Math & Real-Life Cards Grid */
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .mini-pair-card {
+      background: var(--yc-canvas);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mini-pair-card h4 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--yc-navy);
+      margin-bottom: 6px;
+    }
+
+    /* ==========================================================================
+       SECTION 3: WHY LOOPS & THE 'i' BRIDGE JUMPER GAME
+       ========================================================================== */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .compare-box {
+      border-radius: var(--radius-md);
+      padding: 18px;
+      border: 2px solid;
+    }
+
+    .compare-box.bad {
+      background: #FFF8F6;
+      border-color: #FED7AA;
+    }
+
+    .compare-box.good {
+      background: var(--yc-ice-blue);
+      border-color: var(--yc-sky);
+    }
+
+    .jumper-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .jumper-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-light-blue);
+      color: var(--yc-navy);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .preset-btn.active {
+      background: var(--yc-navy);
+      border-color: var(--yc-navy);
+      color: var(--yc-yellow);
+    }
+
+    .jumper-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .svg-stage-wrapper {
+      background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 100%);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .svg-stage-wrapper svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Even Numbers Explorer (`for` + `input()` + `if`) */
+    .even-explorer {
+      margin-top: 24px;
+      background: var(--yc-canvas);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .num-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .yc-num-input {
+      width: 100px;
+      padding: 8px 12px;
+      border: 2px solid var(--yc-royal);
+      border-radius: var(--radius-sm);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--yc-navy);
+      text-align: center;
+    }
+
+    .step-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+      direction: ltr;
+    }
+
+    .step-chip {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 2px solid;
+    }
+
+    .step-chip.even {
+      background: var(--yc-green-bg);
+      border-color: var(--yc-green);
+      color: #065F46;
+    }
+
+    .step-chip.odd {
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+      color: #64748B;
+      text-decoration: line-through;
+    }
+
+    /* ==========================================================================
+       SECTION 4: INTERACTIVE SVG LINE MATCHING GAME
+       ========================================================================== */
+    .matching-arena {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 120px 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 16px;
+      user-select: none;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .match-item {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .match-item:hover:not(.matched) {
+      border-color: var(--yc-sky);
+      background: var(--yc-ice-blue);
+    }
+
+    .match-item.selected {
+      border-color: var(--yc-orange);
+      background: #FFF7ED;
+      box-shadow: 0 0 0 3px rgba(255, 150, 56, 0.25);
+    }
+
+    .match-item.matched {
+      border-color: var(--yc-green);
+      background: var(--yc-green-bg);
+      color: #065F46;
+      cursor: default;
+    }
+
+    .match-item.shake {
+      animation: shakeAnim 0.35s ease;
+      border-color: var(--yc-red);
+      background: var(--yc-red-bg);
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .match-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       SECTION 5 & 6: PRACTICAL TASK (PIGGY BANK) & HOMEWORK
+       ========================================================================== */
+    .collapsible-box {
+      margin-top: 16px;
+      border: 2px dashed var(--yc-sky);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      background: var(--yc-ice-blue);
+    }
+
+    .collapsible-content {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .collapsible-content.open {
+      display: block;
+    }
+
+    .hw-playground {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .yc-text-input {
+      padding: 10px 14px;
+      border: 2px solid var(--yc-royal);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--yc-navy);
+      min-width: 220px;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .yc-footer {
+      background: var(--yc-navy);
+      color: var(--yc-white);
+      padding: 32px 20px;
+      text-align: center;
+      border-top: 4px solid var(--yc-yellow);
+    }
+
+    .yc-footer p {
+      color: #CBD5E1;
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE ADJUSTMENTS
+       ========================================================================== */
+    @media (max-width: 820px) {
+      .yc-hero {
+        grid-template-columns: 1fr;
+        padding: 26px 20px;
+      }
+      .matching-arena {
+        grid-template-columns: 1fr 48px 1fr;
+        gap: 6px;
+      }
+      .match-item {
+        font-size: 0.82rem;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY BRANDED HEADER
+       ======================================================================== -->
+  <header class="yc-header">
+    <div class="yc-header-inner">
+      <a href="#top" class="yc-brand" aria-label="YC School Home">
+        <!-- Custom Official YC School Inline SVG Logo -->
+        <svg width="46" height="46" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="ycBlueGrad" x1="20" y1="35" x2="90" y2="105" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#13A8E8"/>
+              <stop offset="100%" stop-color="#0755E8"/>
+            </linearGradient>
+            <linearGradient id="ycDeepGrad" x1="55" y1="60" x2="95" y2="100" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#142D60"/>
+              <stop offset="100%" stop-color="#0755E8"/>
+            </linearGradient>
+          </defs>
+          <!-- Sunny Yellow Head Circle -->
+          <circle cx="58" cy="28" r="16" fill="#FFCC00"/>
+          <!-- Left Wing / Arm -->
+          <path d="M24 44C38 45 50 53 57 64C49 74 44 82 43 88C41 72 34 57 22 47C20 45 21 44 24 44Z" fill="#13A8E8"/>
+          <!-- Main Flowing Ribbon Body -->
+          <path d="M94 35C72 44 43 68 42 93C41 106 53 113 67 110C84 106 96 91 100 78C101 74 96 72 93 76C86 86 75 94 64 93C56 92 55 83 59 73C66 57 81 45 96 38C98 37 97 34 94 35Z" fill="url(#ycBlueGrad)"/>
+          <path d="M58 83C57 90 61 94 68 94C77 94 87 86 93 77C86 93 72 106 58 106C50 106 46 98 58 83Z" fill="url(#ycDeepGrad)" opacity="0.55"/>
+          <!-- Sparkle Star & Bubbles -->
+          <path d="M104 16L107 25L116 28L107 31L104 40L101 31L92 28L101 25L104 16Z" fill="#13A8E8"/>
+          <circle cx="18" cy="34" r="5.5" fill="#13A8E8"/>
+          <circle cx="11" cy="52" r="6" fill="#38BDF8"/>
+          <circle cx="21" cy="69" r="4.5" fill="#0755E8"/>
+          <circle cx="104" cy="54" r="6.5" fill="#1D4ED8"/>
+          <circle cx="89" cy="68" r="4" fill="#38BDF8"/>
+        </svg>
+        <div class="yc-brand-text">
+          <span class="yc-brand-name">YC SCHOOL</span>
+          <span class="yc-session-pill">
+            <span data-lang="en">Python • Level 2 — Session 2</span>
+            <span data-lang="ar">بايثون • المستوى 2 — الحصة 2</span>
+          </span>
+        </div>
+      </a>
+
+      <div class="yc-header-controls">
+        <!-- Live Gamification Stars Counter -->
+        <div class="stars-badge" id="starsBadge" aria-live="polite">
+          <span>⭐</span>
+          <span id="starCount">0</span>
+          <span>/ 8</span>
+          <span data-lang="en">Stars</span>
+          <span data-lang="ar">نجوم</span>
+        </div>
+
+        <!-- Instant Bilingual Toggle -->
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btnEn" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn" id="btnAr" onclick="setLanguage('ar')">عربي + English</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN LEARNING JOURNEY
+       ======================================================================== -->
+  <main class="yc-container" id="top">
+
+    <!-- HERO SECTION -->
+    <section class="yc-hero">
+      <div>
+        <div class="hero-tag">
+          <span>⚡</span>
+          <span data-lang="en">YOUNG CODERS ACADEMY • INTERACTIVE LAB</span>
+          <span data-lang="ar">أكاديمية المبرمجين الصغار • معمل تفاعلي</span>
+        </div>
+        <h1>
+          <span data-lang="en">Logic Switchboard &amp; The <code style="color:#FFCC00;">for</code>-Loop Bridge Jumper</span>
+          <span data-lang="ar">لوحة مفاتيح المنطق (<code style="color:#FFCC00;">and, or, not</code>) ونطّاط الجسر (<code style="color:#FFCC00;">for</code> Loop)</span>
+        </h1>
+        <p>
+          <span data-lang="en">Control smart decisions using Python Logical Operators and watch our cute robot jumper leap across bridges using <strong>for</strong> loops and <strong>range()</strong>!</span>
+          <span data-lang="ar">اتعلم إزاي تخلي الكمبيوتر ياخد قرارات ذكية باستخدام <span class="py-inline">and</span> و <span class="py-inline">or</span> و <span class="py-inline">not</span>، وساعد الروبوت ينط فوق الجسور باستخدام <span class="py-inline">for</span> loop!</span>
+        </p>
+        <div class="hero-badges">
+          <span class="hero-chip">🔌 <span data-lang="en">Logic Gates (and / or / not)</span><span data-lang="ar">بوابات المنطق</span></span>
+          <span class="hero-chip">🤖 <span data-lang="en">'i' Bridge Jumper Game</span><span data-lang="ar">لعبة نطّاط الجسر i</span></span>
+          <span class="hero-chip">🐷 <span data-lang="en">Piggy Bank Loop Task</span><span data-lang="ar">حصالة الجمع بالـ Loop</span></span>
+        </div>
+      </div>
+
+      <!-- Hero Decorative Interactive-Style SVG Illustration -->
+      <div>
+        <svg viewBox="0 0 340 220" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" aria-label="Logic and Loop Visual">
+          <rect x="10" y="12" width="320" height="196" rx="22" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+          <!-- Logic Gate Pill -->
+          <rect x="28" y="30" width="130" height="44" rx="12" fill="#FFCC00"/>
+          <text x="93" y="57" text-anchor="middle" font-family="Consolas, monospace" font-weight="900" font-size="16" fill="#142D60">True and True</text>
+          <!-- Arrow -->
+          <path d="M164 52 H196" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="196,46 208,52 196,58" fill="#FFFFFF"/>
+          <!-- Result Pill -->
+          <rect x="214" y="30" width="98" height="44" rx="12" fill="#10B981"/>
+          <text x="263" y="57" text-anchor="middle" font-family="Consolas, monospace" font-weight="900" font-size="16" fill="#FFFFFF">True ✅</text>
+
+          <!-- Mini Bridge & Jumper Preview -->
+          <rect x="30" y="162" width="60" height="26" rx="8" fill="#13A8E8"/>
+          <rect x="135" y="162" width="75" height="26" rx="8" fill="#FF9638"/>
+          <text x="172" y="179" text-anchor="middle" font-family="Consolas, monospace" font-weight="800" font-size="11" fill="#FFFFFF">range(5)</text>
+          <rect x="250" y="162" width="60" height="26" rx="8" fill="#10B981"/>
+          <!-- Jump Arc -->
+          <path d="M65 152 Q170 84 275 152" fill="none" stroke="#FFCC00" stroke-width="3" stroke-dasharray="6 5"/>
+          <!-- Cute Robot -->
+          <rect x="150" y="96" width="44" height="36" rx="10" fill="#FFFFFF"/>
+          <circle cx="163" cy="111" r="4" fill="#0755E8"/>
+          <circle cx="181" cy="111" r="4" fill="#0755E8"/>
+          <rect x="161" y="121" width="22" height="5" rx="2.5" fill="#10B981"/>
+          <line x1="172" y1="84" x2="172" y2="96" stroke="#FFCC00" stroke-width="3"/>
+          <circle cx="172" cy="82" r="5" fill="#FFCC00"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SESSION ROADMAP -->
+    <section class="yc-section" aria-label="Session Roadmap">
+      <div class="section-header" style="margin-bottom:14px; padding-bottom:10px;">
+        <div>
+          <span class="section-badge">🗺️ <span data-lang="en">SESSION ROADMAP</span><span data-lang="ar">خريطة الحصة</span></span>
+          <h2 class="section-title">
+            <span data-lang="en">Your 6-Stop Adventure Today</span>
+            <span data-lang="ar">رحلتنا النهاردة في 6 محطات ممتعة</span>
+          </h2>
+        </div>
+      </div>
+      <div class="roadmap-grid">
+        <a href="#sec-revision" class="roadmap-card">
+          <span class="roadmap-num">1</span>
+          <span class="roadmap-label"><span data-lang="en">Quick Revision &amp; Warm-Up</span><span data-lang="ar">مراجعة سريعة وتسخين</span></span>
+        </a>
+        <a href="#sec-logic" class="roadmap-card">
+          <span class="roadmap-num">2</span>
+          <span class="roadmap-label"><span data-lang="en">Logic Gates: and, or, not</span><span data-lang="ar">بوابات المنطق and, or, not</span></span>
+        </a>
+        <a href="#sec-jumper" class="roadmap-card">
+          <span class="roadmap-num">3</span>
+          <span class="roadmap-label"><span data-lang="en">The 'i' Bridge Jumper (for)</span><span data-lang="ar">نطّاط الجسر i وحلقات for</span></span>
+        </a>
+        <a href="#sec-matching" class="roadmap-card">
+          <span class="roadmap-num">4</span>
+          <span class="roadmap-label"><span data-lang="en">Logic &amp; Loop Matching Game</span><span data-lang="ar">لعبة توصيل المنطق والتكرار</span></span>
+        </a>
+        <a href="#sec-task" class="roadmap-card">
+          <span class="roadmap-num">5</span>
+          <span class="roadmap-label"><span data-lang="en">Practical Task: Piggy Bank</span><span data-lang="ar">التطبيق العملي: حصالة الجمع</span></span>
+        </a>
+        <a href="#sec-homework" class="roadmap-card">
+          <span class="roadmap-num">6</span>
+          <span class="roadmap-label"><span data-lang="en">Homework Challenge</span><span data-lang="ar">تحدي الواجب المنزلي</span></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 1: COMPREHENSIVE REVISION & WARM-UP
+         ====================================================================== -->
+    <section class="yc-section" id="sec-revision">
+      <div class="section-header">
+        <div>
+          <span class="section-badge">🧠 <span data-lang="en">STEP 1 • REVISION</span><span data-lang="ar">الخطوة 1 • مراجعة سريعة</span></span>
+          <h2 class="section-title">
+            <span data-lang="en">Before We Start: Variables, Output &amp; <code class="py-inline">if / else</code></span>
+            <span data-lang="ar">قبل ما نبدأ: مراجعة المتغيرات <code class="py-inline">Variables</code> و <code class="py-inline">if / else</code></span>
+          </h2>
+          <p class="section-subtitle">
+            <span data-lang="en">Let's refresh our Python superpowers from previous sessions and earn 2 warm-up stars!</span>
+            <span data-lang="ar">تعالى نراجع مهاراتنا من الحصص اللي فاتت ونكسب أول نجمتين!</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Concept Recap Cards -->
+      <div class="rev-grid">
+        <div class="rev-card">
+          <h3>📦 <span data-lang="en">Variables &amp; Naming Rules</span><span data-lang="ar">المتغيرات وقواعد تسميتها</span></h3>
+          <p style="font-size:0.92rem;">
+            <span data-lang="en">Variables are boxes that store values. Names start with a letter or <span class="py-inline">_</span>, have no spaces, and cannot start with a number (e.g., <span class="py-inline">player_score = 10</span>).</span>
+            <span data-lang="ar">الـ Variable عامل زي صندوق بنخزن فيه قيمة. اسمه لازم يبدأ بحرف أو <span class="py-inline">_</span> ومينفعش يبدأ برقم أو يكون فيه مسافات زي <span class="py-inline">player_score = 10</span>.</span>
+          </p>
+        </div>
+        <div class="rev-card">
+          <h3>🖥️ <span data-lang="en">Output Variables (<code class="py-inline">print()</code>)</span><span data-lang="ar">طباعة المتغيرات <code class="py-inline">print()</code></span></h3>
+          <p style="font-size:0.92rem;">
+            <span data-lang="en">Use <span class="py-inline">print(name)</span> without quotes to display the value inside the box, and <span class="py-inline">print("Hello")</span> with quotes for text!</span>
+            <span data-lang="ar">بنستخدم <span class="py-inline">print(name)</span> من غير علامات تنصيص عشان نطبع اللي جوه الصندوق، وبعلامات تنصيص لو نص ثابت.</span>
+          </p>
+        </div>
+        <div class="rev-card">
+          <h3>⚖️ <span data-lang="en">Comparisons &amp; Even Check</span><span data-lang="ar">المقارنات واختبار الرقم الزوجي</span></h3>
+          <p style="font-size:0.92rem;">
+            <span data-lang="en">Operators <span class="py-inline">&gt;</span>, <span class="py-inline">&lt;</span>, <span class="py-inline">==</span> return <span class="py-inline">True</span> or <span class="py-inline">False</span>. To check if a number is <strong>Even</strong>, we check <span class="py-inline">num % 2 == 0</span>!</span>
+            <span data-lang="ar">علامات المقارنة بتطلع <span class="py-inline">True</span> أو <span class="py-inline">False</span>. وعشان نعرف الرقم زوجي (Even) بنستخدم <span class="py-inline">num % 2 == 0</span>!</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- 2-Question Interactive Warm-Up Check -->
+      <div class="quiz-grid">
+        <!-- Warmup Question 1 -->
+        <div class="quiz-card" id="warmup1">
+          <div style="font-weight:800; color:var(--yc-royal); font-size:0.85rem;">⭐ <span data-lang="en">WARM-UP CHECK 1</span><span data-lang="ar">سؤال التسخين 1</span></div>
+          <p style="font-weight:800; margin-top:4px;">
+            <span data-lang="en">Which variable name is VALID in Python?</span>
+            <span data-lang="ar">أي اسم من دول ينفع يكون اسم Variable صحيح في بايثون؟</span>
+          </p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" dir="ltr" onclick="checkWarmup(1, this, false)">1st_score = 50</button>
+            <button type="button" class="quiz-opt" dir="ltr" onclick="checkWarmup(1, this, true)">player_score = 50</button>
+            <button type="button" class="quiz-opt" dir="ltr" onclick="checkWarmup(1, this, false)">player score = 50</button>
+          </div>
+          <div class="feedback-msg" id="fb-warmup1"></div>
+        </div>
+
+        <!-- Warmup Question 2 -->
+        <div class="quiz-card" id="warmup2">
+          <div style="font-weight:800; color:var(--yc-royal); font-size:0.85rem;">⭐ <span data-lang="en">WARM-UP CHECK 2</span><span data-lang="ar">سؤال التسخين 2</span></div>
+          <p style="font-weight:800; margin-top:4px;">
+            <span data-lang="en">What will this <span class="py-inline">if / else</span> code print?</span>
+            <span data-lang="ar">الكود ده هيطبع إيه على الشاشة؟</span>
+          </p>
+          <div class="code-pair-box" style="margin-top:8px;">
+            <div class="code-body" style="padding:10px 12px; font-size:0.85rem;">
+              <div>num = <span class="num">8</span></div>
+              <div><span class="kw">if</span> num % <span class="num">2</span> == <span class="num">0</span>:</div>
+              <div>    <span class="fn">print</span>(<span class="str">"Even"</span>)</div>
+              <div><span class="kw">else</span>:</div>
+              <div>    <span class="fn">print</span>(<span class="str">"Odd"</span>)</div>
+            </div>
+          </div>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" dir="ltr" onclick="checkWarmup(2, this, true)">Even</button>
+            <button type="button" class="quiz-opt" dir="ltr" onclick="checkWarmup(2, this, false)">Odd</button>
+          </div>
+          <div class="feedback-msg" id="fb-warmup2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: LOGICAL OPERATORS (and, or, not) + KID-LIFE SWITCHBOARD
+         ====================================================================== -->
+    <section class="yc-section" id="sec-logic">
+      <div class="section-header">
+        <div>
+          <span class="section-badge">🔌 <span data-lang="en">TOPIC 1 • LOGICAL OPERATORS</span><span data-lang="ar">الموضوع 1 • المعاملات المنطقية</span></span>
+          <h2 class="section-title">
+            <span data-lang="en">Interactive Kid-Life Logic Switchboard (<code class="py-inline">and</code>, <code class="py-inline">or</code>, <code class="py-inline">not</code>)</span>
+            <span data-lang="ar">لوحة مفاتيح المنطق التفاعلية (<code class="py-inline">and</code>, <code class="py-inline">or</code>, <code class="py-inline">not</code>)</span>
+          </h2>
+          <p class="section-subtitle">
+            <span data-lang="en">Sometimes one condition is not enough! Logical operators combine two conditions into one final <span class="py-inline">True</span> or <span class="py-inline">False</span> decision.</span>
+            <span data-lang="ar">أحياناً شرط واحد مش كفاية! المعاملات المنطقية بتربط شرطين مع بعض عشان نطلع بقرار نهائي <span class="py-inline">True</span> أو <span class="py-inline">False</span>.</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Core Distinction Banner -->
+      <div class="distinction-banner">
+        <div class="op-pill-card and-card">
+          <div class="op-title" style="color:var(--yc-royal);">🔒 <code class="py-inline">and</code> — <span data-lang="en">The Strict Rule</span><span data-lang="ar">القاعدة الصارمة</span></div>
+          <p style="font-size:0.92rem;">
+            <span data-lang="en"><strong>BOTH</strong> conditions must be <span class="py-inline">True</span>. If even one is <span class="py-inline">False</span>, the result is <span class="py-inline">False</span>!</span>
+            <span data-lang="ar">لازم الشرطين الاتنين يكونوا <span class="py-inline">True</span>. لو شرط واحد بس <span class="py-inline">False</span>، النتيجة تبقى <span class="py-inline">False</span>!</span>
+          </p>
+        </div>
+        <div class="op-pill-card or-card">
+          <div class="op-title" style="color:#D97706;">🎁 <code class="py-inline">or</code> — <span data-lang="en">The Flexible Rule</span><span data-lang="ar">القاعدة المرنة</span></div>
+          <p style="font-size:0.92rem;">
+            <span data-lang="en"><strong>AT LEAST ONE</strong> condition must be <span class="py-inline">True</span>. Only <span class="py-inline">False</span> when BOTH are <span class="py-inline">False</span>!</span>
+            <span data-lang="ar">يكفي إن شرط واحد على الأقل يكون <span class="py-inline">True</span>! بتكون <span class="py-inline">False</span> بس لما الشرطين يكونوا <span class="py-inline">False</span>.</span>
+          </p>
+        </div>
+        <div class="op-pill-card not-card">
+          <div class="op-title" style="color:#059669;">🔄 <code class="py-inline">not</code> — <span data-lang="en">The Flipper</span><span data-lang="ar">العاكس</span></div>
+          <p style="font-size:0.92rem;">
+            <span data-lang="en">Flips the answer upside down! <span class="py-inline">not True</span> becomes <span class="py-inline">False</span>, and <span class="py-inline">not False</span> becomes <span class="py-inline">True</span>.</span>
+            <span data-lang="ar">بيعكس النتيجة تماماً! بيخلي <span class="py-inline">True</span> تبقى <span class="py-inline">False</span>، وبيخلي <span class="py-inline">False</span> تبقى <span class="py-inline">True</span>.</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE KID-LIFE LOGIC SWITCHBOARD -->
+      <div class="switchboard-stage">
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" data-mode="momPlay" onclick="setSwitchMode('momPlay')">
+            🎮 <span data-lang="en">1. Mom's Playtime Rule (and)</span><span data-lang="ar">1. قانون ماما للعب (and)</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="momIceCream" onclick="setSwitchMode('momIceCream')">
+            🍦 <span data-lang="en">2. Mom's Ice Cream Reward (or)</span><span data-lang="ar">2. مكافأة ماما للآيس كريم (or)</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="coaster" onclick="setSwitchMode('coaster')">
+            🎢 <span data-lang="en">3. Roller Coaster Gate (and)</span><span data-lang="ar">3. بوابة قطار الملاهي (and)</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="slideMath" onclick="setSwitchMode('slideMath')">
+            🔢 <span data-lang="en">4. Slide Math Playground</span><span data-lang="ar">4. أمثلة الأرقام من الدرس</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Toggle Controls -->
+        <div class="switch-controls-row" id="switchControlsRow"></div>
+
+        <!-- Custom Animated Inline SVG Visual Scene -->
+        <div class="svg-stage-wrapper" id="switchboardSvgContainer"></div>
+
+        <!-- Live-Updating Mini Python Code Box Directly Beneath Visual -->
+        <div class="code-pair-box" id="switchboardCodeBox"></div>
+      </div>
+
+      <!-- COMPLETE SLIDE & REAL-LIFE EXAMPLES PAIR CARDS -->
+      <h3 style="margin-top:26px; font-size:1.2rem; font-weight:900; color:var(--yc-navy);">
+        📚 <span data-lang="en">Every Slide Example &amp; Real-Life Story (Visual + Live Code)</span>
+        <span data-lang="ar">كل أمثلة الدرس والقصص الواقعية (رسم توضيحي + كود بايثون)</span>
+      </h3>
+
+      <div class="examples-grid">
+        <!-- Card 1: Game Account Login (and) -->
+        <div class="mini-pair-card">
+          <div>
+            <h4>🔐 <span data-lang="en">Game Account Login (<code class="py-inline">and</code>)</span><span data-lang="ar">تسجيل الدخول للعبة (<code class="py-inline">and</code>)</span></h4>
+            <p style="font-size:0.88rem; color:var(--yc-muted);">
+              <span data-lang="en">Needs BOTH correct username AND correct password.</span>
+              <span data-lang="ar">لازم اسم المستخدم صح وكلمة السر صح في نفس الوقت.</span>
+            </p>
+            <svg viewBox="0 0 280 74" width="100%" style="margin-top:8px; background:#F3F8FF; border-radius:10px;">
+              <rect x="10" y="18" width="90" height="36" rx="8" fill="#10B981"/>
+              <text x="55" y="40" text-anchor="middle" fill="#FFF" font-size="11" font-weight="800">User: True</text>
+              <circle cx="122" cy="36" r="14" fill="#0755E8"/>
+              <text x="122" y="40" text-anchor="middle" fill="#FFCC00" font-family="Consolas" font-size="10" font-weight="900">and</text>
+              <rect x="144" y="18" width="84" height="36" rx="8" fill="#EF4444"/>
+              <text x="186" y="40" text-anchor="middle" fill="#FFF" font-size="11" font-weight="800">Pass: False</text>
+              <text x="254" y="41" text-anchor="middle" fill="#EF4444" font-size="13" font-weight="900">➔ ❌</text>
+            </svg>
+          </div>
+          <div class="code-pair-box">
+            <div class="code-body" style="padding:10px 12px; font-size:0.83rem;">
+              <div>user_ok = <span class="kw">True</span></div>
+              <div>pass_ok = <span class="kw">False</span></div>
+              <div><span class="fn">print</span>(user_ok <span class="op">and</span> pass_ok)</div>
+            </div>
+            <div class="console-bar" style="padding:7px 12px; font-size:0.84rem; color:#F87171;">False</div>
+          </div>
+        </div>
+
+        <!-- Card 2: Arcade Entry & Phone Alert (or) -->
+        <div class="mini-pair-card">
+          <div>
+            <h4>🕹️ <span data-lang="en">Arcade Entry &amp; Phone Alert (<code class="py-inline">or</code>)</span><span data-lang="ar">دخول صالة الألعاب وتنبيه الموبايل (<code class="py-inline">or</code>)</span></h4>
+            <p style="font-size:0.88rem; color:var(--yc-muted);">
+              <span data-lang="en">Enter arcade with cash OR card! Phone beeps if battery &lt; 15 OR no Wi-Fi.</span>
+              <span data-lang="ar">تدخل بكاش أو كارت! والموبايل يدي تنبيه لو البطارية أقل من 15 أو الواي فاي فاصل.</span>
+            </p>
+            <svg viewBox="0 0 280 74" width="100%" style="margin-top:8px; background:#FFFBEB; border-radius:10px;">
+              <rect x="10" y="18" width="90" height="36" rx="8" fill="#EF4444"/>
+              <text x="55" y="40" text-anchor="middle" fill="#FFF" font-size="11" font-weight="800">Cash: False</text>
+              <circle cx="122" cy="36" r="14" fill="#FF9638"/>
+              <text x="122" y="40" text-anchor="middle" fill="#FFF" font-family="Consolas" font-size="11" font-weight="900">or</text>
+              <rect x="144" y="18" width="84" height="36" rx="8" fill="#10B981"/>
+              <text x="186" y="40" text-anchor="middle" fill="#FFF" font-size="11" font-weight="800">Card: True</text>
+              <text x="254" y="41" text-anchor="middle" fill="#10B981" font-size="13" font-weight="900">➔ ✅</text>
+            </svg>
+          </div>
+          <div class="code-pair-box">
+            <div class="code-body" style="padding:10px 12px; font-size:0.83rem;">
+              <div>pay_cash = <span class="kw">False</span>; use_card = <span class="kw">True</span></div>
+              <div><span class="fn">print</span>(pay_cash <span class="op">or</span> use_card)</div>
+              <div>battery = <span class="num">10</span>; wifi = <span class="kw">True</span></div>
+              <div><span class="fn">print</span>(battery &lt; <span class="num">15</span> <span class="op">or not</span> wifi)</div>
+            </div>
+            <div class="console-bar" style="padding:7px 12px; font-size:0.84rem;">True<br/>True</div>
+          </div>
+        </div>
+
+        <!-- Card 3: All 4 Slide 'or' + 'and' Math Examples -->
+        <div class="mini-pair-card">
+          <div>
+            <h4>🧮 <span data-lang="en">All Slide <code class="py-inline">and</code> / <code class="py-inline">or</code> Math Cases</span><span data-lang="ar">كل أمثلة الأرقام من شرائح الدرس</span></h4>
+            <p style="font-size:0.88rem; color:var(--yc-muted);">
+              <span data-lang="en">Notice how <span class="py-inline">or</span> is <span class="py-inline">True</span> in 3 out of 4 cases!</span>
+              <span data-lang="ar">لاحظ إن <span class="py-inline">or</span> بتطلع <span class="py-inline">True</span> في 3 حالات من أصل 4!</span>
+            </p>
+            <svg viewBox="0 0 280 74" width="100%" style="margin-top:8px; background:#F3F8FF; border-radius:10px;">
+              <rect x="8" y="14" width="60" height="46" rx="8" fill="#10B981"/>
+              <text x="38" y="34" text-anchor="middle" fill="#FFF" font-size="10" font-weight="800">T or F</text>
+              <text x="38" y="50" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900">True</text>
+              <rect x="76" y="14" width="60" height="46" rx="8" fill="#10B981"/>
+              <text x="106" y="34" text-anchor="middle" fill="#FFF" font-size="10" font-weight="800">F or T</text>
+              <text x="106" y="50" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900">True</text>
+              <rect x="144" y="14" width="60" height="46" rx="8" fill="#10B981"/>
+              <text x="174" y="34" text-anchor="middle" fill="#FFF" font-size="10" font-weight="800">T or T</text>
+              <text x="174" y="50" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900">True</text>
+              <rect x="212" y="14" width="60" height="46" rx="8" fill="#EF4444"/>
+              <text x="242" y="34" text-anchor="middle" fill="#FFF" font-size="10" font-weight="800">F or F</text>
+              <text x="242" y="50" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900">False</text>
+            </svg>
+          </div>
+          <div class="code-pair-box">
+            <div class="code-body" style="padding:10px 12px; font-size:0.82rem;">
+              <div><span class="fn">print</span>(<span class="num">5</span> &gt; <span class="num">3</span> <span class="op">and</span> <span class="num">8</span> &gt; <span class="num">6</span>)  <span class="cm"># True</span></div>
+              <div><span class="fn">print</span>(<span class="num">5</span> &gt; <span class="num">3</span> <span class="op">and</span> <span class="num">8</span> &lt; <span class="num">6</span>)  <span class="cm"># False</span></div>
+              <div><span class="fn">print</span>(<span class="num">5</span> &gt; <span class="num">3</span> <span class="op">or</span> <span class="num">8</span> &lt; <span class="num">6</span>)   <span class="cm"># True</span></div>
+              <div><span class="fn">print</span>(<span class="num">5</span> &lt; <span class="num">3</span> <span class="op">or</span> <span class="num">8</span> &gt; <span class="num">6</span>)   <span class="cm"># True</span></div>
+              <div><span class="fn">print</span>(<span class="num">5</span> &gt; <span class="num">3</span> <span class="op">or</span> <span class="num">8</span> &gt; <span class="num">6</span>)   <span class="cm"># True</span></div>
+              <div><span class="fn">print</span>(<span class="num">2</span> &gt; <span class="num">3</span> <span class="op">or</span> <span class="num">8</span> &lt; <span class="num">6</span>)   <span class="cm"># False</span></div>
+            </div>
+            <div class="console-bar" style="padding:7px 12px; font-size:0.82rem;">True | False | True | True | True | False</div>
+          </div>
+        </div>
+
+        <!-- Card 4: Play Outside Rule (not Operator) -->
+        <div class="mini-pair-card">
+          <div>
+            <h4>☔ <span data-lang="en">Play Outside Rule (<code class="py-inline">not</code> Flipper)</span><span data-lang="ar">قاعدة اللعب برّه البيت (<code class="py-inline">not</code> العاكس)</span></h4>
+            <p style="font-size:0.88rem; color:var(--yc-muted);">
+              <span data-lang="en"><span class="py-inline">not</span> flips <span class="py-inline">is_raining = False</span> into <span class="py-inline">True</span>!</span>
+              <span data-lang="ar">الـ <span class="py-inline">not</span> بتعكس <span class="py-inline">False</span> وتخليها <span class="py-inline">True</span>!</span>
+            </p>
+            <svg viewBox="0 0 280 74" width="100%" style="margin-top:8px; background:#ECFDF5; border-radius:10px;">
+              <rect x="10" y="18" width="94" height="36" rx="8" fill="#64748B"/>
+              <text x="57" y="40" text-anchor="middle" fill="#FFF" font-size="11" font-weight="800">Raining: False</text>
+              <rect x="112" y="18" width="54" height="36" rx="18" fill="#10B981"/>
+              <text x="139" y="40" text-anchor="middle" fill="#FFF" font-family="Consolas" font-size="12" font-weight="900">not</text>
+              <rect x="174" y="18" width="96" height="36" rx="8" fill="#0755E8"/>
+              <text x="222" y="40" text-anchor="middle" fill="#FFCC00" font-size="11" font-weight="900">Play! True ☀️</text>
+            </svg>
+          </div>
+          <div class="code-pair-box">
+            <div class="code-body" style="padding:10px 12px; font-size:0.83rem;">
+              <div>is_raining = <span class="kw">False</span></div>
+              <div><span class="kw">if not</span> is_raining:</div>
+              <div>    <span class="fn">print</span>(<span class="str">"Go play outside!"</span>)</div>
+              <div><span class="fn">print</span>(<span class="op">not</span> (<span class="num">5</span> &gt; <span class="num">3</span>), <span class="op">not</span> (<span class="num">2</span> &gt; <span class="num">3</span>))</div>
+            </div>
+            <div class="console-bar" style="padding:7px 12px; font-size:0.83rem;">Go play outside!<br/>False True</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: WHY LOOPS & THE 'i' BRIDGE JUMPER GAME
+         ====================================================================== -->
+    <section class="yc-section" id="sec-jumper">
+      <div class="section-header">
+        <div>
+          <span class="section-badge">🔁 <span data-lang="en">TOPICS 2 &amp; 3 • LOOPS &amp; RANGE()</span><span data-lang="ar">الموضوعان 2 و 3 • الحلقات التكرارية</span></span>
+          <h2 class="section-title">
+            <span data-lang="en">Why Use Loops? &amp; The <code class="py-inline">'i'</code> Bridge Jumper Lab</span>
+            <span data-lang="ar">ليه بنستخدم الـ Loops؟ ولعبة نطّاط الجسر <code class="py-inline">'i'</code></span>
+          </h2>
+          <p class="section-subtitle">
+            <span data-lang="en">Instead of copying the same line 10 times, a <span class="py-inline">for</span> loop repeats actions automatically!</span>
+            <span data-lang="ar">بدل ما نكتب نفس السطر 10 مرات بإيدينا، الـ <span class="py-inline">for</span> loop بتكرر الكود أوتوماتيك!</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Visual Comparison: 10 Repetitive Lines vs 2 Clean Lines -->
+      <div class="compare-grid">
+        <div class="compare-box bad">
+          <div style="font-weight:900; color:#C2410C; margin-bottom:6px;">
+            😫 <span data-lang="en">Without Loops (10 Repetitive Lines)</span><span data-lang="ar">من غير Loop (10 سطور مكررة ومتعبة)</span>
+          </div>
+          <div class="code-pair-box" style="margin-top:8px;">
+            <div class="code-body" style="padding:10px 12px; font-size:0.82rem; line-height:1.45;">
+              <div><span class="fn">print</span>(<span class="num">1</span>); <span class="fn">print</span>(<span class="num">2</span>); <span class="fn">print</span>(<span class="num">3</span>); <span class="fn">print</span>(<span class="num">4</span>); <span class="fn">print</span>(<span class="num">5</span>)</div>
+              <div><span class="fn">print</span>(<span class="num">6</span>); <span class="fn">print</span>(<span class="num">7</span>); <span class="fn">print</span>(<span class="num">8</span>); <span class="fn">print</span>(<span class="num">9</span>); <span class="fn">print</span>(<span class="num">10</span>)</div>
+            </div>
+          </div>
+        </div>
+        <div class="compare-box good">
+          <div style="font-weight:900; color:var(--yc-royal); margin-bottom:6px;">
+            🚀 <span data-lang="en">With <code class="py-inline">for</code> Loop (2 Clean Lines!)</span><span data-lang="ar">باستخدام <code class="py-inline">for</code> Loop (سطرين بس!)</span>
+          </div>
+          <div class="code-pair-box" style="margin-top:8px;">
+            <div class="code-body" style="padding:10px 12px; font-size:0.85rem; line-height:1.55;">
+              <div><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>):</div>
+              <div>    <span class="fn">print</span>(i)  <span class="cm"># Prints 0 to 9!</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLAGSHIP VISUAL GAME: THE 'i' BRIDGE JUMPER -->
+      <div style="margin-top:10px;">
+        <h3 style="font-size:1.2rem; font-weight:900; color:var(--yc-navy); margin-bottom:10px;">
+          🤖 <span data-lang="en">The <code class="py-inline">'i'</code> Bridge Jumper Simulator</span>
+          <span data-lang="ar">محاكي نطّاط الجسر <code class="py-inline">'i'</code> التفاعلي</span>
+        </h3>
+
+        <div class="jumper-controls">
+          <div class="jumper-presets" role="group" aria-label="Loop Examples">
+            <button type="button" class="preset-btn active" id="preset-welcome" onclick="selectJumperPreset('welcome')">
+              1. range(5) ➔ "Welcome"
+            </button>
+            <button type="button" class="preset-btn" id="preset-three" onclick="selectJumperPreset('three')">
+              2. range(3) ➔ print(i)
+            </button>
+            <button type="button" class="preset-btn" id="preset-twenty" onclick="selectJumperPreset('twenty')">
+              3. range(1, 21) ➔ 1..20
+            </button>
+          </div>
+
+          <div class="jumper-actions">
+            <button type="button" class="yc-btn yc-btn-primary" id="btnJumpStep" onclick="stepJumper()">
+              🦘 <span data-lang="en">Step Jump</span><span data-lang="ar">نطّة واحدة</span>
+            </button>
+            <button type="button" class="yc-btn yc-btn-orange" id="btnJumpAuto" onclick="toggleAutoJump()">
+              ▶️ <span data-lang="en">Auto Run</span><span data-lang="ar">تشغيل تلقائي</span>
+            </button>
+            <button type="button" class="yc-btn yc-btn-outline" onclick="resetJumper()">
+              🔄 <span data-lang="en">Reset</span><span data-lang="ar">إعادة</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Animated Inline SVG Stage for 'i' Bridge Jumper -->
+        <div class="svg-stage-wrapper">
+          <svg id="jumperSvg" viewBox="0 0 760 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="i Bridge Jumper Simulation">
+            <defs>
+              <linearGradient id="skyBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#DBEAFE"/>
+                <stop offset="100%" stop-color="#F8FAFC"/>
+              </linearGradient>
+              <linearGradient id="bridgeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0755E8"/>
+                <stop offset="100%" stop-color="#13A8E8"/>
+              </linearGradient>
+            </defs>
+            <rect width="760" height="275" rx="16" fill="url(#skyBg)"/>
+
+            <!-- Pit Hazard Area -->
+            <rect x="260" y="218" width="260" height="45" rx="10" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="2"/>
+            <text x="390" y="245" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="13" fill="#B91C1C" id="pitLabel">
+              Soft Safety Cushion (Loop Stop Zone)
+            </text>
+
+            <!-- Left Starting Cliff -->
+            <rect x="24" y="168" width="215" height="95" rx="14" fill="#142D60"/>
+            <text x="131" y="198" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="14" fill="#FFCC00">START PLATFORM</text>
+            <text x="131" y="220" text-anchor="middle" font-family="Consolas, monospace" font-weight="700" font-size="13" fill="#DCEBFF" id="rangeRuleLabel">range(5) ➔ stop = 5</text>
+
+            <!-- Illuminated Condition Gate -->
+            <g id="conditionGate">
+              <rect x="172" y="42" width="142" height="58" rx="14" fill="#FFFFFF" stroke="#0755E8" stroke-width="3"/>
+              <text x="243" y="64" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="11" fill="#64748B">CONDITION GATE</text>
+              <text x="243" y="87" text-anchor="middle" font-family="Consolas, monospace" font-weight="900" font-size="17" fill="#0755E8" id="gateCondText">i &lt; 5 ?</text>
+            </g>
+
+            <!-- Status Pill -->
+            <rect x="332" y="48" width="180" height="46" rx="23" fill="#10B981" id="gateStatusPill"/>
+            <text x="422" y="76" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="900" font-size="14" fill="#FFFFFF" id="gateStatusText">Ready! Click Step Jump</text>
+
+            <!-- Glowing Bridge Platform (Retracts when condition is False!) -->
+            <g id="bridgeGroup" style="transition: transform 0.35s ease, opacity 0.35s ease;">
+              <rect x="255" y="168" width="270" height="34" rx="12" fill="url(#bridgeGrad)" stroke="#FFCC00" stroke-width="3"/>
+              <text x="390" y="190" text-anchor="middle" font-family="Consolas, monospace" font-weight="900" font-size="15" fill="#FFFFFF" id="bridgeActionText">print("Welcome")</text>
+            </g>
+
+            <!-- Right Landing Cliff -->
+            <rect x="540" y="168" width="196" height="95" rx="14" fill="#142D60"/>
+            <text x="638" y="198" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="14" fill="#34D399">NEXT STEP (i + 1)</text>
+            <text x="638" y="220" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="700" font-size="12" fill="#DCEBFF">Loops back to Gate!</text>
+
+            <!-- Jump Arc Trail -->
+            <path id="jumpTrail" d="M130 155 Q390 60 630 155" fill="none" stroke="#FF9638" stroke-width="3.5" stroke-dasharray="8 6" opacity="0.35"/>
+
+            <!-- Cute Robot Character Wearing Live 'i' Badge -->
+            <g id="robotJumper" transform="translate(100, 96)" style="transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);">
+              <!-- Antenna -->
+              <line x1="34" y1="0" x2="34" y2="14" stroke="#FF9638" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="34" cy="0" r="6" fill="#FFCC00"/>
+              <!-- Head -->
+              <rect x="6" y="14" width="56" height="44" rx="14" fill="#FFFFFF" stroke="#0755E8" stroke-width="3"/>
+              <!-- Eyes -->
+              <circle cx="23" cy="31" r="5" fill="#0755E8"/>
+              <circle cx="45" cy="31" r="5" fill="#0755E8"/>
+              <!-- Live 'i' Chest Badge -->
+              <rect x="10" y="42" width="48" height="22" rx="8" fill="#FFCC00" stroke="#142D60" stroke-width="2"/>
+              <text x="34" y="57" text-anchor="middle" font-family="Consolas, monospace" font-weight="900" font-size="13" fill="#142D60" id="robotBadgeText">i = 0</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Live Mini Python Code Box Directly Beneath Jumper Visual -->
+        <div class="code-pair-box" id="jumperCodeBox"></div>
+      </div>
+
+      <!-- SLIDE EXAMPLE 4: Combining `for` + `input()` + `if (i % 2 == 0)` -->
+      <div class="even-explorer">
+        <h3 style="font-size:1.15rem; font-weight:900; color:var(--yc-navy);">
+          🎯 <span data-lang="en">Combining <code class="py-inline">for</code> + <code class="py-inline">input()</code> + <code class="py-inline">if</code> (Print Even Numbers)</span>
+          <span data-lang="ar">دمج <code class="py-inline">for</code> مع <code class="py-inline">input()</code> و <code class="py-inline">if</code> (طباعة الأرقام الزوجية)</span>
+        </h3>
+        <p style="font-size:0.92rem; color:var(--yc-muted); margin-top:4px;">
+          <span data-lang="en">Enter a number below to watch <span class="py-inline">range(1, num)</span> test every number with <span class="py-inline">if (i % 2 == 0):</span>!</span>
+          <span data-lang="ar">اكتب رقم تحت وشوف إزاي <span class="py-inline">range(1, num)</span> بتختبر كل رقم بشرط <span class="py-inline">if (i % 2 == 0):</span>!</span>
+        </p>
+
+        <div class="num-input-row">
+          <label for="evenNumInput" style="font-weight:800;">
+            <span data-lang="en">Enter Any Number (<code class="py-inline">num</code>):</span>
+            <span data-lang="ar">أدخل أي رقم (<code class="py-inline">num</code>):</span>
+          </label>
+          <input type="number" id="evenNumInput" class="yc-num-input" value="10" min="2" max="30" oninput="updateEvenExplorer()" />
+        </div>
+
+        <div class="step-badges" id="evenStepBadges"></div>
+
+        <div class="code-pair-box">
+          <div class="code-topbar">
+            <div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div>
+            <span class="code-filename">even_numbers_loop.py</span>
+          </div>
+          <div class="code-body">
+            <div>num = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Enter Any Number: "</span>))  <span class="cm" id="evenInputComment"># User entered 10</span></div>
+            <div><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, num):</div>
+            <div>    <span class="kw">if</span> (i % <span class="num">2</span> == <span class="num">0</span>):</div>
+            <div>        <span class="fn">print</span>(i)</div>
+          </div>
+          <div class="console-bar">
+            <span class="console-label">Console Output</span>
+            <div id="evenConsoleOut">2, 4, 6, 8</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: INTERACTIVE SVG LINE MATCHING GAME
+         ====================================================================== -->
+    <section class="yc-section" id="sec-matching">
+      <div class="section-header">
+        <div>
+          <span class="section-badge">🎮 <span data-lang="en">INTERACTIVE CHALLENGE • 3 STARS</span><span data-lang="ar">تحدي تفاعلي • 3 نجوم</span></span>
+          <h2 class="section-title">
+            <span data-lang="en">Logic &amp; Loop Matching Game</span>
+            <span data-lang="ar">لعبة توصيل المنطق والتكرار</span>
+          </h2>
+          <p class="section-subtitle">
+            <span data-lang="en">Click a rule or code expression on the left, then click its exact result on the right to draw a glowing connection!</span>
+            <span data-lang="ar">اضغط على القاعدة أو الكود في الشمال، وبعدين اضغط على النتيجة الصح في اليمين عشان توصلهم ببعض!</span>
+          </p>
+        </div>
+        <button type="button" class="yc-btn yc-btn-outline" onclick="initMatchingGame()">
+          🔄 <span data-lang="en">Shuffle &amp; Reset</span><span data-lang="ar">إعادة ترتيب</span>
+        </button>
+      </div>
+
+      <div class="matching-arena" id="matchingArena" dir="ltr">
+        <div class="match-col" id="matchLeftCol"></div>
+        <div></div>
+        <div class="match-col" id="matchRightCol"></div>
+        <svg class="match-svg-layer" id="matchSvgLayer"></svg>
+      </div>
+      <div class="feedback-msg" id="matchFeedback"></div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 5: PRACTICAL TASK — SUM UP NUMBERS USING LOOPS (PIGGY BANK)
+         ====================================================================== -->
+    <section class="yc-section" id="sec-task">
+      <div class="section-header">
+        <div>
+          <span class="section-badge">🐷 <span data-lang="en">PRACTICAL TASK • 2 STARS</span><span data-lang="ar">التطبيق العملي • نجمتان</span></span>
+          <h2 class="section-title">
+            <span data-lang="en">Sum Up Numbers Using Loops (<code class="py-inline">sum = 0</code> Piggy Bank)</span>
+            <span data-lang="ar">جمع الأرقام باستخدام الـ Loop (حصالة <code class="py-inline">sum = 0</code>)</span>
+          </h2>
+          <p class="section-subtitle">
+            <span data-lang="en">Watch how <span class="py-inline">sum</span> starts at <span class="py-inline">0</span> and collects coins <span class="py-inline">0, 1, 2, 3</span> from <span class="py-inline">range(4)</span>!</span>
+            <span data-lang="ar">شوف إزاي الحصالة <span class="py-inline">sum</span> بتبدأ بـ <span class="py-inline">0</span> وبتجمع العملات <span class="py-inline">0, 1, 2, 3</span> من <span class="py-inline">range(4)</span>!</span>
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="yc-btn yc-btn-orange" id="btnDropCoin" onclick="stepPiggyBank()">
+            🪙 <span data-lang="en">Drop Next Coin</span><span data-lang="ar">أضف العملة التالية</span>
+          </button>
+          <button type="button" class="yc-btn yc-btn-outline" onclick="resetPiggyBank()">
+            🔄 <span data-lang="en">Empty Piggy Bank</span><span data-lang="ar">تفريغ الحصالة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Piggy Bank Custom Inline SVG -->
+      <div class="svg-stage-wrapper">
+        <svg viewBox="0 0 720 205" xmlns="http://www.w3.org/2000/svg" aria-label="Piggy Bank Accumulator">
+          <rect width="720" height="205" rx="16" fill="#F3F8FF"/>
+          <!-- Coins Queue -->
+          <g id="piggyCoins"></g>
+          <!-- Arrow -->
+          <path d="M360 105 H435" stroke="#0755E8" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="435,96 452,105 435,114" fill="#0755E8"/>
+          <!-- Piggy Bank / Vault Illustration -->
+          <rect x="468" y="34" width="215" height="138" rx="26" fill="#0755E8" stroke="#142D60" stroke-width="4"/>
+          <rect x="535" y="24" width="80" height="12" rx="6" fill="#FFCC00"/>
+          <text x="575" y="74" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="14" fill="#DCEBFF">PIGGY BANK TOTAL</text>
+          <text x="575" y="122" text-anchor="middle" font-family="Consolas, monospace" font-weight="900" font-size="34" fill="#FFCC00" id="piggyTotalText">sum = 0</text>
+          <text x="575" y="152" text-anchor="middle" font-family="Consolas, monospace" font-weight="700" font-size="13" fill="#FFFFFF" id="piggyFormulaText">Ready to add i</text>
+        </svg>
+      </div>
+
+      <!-- Live Code Underneath Piggy Bank -->
+      <div class="code-pair-box" id="piggyCodeBox"></div>
+
+      <!-- Collapsible Solution Box (Exact Slide Code) -->
+      <div class="collapsible-box">
+        <button type="button" class="yc-btn yc-btn-sky" onclick="toggleCollapsible('taskSolutionBox')">
+          👀 <span data-lang="en">Show / Hide Complete Slide Solution</span><span data-lang="ar">إظهار / إخفاء الحل الكامل من الدرس</span>
+        </button>
+        <div class="collapsible-content" id="taskSolutionBox">
+          <div class="code-pair-box">
+            <div class="code-topbar">
+              <div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div>
+              <span class="code-filename">sum_numbers.py</span>
+            </div>
+            <div class="code-body">
+              <div><span class="fn">sum</span> = <span class="num">0</span></div>
+              <div><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">4</span>):</div>
+              <div>    <span class="fn">sum</span> = <span class="fn">sum</span> + i</div>
+              <div><span class="fn">print</span>(<span class="fn">sum</span>)</div>
+            </div>
+            <div class="console-bar">
+              <span class="console-label">Console Output (0 + 1 + 2 + 3)</span>
+              <div>6</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 6: HOMEWORK — PRINT YOUR NAME 10 TIMES
+         ====================================================================== -->
+    <section class="yc-section" id="sec-homework">
+      <div class="section-header">
+        <div>
+          <span class="section-badge">🏠 <span data-lang="en">HOMEWORK MISSION • 1 STAR</span><span data-lang="ar">مهمة الواجب المنزلي • نجمة واحدة</span></span>
+          <h2 class="section-title">
+            <span data-lang="en">Homework: Print Your Name 10 Times!</span>
+            <span data-lang="ar">الواجب: اطبع اسمك 10 مرات باستخدام <code class="py-inline">for</code> Loop!</span>
+          </h2>
+          <p class="section-subtitle">
+            <span data-lang="en">Write a Python program that prints your name 10 times using <span class="py-inline">for i in range(10):</span>. Test it live right here!</span>
+            <span data-lang="ar">اكتب برنامج بايثون يطبع اسمك 10 مرات باستخدام <span class="py-inline">for i in range(10):</span>. جربه هنا دلوقتي!</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="hw-playground">
+        <label for="hwNameInput" style="font-weight:800;">
+          <span data-lang="en">Type Your Name:</span><span data-lang="ar">اكتب اسمك هنا:</span>
+        </label>
+        <input type="text" id="hwNameInput" class="yc-text-input" placeholder="e.g. Omar / سارة" value="Young Coder" />
+        <button type="button" class="yc-btn yc-btn-primary" onclick="runHomeworkPreview()">
+          🚀 <span data-lang="en">Run 10x Loop &amp; Claim Star</span><span data-lang="ar">شغّل التكرار 10 مرات واكسب نجمة</span>
+        </button>
+      </div>
+
+      <div class="code-pair-box">
+        <div class="code-topbar">
+          <div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div>
+          <span class="code-filename">homework_name_10x.py</span>
+        </div>
+        <div class="code-body" id="hwCodeDisplay">
+          <div><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>):</div>
+          <div>    <span class="fn">print</span>(<span class="str">"Young Coder"</span>)</div>
+        </div>
+        <div class="console-bar">
+          <span class="console-label">Console Output (10 Lines)</span>
+          <div id="hwConsoleOutput" style="max-height:135px; overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <div class="collapsible-box">
+        <button type="button" class="yc-btn yc-btn-outline" onclick="toggleCollapsible('hwHintBox')">
+          💡 <span data-lang="en">Need a Hint? Click Here</span><span data-lang="ar">محتاج مساعدة؟ اضغط هنا</span>
+        </button>
+        <div class="collapsible-content" id="hwHintBox">
+          <p style="font-weight:700; font-size:0.93rem;">
+            <span data-lang="en">Remember: <span class="py-inline">range(10)</span> counts from <span class="py-inline">0</span> to <span class="py-inline">9</span> — that's 10 jumps! Don't forget the colon <span class="py-inline">:</span> and 4 spaces before <span class="py-inline">print("Your Name")</span>.</span>
+            <span data-lang="ar">افتكر إن <span class="py-inline">range(10)</span> بتعد من <span class="py-inline">0</span> لحد <span class="py-inline">9</span> — يعني 10 مرات بالظبط! ومتنساش النقطتين <span class="py-inline">:</span> والمسافة قبل <span class="py-inline">print("Your Name")</span>.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       BRANDED FOOTER
+       ======================================================================== -->
+  <footer class="yc-footer">
+    <div style="font-size:1.25rem; font-weight:900; color:#FFCC00;">YC SCHOOL — YOUNG CODERS ACADEMY</div>
+    <p>
+      <span data-lang="en">Python Programming • Level 2, Session 2: Logic Gates &amp; The 'i' Bridge Jumper</span>
+      <span data-lang="ar">برمجة بايثون • المستوى الثاني، الحصة الثانية: بوابات المنطق ونطّاط الجسر</span>
+    </p>
+    <p style="color:#FFFFFF; font-weight:800; margin-top:8px;">Learn, Create, Explore.</p>
+  </footer>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT ENGINE (BILINGUAL, ANIMATIONS & GAMIFICATION)
+       ======================================================================== -->
+  <script>
+    /* --------------------------------------------------------------------------
+       1. GLOBAL STATE & STARS GAMIFICATION
+       -------------------------------------------------------------------------- */
+    const state = {
+      lang: 'en',
+      starsEarned: new Set(),
+      switchMode: 'momPlay',
+      switches: { a: true, b: false },
+      jumperPreset: 'welcome',
+      jumperIndex: 0,
+      jumperDone: false,
+      jumperTimer: null,
+      piggyStep: 0,
+      piggySum: 0,
+      matchSelectedLeft: null,
+      matchedIds: new Set()
+    };
+
+    function awardStar(key) {
+      if (!state.starsEarned.has(key)) {
+        state.starsEarned.add(key);
+        const countEl = document.getElementById('starCount');
+        const badgeEl = document.getElementById('starsBadge');
+        countEl.textContent = state.starsEarned.size;
+        badgeEl.classList.add('pop');
+        setTimeout(() => badgeEl.classList.remove('pop'), 300);
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       2. BILINGUAL SWITCHER (EN <-> AR+EN)
+       -------------------------------------------------------------------------- */
+    function setLanguage(lang) {
+      state.lang = lang;
+      const htmlEl = document.documentElement;
+      htmlEl.setAttribute('lang', lang);
+      htmlEl.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+      document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+      document.getElementById('btnAr').classList.toggle('active', lang === 'ar');
+
+      renderSwitchboard();
+      renderJumper();
+      renderPiggyBank();
+      initMatchingGame(true);
+    }
+
+    /* --------------------------------------------------------------------------
+       3. REVISION WARM-UP QUIZ HANDLER
+       -------------------------------------------------------------------------- */
+    function checkWarmup(qNum, btnEl, isCorrect) {
+      const card = document.getElementById('warmup' + qNum);
+      const fb = document.getElementById('fb-warmup' + qNum);
+      const buttons = card.querySelectorAll('.quiz-opt');
+
+      buttons.forEach(b => b.classList.remove('wrong'));
+
+      if (isCorrect) {
+        btnEl.classList.add('correct');
+        buttons.forEach(b => b.disabled = true);
+        awardStar('warmup' + qNum);
+        fb.className = 'feedback-msg show ok';
+        fb.textContent = state.lang === 'ar'
+          ? '⭐ برافو! إجابة صحيحة وكسبت نجمة!'
+          : '⭐ Awesome! Correct answer — you earned a star!';
+      } else {
+        btnEl.classList.add('wrong');
+        fb.className = 'feedback-msg show err';
+        fb.textContent = state.lang === 'ar'
+          ? '💡 جرّب تاني! افتكر قواعد تسمية المتغيرات أو باقي القسمة % 2.'
+          : '💡 Try again! Check variable naming rules or remainder % 2.';
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       4. KID-LIFE LOGIC SWITCHBOARD (and, or, not)
+       -------------------------------------------------------------------------- */
+    const switchModesConfig = {
+      momPlay: {
+        op: 'and',
+        labelA_en: '🧹 Room Cleaned (clean_room)',
+        labelA_ar: '🧹 أوضتك متروقة (clean_room)',
+        labelB_en: '📚 Homework Done (finish_homework)',
+        labelB_ar: '📚 خلصت الواجب (finish_homework)',
+        reward_en: '🎮 VIDEO GAMES UNLOCKED!',
+        reward_ar: '🎮 مسموح تلعب فيديو جيمز!',
+        locked_en: '🚫 NO GAMING YET (Need BOTH!)',
+        locked_ar: '🚫 ممنوع اللعب لسه (لازم الشرطين!)',
+        iconOn: '🎮',
+        iconOff: '🔒',
+        codeTemplate: (a, b, res) => `
+          <div class="code-line">clean_room = <span class="kw">${a ? 'True' : 'False'}</span></div>
+          <div class="code-line">finish_homework = <span class="kw">${b ? 'True' : 'False'}</span></div>
+          <div class="code-line ${res ? 'active-true' : 'active-false'}"><span class="kw">if</span> clean_room <span class="op">and</span> finish_homework:  <span class="cm"># ${a ? 'True' : 'False'} and ${b ? 'True' : 'False'} -> ${res ? 'True' : 'False'}</span></div>
+          <div class="code-line ${res ? 'active-true' : ''}">    <span class="fn">print</span>(<span class="str">"You can play video games!"</span>)</div>
+          <div class="code-line ${!res ? 'active-false' : ''}"><span class="kw">else</span>:</div>
+          <div class="code-line ${!res ? 'active-false' : ''}">    <span class="fn">print</span>(<span class="str">"Finish both chores first!"</span>)</div>
+        `,
+        outOn: 'You can play video games!',
+        outOff: 'Finish both chores first!'
+      },
+      momIceCream: {
+        op: 'or',
+        labelA_en: '🥦 Ate Veggies (ate_veggies)',
+        labelA_ar: '🥦 أكلت الخضار (ate_veggies)',
+        labelB_en: '🥛 Drank Milk (drank_milk)',
+        labelB_ar: '🥛 شربت اللبن (drank_milk)',
+        reward_en: '🍦 ICE CREAM REWARD UNLOCKED!',
+        reward_ar: '🍦 مبروك! كسبت الآيس كريم!',
+        locked_en: '🥣 Eat veggies OR drink milk first!',
+        locked_ar: '🥣 كل الخضار أو اشرب اللبن الأول!',
+        iconOn: '🍦',
+        iconOff: '🥄',
+        codeTemplate: (a, b, res) => `
+          <div class="code-line">ate_veggies = <span class="kw">${a ? 'True' : 'False'}</span></div>
+          <div class="code-line">drank_milk = <span class="kw">${b ? 'True' : 'False'}</span></div>
+          <div class="code-line ${res ? 'active-true' : 'active-false'}"><span class="kw">if</span> ate_veggies <span class="op">or</span> drank_milk:  <span class="cm"># ${a ? 'True' : 'False'} or ${b ? 'True' : 'False'} -> ${res ? 'True' : 'False'}</span></div>
+          <div class="code-line ${res ? 'active-true' : ''}">    <span class="fn">print</span>(<span class="str">"Yummy! Here is your ice cream!"</span>)</div>
+          <div class="code-line ${!res ? 'active-false' : ''}"><span class="kw">else</span>:</div>
+          <div class="code-line ${!res ? 'active-false' : ''}">    <span class="fn">print</span>(<span class="str">"Do at least one healthy habit!"</span>)</div>
+        `,
+        outOn: 'Yummy! Here is your ice cream!',
+        outOff: 'Do at least one healthy habit!'
+      },
+      coaster: {
+        op: 'and',
+        labelA_en: '🎟️ VIP Ticket (has_ticket)',
+        labelA_ar: '🎟️ تذكرة VIP (has_ticket)',
+        labelB_en: '📏 Height >= 120cm (tall_enough)',
+        labelB_ar: '📏 الطول >= 120 سم (tall_enough)',
+        reward_en: '🎢 GATE OPEN — ENJOY THE RIDE!',
+        reward_ar: '🎢 البوابة فتحت — استمتع بالقطار!',
+        locked_en: '🛑 GATE CLOSED (Need Ticket AND Height)',
+        locked_ar: '🛑 البوابة مقفولة (لازم التذكرة والطول)',
+        iconOn: '🎢',
+        iconOff: '🚧',
+        codeTemplate: (a, b, res) => `
+          <div class="code-line">has_ticket = <span class="kw">${a ? 'True' : 'False'}</span></div>
+          <div class="code-line">height = <span class="num">${b ? '135' : '110'}</span></div>
+          <div class="code-line ${res ? 'active-true' : 'active-false'}"><span class="kw">if</span> has_ticket <span class="op">and</span> height &gt;= <span class="num">120</span>:  <span class="cm"># ${res ? 'True' : 'False'}</span></div>
+          <div class="code-line ${res ? 'active-true' : ''}">    <span class="fn">print</span>(<span class="str">"Welcome to the Roller Coaster!"</span>)</div>
+          <div class="code-line ${!res ? 'active-false' : ''}"><span class="kw">else</span>:</div>
+          <div class="code-line ${!res ? 'active-false' : ''}">    <span class="fn">print</span>(<span class="str">"Sorry, gate stays closed."</span>)</div>
+        `,
+        outOn: 'Welcome to the Roller Coaster!',
+        outOff: 'Sorry, gate stays closed.'
+      },
+      slideMath: {
+        op: 'and',
+        labelA_en: '5 > 3 (First Condition)',
+        labelA_ar: '5 > 3 (الشرط الأول)',
+        labelB_en: '8 > 6 (Second Condition)',
+        labelB_ar: '8 > 6 (الشرط الثاني)',
+        reward_en: '✅ RESULT IS TRUE!',
+        reward_ar: '✅ النتيجة النهائية TRUE!',
+        locked_en: '❌ RESULT IS FALSE!',
+        locked_ar: '❌ النتيجة النهائية FALSE!',
+        iconOn: '✅',
+        iconOff: '❌',
+        codeTemplate: (a, b, res) => `
+          <div class="code-line"><span class="cm"># Toggle switches above to test True/False combinations!</span></div>
+          <div class="code-line active-line"><span class="fn">print</span>((<span class="num">${a ? '5 &gt; 3' : '2 &gt; 3'}</span>) <span class="op">and</span> (<span class="num">${b ? '8 &gt; 6' : '8 &lt; 6'}</span>))  <span class="cm"># ${a ? 'True' : 'False'} and ${b ? 'True' : 'False'}</span></div>
+          <div class="code-line"><span class="fn">print</span>((<span class="num">${a ? '5 &gt; 3' : '2 &gt; 3'}</span>) <span class="op">or</span> (<span class="num">${b ? '8 &gt; 6' : '8 &lt; 6'}</span>))   <span class="cm"># ${a || b ? 'True' : 'False'}</span></div>
+          <div class="code-line"><span class="fn">print</span>(<span class="op">not</span> (<span class="num">${a ? '5 &gt; 3' : '2 &gt; 3'}</span>))               <span class="cm"># ${!a ? 'True' : 'False'}</span></div>
+        `,
+        outOn: 'True',
+        outOff: 'False'
+      }
+    };
+
+    function setSwitchMode(mode) {
+      state.switchMode = mode;
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      renderSwitchboard();
+    }
+
+    function toggleSwitch(which) {
+      state.switches[which] = !state.switches[which];
+      renderSwitchboard();
+    }
+
+    function renderSwitchboard() {
+      const cfg = switchModesConfig[state.switchMode];
+      const a = state.switches.a;
+      const b = state.switches.b;
+      const result = cfg.op === 'and' ? (a && b) : (a || b);
+
+      const labelA = state.lang === 'ar' ? cfg.labelA_ar : cfg.labelA_en;
+      const labelB = state.lang === 'ar' ? cfg.labelB_ar : cfg.labelB_en;
+      const bannerText = result
+        ? (state.lang === 'ar' ? cfg.reward_ar : cfg.reward_en)
+        : (state.lang === 'ar' ? cfg.locked_ar : cfg.locked_en);
+
+      // 1. Render Toggle Switches
+      document.getElementById('switchControlsRow').innerHTML = `
+        <div class="toggle-card ${a ? 'is-on' : ''}" onclick="toggleSwitch('a')" role="switch" aria-checked="${a}" tabindex="0">
+          <div class="toggle-switch"><div class="toggle-knob"></div></div>
+          <div>
+            <div style="font-weight:800; font-size:0.93rem;">${labelA}</div>
+            <div style="font-family:Consolas,monospace; font-size:0.82rem; font-weight:800; color:${a ? '#059669' : '#DC2626'};">
+              ${a ? 'True ✅' : 'False ❌'}
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:center; padding:6px 16px; border-radius:999px; background:${cfg.op === 'and' ? '#0755E8' : '#FF9638'}; color:#FFF; font-family:Consolas,monospace; font-weight:900; font-size:1.1rem;">
+          ${cfg.op.toUpperCase()}
+        </div>
+
+        <div class="toggle-card ${b ? 'is-on' : ''}" onclick="toggleSwitch('b')" role="switch" aria-checked="${b}" tabindex="0">
+          <div class="toggle-switch"><div class="toggle-knob"></div></div>
+          <div>
+            <div style="font-weight:800; font-size:0.93rem;">${labelB}</div>
+            <div style="font-family:Consolas,monospace; font-size:0.82rem; font-weight:800; color:${b ? '#059669' : '#DC2626'};">
+              ${b ? 'True ✅' : 'False ❌'}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 2. Render Custom Inline SVG Circuit / Reward Scene
+      document.getElementById('switchboardSvgContainer').innerHTML = `
+        <svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg" aria-label="Logic Circuit Visual">
+          <rect width="720" height="175" rx="14" fill="#F8FAFC"/>
+          <!-- Wire A -->
+          <path d="M165 48 H280 V75 H315" fill="none" stroke="${a ? '#10B981' : '#CBD5E1'}" stroke-width="6" stroke-linecap="round"/>
+          <!-- Wire B -->
+          <path d="M165 128 H280 V100 H315" fill="none" stroke="${b ? '#10B981' : '#CBD5E1'}" stroke-width="6" stroke-linecap="round"/>
+
+          <!-- Input A Node -->
+          <rect x="24" y="26" width="145" height="44" rx="12" fill="${a ? '#10B981' : '#EF4444'}"/>
+          <text x="96" y="53" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="900" font-size="15">A = ${a ? 'True' : 'False'}</text>
+
+          <!-- Input B Node -->
+          <rect x="24" y="106" width="145" height="44" rx="12" fill="${b ? '#10B981' : '#EF4444'}"/>
+          <text x="96" y="133" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="900" font-size="15">B = ${b ? 'True' : 'False'}</text>
+
+          <!-- Central Logic Gate Chip -->
+          <rect x="315" y="46" width="110" height="84" rx="20" fill="${cfg.op === 'and' ? '#0755E8' : '#FF9638'}" stroke="#142D60" stroke-width="3"/>
+          <text x="370" y="84" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-weight="900" font-size="22">${cfg.op}</text>
+          <text x="370" y="108" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-weight="800" font-size="11">${cfg.op === 'and' ? 'BOTH TRUE' : 'ANY ONE TRUE'}</text>
+
+          <!-- Output Wire -->
+          <path d="M425 88 H485" fill="none" stroke="${result ? '#10B981' : '#EF4444'}" stroke-width="7" stroke-linecap="round"/>
+          <polygon points="485,79 502,88 485,97" fill="${result ? '#10B981' : '#EF4444'}"/>
+
+          <!-- Reward Box -->
+          <rect x="506" y="34" width="192" height="108" rx="18" fill="${result ? '#ECFDF5' : '#FEF2F2'}" stroke="${result ? '#10B981' : '#EF4444'}" stroke-width="3"/>
+          <text x="602" y="76" text-anchor="middle" font-size="30">${result ? cfg.iconOn : cfg.iconOff}</text>
+          <text x="602" y="110" text-anchor="middle" fill="${result ? '#065F46' : '#991B1B'}" font-family="Cairo, sans-serif" font-weight="900" font-size="13">${bannerText}</text>
+        </svg>
+      `;
+
+      // 3. Render Live Code & Console Beneath Visual
+      document.getElementById('switchboardCodeBox').innerHTML = `
+        <div class="code-topbar">
+          <div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div>
+          <span class="code-filename">logic_switchboard.py</span>
+        </div>
+        <div class="code-body">${cfg.codeTemplate(a, b, result)}</div>
+        <div class="console-bar" style="color:${result ? '#34D399' : '#F87171'};">
+          <span class="console-label">Live Console Output</span>
+          <div>${result ? cfg.outOn : cfg.outOff}</div>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       5. THE 'i' BRIDGE JUMPER SIMULATOR (for loops & range())
+       -------------------------------------------------------------------------- */
+    const jumperPresets = {
+      welcome: {
+        start: 0,
+        stop: 5,
+        step: 1,
+        ruleText: 'range(5) ➔ 0, 1, 2, 3, 4',
+        condLabel: (i) => `${i} < 5 ?`,
+        bridgeLabel: 'print("Welcome")',
+        outputFn: (i) => '"Welcome"',
+        codeLines: [
+          '<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):',
+          '    <span class="fn">print</span>(<span class="str">"Welcome"</span>)'
+        ]
+      },
+      three: {
+        start: 0,
+        stop: 3,
+        step: 1,
+        ruleText: 'range(3) ➔ 0, 1, 2',
+        condLabel: (i) => `${i} < 3 ?`,
+        bridgeLabel: 'print(i)',
+        outputFn: (i) => `${i}`,
+        codeLines: [
+          '<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>):',
+          '    <span class="fn">print</span>(i)'
+        ]
+      },
+      twenty: {
+        start: 1,
+        stop: 21,
+        step: 1,
+        ruleText: 'range(1, 21) ➔ 1 .. 20',
+        condLabel: (i) => `${i} < 21 ?`,
+        bridgeLabel: 'print(i)',
+        outputFn: (i) => `${i}`,
+        codeLines: [
+          '<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">21</span>):',
+          '    <span class="fn">print</span>(i)'
+        ]
+      }
+    };
+
+    let jumperOutputs = [];
+    let jumperPhase = 'ready'; // 'ready' | 'jumping' | 'fallen'
+
+    function selectJumperPreset(presetKey) {
+      state.jumperPreset = presetKey;
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('preset-' + presetKey).classList.add('active');
+      resetJumper();
+    }
+
+    function resetJumper() {
+      if (state.jumperTimer) {
+        clearInterval(state.jumperTimer);
+        state.jumperTimer = null;
+      }
+      const cfg = jumperPresets[state.jumperPreset];
+      state.jumperIndex = cfg.start;
+      state.jumperDone = false;
+      jumperOutputs = [];
+      jumperPhase = 'ready';
+      renderJumper();
+    }
+
+    function stepJumper() {
+      const cfg = jumperPresets[state.jumperPreset];
+      if (state.jumperDone) {
+        resetJumper();
+        return;
+      }
+
+      if (state.jumperIndex < cfg.stop) {
+        // Condition is True! Leap across bridge
+        jumperPhase = 'jumping';
+        jumperOutputs.push(cfg.outputFn(state.jumperIndex));
+        renderJumper();
+
+        setTimeout(() => {
+          state.jumperIndex += cfg.step;
+          jumperPhase = 'ready';
+          renderJumper();
+        }, 420);
+      } else {
+        // Condition is False! Bridge retracts & i falls onto soft cushion
+        jumperPhase = 'fallen';
+        state.jumperDone = true;
+        if (state.jumperTimer) {
+          clearInterval(state.jumperTimer);
+          state.jumperTimer = null;
+        }
+        renderJumper();
+      }
+    }
+
+    function toggleAutoJump() {
+      if (state.jumperTimer) {
+        clearInterval(state.jumperTimer);
+        state.jumperTimer = null;
+        renderJumper();
+        return;
+      }
+      if (state.jumperDone) resetJumper();
+      stepJumper();
+      state.jumperTimer = setInterval(() => {
+        if (state.jumperDone) {
+          clearInterval(state.jumperTimer);
+          state.jumperTimer = null;
+          renderJumper();
+        } else {
+          stepJumper();
+        }
+      }, 650);
+    }
+
+    function renderJumper() {
+      const cfg = jumperPresets[state.jumperPreset];
+      const i = state.jumperIndex;
+      const isTrue = i < cfg.stop;
+
+      document.getElementById('rangeRuleLabel').textContent = cfg.ruleText;
+      document.getElementById('gateCondText').textContent = cfg.condLabel(i);
+      document.getElementById('bridgeActionText').textContent = cfg.bridgeLabel;
+      document.getElementById('robotBadgeText').textContent = `i = ${i}`;
+
+      const pill = document.getElementById('gateStatusPill');
+      const pillText = document.getElementById('gateStatusText');
+      const bridge = document.getElementById('bridgeGroup');
+      const robot = document.getElementById('robotJumper');
+
+      if (jumperPhase === 'fallen') {
+        pill.setAttribute('fill', '#EF4444');
+        pillText.textContent = state.lang === 'ar' ? `False ❌ توقفت الحلقة!` : `False ❌ Loop Ended!`;
+        bridge.style.opacity = '0.15';
+        bridge.style.transform = 'translateY(30px)';
+        robot.setAttribute('transform', 'translate(356, 152)');
+      } else if (jumperPhase === 'jumping') {
+        pill.setAttribute('fill', '#10B981');
+        pillText.textContent = state.lang === 'ar' ? `True ✅ ينط فوق الجسر!` : `True ✅ Jumping Bridge!`;
+        bridge.style.opacity = '1';
+        bridge.style.transform = 'translateY(0)';
+        robot.setAttribute('transform', 'translate(356, 46)');
+      } else {
+        pill.setAttribute('fill', isTrue ? '#0755E8' : '#FF9638');
+        pillText.textContent = isTrue
+          ? (state.lang === 'ar' ? `الشرط True ✅ جاهز للنط` : `Condition True ✅ Ready`)
+          : (state.lang === 'ar' ? `i = ${i} (الشرط False ❌)` : `i = ${i} (Will Stop!)`);
+        bridge.style.opacity = '1';
+        bridge.style.transform = 'translateY(0)';
+        robot.setAttribute('transform', 'translate(100, 96)');
+      }
+
+      // Update Live Code Underneath
+      const activeLineIdx = jumperPhase === 'jumping' ? 1 : 0;
+      document.getElementById('jumperCodeBox').innerHTML = `
+        <div class="code-topbar">
+          <div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div>
+          <span class="code-filename">bridge_jumper.py — current i = ${i}</span>
+        </div>
+        <div class="code-body">
+          <div class="code-line ${activeLineIdx === 0 ? 'active-line' : ''}">${cfg.codeLines[0]}  <span class="cm"># i = ${i} (${isTrue ? 'True' : 'False'})</span></div>
+          <div class="code-line ${activeLineIdx === 1 ? 'active-true' : ''}">${cfg.codeLines[1]}</div>
+        </div>
+        <div class="console-bar">
+          <span class="console-label">Console Output (${jumperOutputs.length} items)</span>
+          <div>${jumperOutputs.length ? jumperOutputs.join('  |  ') : '<span style="color:#64748B;">(Waiting for first jump...)</span>'}</div>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       6. EVEN NUMBERS EXPLORER (`for` + `input()` + `if`)
+       -------------------------------------------------------------------------- */
+    function updateEvenExplorer() {
+      let val = parseInt(document.getElementById('evenNumInput').value, 10);
+      if (isNaN(val) || val < 2) val = 2;
+      if (val > 30) val = 30;
+
+      const badgesContainer = document.getElementById('evenStepBadges');
+      const evens = [];
+      let html = '';
+
+      for (let i = 1; i < val; i++) {
+        const isEven = (i % 2 === 0);
+        if (isEven) evens.push(i);
+        html += `<span class="step-chip ${isEven ? 'even' : 'odd'}">i=${i} ${isEven ? '✅' : '❌'}</span>`;
+      }
+
+      badgesContainer.innerHTML = html;
+      document.getElementById('evenInputComment').textContent = `# User entered ${val}`;
+      document.getElementById('evenConsoleOut').textContent = evens.length ? evens.join(', ') : '(No even numbers below 2)';
+    }
+
+    /* --------------------------------------------------------------------------
+       7. INTERACTIVE 5-PAIR SVG LINE MATCHING GAME
+       -------------------------------------------------------------------------- */
+    const matchingPairsData = [
+      {
+        id: 'm1',
+        left_en: 'True and False',
+        left_ar: 'True and False',
+        right_en: 'False (Both must be True)',
+        right_ar: 'False (لازم الاتنين True)'
+      },
+      {
+        id: 'm2',
+        left_en: 'False or True',
+        left_ar: 'False or True',
+        right_en: 'True (One True is enough)',
+        right_ar: 'True (واحد بس True يكفي)'
+      },
+      {
+        id: 'm3',
+        left_en: 'not (5 > 3)',
+        left_ar: 'not (5 > 3)',
+        right_en: 'False (Flips True to False)',
+        right_ar: 'False (بتعكس النتيجة)'
+      },
+      {
+        id: 'm4',
+        left_en: 'for i in range(3):',
+        left_ar: 'for i in range(3):',
+        right_en: 'Prints 0, 1, 2 (Stops at 3)',
+        right_ar: 'بتطبع 0, 1, 2 (وتقف عند 3)'
+      },
+      {
+        id: 'm5',
+        left_en: 'range(1, 5)',
+        left_ar: 'range(1, 5)',
+        right_en: 'Numbers 1, 2, 3, 4',
+        right_ar: 'الأرقام 1, 2, 3, 4'
+      }
+    ];
+
+    let shuffledRight = [];
+
+    function initMatchingGame(preserveState = false) {
+      if (!preserveState) {
+        state.matchedIds.clear();
+        state.matchSelectedLeft = null;
+        shuffledRight = [...matchingPairsData].sort(() => Math.random() - 0.5);
+      } else if (!shuffledRight.length) {
+        shuffledRight = [...matchingPairsData];
+      }
+
+      const leftCol = document.getElementById('matchLeftCol');
+      const rightCol = document.getElementById('matchRightCol');
+
+      leftCol.innerHTML = matchingPairsData.map(item => `
+        <div class="match-item ${state.matchedIds.has(item.id) ? 'matched' : ''} ${state.matchSelectedLeft === item.id ? 'selected' : ''}"
+             data-side="left" data-id="${item.id}" onclick="handleMatchClick('left', '${item.id}', this)">
+          <span style="font-family:Consolas,monospace;">${state.lang === 'ar' ? item.left_ar : item.left_en}</span>
+          <span>🔵</span>
+        </div>
+      `).join('');
+
+      rightCol.innerHTML = shuffledRight.map(item => `
+        <div class="match-item ${state.matchedIds.has(item.id) ? 'matched' : ''}"
+             data-side="right" data-id="${item.id}" onclick="handleMatchClick('right', '${item.id}', this)">
+          <span>🟢</span>
+          <span>${state.lang === 'ar' ? item.right_ar : item.right_en}</span>
+        </div>
+      `).join('');
+
+      setTimeout(drawMatchLines, 30);
+    }
+
+    function handleMatchClick(side, id, el) {
+      if (state.matchedIds.has(id)) return;
+
+      if (side === 'left') {
+        state.matchSelectedLeft = id;
+        document.querySelectorAll('#matchLeftCol .match-item').forEach(node => {
+          node.classList.toggle('selected', node.dataset.id === id);
+        });
+      } else if (side === 'right' && state.matchSelectedLeft) {
+        if (state.matchSelectedLeft === id) {
+          state.matchedIds.add(id);
+          state.matchSelectedLeft = null;
+          initMatchingGame(true);
+
+          if (state.matchedIds.size === matchingPairsData.length) {
+            awardStar('match1');
+            awardStar('match2');
+            awardStar('match3');
+            const fb = document.getElementById('matchFeedback');
+            fb.className = 'feedback-msg show ok';
+            fb.textContent = state.lang === 'ar'
+              ? '🎉 مذهل! وصلت كل الـ 5 أزواج صح وكسبت 3 نجوم!'
+              : '🎉 Amazing! All 5 pairs connected — you earned 3 stars!';
+          }
+        } else {
+          el.classList.add('shake');
+          setTimeout(() => el.classList.remove('shake'), 380);
+        }
+      }
+    }
+
+    function drawMatchLines() {
+      const arena = document.getElementById('matchingArena');
+      const svg = document.getElementById('matchSvgLayer');
+      if (!arena || !svg) return;
+
+      const arenaRect = arena.getBoundingClientRect();
+      let linesHtml = '';
+
+      state.matchedIds.forEach(id => {
+        const leftEl = arena.querySelector(`#matchLeftCol .match-item[data-id="${id}"]`);
+        const rightEl = arena.querySelector(`#matchRightCol .match-item[data-id="${id}"]`);
+        if (leftEl && rightEl) {
+          const lRect = leftEl.getBoundingClientRect();
+          const rRect = rightEl.getBoundingClientRect();
+          const x1 = lRect.right - arenaRect.left;
+          const y1 = lRect.top + lRect.height / 2 - arenaRect.top;
+          const x2 = rRect.left - arenaRect.left;
+          const y2 = rRect.top + rRect.height / 2 - arenaRect.top;
+          const cx = (x1 + x2) / 2;
+          linesHtml += `<path d="M${x1} ${y1} C${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round"/>`;
+        }
+      });
+
+      svg.innerHTML = linesHtml;
+    }
+
+    window.addEventListener('resize', drawMatchLines);
+
+    /* --------------------------------------------------------------------------
+       8. PRACTICAL TASK: PIGGY BANK ACCUMULATOR (sum = 0)
+       -------------------------------------------------------------------------- */
+    function resetPiggyBank() {
+      state.piggyStep = 0;
+      state.piggySum = 0;
+      renderPiggyBank();
+    }
+
+    function stepPiggyBank() {
+      if (state.piggyStep >= 4) {
+        resetPiggyBank();
+        return;
+      }
+      state.piggySum += state.piggyStep;
+      state.piggyStep += 1;
+      if (state.piggyStep === 4) {
+        awardStar('piggy1');
+        awardStar('piggy2');
+      }
+      renderPiggyBank();
+    }
+
+    function renderPiggyBank() {
+      const step = state.piggyStep;
+      const sum = state.piggySum;
+      let coinsSvg = '';
+
+      for (let c = 0; c < 4; c++) {
+        const dropped = c < step;
+        const x = 44 + c * 78;
+        coinsSvg += `
+          <g opacity="${dropped ? '0.28' : '1'}">
+            <circle cx="${x + 28}" cy="102" r="28" fill="#FFCC00" stroke="#D97706" stroke-width="3"/>
+            <text x="${x + 28}" y="109" text-anchor="middle" font-family="Consolas, monospace" font-weight="900" font-size="20" fill="#142D60">${c}</text>
+            <text x="${x + 28}" y="148" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="11" fill="#64748B">i = ${c}</text>
+          </g>
+        `;
+      }
+
+      document.getElementById('piggyCoins').innerHTML = coinsSvg;
+      document.getElementById('piggyTotalText').textContent = `sum = ${sum}`;
+      document.getElementById('piggyFormulaText').textContent = step === 0
+        ? 'sum = 0 (Start)'
+        : step < 4
+          ? `Added i = ${step - 1} ➔ sum is now ${sum}`
+          : `Done! print(sum) ➔ ${sum} ⭐`;
+
+      document.getElementById('piggyCodeBox').innerHTML = `
+        <div class="code-topbar">
+          <div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div>
+          <span class="code-filename">piggy_bank_sum.py</span>
+        </div>
+        <div class="code-body">
+          <div class="code-line ${step === 0 ? 'active-line' : ''}"><span class="fn">sum</span> = <span class="num">0</span></div>
+          <div class="code-line ${step > 0 && step < 4 ? 'active-line' : ''}"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">4</span>):  <span class="cm"># Coins: 0, 1, 2, 3</span></div>
+          <div class="code-line ${step > 0 && step < 4 ? 'active-true' : ''}">    <span class="fn">sum</span> = <span class="fn">sum</span> + i  <span class="cm"># Current sum = ${sum}</span></div>
+          <div class="code-line ${step === 4 ? 'active-true' : ''}"><span class="fn">print</span>(<span class="fn">sum</span>)</div>
+        </div>
+        <div class="console-bar">
+          <span class="console-label">Console Output</span>
+          <div>${step === 4 ? sum : '(Drop all 4 coins to reach print(sum))'}</div>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       9. COLLAPSIBLE HELPERS & HOMEWORK 10X NAME RUNNER
+       -------------------------------------------------------------------------- */
+    function toggleCollapsible(id) {
+      document.getElementById(id).classList.toggle('open');
+    }
+
+    function runHomeworkPreview() {
+      const raw = document.getElementById('hwNameInput').value.trim();
+      const name = raw || 'Young Coder';
+      const safeName = name.replace(/["<>]/g, '');
+
+      document.getElementById('hwCodeDisplay').innerHTML = `
+        <div><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>):</div>
+        <div>    <span class="fn">print</span>(<span class="str">"${safeName}"</span>)</div>
+      `;
+
+      const lines = [];
+      for (let i = 0; i < 10; i++) {
+        lines.push(`${i + 1}. ${safeName}`);
+      }
+      document.getElementById('hwConsoleOutput').innerHTML = lines.join('<br/>');
+      awardStar('homework1');
+    }
+
+    /* --------------------------------------------------------------------------
+       10. INITIALIZE ALL INTERACTIVE MODULES ON LOAD
+       -------------------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSwitchboard();
+      renderJumper();
+      updateEvenExplorer();
+      initMatchingGame();
+      renderPiggyBank();
+      runHomeworkPreview();
+      // Reset homework star until user explicitly clicks Run button
+      state.starsEarned.delete('homework1');
+      document.getElementById('starCount').textContent = '0';
+    });
+  </script>
+</body>
+</html>

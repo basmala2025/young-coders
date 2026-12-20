@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YC School | Python Level 2 – Session 4: Loop Superpowers (break &amp; continue)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --royal-blue: #0755E8;
+    --sky-blue: #13A8E8;
+    --deep-navy: #142D60;
+    --sunny-yellow: #FFCC00;
+    --warm-orange: #FF9638;
+    --light-blue: #DCEBFF;
+    --ice-blue: #F3F8FF;
+    --white: #FFFFFF;
+    --canvas-bg: #F7F9FC;
+    --border-color: #E5EAF2;
+    --muted-text: #64748B;
+    --success-green: #10B981;
+    --success-bg: #ECFDF5;
+    --danger-red: #EF4444;
+    --danger-bg: #FEF2F2;
+    --code-bg: #0F172A;
+    --code-header: #1E293B;
+    --shadow-sm: 0 2px 8px rgba(20, 45, 96, 0.06);
+    --shadow-md: 0 8px 24px rgba(7, 85, 232, 0.09);
+    --shadow-lg: 0 16px 36px rgba(20, 45, 96, 0.12);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background-color: var(--canvas-bg);
+    color: var(--deep-navy);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* Code & Terminal always LTR */
+  code, pre, .code-box, .code-block, .terminal-box, .ltr-inline {
+    font-family: 'Consolas', 'Courier New', monospace;
+    direction: ltr !important;
+    text-align: left !important;
+    unicode-bidi: isolate;
+  }
+
+  /* Sticky Branded Header */
+  .yc-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .header-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-title-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-name {
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: var(--deep-navy);
+    line-height: 1.1;
+    letter-spacing: 0.4px;
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--royal-blue);
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .session-pill {
+    background: var(--ice-blue);
+    border: 1.5px solid var(--light-blue);
+    color: var(--royal-blue);
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+
+  .star-counter {
+    background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+    border: 1.5px solid var(--sunny-yellow);
+    color: #92400E;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.25s ease;
+  }
+
+  .star-counter.bump {
+    transform: scale(1.16);
+  }
+
+  .lang-toggle {
+    display: inline-flex;
+    background: var(--ice-blue);
+    border: 1.5px solid var(--light-blue);
+    border-radius: 999px;
+    padding: 3px;
+    cursor: pointer;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    color: var(--muted-text);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .lang-btn.active {
+    background: var(--royal-blue);
+    color: var(--white);
+    box-shadow: 0 2px 6px rgba(7, 85, 232, 0.3);
+  }
+
+  /* Container & Sections */
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  .section-card {
+    background: var(--white);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .section-badge {
+    background: var(--royal-blue);
+    color: var(--white);
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-badge.orange {
+    background: var(--warm-orange);
+    color: var(--white);
+  }
+
+  .section-badge.yellow {
+    background: var(--sunny-yellow);
+    color: var(--deep-navy);
+  }
+
+  .section-badge.red {
+    background: var(--danger-red);
+    color: var(--white);
+  }
+
+  .section-badge.sky {
+    background: var(--sky-blue);
+    color: var(--white);
+  }
+
+  .section-title {
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: var(--deep-navy);
+    line-height: 1.3;
+  }
+
+  .section-desc {
+    color: var(--muted-text);
+    font-size: 1.05rem;
+    margin-bottom: 22px;
+    font-weight: 600;
+  }
+
+  /* Hero Section */
+  .hero-section {
+    background: linear-gradient(135deg, var(--deep-navy) 0%, var(--royal-blue) 60%, var(--sky-blue) 100%);
+    border-radius: var(--radius-lg);
+    padding: 38px 34px;
+    color: var(--white);
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    display: grid;
+    grid-template-columns: 1.3fr 0.9fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255, 204, 0, 0.2);
+    border: 1.5px solid var(--sunny-yellow);
+    color: var(--sunny-yellow);
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+
+  .hero-title {
+    font-size: 2.15rem;
+    font-weight: 900;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+
+  .hero-subtitle {
+    font-size: 1.08rem;
+    color: #E2EEFF;
+    margin-bottom: 22px;
+    font-weight: 600;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn-yellow {
+    background: var(--sunny-yellow);
+    color: var(--deep-navy);
+    box-shadow: 0 4px 14px rgba(255, 204, 0, 0.35);
+  }
+
+  .btn-primary {
+    background: var(--royal-blue);
+    color: var(--white);
+    box-shadow: 0 4px 12px rgba(7, 85, 232, 0.25);
+  }
+
+  .btn-sky {
+    background: var(--sky-blue);
+    color: var(--white);
+  }
+
+  .btn-orange {
+    background: var(--warm-orange);
+    color: var(--white);
+  }
+
+  .btn-danger {
+    background: var(--danger-red);
+    color: var(--white);
+  }
+
+  .btn-outline {
+    background: var(--ice-blue);
+    color: var(--royal-blue);
+    border: 1.5px solid var(--light-blue);
+  }
+
+  .btn-outline.active {
+    background: var(--royal-blue);
+    color: var(--white);
+    border-color: var(--royal-blue);
+  }
+
+  .btn-ghost-white {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--white);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+  }
+
+  /* Metaphor + Scratch Bridge Cards */
+  .metaphor-banner {
+    background: linear-gradient(135deg, #F3F8FF, #DCEBFF);
+    border: 2px solid #BFDBFE;
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    margin-bottom: 22px;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .scratch-bridge {
+    background: #FFFBEB;
+    border: 2px dashed var(--sunny-yellow);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 0.92rem;
+  }
+
+  .scratch-pill {
+    display: inline-block;
+    background: #FF9638;
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+
+  /* Visual + Live Code Pair Container */
+  .visual-code-pair {
+    background: var(--ice-blue);
+    border: 2px solid var(--light-blue);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .pair-topbar {
+    background: var(--white);
+    padding: 14px 20px;
+    border-bottom: 1.5px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .visual-stage {
+    padding: 22px;
+    background: linear-gradient(180deg, #F3F8FF 0%, #FFFFFF 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .status-pill {
+    background: var(--deep-navy);
+    color: var(--sunny-yellow);
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    margin-bottom: 12px;
+    display: inline-block;
+    text-align: center;
+  }
+
+  .controls-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  /* Live Code Block Directly Beneath Visual */
+  .live-code-pane {
+    background: var(--code-bg);
+    color: #F8FAFC;
+    border-top: 3px solid var(--royal-blue);
+    direction: ltr;
+    text-align: left;
+  }
+
+  .code-pane-header {
+    background: var(--code-header);
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #94A3B8;
+    border-bottom: 1px solid #334155;
+  }
+
+  .dots-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #EF4444; }
+  .dot.y { background: #F59E0B; }
+  .dot.g { background: #10B981; }
+
+  .code-grid-2col {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+  }
+
+  .code-lines {
+    padding: 16px 18px;
+    font-size: 0.93rem;
+    line-height: 1.72;
+    border-right: 1px solid #334155;
+    overflow-x: auto;
+  }
+
+  .code-line {
+    padding: 2px 8px;
+    border-radius: 5px;
+    transition: background 0.25s ease;
+    white-space: pre;
+  }
+
+  .code-line.active-line {
+    background: rgba(255, 204, 0, 0.22);
+    border-left: 3px solid var(--sunny-yellow);
+  }
+
+  .code-line.active-true {
+    background: rgba(16, 185, 129, 0.22);
+    border-left: 3px solid var(--success-green);
+  }
+
+  .code-line.active-false {
+    background: rgba(239, 68, 68, 0.25);
+    border-left: 3px solid var(--danger-red);
+  }
+
+  .code-line.active-skip {
+    background: rgba(19, 168, 232, 0.25);
+    border-left: 3px solid var(--sky-blue);
+  }
+
+  .kw { color: #38BDF8; font-weight: 700; }
+  .kw-break { color: #F87171; font-weight: 800; }
+  .kw-cont { color: #FBBF24; font-weight: 800; }
+  .fn { color: #FBBF24; }
+  .str { color: #34D399; }
+  .num { color: #FB923C; }
+  .cmt { color: #64748B; font-style: italic; }
+
+  .console-pane {
+    padding: 16px 18px;
+    background: #090D16;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .console-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--sky-blue);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .console-output {
+    font-size: 0.9rem;
+    color: #4ADE80;
+    white-space: pre-wrap;
+    line-height: 1.55;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  /* Stepping Stones Track (for Revision & for+break/continue) */
+  .stones-track {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 12px 0;
+  }
+
+  .stone-tile {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: var(--white);
+    border: 2.5px solid var(--light-blue);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Consolas', monospace;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--deep-navy);
+    transition: all 0.25s ease;
+    position: relative;
+  }
+
+  .stone-tile.visited {
+    background: var(--success-bg);
+    border-color: var(--success-green);
+    color: #065F46;
+  }
+
+  .stone-tile.current {
+    background: var(--sunny-yellow);
+    border-color: var(--royal-blue);
+    transform: scale(1.12);
+    box-shadow: 0 4px 12px rgba(7, 85, 232, 0.25);
+  }
+
+  .stone-tile.broken {
+    background: var(--danger-bg);
+    border-color: var(--danger-red);
+    color: #991B1B;
+  }
+
+  .stone-tile.skipped {
+    background: #E0F2FE;
+    border-color: var(--sky-blue);
+    color: var(--royal-blue);
+    border-style: dashed;
+  }
+
+  .stone-tile.dimmed {
+    opacity: 0.42;
+  }
+
+  /* Warning Callout Box (while + continue infinite loop trap) */
+  .trap-callout {
+    background: #FFFBEB;
+    border: 2px solid var(--warm-orange);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    margin-top: 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  /* Interactive Challenge Cards (Predict Output / Decision Quiz) */
+  .quiz-box {
+    background: #F8FAFC;
+    border: 2px solid var(--light-blue);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin-top: 18px;
+  }
+
+  .quiz-q {
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px dashed var(--border-color);
+  }
+
+  .quiz-q:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .quiz-options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .quiz-opt {
+    background: var(--white);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 9px 16px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    color: var(--deep-navy);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .quiz-opt:hover {
+    border-color: var(--sky-blue);
+    background: var(--ice-blue);
+  }
+
+  .quiz-opt.correct {
+    background: var(--success-bg);
+    border-color: var(--success-green);
+    color: #065F46;
+  }
+
+  .quiz-opt.wrong {
+    background: var(--danger-bg);
+    border-color: var(--danger-red);
+    color: #991B1B;
+  }
+
+  .feedback-msg {
+    margin-top: 8px;
+    font-weight: 700;
+    font-size: 0.94rem;
+    min-height: 22px;
+  }
+
+  /* Collapsible Solution / Hint */
+  .collapsible-box {
+    margin-top: 16px;
+    border: 1.5px solid var(--light-blue);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .collapsible-btn {
+    width: 100%;
+    background: var(--ice-blue);
+    border: none;
+    padding: 13px 18px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 0.98rem;
+    color: var(--royal-blue);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .collapsible-content {
+    display: none;
+    padding: 18px;
+    background: var(--white);
+    border-top: 1.5px solid var(--light-blue);
+  }
+
+  .collapsible-content.open {
+    display: block;
+  }
+
+  .mini-code {
+    background: var(--code-bg);
+    color: #F8FAFC;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    overflow-x: auto;
+  }
+
+  /* Homework Playground Controls */
+  .hw-controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .yc-select, .yc-input {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--light-blue);
+    color: var(--deep-navy);
+    background: var(--white);
+  }
+
+  /* Footer */
+  .yc-footer {
+    background: var(--deep-navy);
+    color: var(--white);
+    padding: 32px 20px;
+    text-align: center;
+    margin-top: 40px;
+  }
+
+  .footer-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .footer-tagline {
+    color: var(--sunny-yellow);
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+
+  .footer-sub {
+    color: #94A3B8;
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 860px) {
+    .hero-section {
+      grid-template-columns: 1fr;
+      padding: 28px 22px;
+    }
+    .metaphor-banner {
+      grid-template-columns: 1fr;
+    }
+    .code-grid-2col {
+      grid-template-columns: 1fr;
+    }
+    .code-lines {
+      border-right: none;
+      border-bottom: 1px solid #334155;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- STICKY BRANDED HEADER -->
+<header class="yc-header">
+  <div class="header-inner">
+    <div class="brand-group">
+      <svg width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+        <defs>
+          <linearGradient id="ycBlueGrad" x1="25" y1="35" x2="85" y2="105" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#13A8E8"/>
+            <stop offset="100%" stop-color="#0755E8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="58" cy="24" r="14" fill="#FFCC00"/>
+        <path d="M32 42 C44 45, 54 56, 56 70 C50 62, 41 53, 32 42 Z" fill="#13A8E8"/>
+        <path d="M84 34 C66 44, 48 64, 49 88 C50 102, 66 104, 78 90 C84 82, 85 75, 81 74 C76 73, 72 84, 63 85 C56 85, 57 73, 66 61 C74 50, 84 42, 87 37 C88 35, 86 33, 84 34 Z" fill="url(#ycBlueGrad)"/>
+        <path d="M96 14 L99 22 L107 25 L99 28 L96 36 L93 28 L85 25 L93 22 Z" fill="#13A8E8"/>
+        <circle cx="26" cy="30" r="5" fill="#13A8E8"/>
+        <circle cx="20" cy="46" r="5.5" fill="#38BDF8"/>
+        <circle cx="28" cy="61" r="4.2" fill="#0755E8"/>
+        <circle cx="34" cy="73" r="2.8" fill="#13A8E8"/>
+        <circle cx="93" cy="52" r="7.5" fill="#1D4ED8"/>
+        <circle cx="80" cy="70" r="4.2" fill="#3B82F6"/>
+      </svg>
+      <div class="brand-title-wrap">
+        <span class="brand-name">YC SCHOOL</span>
+        <span class="brand-sub" data-i18n="academySub">Young Coders Academy</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <span class="session-pill" data-i18n="sessionBadge">Level 2 • Session 4</span>
+      <div class="star-counter" id="starCounter">
+        <span>⭐</span>
+        <span id="starCountText">0 / 10</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language Switcher">
+        <button class="lang-btn active" id="btnEn" onclick="setLanguage('en')">EN</button>
+        <button class="lang-btn" id="btnAr" onclick="setLanguage('ar')">عربي + English</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- HERO SECTION -->
+  <section class="hero-section">
+    <div>
+      <span class="hero-tag" data-i18n="heroTag">Python Programming • Level 2 — Session 4</span>
+      <h1 class="hero-title" data-i18n="heroTitle">Loop Superpowers: break (Emergency Stop) &amp; continue (Skip Step)!</h1>
+      <p class="hero-subtitle" data-i18n="heroSubtitle">Join the Sleepy Turtle Race, pop the Balloon with a Hole, and master Magic &amp; Bad Numbers with interactive Python games!</p>
+      <div class="hero-cta-row">
+        <a href="#break-lab" class="btn btn-yellow" data-i18n="heroBtn1">🛑 Play break Emergency Stop</a>
+        <a href="#continue-lab" class="btn btn-ghost-white" data-i18n="heroBtn2">⏭️ Play continue Skip Step</a>
+      </div>
+    </div>
+
+    <!-- Hero Custom SVG Illustration -->
+    <div style="display:flex; justify-content:center;">
+      <svg width="285" height="205" viewBox="0 0 285 205" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="265" height="185" rx="22" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+        <!-- Emergency Stop Button (break) -->
+        <circle cx="85" cy="74" r="38" fill="#EF4444" stroke="#FFFFFF" stroke-width="4"/>
+        <text x="85" y="79" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="900" font-size="16">break</text>
+        <text x="85" y="132" text-anchor="middle" fill="#FFCC00" font-family="Cairo, sans-serif" font-weight="800" font-size="13">🛑 STOP &amp; EXIT</text>
+
+        <!-- Skip Trampoline Button (continue) -->
+        <circle cx="200" cy="74" r="38" fill="#13A8E8" stroke="#FFCC00" stroke-width="4"/>
+        <text x="200" y="79" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="900" font-size="13">continue</text>
+        <text x="200" y="132" text-anchor="middle" fill="#FFCC00" font-family="Cairo, sans-serif" font-weight="800" font-size="13">⏭️ SKIP STEP</text>
+
+        <!-- Bottom Track -->
+        <rect x="34" y="154" width="217" height="22" rx="11" fill="rgba(20, 45, 96, 0.65)"/>
+        <text x="142" y="169" text-anchor="middle" fill="#DCEBFF" font-family="Consolas, monospace" font-weight="800" font-size="12">for &amp; while Loop Control</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION 1: FOR LOOP REVISION (STEPPING STONES WARM-UP) -->
+  <section class="section-card" id="revision-lab">
+    <div class="section-header">
+      <span class="section-badge yellow" data-i18n="revBadge">🔄 Warm-Up • Step 1</span>
+      <h2 class="section-title" data-i18n="revTitle">Quick Revision: The for Loop Stepping Stones (1 to 10)</h2>
+    </div>
+    <p class="section-desc" data-i18n="revDesc">Before learning our two loop superpowers, let's watch how a normal <code>for number in range(1, 11):</code> steps across every stone from 1 to 10!</p>
+
+    <div class="metaphor-banner">
+      <div>
+        <strong style="color:var(--royal-blue); font-size:1.05rem;" data-i18n="revMetaTitle">🪨 River Stepping Stones Metaphor:</strong>
+        <p style="font-size:0.95rem; margin-top:4px;" data-i18n="revMetaDesc"><code>range(1, 11)</code> builds 10 stepping stones numbered <strong>1 to 10</strong> (remember: Python stops right before 11!). Normally, our hero steps on every single stone.</p>
+      </div>
+      <div class="scratch-bridge">
+        <span class="scratch-pill" data-i18n="scratchTag">🐱 Scratch Connection</span>
+        <p data-i18n="revScratchText">In Scratch, this is just like a <strong>"repeat (10)"</strong> block where a counter variable goes 1, 2, 3... up to 10!</p>
+      </div>
+    </div>
+
+    <!-- Interactive Stepping Stones Toy -->
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--royal-blue);" data-i18n="revToyTitle">🏃 River Stones Runner (Normal Loop — No Stop, No Skip)</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="runNormalLoopDemo()" data-i18n="btnRunNormal">▶️ Hop Stones 1 to 10</button>
+          <button class="btn btn-outline" onclick="resetNormalLoopDemo()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+      <div class="visual-stage">
+        <div class="stones-track" id="revStonesTrack"></div>
+      </div>
+      <div class="live-code-pane">
+        <div class="code-pane-header">
+          <div class="dots-row"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:8px;">revision_loop.py</span></div>
+          <span>range(1, 11) ➔ 1 to 10</span>
+        </div>
+        <div class="code-grid-2col">
+          <div class="code-lines">
+            <div class="code-line active-line"><span class="kw">for</span> number <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>):</div>
+            <div class="code-line">    <span class="fn">print</span>(number)</div>
+          </div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="revConsoleOut">Click "Hop Stones 1 to 10" to watch!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: THE break STATEMENT (EMERGENCY STOP) -->
+  <section class="section-card" id="break-lab">
+    <div class="section-header">
+      <span class="section-badge red" data-i18n="breakBadge">🛑 Superpower 1 • break</span>
+      <h2 class="section-title" data-i18n="breakTitle">The break Statement: Emergency Stop Button!</h2>
+    </div>
+
+    <div class="metaphor-banner">
+      <div>
+        <strong style="color:#991B1B; font-size:1.05rem;" data-i18n="breakMetaTitle">🛑 Real-Life Metaphor — The Emergency Stop / Cut!</strong>
+        <p style="font-size:0.95rem; margin-top:4px;" data-i18n="breakMetaDesc"><strong>break</strong> means "Break" or "Cut"! The instant Python hits <code>break</code>, it slams the Emergency Stop button, <strong>exits the loop immediately</strong>, and never runs the remaining rounds—whether inside a <code>for</code> loop or a <code>while</code> loop!</p>
+      </div>
+      <div class="scratch-bridge">
+        <span class="scratch-pill" data-i18n="scratchTag">🐱 Scratch Connection</span>
+        <p data-i18n="breakScratchText">In Scratch, <code>break</code> works just like putting <strong>"stop [this script]"</strong> inside a repeat loop when a condition happens!</p>
+      </div>
+    </div>
+
+    <!-- PDF EXAMPLE 1: for + break (Stopping at 5) -->
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--deep-navy);" data-i18n="ex1Title">📘 PDF Example 1: for Loop + break (Stop at Number 5)</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-danger" onclick="stepEx1()" id="btnEx1Step" data-i18n="btnNextStep">👣 Next Step</button>
+          <button class="btn btn-primary" onclick="autoEx1()" data-i18n="btnAutoPlay">▶️ Auto-Play</button>
+          <button class="btn btn-outline" onclick="resetEx1()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+      <div class="visual-stage">
+        <div class="status-pill" id="ex1Status">Ready: number = 1</div>
+        <div class="stones-track" id="ex1Stones"></div>
+      </div>
+      <div class="live-code-pane">
+        <div class="code-pane-header">
+          <div class="dots-row"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:8px;">for_break_example.py</span></div>
+          <span>Stops immediately at number == 5</span>
+        </div>
+        <div class="code-grid-2col">
+          <div class="code-lines" id="ex1CodeLines">
+            <div class="code-line active-line" id="e1L0"><span class="kw">for</span> number <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>):</div>
+            <div class="code-line" id="e1L1">    <span class="fn">print</span>(number)</div>
+            <div class="code-line" id="e1L2">    <span class="kw">if</span> number == <span class="num">5</span>:</div>
+            <div class="code-line" id="e1L3">        <span class="fn">print</span>(<span class="str">"This is number 5."</span>)</div>
+            <div class="code-line" id="e1L4">        <span class="kw-break">break</span></div>
+          </div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="ex1Console">(Press Next Step or Auto-Play)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PDF EXAMPLE 2: THE SLEEPY TURTLE RACE (while + break) -->
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--royal-blue);" data-i18n="turtleHeader">🐢 PDF Example 2: The Sleepy Turtle Race (while + break)</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="stepTurtle()" data-i18n="btnTurtleStep">🐢 Take Next Step</button>
+          <button class="btn btn-sky" onclick="autoTurtle()" data-i18n="btnAutoPlay">▶️ Auto-Play</button>
+          <button class="btn btn-outline" onclick="resetTurtle()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div class="visual-stage">
+        <div class="status-pill" id="turtleStatus">Turtle is at the starting line (step = 1)</div>
+
+        <!-- Animated Inline SVG Sleepy Turtle Race Track -->
+        <svg width="100%" height="195" viewBox="0 0 680 195" style="max-width:680px; background:#ECFDF5; border-radius:18px; border:2px solid #A7F3D0;" xmlns="http://www.w3.org/2000/svg">
+          <!-- Race Track Road -->
+          <rect x="20" y="118" width="640" height="44" rx="14" fill="#142D60"/>
+          <line x1="35" y1="140" x2="645" y2="140" stroke="#FFCC00" stroke-width="3" stroke-dasharray="12 10"/>
+
+          <!-- Finish Flag at Step 10 -->
+          <rect x="615" y="64" width="6" height="56" fill="#142D60"/>
+          <polygon points="621,64 655,76 621,88" fill="#10B981"/>
+          <text x="632" y="112" text-anchor="middle" fill="#065F46" font-family="Consolas, monospace" font-weight="900" font-size="11">10</text>
+
+          <!-- Step Markers 1..10 -->
+          <g id="turtleMarkers"></g>
+
+          <!-- Sleepy Pillow / Stop Sign at Step 7 -->
+          <g transform="translate(425, 36)">
+            <rect x="0" y="0" width="76" height="30" rx="8" fill="#EF4444"/>
+            <text x="38" y="19" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="900" font-size="12">step==7 🛑</text>
+          </g>
+
+          <!-- Cute Turtle Character -->
+          <g id="turtleSprite" transform="translate(45, 72)" style="transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);">
+            <!-- Legs -->
+            <circle cx="14" cy="44" r="6" fill="#059669"/>
+            <circle cx="42" cy="44" r="6" fill="#059669"/>
+            <!-- Head -->
+            <circle cx="52" cy="34" r="10" fill="#10B981"/>
+            <circle cx="55" cy="31" r="2.5" fill="#142D60" id="turtleEye"/>
+            <!-- Shell -->
+            <path d="M8 40 C8 16, 48 16, 48 40 Z" fill="#0755E8" stroke="#FFCC00" stroke-width="2.5"/>
+            <text x="28" y="34" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="900" font-size="12" id="turtleShellNum">1</text>
+            <!-- Zzz Bubble (hidden until step 7) -->
+            <text x="58" y="16" fill="#EF4444" font-family="Cairo, sans-serif" font-weight="900" font-size="16" id="turtleZzz" opacity="0">💤 zzz...</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Exact PDF Code Block for Turtle Race -->
+      <div class="live-code-pane">
+        <div class="code-pane-header">
+          <div class="dots-row"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:8px;">sleepy_turtle.py</span></div>
+          <span>while + break (Never reaches 8, 9, 10!)</span>
+        </div>
+        <div class="code-grid-2col">
+          <div class="code-lines" id="turtleCodeLines">
+            <div class="code-line active-line" id="tL0">step = <span class="num">1</span></div>
+            <div class="code-line" id="tL1"><span class="kw">while</span> step &lt;= <span class="num">10</span>:</div>
+            <div class="code-line" id="tL2">    <span class="fn">print</span>(<span class="str">"The turtle takes step"</span>, step)</div>
+            <div class="code-line" id="tL3">    <span class="kw">if</span> step == <span class="num">7</span>:</div>
+            <div class="code-line" id="tL4">        <span class="fn">print</span>(<span class="str">"The turtle is too sleepy... zzz"</span>)</div>
+            <div class="code-line" id="tL5">        <span class="fn">print</span>(<span class="str">"He stops the race!"</span>)</div>
+            <div class="code-line" id="tL6">        <span class="kw-break">break</span></div>
+            <div class="code-line" id="tL7">    step += <span class="num">1</span></div>
+          </div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="turtleConsole">(Click "Take Next Step" to start the race!)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: THE continue STATEMENT (SKIP STEP & KEEP GOING) -->
+  <section class="section-card" id="continue-lab">
+    <div class="section-header">
+      <span class="section-badge sky" data-i18n="contBadge">⏭️ Superpower 2 • continue</span>
+      <h2 class="section-title" data-i18n="contTitle">The continue Statement: Skip This Step &amp; Keep Going!</h2>
+    </div>
+
+    <div class="metaphor-banner">
+      <div>
+        <strong style="color:var(--royal-blue); font-size:1.05rem;" data-i18n="contMetaTitle">⏭️ Real-Life Metaphor — Jump Over a Puddle!</strong>
+        <p style="font-size:0.95rem; margin-top:4px;" data-i18n="contMetaDesc"><strong>continue</strong> does NOT stop the loop! Instead, it says: <em>"Skip the rest of THIS round and jump straight to the next round!"</em> It works inside both <code>for</code> and <code>while</code> loops.</p>
+      </div>
+      <div class="scratch-bridge">
+        <span class="scratch-pill" data-i18n="scratchTag">🐱 Scratch Connection</span>
+        <p data-i18n="contScratchText">In Scratch, it's like wrapping the rest of the loop inside an <strong>"if not (item = 5)"</strong> block so that one turn is skipped while the loop finishes all remaining rounds!</p>
+      </div>
+    </div>
+
+    <!-- PDF EXAMPLE 3: for + continue (Skipping Number 5) -->
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--deep-navy);" data-i18n="ex3Title">📘 PDF Example 3: for Loop + continue (Skip Number 5!)</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sky" onclick="stepEx3()" data-i18n="btnNextStep">👣 Next Step</button>
+          <button class="btn btn-primary" onclick="autoEx3()" data-i18n="btnAutoPlay">▶️ Auto-Play</button>
+          <button class="btn btn-outline" onclick="resetEx3()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+      <div class="visual-stage">
+        <div class="status-pill" id="ex3Status">Ready: number = 1</div>
+        <div class="stones-track" id="ex3Stones"></div>
+      </div>
+      <div class="live-code-pane">
+        <div class="code-pane-header">
+          <div class="dots-row"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:8px;">for_continue_example.py</span></div>
+          <span>Skips 5, then continues 6..10!</span>
+        </div>
+        <div class="code-grid-2col">
+          <div class="code-lines" id="ex3CodeLines">
+            <div class="code-line active-line" id="e3L0"><span class="kw">for</span> number <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>):</div>
+            <div class="code-line" id="e3L1">    <span class="kw">if</span> number == <span class="num">5</span>:</div>
+            <div class="code-line" id="e3L2">        <span class="kw-cont">continue</span></div>
+            <div class="code-line" id="e3L3">    <span class="fn">print</span>(<span class="str">"Number:"</span>, number)</div>
+          </div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="ex3Console">(Press Next Step or Auto-Play)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PDF EXAMPLE 4: THE BALLOON WITH A HOLE (while + continue) -->
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--royal-blue);" data-i18n="balloonHeader">🎈 PDF Example 4: The Balloon with a Hole (while + continue)</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-orange" onclick="stepBalloon()" data-i18n="btnInflateNext">🎈 Check Next Balloon</button>
+          <button class="btn btn-primary" onclick="autoBalloon()" data-i18n="btnAutoPlay">▶️ Auto-Play</button>
+          <button class="btn btn-outline" onclick="resetBalloon()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div class="visual-stage">
+        <div class="status-pill" id="balloonStatus">Ready: ballon = 1</div>
+
+        <!-- Animated SVG Balloon Pop & Skip Track -->
+        <svg width="100%" height="190" viewBox="0 0 680 190" style="max-width:680px; background:#F3F8FF; border-radius:18px; border:2px solid #DCEBFF;" xmlns="http://www.w3.org/2000/svg">
+          <g id="balloonRowSvg"></g>
+        </svg>
+      </div>
+
+      <!-- Exact PDF Code Block for Balloon with a Hole -->
+      <div class="live-code-pane">
+        <div class="code-pane-header">
+          <div class="dots-row"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:8px;">balloon_hole.py</span></div>
+          <span>Notice: ballon += 1 BEFORE continue!</span>
+        </div>
+        <div class="code-grid-2col">
+          <div class="code-lines" id="balloonCodeLines">
+            <div class="code-line active-line" id="bL0">ballon = <span class="num">1</span></div>
+            <div class="code-line" id="bL1"><span class="kw">while</span> ballon &lt;= <span class="num">10</span>:</div>
+            <div class="code-line" id="bL2">    <span class="kw">if</span> ballon == <span class="num">7</span>:</div>
+            <div class="code-line" id="bL3">        <span class="fn">print</span>(<span class="str">"This had a hole "</span>)</div>
+            <div class="code-line" id="bL4">        ballon += <span class="num">1</span></div>
+            <div class="code-line" id="bL5">        <span class="kw-cont">continue</span></div>
+            <div class="code-line" id="bL6">    <span class="fn">print</span>(ballon)</div>
+            <div class="code-line" id="bL7">    ballon += <span class="num">1</span></div>
+          </div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="balloonConsole">(Click "Check Next Balloon" to start!)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crucial Teacher Tip: Infinite Loop Trap in while + continue -->
+    <div class="trap-callout">
+      <div style="font-size:1.8rem;">⚠️</div>
+      <div>
+        <strong style="color:#92400E; font-size:1.05rem;" data-i18n="trapTitle">Secret Pro Tip: Why is <code>ballon += 1</code> written BEFORE <code>continue</code>?</strong>
+        <p style="font-size:0.94rem; color:#78350F; margin-top:4px;" data-i18n="trapDesc">In a <code>while</code> loop, <code>continue</code> jumps straight back to the top (<code>while ballon &lt;= 10:</code>) and skips <code>ballon += 1</code> at the bottom! If we didn't add <code>ballon += 1</code> before <code>continue</code>, <code>ballon</code> would stay <code>7</code> forever (an Infinite Loop)!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: PDF TASK — MAGIC AND BAD NUMBERS -->
+  <section class="section-card" id="magic-task">
+    <div class="section-header">
+      <span class="section-badge orange" data-i18n="taskBadge">✨ Official PDF Task</span>
+      <h2 class="section-title" data-i18n="taskTitle">Task: Magic and Bad Numbers (continue + break Together!)</h2>
+    </div>
+    <p class="section-desc" data-i18n="taskDesc">Let's combine BOTH superpowers in one loop! Number <strong>3</strong> is a Bad Number (skip it with <code>continue</code>), and Number <strong>7</strong> is a Magic Number (celebrate and stop the loop with <code>break</code>)!</p>
+
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--royal-blue);" data-i18n="magicBoardTitle">🪄 Magic &amp; Bad Numbers Arena (1 to 10)</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-orange" onclick="stepMagic()" data-i18n="btnNextStep">👣 Next Step</button>
+          <button class="btn btn-primary" onclick="autoMagic()" data-i18n="btnAutoPlay">▶️ Auto-Play</button>
+          <button class="btn btn-outline" onclick="resetMagic()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div class="visual-stage">
+        <div class="status-pill" id="magicStatus">Ready: number = 1 (3 = Skip ⏭️, 7 = Magic Stop 🛑)</div>
+        <div class="stones-track" id="magicStones"></div>
+      </div>
+
+      <!-- Exact PDF Task Code Block -->
+      <div class="live-code-pane">
+        <div class="code-pane-header">
+          <div class="dots-row"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:8px;">magic_and_bad_numbers.py</span></div>
+          <span>3 -> continue | 7 -> break</span>
+        </div>
+        <div class="code-grid-2col">
+          <div class="code-lines" id="magicCodeLines">
+            <div class="code-line active-line" id="mL0"><span class="kw">for</span> number <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>):</div>
+            <div class="code-line" id="mL1">    <span class="kw">if</span> number == <span class="num">3</span>:</div>
+            <div class="code-line" id="mL2">        <span class="kw-cont">continue</span></div>
+            <div class="code-line" id="mL3">    <span class="kw">if</span> number == <span class="num">7</span>:</div>
+            <div class="code-line" id="mL4">        <span class="fn">print</span>(<span class="str">"This is a magic number!"</span>)</div>
+            <div class="code-line" id="mL5">        <span class="kw-break">break</span></div>
+            <div class="code-line" id="mL6">    <span class="fn">print</span>(<span class="str">"Number:"</span>, number)</div>
+          </div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="magicConsole">(Press Next Step or Auto-Play)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Output Prediction Quiz -->
+    <div class="quiz-box">
+      <h3 style="font-size:1.15rem; font-weight:800; color:var(--royal-blue); margin-bottom:12px;" data-i18n="quizHeader">⭐ Superpower Hero Quiz (Earn Stars!)</h3>
+
+      <div class="quiz-q" id="quizQ1">
+        <p style="font-weight:800;" data-i18n="q1Text">Q1: In the Magic &amp; Bad Numbers task, which numbers get printed as "Number: X"?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt ltr-inline" onclick="checkQuiz(1, false, this)">1, 2, 3, 4, 5, 6, 7</button>
+          <button class="quiz-opt ltr-inline" onclick="checkQuiz(1, true, this)">1, 2, 4, 5, 6</button>
+          <button class="quiz-opt ltr-inline" onclick="checkQuiz(1, false, this)">1, 2, 4, 5, 6, 8, 9, 10</button>
+        </div>
+        <div class="feedback-msg" id="qFb1"></div>
+      </div>
+
+      <div class="quiz-q" id="quizQ2">
+        <p style="font-weight:800;" data-i18n="q2Text">Q2: You are searching a box of 10 toys and find your favorite toy on try #4! Which keyword stops searching right away?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt ltr-inline" onclick="checkQuiz(2, true, this)">break</button>
+          <button class="quiz-opt ltr-inline" onclick="checkQuiz(2, false, this)">continue</button>
+          <button class="quiz-opt ltr-inline" onclick="checkQuiz(2, false, this)">range()</button>
+        </div>
+        <div class="feedback-msg" id="qFb2"></div>
+      </div>
+
+      <div class="quiz-q" id="quizQ3">
+        <p style="font-weight:800;" data-i18n="q3Text">Q3: You are eating 10 strawberries and see 1 green strawberry you want to skip, then eat the rest! Which keyword do you use?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt ltr-inline" onclick="checkQuiz(3, false, this)">break</button>
+          <button class="quiz-opt ltr-inline" onclick="checkQuiz(3, true, this)">continue</button>
+          <button class="quiz-opt ltr-inline" onclick="checkQuiz(3, false, this)">print()</button>
+        </div>
+        <div class="feedback-msg" id="qFb3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: HOMEWORK — CREATE YOUR OWN LOOP CONTROL CHALLENGE -->
+  <section class="section-card" id="homework">
+    <div class="section-header">
+      <span class="section-badge" data-i18n="hwBadge">🏠 Session 4 Homework</span>
+      <h2 class="section-title" data-i18n="hwTitle">Homework: Build Your Own Secret Number Game!</h2>
+    </div>
+    <p class="section-desc" data-i18n="hwDesc">Write a Python loop from <code>1</code> to <code>10</code> that uses <code>continue</code> to skip your Unlucky Number and <code>break</code> to stop at your Lucky Secret Number!</p>
+
+    <div class="visual-code-pair">
+      <div class="pair-topbar">
+        <strong style="color:var(--royal-blue);" data-i18n="hwBuilderTitle">🛠️ Interactive Homework Code Tester (+2 Stars!)</strong>
+        <button class="btn btn-primary" onclick="runHomeworkTester(true)" data-i18n="hwTestBtn">▶️ Test My Homework Code</button>
+      </div>
+      <div class="visual-stage">
+        <div class="hw-controls">
+          <label style="font-weight:800;" data-i18n="hwSkipLabel">⏭️ Skip Number (continue):</label>
+          <select id="hwSkipNum" class="yc-select" onchange="runHomeworkTester(false)">
+            <option value="2">2</option>
+            <option value="4" selected>4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+
+          <label style="font-weight:800;" data-i18n="hwStopLabel">🛑 Secret Stop Number (break):</label>
+          <select id="hwStopNum" class="yc-select" onchange="runHomeworkTester(false)">
+            <option value="7">7</option>
+            <option value="8" selected>8</option>
+            <option value="9">9</option>
+          </select>
+        </div>
+      </div>
+      <div class="live-code-pane">
+        <div class="code-grid-2col">
+          <div class="code-lines" id="hwCodeBox"></div>
+          <div class="console-pane">
+            <span class="console-label">Console Output</span>
+            <div class="console-output" id="hwConsoleBox"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapsible-box">
+      <button class="collapsible-btn" onclick="toggleCollapsible('hwChecklist', this)">
+        <span data-i18n="hwChecklistBtn">📋 View Homework Checklist &amp; Example Solution</span>
+        <span>▼</span>
+      </button>
+      <div class="collapsible-content" id="hwChecklist">
+        <ul style="padding-inline-start:20px; margin-bottom:12px; font-weight:700;" data-i18n="hwList">
+          <li>Use <code>for number in range(1, 11):</code> (or a <code>while</code> loop).</li>
+          <li>Use <code>if</code> + <code>continue</code> to skip one number.</li>
+          <li>Use <code>if</code> + <code>break</code> to stop the loop at a secret number.</li>
+        </ul>
+        <div class="mini-code">
+          <span class="kw">for</span> number <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>):<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> number == <span class="num">4</span>:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw-cont">continue</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> number == <span class="num">8</span>:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">print</span>(<span class="str">"Found my secret number!"</span>)<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw-break">break</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">print</span>(<span class="str">"Number:"</span>, number)
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- BRANDED FOOTER -->
+<footer class="yc-footer">
+  <div class="footer-inner">
+    <div style="font-weight:900; font-size:1.2rem; letter-spacing:0.5px;">YC SCHOOL — YOUNG CODERS ACADEMY</div>
+    <div class="footer-tagline" data-i18n="footerTagline">YC School — Learn, Create, Explore.</div>
+    <div class="footer-sub" data-i18n="footerSub">Python Course • Level 2 — Session 4: Loop Control (break &amp; continue)</div>
+  </div>
+</footer>
+
+<script>
+  // ==========================================
+  // BILINGUAL SYSTEM (EN & ARABIC + ENGLISH)
+  // ==========================================
+  let currentLang = 'en';
+  let earnedStars = new Set();
+
+  const i18n = {
+    en: {
+      academySub: "Young Coders Academy",
+      sessionBadge: "Level 2 • Session 4",
+      heroTag: "Python Programming • Level 2 — Session 4",
+      heroTitle: "Loop Superpowers: break (Emergency Stop) & continue (Skip Step)!",
+      heroSubtitle: "Join the Sleepy Turtle Race, pop the Balloon with a Hole, and master Magic & Bad Numbers with interactive Python games!",
+      heroBtn1: "🛑 Play break Emergency Stop",
+      heroBtn2: "⏭️ Play continue Skip Step",
+      revBadge: "🔄 Warm-Up • Step 1",
+      revTitle: "Quick Revision: The for Loop Stepping Stones (1 to 10)",
+      revDesc: "Before learning our two loop superpowers, let's watch how a normal for number in range(1, 11): steps across every stone from 1 to 10!",
+      revMetaTitle: "🪨 River Stepping Stones Metaphor:",
+      revMetaDesc: "range(1, 11) builds 10 stepping stones numbered 1 to 10 (Python stops right before 11!). Normally, our hero steps on every single stone.",
+      scratchTag: "🐱 Scratch Connection",
+      revScratchText: "In Scratch, this is just like a 'repeat (10)' block where a counter variable goes 1, 2, 3... up to 10!",
+      revToyTitle: "🏃 River Stones Runner (Normal Loop — No Stop, No Skip)",
+      btnRunNormal: "▶️ Hop Stones 1 to 10",
+      btnReset: "🔄 Reset",
+      breakBadge: "🛑 Superpower 1 • break",
+      breakTitle: "The break Statement: Emergency Stop Button!",
+      breakMetaTitle: "🛑 Real-Life Metaphor — The Emergency Stop / Cut!",
+      breakMetaDesc: "break means 'Break' or 'Cut'! The instant Python hits break, it slams the Emergency Stop button, exits the loop immediately, and never runs the remaining rounds—whether inside a for loop or a while loop!",
+      breakScratchText: "In Scratch, break works just like putting 'stop [this script]' inside a repeat loop when a condition happens!",
+      ex1Title: "📘 PDF Example 1: for Loop + break (Stop at Number 5)",
+      btnNextStep: "👣 Next Step",
+      btnAutoPlay: "▶️ Auto-Play",
+      turtleHeader: "🐢 PDF Example 2: The Sleepy Turtle Race (while + break)",
+      btnTurtleStep: "🐢 Take Next Step",
+      contBadge: "⏭️ Superpower 2 • continue",
+      contTitle: "The continue Statement: Skip This Step & Keep Going!",
+      contMetaTitle: "⏭️ Real-Life Metaphor — Jump Over a Puddle!",
+      contMetaDesc: "continue does NOT stop the loop! Instead, it says: 'Skip the rest of THIS round and jump straight to the next round!' It works inside both for and while loops.",
+      contScratchText: "In Scratch, it's like wrapping the rest of the loop inside an 'if not (item = 5)' block so one turn is skipped while the loop finishes all remaining rounds!",
+      ex3Title: "📘 PDF Example 3: for Loop + continue (Skip Number 5!)",
+      balloonHeader: "🎈 PDF Example 4: The Balloon with a Hole (while + continue)",
+      btnInflateNext: "🎈 Check Next Balloon",
+      trapTitle: "Secret Pro Tip: Why is ballon += 1 written BEFORE continue?",
+      trapDesc: "In a while loop, continue jumps straight back to the top (while ballon <= 10:) and skips ballon += 1 at the bottom! Without ballon += 1 before continue, ballon would stay 7 forever (an Infinite Loop)!",
+      taskBadge: "✨ Official PDF Task",
+      taskTitle: "Task: Magic and Bad Numbers (continue + break Together!)",
+      taskDesc: "Let's combine BOTH superpowers in one loop! Number 3 is a Bad Number (skip it with continue), and Number 7 is a Magic Number (celebrate and stop the loop with break)!",
+      magicBoardTitle: "🪄 Magic & Bad Numbers Arena (1 to 10)",
+      quizHeader: "⭐ Superpower Hero Quiz (Earn Stars!)",
+      q1Text: "Q1: In the Magic & Bad Numbers task, which numbers get printed as 'Number: X'?",
+      q2Text: "Q2: You are searching a box of 10 toys and find your favorite toy on try #4! Which keyword stops searching right away?",
+      q3Text: "Q3: You are eating 10 strawberries and see 1 green strawberry you want to skip, then eat the rest! Which keyword do you use?",
+      hwBadge: "🏠 Session 4 Homework",
+      hwTitle: "Homework: Build Your Own Secret Number Game!",
+      hwDesc: "Write a Python loop from 1 to 10 that uses continue to skip your Unlucky Number and break to stop at your Lucky Secret Number!",
+      hwBuilderTitle: "🛠️ Interactive Homework Code Tester (+2 Stars!)",
+      hwTestBtn: "▶️ Test My Homework Code",
+      hwSkipLabel: "⏭️ Skip Number (continue):",
+      hwStopLabel: "🛑 Secret Stop Number (break):",
+      hwChecklistBtn: "📋 View Homework Checklist & Example Solution",
+      footerTagline: "YC School — Learn, Create, Explore.",
+      footerSub: "Python Course • Level 2 — Session 4: Loop Control (break & continue)"
+    },
+    ar: {
+      academySub: "أكاديمية المبرمجين الصغار",
+      sessionBadge: "المستوى 2 • الحصة 4",
+      heroTag: "برمجة بايثون • المستوى 2 — الحصة 4",
+      heroTitle: "قوى الـ Loop الخارقة: break (إيقاف فوري) و continue (تخطي الخطوة)!",
+      heroSubtitle: "العب سباق السلحفاة النعسانة، وفرقع البالونة المخرومة، واكتشف الأرقام السحرية مع ألعاب بايثون التفاعلية!",
+      heroBtn1: "🛑 العب زر الإيقاف break",
+      heroBtn2: "⏭️ العب زر التخطي continue",
+      revBadge: "🔄 مراجعة سريعة • الخطوة 1",
+      revTitle: "مراجعة: أحجار النهر في الـ for Loop (من 1 لـ 10)",
+      revDesc: "قبل ما نتعلم القوتين الجديدتين، يلا نفتكر إزاي الـ for loop العادية بتعدي على كل الأرقام من 1 لـ 10!",
+      revMetaTitle: "🪨 تشبيه أحجار النهر:",
+      revMetaDesc: "الأمر range(1, 11) بيعمل 10 أحجار مرقمة من 1 لـ 10 (بايثون بيقف قبل 11!). في الوضع العادي البطل بينط على كل حجر بالترتيب.",
+      scratchTag: "🐱 علاقتها بـ Scratch",
+      revScratchText: "في Scratch ده شبه بلوك 'repeat (10)' لما العداد يزيد 1, 2, 3... لحد 10!",
+      revToyTitle: "🏃 عدّاء أحجار النهر (Loop عادية بدون توقف أو تخطي)",
+      btnRunNormal: "▶️ انط على الأحجار 1 لـ 10",
+      btnReset: "🔄 إعادة",
+      breakBadge: "🛑 القوة الخارقة 1 • break",
+      breakTitle: "أمر break: زرار الإيقاف الطارئ (Emergency Stop)!",
+      breakMetaTitle: "🛑 تشبيه من حياتنا — زرار الإيقاف أو القطع!",
+      breakMetaDesc: "كلمة break معناها 'اقطع' أو 'وقف فوراً'! أول ما بايثون يشوف break بيضغط زرار الطوارئ ويخرج بره الـ Loop حالاً ومبيكملش باقي اللفات—سواء جوه for أو while!",
+      breakScratchText: "في Scratch، أمر break شبه بلوك 'stop [this script]' جوه التكرار لما شرط معين يتحقق!",
+      ex1Title: "📘 مثال السلايد 1: for Loop + break (قف عند رقم 5)",
+      btnNextStep: "👣 الخطوة الجاية",
+      btnAutoPlay: "▶️ تشغيل تلقائي",
+      turtleHeader: "🐢 مثال السلايد 2: سباق السلحفاة النعسانة (while + break)",
+      btnTurtleStep: "🐢 خطوة للسلحفاة",
+      contBadge: "⏭️ القوة الخارقة 2 • continue",
+      contTitle: "أمر continue: نط فوق الخطوة دي وكمل السباق!",
+      contMetaTitle: "⏭️ تشبيه من حياتنا — النط فوق بركة مياه!",
+      contMetaDesc: "أمر continue مش بيوقف الـ Loop! هو بيقول: 'فوّت اللفة دي بس ونط علطول على اللفة اللي بعدها!' وبيشتغل جوه for و while.",
+      contScratchText: "في Scratch، ده شبه إننا نحط باقي الأوامر جوه بلوك 'if not (item = 5)' عشان نفوت رقم 5 ونكمل الباقي!",
+      ex3Title: "📘 مثال السلايد 3: for Loop + continue (تخطي رقم 5!)",
+      balloonHeader: "🎈 مثال السلايد 4: البالونة المخرومة (while + continue)",
+      btnInflateNext: "🎈 افحص البالونة الجاية",
+      trapTitle: "نصيحة المحترفين: ليه كتبنا ballon += 1 قبل continue؟",
+      trapDesc: "في الـ while loop، أمر continue بينط لفوق علطول (while ballon <= 10:) وبيفوت سطر ballon += 1 اللي تحت! لو مزودناش 1 قبل continue، الرقم هيفضل 7 للأبد (Infinite Loop)!",
+      taskBadge: "✨ التاسك الرسمي من السلايد",
+      taskTitle: "تاسك: الأرقام السحرية والسيئة (continue + break مع بعض!)",
+      taskDesc: "يلا نجمع القوتين في Loop واحدة! رقم 3 رقم سيء (نفوته بـ continue)، ورقم 7 رقم سحري (نحتفل ونوقف الـ Loop بـ break)!",
+      magicBoardTitle: "🪄 ساحة الأرقام السحرية والسيئة (1 لـ 10)",
+      quizHeader: "⭐ اختبار أبطال البرمجة (اكسب نجوم!)",
+      q1Text: "سؤال 1: في تاسك الأرقام السحرية والسيئة، إيه الأرقام اللي هتتطبع كـ 'Number: X'؟",
+      q2Text: "سؤال 2: بتدور في صندوق فيه 10 ألعاب ولقيت لعبتك المفضلة في المحاولة رقم 4! أي أمر يوقف التدوير فوراً؟",
+      q3Text: "سؤال 3: بتاكل 10 فراولات ولقيت فراولة خضراء عايز تفوتها وتكمل أكل الباقي! أي أمر تستخدمه؟",
+      hwBadge: "🏠 واجب الحصة 4",
+      hwTitle: "الواجب: اصنع لعبة الرقم السري الخاصة بيك!",
+      hwDesc: "اكتب Loop في بايثون من 1 لـ 10 تستخدم continue لتخطي رقمك غير المفضل، و break للتوقف عند رقمك السري!",
+      hwBuilderTitle: "🛠️ مختبر كود الواجب التفاعلي (+2 نجمة!)",
+      hwTestBtn: "▶️ جرب كود الواجب بتاعي",
+      hwSkipLabel: "⏭️ رقم التخطي (continue):",
+      hwStopLabel: "🛑 الرقم السري للإيقاف (break):",
+      hwChecklistBtn: "📋 شروط الواجب ومثال للحل",
+      footerTagline: "YC School — تعلم، ابتكر، استكشف.",
+      footerSub: "كورس بايثون • المستوى 2 — الحصة 4: التحكم في التكرار (break و continue)"
+    }
+  };
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+    document.getElementById('btnAr').classList.toggle('active', lang === 'ar');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (i18n[lang][key]) {
+        el.textContent = i18n[lang][key];
+      }
+    });
+  }
+
+  function awardStar(id, pts = 1) {
+    if (!earnedStars.has(id)) {
+      earnedStars.add(id);
+      let total = 0;
+      earnedStars.forEach(item => {
+        total += item.startsWith('double_') ? 2 : 1;
+      });
+      if (total > 10) total = 10;
+      document.getElementById('starCountText').textContent = `${total} / 10`;
+      const box = document.getElementById('starCounter');
+      box.classList.add('bump');
+      setTimeout(() => box.classList.remove('bump'), 300);
+    }
+  }
+
+  // Helper to build 1..10 stone tiles
+  function buildStoneTrack(containerId) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = '';
+    for (let n = 1; n <= 10; n++) {
+      const div = document.createElement('div');
+      div.className = 'stone-tile';
+      div.id = `${containerId}_s${n}`;
+      div.innerHTML = `<span>${n}</span><span style="font-size:0.65rem;" id="${containerId}_tag${n}"></span>`;
+      el.appendChild(div);
+    }
+  }
+
+  // ==========================================
+  // 1. REVISION STEPPING STONES DEMO
+  // ==========================================
+  let revTimer = null;
+  function resetNormalLoopDemo() {
+    if (revTimer) clearInterval(revTimer);
+    buildStoneTrack('revStonesTrack');
+    document.getElementById('revConsoleOut').textContent = currentLang === 'ar'
+      ? 'اضغط "انط على الأحجار 1 لـ 10"!'
+      : 'Click "Hop Stones 1 to 10" to watch!';
+  }
+
+  function runNormalLoopDemo() {
+    resetNormalLoopDemo();
+    let n = 1;
+    const out = [];
+    revTimer = setInterval(() => {
+      if (n > 1) {
+        const prev = document.getElementById(`revStonesTrack_s${n - 1}`);
+        prev.classList.remove('current');
+        prev.classList.add('visited');
+        document.getElementById(`revStonesTrack_tag${n - 1}`).textContent = '✅';
+      }
+      if (n <= 10) {
+        const cur = document.getElementById(`revStonesTrack_s${n}`);
+        cur.classList.add('current');
+        out.push(n);
+        document.getElementById('revConsoleOut').textContent = out.join('\n');
+        n++;
+      } else {
+        clearInterval(revTimer);
+        awardStar('rev_stones');
+      }
+    }, 280);
+  }
+
+  // ==========================================
+  // 2. PDF EXAMPLE 1: for + break (STOP AT 5)
+  // ==========================================
+  let e1Num = 1;
+  let e1Stopped = false;
+  let e1Out = [];
+  let e1Timer = null;
+
+  function resetEx1() {
+    if (e1Timer) clearInterval(e1Timer);
+    e1Num = 1;
+    e1Stopped = false;
+    e1Out = [];
+    buildStoneTrack('ex1Stones');
+    document.getElementById('ex1Stones_s5').style.borderColor = '#EF4444';
+    document.getElementById('ex1Stones_tag5').textContent = '🛑';
+    document.getElementById('ex1Status').textContent = 'Ready: number = 1';
+    document.getElementById('ex1Console').textContent = '(Press Next Step or Auto-Play)';
+    highlightCode('e1L', 5, 0, 'active-line');
+  }
+
+  function highlightCode(prefix, totalLines, activeIdx, cls) {
+    for (let i = 0; i < totalLines; i++) {
+      const el = document.getElementById(prefix + i);
+      if (el) el.className = 'code-line' + (i === activeIdx ? ' ' + cls : '');
+    }
+  }
+
+  function stepEx1() {
+    if (e1Stopped || e1Num > 10) return;
+    const tile = document.getElementById(`ex1Stones_s${e1Num}`);
+    e1Out.push(String(e1Num));
+
+    if (e1Num === 5) {
+      e1Stopped = true;
+      tile.classList.add('broken');
+      document.getElementById('ex1Stones_tag5').textContent = 'break!';
+      e1Out.push('This is number 5.');
+      highlightCode('e1L', 5, 4, 'active-false');
+      document.getElementById('ex1Status').textContent = currentLang === 'ar'
+        ? '🛑 وصلنا لـ 5! أمر break أوقف الـ Loop فوراً (6..10 مش هتتنفذ)!'
+        : '🛑 Hit number == 5! break exited the loop immediately (6..10 never run)!';
+      for (let k = 6; k <= 10; k++) {
+        document.getElementById(`ex1Stones_s${k}`).classList.add('dimmed');
+      }
+      awardStar('ex1_break');
+    } else {
+      tile.classList.add('visited');
+      document.getElementById(`ex1Stones_tag${e1Num}`).textContent = '✅';
+      highlightCode('e1L', 5, 1, 'active-true');
+      document.getElementById('ex1Status').textContent = `number = ${e1Num} (not 5, keep going...)`;
+      e1Num++;
+    }
+    document.getElementById('ex1Console').textContent = e1Out.join('\n');
+  }
+
+  function autoEx1() {
+    if (e1Stopped) resetEx1();
+    if (e1Timer) clearInterval(e1Timer);
+    stepEx1();
+    e1Timer = setInterval(() => {
+      if (e1Stopped) clearInterval(e1Timer);
+      else stepEx1();
+    }, 520);
+  }
+
+  // ==========================================
+  // 3. PDF EXAMPLE 2: THE SLEEPY TURTLE RACE (while + break)
+  // ==========================================
+  let turtleStepVal = 1;
+  let turtleAsleep = false;
+  let turtleOut = [];
+  let turtleTimer = null;
+
+  function drawTurtleMarkers() {
+    const g = document.getElementById('turtleMarkers');
+    g.innerHTML = '';
+    for (let s = 1; s <= 10; s++) {
+      const x = 52 + (s - 1) * 58;
+      g.innerHTML += `
+        <circle cx="${x}" cy="140" r="12" fill="${s === 7 ? '#EF4444' : '#FFFFFF'}" stroke="#0755E8" stroke-width="2"/>
+        <text x="${x}" y="144" text-anchor="middle" fill="${s === 7 ? '#FFFFFF' : '#142D60'}" font-family="Consolas, monospace" font-weight="900" font-size="11">${s}</text>
+      `;
+    }
+  }
+
+  function resetTurtle() {
+    if (turtleTimer) clearInterval(turtleTimer);
+    turtleStepVal = 1;
+    turtleAsleep = false;
+    turtleOut = [];
+    drawTurtleMarkers();
+    document.getElementById('turtleSprite').setAttribute('transform', 'translate(24, 72)');
+    document.getElementById('turtleShellNum').textContent = '1';
+    document.getElementById('turtleZzz').setAttribute('opacity', '0');
+    document.getElementById('turtleStatus').textContent = currentLang === 'ar'
+      ? 'السلحفاة عند خط البداية (step = 1)'
+      : 'Turtle is at the starting line (step = 1)';
+    document.getElementById('turtleConsole').textContent = '(Click "Take Next Step" to start the race!)';
+    highlightCode('tL', 8, 0, 'active-line');
+  }
+
+  function stepTurtle() {
+    if (turtleAsleep || turtleStepVal > 10) return;
+    const xPos = 24 + (turtleStepVal - 1) * 58;
+    document.getElementById('turtleSprite').setAttribute('transform', `translate(${xPos}, 72)`);
+    document.getElementById('turtleShellNum').textContent = turtleStepVal;
+    turtleOut.push(`The turtle takes step ${turtleStepVal}`);
+
+    if (turtleStepVal === 7) {
+      turtleAsleep = true;
+      turtleOut.push('The turtle is too sleepy... zzz');
+      turtleOut.push('He stops the race!');
+      document.getElementById('turtleZzz').setAttribute('opacity', '1');
+      highlightCode('tL', 8, 6, 'active-false');
+      document.getElementById('turtleStatus').textContent = currentLang === 'ar'
+        ? '💤 السلحفاة نامت عند الخطوة 7! أمر break أنهى السباق فوراً!'
+        : '💤 Sleepy at step 7! break stopped the race immediately (never reached 8, 9, 10)!';
+      awardStar('turtle_break');
+    } else {
+      highlightCode('tL', 8, 2, 'active-true');
+      document.getElementById('turtleStatus').textContent = `🐢 step = ${turtleStepVal} (step <= 10 is True)`;
+      turtleStepVal++;
+    }
+    document.getElementById('turtleConsole').textContent = turtleOut.join('\n');
+  }
+
+  function autoTurtle() {
+    if (turtleAsleep) resetTurtle();
+    if (turtleTimer) clearInterval(turtleTimer);
+    stepTurtle();
+    turtleTimer = setInterval(() => {
+      if (turtleAsleep) clearInterval(turtleTimer);
+      else stepTurtle();
+    }, 520);
+  }
+
+  // ==========================================
+  // 4. PDF EXAMPLE 3: for + continue (SKIP 5)
+  // ==========================================
+  let e3Num = 1;
+  let e3Out = [];
+  let e3Timer = null;
+
+  function resetEx3() {
+    if (e3Timer) clearInterval(e3Timer);
+    e3Num = 1;
+    e3Out = [];
+    buildStoneTrack('ex3Stones');
+    document.getElementById('ex3Stones_tag5').textContent = '⏭️';
+    document.getElementById('ex3Status').textContent = 'Ready: number = 1';
+    document.getElementById('ex3Console').textContent = '(Press Next Step or Auto-Play)';
+    highlightCode('e3L', 4, 0, 'active-line');
+  }
+
+  function stepEx3() {
+    if (e3Num > 10) return;
+    const tile = document.getElementById(`ex3Stones_s${e3Num}`);
+    if (e3Num === 5) {
+      tile.classList.add('skipped');
+      document.getElementById('ex3Stones_tag5').textContent = 'SKIP!';
+      highlightCode('e3L', 4, 2, 'active-skip');
+      document.getElementById('ex3Status').textContent = currentLang === 'ar'
+        ? '⏭️ رقم 5! أمر continue عمل تخطي للطباعة وكمل لـ 6!'
+        : '⏭️ number == 5! continue skipped print() and jumped straight to 6!';
+    } else {
+      tile.classList.add('visited');
+      document.getElementById(`ex3Stones_tag${e3Num}`).textContent = '✅';
+      e3Out.push(`Number: ${e3Num}`);
+      highlightCode('e3L', 4, 3, 'active-true');
+      document.getElementById('ex3Status').textContent = `Printed Number: ${e3Num}`;
+    }
+    document.getElementById('ex3Console').textContent = e3Out.join('\n') || '(Skipped 5...)';
+    if (e3Num === 10) awardStar('ex3_continue');
+    e3Num++;
+  }
+
+  function autoEx3() {
+    if (e3Num > 10) resetEx3();
+    if (e3Timer) clearInterval(e3Timer);
+    stepEx3();
+    e3Timer = setInterval(() => {
+      if (e3Num > 10) clearInterval(e3Timer);
+      else stepEx3();
+    }, 450);
+  }
+
+  // ==========================================
+  // 5. PDF EXAMPLE 4: BALLOON WITH A HOLE (while + continue)
+  // ==========================================
+  let bNum = 1;
+  let bOut = [];
+  let bTimer = null;
+
+  function drawBalloons() {
+    const g = document.getElementById('balloonRowSvg');
+    g.innerHTML = '';
+    for (let i = 1; i <= 10; i++) {
+      const x = 42 + (i - 1) * 65;
+      const isHole = i === 7;
+      g.innerHTML += `
+        <g id="balG_${i}">
+          <line x1="${x}" y1="98" x2="${x}" y2="148" stroke="#64748B" stroke-width="2"/>
+          <ellipse cx="${x}" cy="68" rx="22" ry="28" fill="${isHole ? '#FF9638' : '#13A8E8'}" stroke="#142D60" stroke-width="2" id="balOval_${i}"/>
+          <text x="${x}" y="73" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-weight="900" font-size="15">${i}</text>
+          <text x="${x}" y="168" text-anchor="middle" fill="#142D60" font-family="Cairo, sans-serif" font-weight="800" font-size="11" id="balLbl_${i}">${isHole ? 'HOLE!' : ''}</text>
+        </g>
+      `;
+    }
+  }
+
+  function resetBalloon() {
+    if (bTimer) clearInterval(bTimer);
+    bNum = 1;
+    bOut = [];
+    drawBalloons();
+    document.getElementById('balloonStatus').textContent = 'Ready: ballon = 1';
+    document.getElementById('balloonConsole').textContent = '(Click "Check Next Balloon" to start!)';
+    highlightCode('bL', 8, 0, 'active-line');
+  }
+
+  function stepBalloon() {
+    if (bNum > 10) return;
+    const oval = document.getElementById(`balOval_${bNum}`);
+    const lbl = document.getElementById(`balLbl_${bNum}`);
+
+    if (bNum === 7) {
+      oval.setAttribute('fill', '#EF4444');
+      oval.setAttribute('stroke-dasharray', '5 4');
+      lbl.textContent = '💨 POP!';
+      bOut.push('This had a hole ');
+      highlightCode('bL', 8, 5, 'active-skip');
+      document.getElementById('balloonStatus').textContent = currentLang === 'ar'
+        ? '💨 البالونة 7 مخرومة! زودنا ballon += 1 وبعدين continue كمل لـ 8!'
+        : '💨 Balloon 7 had a hole! Incremented ballon += 1, then continue jumped to 8!';
+    } else {
+      oval.setAttribute('fill', '#10B981');
+      lbl.textContent = '🎈 OK';
+      bOut.push(String(bNum));
+      highlightCode('bL', 8, 6, 'active-true');
+      document.getElementById('balloonStatus').textContent = `🎈 Printed ballon: ${bNum}`;
+    }
+    document.getElementById('balloonConsole').textContent = bOut.join('\n');
+    if (bNum === 10) awardStar('balloon_continue');
+    bNum++;
+  }
+
+  function autoBalloon() {
+    if (bNum > 10) resetBalloon();
+    if (bTimer) clearInterval(bTimer);
+    stepBalloon();
+    bTimer = setInterval(() => {
+      if (bNum > 10) clearInterval(bTimer);
+      else stepBalloon();
+    }, 460);
+  }
+
+  // ==========================================
+  // 6. PDF TASK: MAGIC AND BAD NUMBERS (3=continue, 7=break)
+  // ==========================================
+  let mNum = 1;
+  let mDone = false;
+  let mOut = [];
+  let mTimer = null;
+
+  function resetMagic() {
+    if (mTimer) clearInterval(mTimer);
+    mNum = 1;
+    mDone = false;
+    mOut = [];
+    buildStoneTrack('magicStones');
+    document.getElementById('magicStones_tag3').textContent = 'Bad ⏭️';
+    document.getElementById('magicStones_tag7').textContent = 'Magic 🛑';
+    document.getElementById('magicStatus').textContent = 'Ready: number = 1 (3 = Skip ⏭️, 7 = Magic Stop 🛑)';
+    document.getElementById('magicConsole').textContent = '(Press Next Step or Auto-Play)';
+    highlightCode('mL', 7, 0, 'active-line');
+  }
+
+  function stepMagic() {
+    if (mDone || mNum > 10) return;
+    const tile = document.getElementById(`magicStones_s${mNum}`);
+
+    if (mNum === 3) {
+      tile.classList.add('skipped');
+      document.getElementById('magicStones_tag3').textContent = 'SKIP!';
+      highlightCode('mL', 7, 2, 'active-skip');
+      document.getElementById('magicStatus').textContent = currentLang === 'ar'
+        ? '⏭️ رقم 3 رقم سيء! continue تخطاه وكمل لـ 4!'
+        : '⏭️ 3 is a Bad Number! continue skipped it and kept going!';
+      mNum++;
+    } else if (mNum === 7) {
+      mDone = true;
+      tile.classList.add('broken');
+      document.getElementById('magicStones_tag7').textContent = 'MAGIC!';
+      mOut.push('This is a magic number!');
+      highlightCode('mL', 7, 5, 'active-false');
+      document.getElementById('magicStatus').textContent = currentLang === 'ar'
+        ? '🪄 رقم 7 رقم سحري! طبع الرسالة و break أوقف الـ Loop فوراً!'
+        : '🪄 7 is a Magic Number! Printed message and break stopped the loop!';
+      for (let k = 8; k <= 10; k++) {
+        document.getElementById(`magicStones_s${k}`).classList.add('dimmed');
+      }
+      awardStar('magic_task');
+    } else {
+      tile.classList.add('visited');
+      document.getElementById(`magicStones_tag${mNum}`).textContent = '✅';
+      mOut.push(`Number: ${mNum}`);
+      highlightCode('mL', 7, 6, 'active-true');
+      document.getElementById('magicStatus').textContent = `Printed Number: ${mNum}`;
+      mNum++;
+    }
+    document.getElementById('magicConsole').textContent = mOut.join('\n');
+  }
+
+  function autoMagic() {
+    if (mDone) resetMagic();
+    if (mTimer) clearInterval(mTimer);
+    stepMagic();
+    mTimer = setInterval(() => {
+      if (mDone) clearInterval(mTimer);
+      else stepMagic();
+    }, 520);
+  }
+
+  // ==========================================
+  // 7. SUPERPOWER HERO QUIZ
+  // ==========================================
+  function checkQuiz(qNum, isCorrect, btn) {
+    const parent = document.getElementById('quizQ' + qNum);
+    parent.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+    const fb = document.getElementById('qFb' + qNum);
+
+    if (isCorrect) {
+      btn.classList.add('correct');
+      fb.style.color = '#065F46';
+      fb.textContent = currentLang === 'ar'
+        ? '🌟 بطل! إجابة صحيحة 100% وكسبت نجمة!'
+        : '🌟 Superhero answer! 100% correct — Star earned!';
+      awardStar('quiz_' + qNum);
+    } else {
+      btn.classList.add('wrong');
+      fb.style.color = '#991B1B';
+      fb.textContent = currentLang === 'ar'
+        ? '💡 جرب تاني! افتكر: break بيوقف فوراً، و continue بيفوت خطوة واحدة بس.'
+        : '💡 Try again! Remember: break stops immediately, continue skips one step.';
+    }
+  }
+
+  // ==========================================
+  // 8. HOMEWORK TESTER & COLLAPSIBLES
+  // ==========================================
+  function runHomeworkTester(award = false) {
+    const skipVal = parseInt(document.getElementById('hwSkipNum').value);
+    const stopVal = parseInt(document.getElementById('hwStopNum').value);
+
+    document.getElementById('hwCodeBox').innerHTML = `
+      <div class="code-line"><span class="kw">for</span> number <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">11</span>):</div>
+      <div class="code-line active-skip">    <span class="kw">if</span> number == <span class="num">${skipVal}</span>:</div>
+      <div class="code-line active-skip">        <span class="kw-cont">continue</span></div>
+      <div class="code-line active-false">    <span class="kw">if</span> number == <span class="num">${stopVal}</span>:</div>
+      <div class="code-line active-false">        <span class="fn">print</span>(<span class="str">"Secret stop!"</span>)</div>
+      <div class="code-line active-false">        <span class="kw-break">break</span></div>
+      <div class="code-line active-true">    <span class="fn">print</span>(<span class="str">"Number:"</span>, number)</div>
+    `;
+
+    const out = [];
+    for (let n = 1; n <= 10; n++) {
+      if (n === skipVal) continue;
+      if (n === stopVal) {
+        out.push('Secret stop!');
+        break;
+      }
+      out.push(`Number: ${n}`);
+    }
+    document.getElementById('hwConsoleBox').textContent = out.join('\n');
+    if (award) awardStar('double_hw', 2);
+  }
+
+  function toggleCollapsible(id, btn) {
+    const el = document.getElementById(id);
+    const isOpen = el.classList.toggle('open');
+    btn.querySelector('span:last-child').textContent = isOpen ? '▲' : '▼';
+  }
+
+  // Initialize Everything on Load
+  window.addEventListener('DOMContentLoaded', () => {
+    resetNormalLoopDemo();
+    resetEx1();
+    resetTurtle();
+    resetEx3();
+    resetBalloon();
+    resetMagic();
+    runHomeworkTester(false);
+  });
+</script>
+</body>
+</html>

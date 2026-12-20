@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YC School | Level 3 Session 5 — Instructor Choice Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        yc: {
+                            navy: '#0B2B6B',
+                            blue: '#007BFF',
+                            sky: '#00B4FF',
+                            gold: '#FFCC00',
+                            amber: '#F59E0B',
+                            light: '#F0F7FF'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #F4F8FD;
+            color: #0F172A;
+            overflow-x: hidden;
+        }
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            font-family: 'Fira Code', monospace;
+        }
+        .yc-gradient {
+            background: linear-gradient(135deg, #0B2B6B 0%, #0066EE 55%, #00B4FF 100%);
+        }
+        .yc-card-shadow {
+            box-shadow: 0 10px 30px -5px rgba(11, 43, 107, 0.08), 0 4px 10px -2px rgba(0, 123, 255, 0.04);
+        }
+        .step-badge {
+            background: linear-gradient(135deg, #FFCC00 0%, #FFA800 100%);
+            color: #0B2B6B;
+        }
+        .track-tab-active {
+            background-color: #0B2B6B;
+            color: #FFFFFF;
+            box-shadow: 0 6px 18px rgba(11, 43, 107, 0.25);
+        }
+        .track-tab-inactive {
+            background-color: #FFFFFF;
+            color: #334155;
+        }
+        .track-tab-inactive:hover {
+            background-color: #EFF6FF;
+            color: #007BFF;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E2E8F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #007BFF;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-yc-gold selection:text-yc-navy">
+
+    <!-- Sticky Navigation Header -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-blue-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-between items-center py-3 gap-3">
+                <!-- YC School Custom SVG Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center p-1 border border-blue-100 shadow-inner">
+                        <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+                            <path d="M96 16L99 25L108 28L99 31L96 40L93 31L84 28L93 25L96 16Z" fill="#00B4FF"/>
+                            <circle cx="30" cy="36" r="5" fill="#0095FF"/>
+                            <circle cx="22" cy="52" r="6" fill="#38BDF8"/>
+                            <circle cx="28" cy="68" r="4.5" fill="#007BFF"/>
+                            <circle cx="36" cy="80" r="3" fill="#60A5FA"/>
+                            <circle cx="94" cy="56" r="6" fill="#1D4ED8"/>
+                            <circle cx="80" cy="72" r="3.5" fill="#0095FF"/>
+                            <path d="M36 46C46 50 54 62 58 72C66 56 76 42 88 38C82 54 72 72 64 88C72 90 80 86 86 80C82 94 68 102 54 100C42 98 38 88 44 76C48 68 42 56 36 46Z" fill="url(#yc_grad)"/>
+                            <defs>
+                                <linearGradient id="yc_grad" x1="36" y1="38" x2="88" y2="100" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#00B4FF"/>
+                                    <stop offset="0.5" stop-color="#007BFF"/>
+                                    <stop offset="1" stop-color="#0B2B6B"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-lg font-black tracking-tight text-yc-navy leading-none">YC SCHOOL</span>
+                        <span class="text-xs font-bold text-yc-blue">Python Level 3 • Session 5 (Instructor Hub)</span>
+                    </div>
+                </div>
+
+                <!-- Track Switcher Pills -->
+                <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200/80">
+                    <button id="btn-track-all" onclick="switchTrack('all')" class="track-tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        <span>عرض الفكرتين معًا</span>
+                    </button>
+                    <button id="btn-track-slides" onclick="switchTrack('slides')" class="track-tab-inactive px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5">
+                        <i data-lucide="calculator" class="w-4 h-4"></i>
+                        <span>فكرة 1: السلايدز (تطبيقات عملية)</span>
+                    </button>
+                    <button id="btn-track-roblox" onclick="switchTrack('roblox')" class="track-tab-inactive px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5">
+                        <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                        <span>فكرة 2: مشروع Roblox Manager</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero & Instructor Decision Matrix -->
+    <header class="yc-gradient text-white relative overflow-hidden">
+        <div class="absolute top-10 left-10 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 right-10 w-80 h-80 bg-yc-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 relative z-10 space-y-8">
+            <div class="max-w-3xl space-y-4">
+                <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-yc-gold">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Level 3 • Session 5 — Practical Application Session</span>
+                </div>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
+                    دليل المدرب الشامل: <span class="text-yc-gold">اختار أسلوب السيشن المناسب لجروبك!</span>
+                </h1>
+                <p class="text-base sm:text-lg text-blue-100 font-medium leading-relaxed">
+                    السيشن دي هدفها تثبيت كل اللي اتعلموه في Level 3 (<strong class="text-white">Functions, Dictionaries, Lists, Loops, If/Else</strong>) بالتطبيق العملي. قدامك طريقتين جاهزين بالكامل بأكوادهم ومحاكيات تفاعلية — اختار اللي يناسب مستوى طلابك أو ادمج بينهم!
+                </p>
+            </div>
+
+            <!-- Instructor Comparison Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Option 1 Summary Card -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/25 rounded-3xl p-6 flex flex-col justify-between space-y-4 hover:bg-white/15 transition">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-yc-gold text-yc-navy text-xs font-black px-3 py-1 rounded-full">الفكرة الأولى • منهج السلايدز الرسمي</span>
+                            <span class="text-xs font-bold text-blue-200">⏱️ 50–60 دقيقة</span>
+                        </div>
+                        <h2 class="text-xl font-black text-white">🧮 مسار التحديات المنفصلة (Calculator + Fruit Store)</h2>
+                        <p class="text-sm text-blue-100 leading-relaxed">
+                            مناسب جدًا لو الطلاب محتاجين يركزوا على كتابة كل مفهوم لوحده بهدوء: تمرين على <strong>Function</strong> (الآلة الحاسبة) + تمرين على <strong>Dictionary</strong> (متجر الفواكه) + واجب مقارنة الأعمار.
+                        </p>
+                    </div>
+                    <button onclick="switchTrack('slides'); document.getElementById('track-slides-section').scrollIntoView({behavior:'smooth'})" class="w-full bg-yc-gold hover:bg-amber-400 text-yc-navy font-black text-sm py-3 rounded-2xl transition flex items-center justify-center gap-2">
+                        <span>اختار وابدأ بالفكرة الأولى</span>
+                        <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Option 2 Summary Card -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/25 rounded-3xl p-6 flex flex-col justify-between space-y-4 hover:bg-white/15 transition">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-yc-sky text-yc-navy text-xs font-black px-3 py-1 rounded-full">الفكرة الثانية • مشروع متكامل باللعب</span>
+                            <span class="text-xs font-bold text-blue-200">⏱️ 60–75 دقيقة</span>
+                        </div>
+                        <h2 class="text-xl font-black text-white">🎮 مسار مشروع (Build Your Own Roblox Manager)</h2>
+                        <p class="text-sm text-blue-100 leading-relaxed">
+                            مناسب جدًا للجروبات النشيطة واللي بتحب الألعاب: تقمص دور المبرمج والعميل (Roleplay) لبناء تطبيق متكامل يدمج <strong>Dictionary + Lists + Loops + Input</strong> في مشروع واحد.
+                        </p>
+                    </div>
+                    <button onclick="switchTrack('roblox'); document.getElementById('track-roblox-section').scrollIntoView({behavior:'smooth'})" class="w-full bg-white hover:bg-blue-50 text-yc-navy font-black text-sm py-3 rounded-2xl transition flex items-center justify-center gap-2">
+                        <span>اختار وابدأ بالفكرة الثانية</span>
+                        <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <!-- ===================================================================== -->
+        <!-- TRACK 1: OFFICIAL SLIDES PRACTICAL TRACK (3_5 python)                 -->
+        <!-- ===================================================================== -->
+        <section id="track-slides-section" class="space-y-8">
+            <!-- Section Banner -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-yc-gold yc-card-shadow">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-900 px-3.5 py-1 rounded-full text-xs font-black">
+                            <span>Option A • المنهج الرسمي (Level 3 — Session 5)</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-yc-navy">🧮 الفكرة الأولى: التطبيق العملي المباشر (Slides Track)</h2>
+                        <p class="text-slate-600 font-semibold text-sm sm:text-base">
+                            مراجعة سريعة + تطبيقين عمليين أساسيين (دالة الآلة الحاسبة + قاموس أسعار الفواكه) + واجب مقارنة الأعمار.
+                        </p>
+                    </div>
+
+                    <!-- Instructor Golden Workflow Box from Slide 2 -->
+                    <div class="bg-yc-navy text-white p-5 rounded-2xl lg:max-w-md shrink-0 space-y-2.5">
+                        <span class="text-xs font-black text-yc-gold uppercase flex items-center gap-1.5">
+                            <i data-lucide="clipboard-check" class="w-4 h-4"></i> خطة المدرب في السلايد (Instructor Rule):
+                        </span>
+                        <ol class="text-xs sm:text-sm space-y-1.5 font-bold text-blue-100 list-decimal list-inside">
+                            <li>اشرح فكرة البروجيكت والمطلوب بوضوح.</li>
+                            <li>سيب الطلاب يحاولوا يكتبوا الكود بنفسهم لمدة <span class="text-yc-gold">30 دقيقة</span>.</li>
+                            <li>راجع معاهم وصحح الأخطاء سوا!</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 0: Quick Revision Strip -->
+            <div class="bg-white rounded-3xl p-6 border border-blue-100 yc-card-shadow">
+                <h3 class="text-lg font-black text-yc-navy mb-4 flex items-center gap-2">
+                    <i data-lucide="refresh-cw" class="w-5 h-5 text-yc-blue"></i> 1. Revision — مراجعة سريعة (5 دقائق قبل البدء)
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-yc-light p-4 rounded-2xl border border-blue-100">
+                        <span class="font-mono text-xs font-black text-yc-blue block">def func(a, b): return ...</span>
+                        <h4 class="font-extrabold text-yc-navy text-sm mt-1">Functions & Return</h4>
+                        <p class="text-xs text-slate-600 mt-1">الدالة بتاخد المدخلات (Parameters) وتعمل العملية وترجع النتيجة بـ <code class="bg-white px-1 rounded">return</code>.</p>
+                    </div>
+                    <div class="bg-yc-light p-4 rounded-2xl border border-blue-100">
+                        <span class="font-mono text-xs font-black text-yc-blue block">if / elif / else</span>
+                        <h4 class="font-extrabold text-yc-navy text-sm mt-1">Conditions (الشروط)</h4>
+                        <p class="text-xs text-slate-600 mt-1">عشان نختار العملية الحسابية (<code class="bg-white px-1 rounded">+ - * /</code>) أو نقارن بين رقمين.</p>
+                    </div>
+                    <div class="bg-yc-light p-4 rounded-2xl border border-blue-100">
+                        <span class="font-mono text-xs font-black text-yc-blue block">{"Apple": 25} + for loop</span>
+                        <h4 class="font-extrabold text-yc-navy text-sm mt-1">Dictionary & Loops</h4>
+                        <p class="text-xs text-slate-600 mt-1">تخزين الاسم (Key) والسعر (Value) وطباعتهم كلهم بـ <code class="bg-white px-1 rounded">for</code>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Practical 1 & Practical 2 Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- PRACTICAL 1: Calculator Function -->
+                <div class="bg-white rounded-3xl border border-blue-100 yc-card-shadow overflow-hidden flex flex-col">
+                    <div class="bg-yc-navy text-white px-6 py-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-yc-gold text-yc-navy font-black flex items-center justify-center">P1</span>
+                            <h3 class="text-lg font-black">Practical 1: دالة الآلة الحاسبة</h3>
+                        </div>
+                        <span class="text-xs font-bold bg-white/15 px-3 py-1 rounded-full text-yc-gold">Functions + If/Elif</span>
+                    </div>
+
+                    <div class="p-6 space-y-5 flex-1 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <!-- Prompt Requirement -->
+                            <div class="bg-amber-50 border-r-4 border-yc-gold p-4 rounded-2xl">
+                                <span class="text-xs font-black text-amber-800 block mb-1">🎯 المطلوب من الطالب:</span>
+                                <p class="text-sm font-bold text-slate-800">
+                                    "اعمل دالة الآلة الحاسبة تاخد منك رقمين والعملية اللي إنت عاوزها (<code class="bg-white px-1 rounded">+</code>, <code class="bg-white px-1 rounded">-</code>, <code class="bg-white px-1 rounded">*</code>, <code class="bg-white px-1 rounded">/</code>) وترجعلك الناتج."
+                                </p>
+                            </div>
+
+                            <!-- Interactive Calculator Mini-Tester -->
+                            <div class="bg-yc-light p-4 rounded-2xl border border-blue-200 space-y-3">
+                                <span class="text-xs font-black text-yc-navy flex items-center gap-1.5">
+                                    <i data-lucide="play" class="w-3.5 h-3.5 text-yc-blue"></i> جرب الدالة لايف قدام الطلاب:
+                                </span>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <input id="calc-n1" type="number" value="15" oninput="runCalcSim()" class="bg-white border border-blue-200 rounded-xl px-3 py-2 text-center font-mono font-bold text-sm">
+                                    <select id="calc-op" onchange="runCalcSim()" class="bg-white border border-blue-200 rounded-xl px-2 py-2 text-center font-mono font-black text-sm text-yc-blue">
+                                        <option value="+">+</option>
+                                        <option value="-">-</option>
+                                        <option value="*">*</option>
+                                        <option value="/">/</option>
+                                    </select>
+                                    <input id="calc-n2" type="number" value="5" oninput="runCalcSim()" class="bg-white border border-blue-200 rounded-xl px-3 py-2 text-center font-mono font-bold text-sm">
+                                    <div class="bg-yc-navy text-yc-gold rounded-xl px-3 py-2 text-center font-mono font-black text-sm flex items-center justify-center" id="calc-res">20</div>
+                                </div>
+                            </div>
+
+                            <!-- Collapsible Model Solution -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <button onclick="toggleSolution('sol-p1', this)" class="text-xs font-black text-yc-blue hover:underline flex items-center gap-1">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                        <span>إظهار / إخفاء الحل النموذجي للمدرب</span>
+                                    </button>
+                                    <button onclick="copyCode('code-p1', this)" class="text-xs font-bold bg-slate-100 hover:bg-yc-gold hover:text-yc-navy px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                                        <i data-lucide="copy" class="w-3 h-3"></i>
+                                        <span>نسخ</span>
+                                    </button>
+                                </div>
+                                <div id="sol-p1">
+                                    <pre id="code-p1" class="code-block bg-slate-900 text-emerald-300 p-4 rounded-2xl text-xs sm:text-sm overflow-x-auto leading-relaxed">def calculator(num1, op, num2):
+    if op == "+":
+        return num1 + num2
+    elif op == "-":
+        return num1 - num2
+    elif op == "*":
+        return num1 * num2
+    elif op == "/":
+        if num2 == 0:
+            return "Cannot divide by zero!"
+        return num1 / num2
+    else:
+        return "Invalid Operator"
+
+n1 = float(input("Enter first number: "))
+op = input("Enter operator (+, -, *, /): ")
+n2 = float(input("Enter second number: "))
+print("Result:", calculator(n1, op, n2))</pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl text-xs font-bold text-rose-900">
+                            ⚠️ <strong>أشهر خطأ عند الطلاب:</strong> بيكتبوا <code class="bg-white px-1 rounded">print()</code> جوه الدالة بدل <code class="bg-white px-1 rounded">return</code>، أو بينسوا يحولوا الـ <code class="bg-white px-1 rounded">input()</code> لـ <code class="bg-white px-1 rounded">int</code> أو <code class="bg-white px-1 rounded">float</code>!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRACTICAL 2: Fruits Dictionary -->
+                <div class="bg-white rounded-3xl border border-blue-100 yc-card-shadow overflow-hidden flex flex-col">
+                    <div class="bg-yc-navy text-white px-6 py-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-yc-gold text-yc-navy font-black flex items-center justify-center">P2</span>
+                            <h3 class="text-lg font-black">Practical 2: قاموس الفواكه والأسعار</h3>
+                        </div>
+                        <span class="text-xs font-bold bg-white/15 px-3 py-1 rounded-full text-yc-sky">Dictionary + For Loop</span>
+                    </div>
+
+                    <div class="p-6 space-y-5 flex-1 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <!-- Prompt Requirement -->
+                            <div class="bg-blue-50 border-r-4 border-yc-blue p-4 rounded-2xl">
+                                <span class="text-xs font-black text-yc-blue block mb-1">🎯 المطلوب من الطالب:</span>
+                                <p class="text-sm font-bold text-slate-800">
+                                    "اعمل Dictionary خزّن فيه الفواكه وسعر كل فاكهة، واطبع كل واحدة (الفاكهة وسعرها)."
+                                </p>
+                            </div>
+
+                            <!-- Interactive Fruit Store Preview -->
+                            <div class="bg-yc-light p-4 rounded-2xl border border-blue-200 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-black text-yc-navy">🍎 متجر الفواكه التفاعلي (أضف فاكهة جديدة):</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input id="fruit-name" type="text" placeholder="اسم الفاكهة (Mango)" class="flex-1 bg-white border border-blue-200 rounded-xl px-3 py-1.5 text-xs font-bold">
+                                    <input id="fruit-price" type="number" placeholder="السعر (40)" class="w-24 bg-white border border-blue-200 rounded-xl px-3 py-1.5 text-xs font-mono font-bold">
+                                    <button onclick="addFruitSim()" class="bg-yc-blue hover:bg-blue-600 text-white text-xs font-black px-3 py-1.5 rounded-xl transition">+ إضافة</button>
+                                </div>
+                                <div id="fruit-list-display" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1"></div>
+                            </div>
+
+                            <!-- Collapsible Model Solution -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <button onclick="toggleSolution('sol-p2', this)" class="text-xs font-black text-yc-blue hover:underline flex items-center gap-1">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                        <span>إظهار / إخفاء الحل النموذجي للمدرب</span>
+                                    </button>
+                                    <button onclick="copyCode('code-p2', this)" class="text-xs font-bold bg-slate-100 hover:bg-yc-gold hover:text-yc-navy px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                                        <i data-lucide="copy" class="w-3 h-3"></i>
+                                        <span>نسخ</span>
+                                    </button>
+                                </div>
+                                <div id="sol-p2">
+                                    <pre id="code-p2" class="code-block bg-slate-900 text-emerald-300 p-4 rounded-2xl text-xs sm:text-sm overflow-x-auto leading-relaxed">fruits = {
+    "Apple": 25,
+    "Banana": 15,
+    "Orange": 20,
+    "Strawberry": 35
+}
+
+for fruit in fruits:
+    print(fruit, ":", fruits[fruit], "EGP")</pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs font-bold text-emerald-900">
+                            💡 <strong>تريك ذكي للطلاب المتفوقين:</strong> اسألهم يطبعوا الفواكه باستخدام <code class="bg-white px-1 rounded">for fruit, price in fruits.items():</code>!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HOMEWORK CARD (Slide 6) -->
+            <div class="bg-gradient-to-l from-yc-navy to-blue-900 text-white rounded-3xl p-6 sm:p-8 yc-card-shadow">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-6 space-y-3">
+                        <span class="step-badge px-3.5 py-1 rounded-full text-xs font-black">Home Work • واجب السيشن</span>
+                        <h3 class="text-2xl font-black text-white">🎂 دالة مقارنة الأعمار (Who is Older?)</h3>
+                        <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+                            "اعمل دالة تاخد سنك إنت وصديقك، وترجع (<code class="text-yc-gold font-mono">return</code>) مين الأكبر أو إن انتوا الاتنين متساويين."
+                        </p>
+                    </div>
+                    <div class="lg:col-span-6">
+                        <div class="flex items-center justify-between bg-slate-800 text-slate-300 px-4 py-2 rounded-t-2xl text-xs font-mono">
+                            <span>homework_ages.py (الحل المرجعي)</span>
+                            <button onclick="copyCode('code-hw', this)" class="flex items-center gap-1 bg-white/10 hover:bg-yc-gold hover:text-yc-navy text-white px-2.5 py-1 rounded-lg transition font-sans font-bold">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                <span>نسخ</span>
+                            </button>
+                        </div>
+                        <pre id="code-hw" class="code-block bg-slate-950 text-emerald-300 p-4 rounded-b-2xl text-xs sm:text-sm overflow-x-auto leading-relaxed">def compare_ages(my_age, friend_age):
+    if my_age > friend_age:
+        return "I am older!"
+    elif friend_age > my_age:
+        return "My friend is older!"
+    else:
+        return "We are the same age!"
+
+print(compare_ages(12, 13))</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Divider when showing both -->
+        <div id="tracks-divider" class="relative py-4 flex items-center justify-center">
+            <div class="w-full border-t-2 border-dashed border-blue-200"></div>
+            <span class="bg-yc-navy text-yc-gold px-5 py-2 rounded-full text-xs sm:text-sm font-black shrink-0 mx-4 shadow-md">
+                أو اختار المسار الثاني البديل 👇
+            </span>
+            <div class="w-full border-t-2 border-dashed border-blue-200"></div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- TRACK 2: BUILD YOUR OWN ROBLOX MANAGER PROJECT                        -->
+        <!-- ===================================================================== -->
+        <section id="track-roblox-section" class="space-y-10">
+            <!-- Section Banner -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-yc-sky yc-card-shadow">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <div class="inline-flex items-center gap-2 bg-sky-100 text-sky-900 px-3.5 py-1 rounded-full text-xs font-black">
+                            <span>Option B • مشروع الألعاب التفاعلي (Roleplay Project Track)</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-yc-navy">🎮 الفكرة الثانية: Build Your Own Roblox Manager</h2>
+                        <p class="text-slate-600 font-semibold text-sm sm:text-base">
+                            الطلاب هيدخلوا السيشن كـ <strong>Python App Developers</strong>، والمدرب هو <strong>العميل (Client)</strong> اللي طالب منهم يبنوا تطبيق لإدارة حساب Roblox من الصفر!
+                        </p>
+                    </div>
+
+                    <!-- Golden Rule Mini-Card -->
+                    <div class="bg-yc-light border border-blue-200 p-4 rounded-2xl shrink-0 space-y-2">
+                        <span class="text-xs font-black text-yc-navy block">قاعدة البناء في كل مرحلة:</span>
+                        <div class="flex items-center gap-2 text-xs font-black">
+                            <span class="bg-yc-navy text-yc-gold px-3 py-1.5 rounded-xl">1. Think</span>
+                            <span>←</span>
+                            <span class="bg-yc-blue text-white px-3 py-1.5 rounded-xl">2. Code</span>
+                            <span>←</span>
+                            <span class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl">3. Test</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STAGE 1 & 2: The Hook & Meet Your Client -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 1. The Hook -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-blue-100 yc-card-shadow space-y-5">
+                    <div class="flex items-center justify-between">
+                        <span class="step-badge px-4 py-1 rounded-full text-xs font-black">المرحلة 1 • 5 دقائق</span>
+                        <span class="text-slate-400 font-bold text-sm flex items-center gap-1">
+                            <i data-lucide="message-circle-question" class="w-4 h-4 text-yc-blue"></i> Brainstorming
+                        </span>
+                    </div>
+                    <h3 class="text-2xl font-black text-yc-navy">1. The Hook — عندنا مشكلة! 🪝</h3>
+                    <div class="bg-yc-light border-r-4 border-yc-blue p-4 rounded-2xl space-y-1.5">
+                        <span class="text-xs font-extrabold text-yc-blue uppercase flex items-center gap-1">
+                            <i data-lucide="mic" class="w-3.5 h-3.5"></i> سكريبت البداية مع الطلاب:
+                        </span>
+                        <p class="text-slate-800 font-semibold leading-relaxed text-sm sm:text-base">
+                            "تخيلوا إن عندكم حساب Roblox، وعندكم Friends كتير، وItems كتير، وكل شوية عايزين تعرفوا عندكم إيه أو تضيفوا صاحب جديد أو تشوفوا بيانات حسابكم. تفتكروا ممكن نعمل برنامج يساعدنا ننظم كل ده بدل ما نفضل ندور على المعلومات؟"
+                        </p>
+                    </div>
+                    <ul class="space-y-2 text-sm font-semibold text-slate-700">
+                        <li class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-full bg-yc-blue text-white flex items-center justify-center text-xs font-black shrink-0">1</span>
+                            <span>لو هنعمل برنامج لإدارة حساب Roblox، محتاجين نحط فيه إيه؟</span>
+                        </li>
+                        <li class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-full bg-yc-blue text-white flex items-center justify-center text-xs font-black shrink-0">2</span>
+                            <span>إيه البيانات اللي لازم نعرفها عن اللاعب؟</span>
+                        </li>
+                        <li class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-full bg-yc-blue text-white flex items-center justify-center text-xs font-black shrink-0">3</span>
+                            <span>لو عايز تضيف صاحب جديد، البرنامج يعمل إيه؟</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 2. Meet Your Client -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-blue-100 yc-card-shadow space-y-5">
+                    <div class="flex items-center justify-between">
+                        <span class="step-badge px-4 py-1 rounded-full text-xs font-black">المرحلة 2 • 5 دقائق</span>
+                        <span class="text-slate-400 font-bold text-sm flex items-center gap-1">
+                            <i data-lucide="briefcase" class="w-4 h-4 text-yc-blue"></i> App Requirements
+                        </span>
+                    </div>
+                    <h3 class="text-2xl font-black text-yc-navy">2. Meet Your Client — فهم التطبيق 🤝</h3>
+                    <div class="bg-amber-50 border-r-4 border-yc-gold p-4 rounded-2xl">
+                        <p class="text-slate-800 font-bold text-sm sm:text-base">
+                            "أنا عندي فكرة تطبيق، وعايز أستعين بيكم كـ <span class="text-yc-blue">Python Developers</span> علشان تنفذوه!"
+                        </p>
+                    </div>
+                    <div class="overflow-hidden rounded-2xl border border-blue-100">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-yc-navy text-white text-sm">
+                                    <th class="py-2.5 px-4 font-extrabold">Section (القسم)</th>
+                                    <th class="py-2.5 px-4 font-extrabold">وظيفته في التطبيق</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-blue-50 text-sm font-bold">
+                                <tr>
+                                    <td class="py-2.5 px-4 text-yc-blue font-mono">👤 Player Profile</td>
+                                    <td class="py-2.5 px-4 text-slate-700">بيانات اللاعب (الاسم، الرصيد، المستوى)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-yc-blue font-mono">👥 Friends List</td>
+                                    <td class="py-2.5 px-4 text-slate-700">قائمة الأصدقاء وإضافة أصدقاء جدد</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-yc-blue font-mono">🎒 Inventory</td>
+                                    <td class="py-2.5 px-4 text-slate-700">الأدوات والأغراض (إضافة وحذف)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-yc-blue font-mono">📊 Account Report</td>
+                                    <td class="py-2.5 px-4 text-slate-700">تقرير شامل ومنظم لحالة الحساب</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STAGE 3: 4 Coding Phases -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Phase 1: Player Profile -->
+                <div class="bg-white rounded-3xl border border-blue-100 yc-card-shadow overflow-hidden flex flex-col">
+                    <div class="bg-yc-navy text-white px-6 py-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-yc-gold text-yc-navy font-black flex items-center justify-center">1</span>
+                            <h3 class="text-lg font-black">Create Player Profile</h3>
+                        </div>
+                        <span class="text-xs font-bold bg-white/15 px-3 py-1 rounded-full text-yc-gold">Dictionary {}</span>
+                    </div>
+                    <div class="p-6 space-y-4 flex-1 flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <p class="text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-xl">🤔 <strong>Think:</strong> إيه المعلومات الأساسية للاعب؟ (Username, Robux, Level) — نجمعها في Dictionary واحد.</p>
+                            <div>
+                                <div class="flex items-center justify-between bg-slate-800 text-slate-300 px-4 py-2 rounded-t-2xl text-xs font-mono">
+                                    <span>profile.py</span>
+                                    <button onclick="copyCode('code-rbx-1', this)" class="flex items-center gap-1 bg-white/10 hover:bg-yc-gold hover:text-yc-navy text-white px-2.5 py-1 rounded-lg transition font-sans font-bold">
+                                        <i data-lucide="copy" class="w-3 h-3"></i><span>نسخ</span>
+                                    </button>
+                                </div>
+                                <pre id="code-rbx-1" class="code-block bg-slate-900 text-emerald-300 p-4 rounded-b-2xl text-xs sm:text-sm overflow-x-auto leading-relaxed">username = input("Enter your username: ")
+robux = int(input("Enter your Robux: "))
+level = int(input("Enter your level: "))
+
+player = {
+    "username": username,
+    "robux": robux,
+    "level": level
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2: Friends Manager -->
+                <div class="bg-white rounded-3xl border border-blue-100 yc-card-shadow overflow-hidden flex flex-col">
+                    <div class="bg-yc-navy text-white px-6 py-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-yc-gold text-yc-navy font-black flex items-center justify-center">2</span>
+                            <h3 class="text-lg font-black">Friends Manager</h3>
+                        </div>
+                        <span class="text-xs font-bold bg-white/15 px-3 py-1 rounded-full text-yc-sky">Lists + append()</span>
+                    </div>
+                    <div class="p-6 space-y-4 flex-1 flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <p class="text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-xl">🤔 <strong>Think:</strong> لو عندنا 100 صديق، نستخدم List ونضيف صديق جديد بـ <code class="bg-white px-1 rounded">append()</code> ونطبعهم بـ <code class="bg-white px-1 rounded">for</code>.</p>
+                            <div>
+                                <div class="flex items-center justify-between bg-slate-800 text-slate-300 px-4 py-2 rounded-t-2xl text-xs font-mono">
+                                    <span>friends.py</span>
+                                    <button onclick="copyCode('code-rbx-2', this)" class="flex items-center gap-1 bg-white/10 hover:bg-yc-gold hover:text-yc-navy text-white px-2.5 py-1 rounded-lg transition font-sans font-bold">
+                                        <i data-lucide="copy" class="w-3 h-3"></i><span>نسخ</span>
+                                    </button>
+                                </div>
+                                <pre id="code-rbx-2" class="code-block bg-slate-900 text-emerald-300 p-4 rounded-b-2xl text-xs sm:text-sm overflow-x-auto leading-relaxed">friends = ["Sara", "Adam", "Youssef"]
+new_friend = input("Enter a new friend: ")
+friends.append(new_friend)
+
+print("Your Friends:")
+for friend in friends:
+    print(friend)</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 3: Inventory Manager -->
+                <div class="bg-white rounded-3xl border border-blue-100 yc-card-shadow overflow-hidden flex flex-col">
+                    <div class="bg-yc-navy text-white px-6 py-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-yc-gold text-yc-navy font-black flex items-center justify-center">3</span>
+                            <h3 class="text-lg font-black">Inventory Manager</h3>
+                        </div>
+                        <span class="text-xs font-bold bg-white/15 px-3 py-1 rounded-full text-emerald-300">extend() + pop() + len()</span>
+                    </div>
+                    <div class="p-6 space-y-4 flex-1 flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <p class="text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-xl">🤔 <strong>Think:</strong> اللاعب اشترى مجموعة Items جديدة (<code class="bg-white px-1 rounded">extend</code>) وشال آخر واحدة (<code class="bg-white px-1 rounded">pop</code>).</p>
+                            <div>
+                                <div class="flex items-center justify-between bg-slate-800 text-slate-300 px-4 py-2 rounded-t-2xl text-xs font-mono">
+                                    <span>inventory.py</span>
+                                    <button onclick="copyCode('code-rbx-3', this)" class="flex items-center gap-1 bg-white/10 hover:bg-yc-gold hover:text-yc-navy text-white px-2.5 py-1 rounded-lg transition font-sans font-bold">
+                                        <i data-lucide="copy" class="w-3 h-3"></i><span>نسخ</span>
+                                    </button>
+                                </div>
+                                <pre id="code-rbx-3" class="code-block bg-slate-900 text-emerald-300 p-4 rounded-b-2xl text-xs sm:text-sm overflow-x-auto leading-relaxed">inventory = ["Headphones", "Backpack", "Cool Hat"]
+new_items = ["Sunglasses", "Jacket"]
+
+inventory.extend(new_items)
+removed_item = inventory.pop()
+
+print("Your Inventory:")
+for item in inventory:
+    print(item)
+print("Total Items:", len(inventory))</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 4: Account Report -->
+                <div class="bg-white rounded-3xl border border-blue-100 yc-card-shadow overflow-hidden flex flex-col">
+                    <div class="bg-yc-navy text-white px-6 py-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-yc-gold text-yc-navy font-black flex items-center justify-center">4</span>
+                            <h3 class="text-lg font-black">Account Report</h3>
+                        </div>
+                        <span class="text-xs font-bold bg-white/15 px-3 py-1 rounded-full text-yc-gold">Full Summary</span>
+                    </div>
+                    <div class="p-6 space-y-4 flex-1 flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <p class="text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-xl">🤔 <strong>Think:</strong> نجمع كل بيانات الحساب من الـ Dictionary والـ Lists في شاشة تقرير واحدة.</p>
+                            <div>
+                                <div class="flex items-center justify-between bg-slate-800 text-slate-300 px-4 py-2 rounded-t-2xl text-xs font-mono">
+                                    <span>report.py</span>
+                                    <button onclick="copyCode('code-rbx-4', this)" class="flex items-center gap-1 bg-white/10 hover:bg-yc-gold hover:text-yc-navy text-white px-2.5 py-1 rounded-lg transition font-sans font-bold">
+                                        <i data-lucide="copy" class="w-3 h-3"></i><span>نسخ</span>
+                                    </button>
+                                </div>
+                                <pre id="code-rbx-4" class="code-block bg-slate-900 text-emerald-300 p-4 rounded-b-2xl text-xs sm:text-sm overflow-x-auto leading-relaxed">print("===== ACCOUNT REPORT =====")
+print("Username:", player["username"])
+print("Robux:", player["robux"])
+print("Level:", player["level"])
+print("Friends:", len(friends))
+print("Inventory Items:", len(inventory))</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Roblox Manager Simulator -->
+            <div class="bg-yc-navy rounded-3xl p-6 sm:p-8 text-white yc-card-shadow border-2 border-yc-blue/40">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 bg-yc-gold text-yc-navy px-3 py-1 rounded-full text-xs font-black">
+                            <i data-lucide="monitor-play" class="w-3.5 h-3.5"></i> Interactive App Preview
+                        </span>
+                        <h3 class="text-2xl font-black mt-2">محاكي تطبيق <span class="text-yc-gold">Roblox Manager</span> التفاعلي</h3>
+                    </div>
+                    <button onclick="resetSimulator()" class="self-start md:self-auto bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>إعادة ضبط البيانات</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6">
+                    <div class="lg:col-span-5 space-y-4 bg-white/5 p-5 rounded-2xl border border-white/10">
+                        <h4 class="font-black text-yc-gold text-sm">1. بيانات اللاعب (Player Dictionary)</h4>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-xs text-blue-200 font-bold mb-1">Username</label>
+                                <input id="sim-username" type="text" value="ProGamer_YC" oninput="updateReport()" class="w-full bg-slate-900/80 border border-blue-400/30 rounded-xl px-2.5 py-2 text-xs text-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-blue-200 font-bold mb-1">Robux</label>
+                                <input id="sim-robux" type="number" value="1250" oninput="updateReport()" class="w-full bg-slate-900/80 border border-blue-400/30 rounded-xl px-2.5 py-2 text-xs text-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-blue-200 font-bold mb-1">Level</label>
+                                <input id="sim-level" type="number" value="42" oninput="updateReport()" class="w-full bg-slate-900/80 border border-blue-400/30 rounded-xl px-2.5 py-2 text-xs text-white font-mono">
+                            </div>
+                        </div>
+                        <h4 class="font-black text-yc-sky text-sm pt-2">2. قائمة الأصدقاء (friends.append)</h4>
+                        <div class="flex gap-2">
+                            <input id="sim-new-friend" type="text" placeholder="اسم صديق جديد..." class="flex-1 bg-slate-900/80 border border-blue-400/30 rounded-xl px-3 py-2 text-xs text-white">
+                            <button onclick="addSimFriend()" class="bg-yc-blue hover:bg-blue-500 text-white font-bold text-xs px-4 py-2 rounded-xl">+ Append</button>
+                        </div>
+                        <h4 class="font-black text-emerald-400 text-sm pt-2">3. الحقيبة (extend / pop)</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="extendSimInventory()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2 rounded-xl">+ Extend (Sunglasses, Jacket)</button>
+                            <button onclick="popSimInventory()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs px-3 py-2 rounded-xl">Pop()</button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
+                                <span class="text-xs text-blue-200 block">Player</span>
+                                <span id="disp-username" class="font-black text-sm text-white truncate block mt-0.5">ProGamer_YC</span>
+                            </div>
+                            <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
+                                <span class="text-xs text-blue-200 block">Robux</span>
+                                <span id="disp-robux" class="font-black text-sm text-yc-gold block mt-0.5">1250 R$</span>
+                            </div>
+                            <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
+                                <span class="text-xs text-blue-200 block">Friends</span>
+                                <span id="disp-friends-count" class="font-black text-sm text-yc-sky block mt-0.5">3</span>
+                            </div>
+                            <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
+                                <span class="text-xs text-blue-200 block">Items</span>
+                                <span id="disp-items-count" class="font-black text-sm text-emerald-400 block mt-0.5">3</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-white/10">
+                                <span class="text-xs font-mono text-yc-sky font-bold block mb-2">friends = [...]</span>
+                                <div id="disp-friends-list" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+                            <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-white/10">
+                                <span class="text-xs font-mono text-emerald-400 font-bold block mb-2">inventory = [...]</span>
+                                <div id="disp-inventory-list" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 font-mono text-xs code-block">
+                            <pre id="console-output" class="text-emerald-400 leading-relaxed whitespace-pre-wrap"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Developer Challenge & Demo Time -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-3xl p-6 border border-blue-100 yc-card-shadow space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="step-badge px-3.5 py-1 rounded-full text-xs font-black">المرحلة 4 • Bonus Stars ⭐</span>
+                    </div>
+                    <h3 class="text-xl font-black text-yc-navy">4. Developer Challenge — تحديات الإبداع</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-bold">
+                        <div class="bg-yc-light p-3 rounded-xl border border-blue-100">🐶 إضافة <code class="bg-white px-1 rounded">pets</code> List</div>
+                        <div class="bg-yc-light p-3 rounded-xl border border-blue-100">🎮 إضافة <code class="bg-white px-1 rounded">favorite_games</code></div>
+                        <div class="bg-yc-light p-3 rounded-xl border border-blue-100">👥 إضافة <code class="bg-white px-1 rounded">followers</code> للـ Dict</div>
+                        <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">✏️ تعديل <code class="bg-white px-1 rounded">player["username"]</code></div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 border border-blue-100 yc-card-shadow space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="step-badge px-3.5 py-1 rounded-full text-xs font-black">المرحلة 5 • Demo Time 🎤</span>
+                    </div>
+                    <h3 class="text-xl font-black text-yc-navy">5. عرض التطبيقات (3 أسئلة لكل طالب)</h3>
+                    <ul class="space-y-2 text-xs sm:text-sm font-bold text-slate-700">
+                        <li class="bg-slate-50 p-2.5 rounded-xl">1️⃣ البرنامج بتاعك بيعمل إيه؟</li>
+                        <li class="bg-slate-50 p-2.5 rounded-xl">2️⃣ استخدمت إيه من مفاهيم Python؟</li>
+                        <li class="bg-slate-50 p-2.5 rounded-xl">3️⃣ إيه الميزة الجديدة اللي أضفتها من عندك؟</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-yc-navy text-white py-8 mt-12 border-t border-blue-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-yc-gold"></span>
+                <span class="font-black tracking-wide text-lg">YC SCHOOL</span>
+                <span class="text-blue-300 text-xs font-semibold">| Python Level 3 • Session 5 Instructor Hub</span>
+            </div>
+            <p class="text-xs text-blue-200 font-semibold">
+                Learn, Create, Explore — Young Coders Academy
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Track Switcher Logic
+        function switchTrack(mode) {
+            const slidesSec = document.getElementById('track-slides-section');
+            const robloxSec = document.getElementById('track-roblox-section');
+            const divider = document.getElementById('tracks-divider');
+
+            const btnAll = document.getElementById('btn-track-all');
+            const btnSlides = document.getElementById('btn-track-slides');
+            const btnRoblox = document.getElementById('btn-track-roblox');
+
+            [btnAll, btnSlides, btnRoblox].forEach(btn => {
+                btn.classList.remove('track-tab-active');
+                btn.classList.add('track-tab-inactive');
+            });
+
+            if (mode === 'all') {
+                btnAll.classList.add('track-tab-active');
+                btnAll.classList.remove('track-tab-inactive');
+                slidesSec.classList.remove('hidden');
+                robloxSec.classList.remove('hidden');
+                divider.classList.remove('hidden');
+            } else if (mode === 'slides') {
+                btnSlides.classList.add('track-tab-active');
+                btnSlides.classList.remove('track-tab-inactive');
+                slidesSec.classList.remove('hidden');
+                robloxSec.classList.add('hidden');
+                divider.classList.add('hidden');
+            } else if (mode === 'roblox') {
+                btnRoblox.classList.add('track-tab-active');
+                btnRoblox.classList.remove('track-tab-inactive');
+                slidesSec.classList.add('hidden');
+                robloxSec.classList.remove('hidden');
+                divider.classList.add('hidden');
+            }
+        }
+
+        // Toggle Model Solution Visibility
+        function toggleSolution(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+
+        // Copy Code Helper
+        function copyCode(elementId, btnElement) {
+            const codeText = document.getElementById(elementId).innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                const originalHTML = btnElement.innerHTML;
+                btnElement.innerHTML = '<i data-lucide="check" class="w-3 h-3"></i><span>تم النسخ!</span>';
+                btnElement.classList.add('bg-emerald-500', 'text-white');
+                lucide.createIcons();
+                setTimeout(() => {
+                    btnElement.innerHTML = originalHTML;
+                    btnElement.classList.remove('bg-emerald-500', 'text-white');
+                    lucide.createIcons();
+                }, 1500);
+            } catch (e) {}
+            document.body.removeChild(textarea);
+        }
+
+        // Track 1: Calculator Simulator
+        function runCalcSim() {
+            const n1 = parseFloat(document.getElementById('calc-n1').value) || 0;
+            const n2 = parseFloat(document.getElementById('calc-n2').value) || 0;
+            const op = document.getElementById('calc-op').value;
+            let res = '';
+            if (op === '+') res = n1 + n2;
+            else if (op === '-') res = n1 - n2;
+            else if (op === '*') res = n1 * n2;
+            else if (op === '/') res = n2 === 0 ? 'Err (0)' : (n1 / n2).toFixed(2);
+            document.getElementById('calc-res').innerText = res;
+        }
+
+        // Track 1: Fruit Dictionary Simulator
+        let fruitsDict = {
+            "Apple": 25,
+            "Banana": 15,
+            "Orange": 20,
+            "Strawberry": 35
+        };
+
+        function renderFruits() {
+            const container = document.getElementById('fruit-list-display');
+            container.innerHTML = Object.entries(fruitsDict).map(([name, price]) => `
+                <div class="bg-white border border-blue-200 rounded-xl p-2 text-center shadow-sm">
+                    <span class="block text-xs font-black text-yc-navy truncate">${name}</span>
+                    <span class="block text-xs font-mono font-bold text-emerald-600">${price} EGP</span>
+                </div>
+            `).join('');
+        }
+
+        function addFruitSim() {
+            const nameInput = document.getElementById('fruit-name');
+            const priceInput = document.getElementById('fruit-price');
+            const name = nameInput.value.trim();
+            const price = parseFloat(priceInput.value);
+            if (name && !isNaN(price)) {
+                fruitsDict[name] = price;
+                nameInput.value = '';
+                priceInput.value = '';
+                renderFruits();
+            }
+        }
+
+        // Track 2: Roblox Manager Simulator
+        let simFriends = ["Sara", "Adam", "Youssef"];
+        let simInventory = ["Headphones", "Backpack", "Cool Hat"];
+
+        function renderLists() {
+            document.getElementById('disp-friends-list').innerHTML = simFriends.map(f =>
+                `<span class="bg-yc-blue/30 border border-yc-sky/40 text-blue-100 text-xs font-mono px-2 py-0.5 rounded-lg">"${f}"</span>`
+            ).join('');
+
+            document.getElementById('disp-inventory-list').innerHTML = simInventory.map(item =>
+                `<span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-mono px-2 py-0.5 rounded-lg">"${item}"</span>`
+            ).join('');
+        }
+
+        function updateReport() {
+            const username = document.getElementById('sim-username').value || "Player1";
+            const robux = document.getElementById('sim-robux').value || 0;
+            const level = document.getElementById('sim-level').value || 1;
+
+            document.getElementById('disp-username').innerText = username;
+            document.getElementById('disp-robux').innerText = robux + " R$";
+            document.getElementById('disp-friends-count').innerText = simFriends.length;
+            document.getElementById('disp-items-count').innerText = simInventory.length;
+
+            renderLists();
+
+            document.getElementById('console-output').innerText =
+`===== ACCOUNT REPORT =====
+Username: ${username}
+Robux: ${robux}
+Level: ${level}
+Friends: ${simFriends.length} -> [${simFriends.map(f => `"${f}"`).join(", ")}]
+Inventory Items: ${simInventory.length} -> [${simInventory.map(i => `"${i}"`).join(", ")}]`;
+        }
+
+        function addSimFriend() {
+            const input = document.getElementById('sim-new-friend');
+            const name = input.value.trim();
+            if (name) {
+                simFriends.push(name);
+                input.value = '';
+                updateReport();
+            }
+        }
+
+        function extendSimInventory() {
+            simInventory.push("Sunglasses", "Jacket");
+            updateReport();
+        }
+
+        function popSimInventory() {
+            if (simInventory.length > 0) {
+                simInventory.pop();
+                updateReport();
+            }
+        }
+
+        function resetSimulator() {
+            document.getElementById('sim-username').value = "ProGamer_YC";
+            document.getElementById('sim-robux').value = 1250;
+            document.getElementById('sim-level').value = 42;
+            simFriends = ["Sara", "Adam", "Youssef"];
+            simInventory = ["Headphones", "Backpack", "Cool Hat"];
+            updateReport();
+        }
+
+        document.getElementById('sim-new-friend').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addSimFriend();
+        });
+
+        // Initial Renders
+        runCalcSim();
+        renderFruits();
+        updateReport();
+    </script>
+</body>
+</html>

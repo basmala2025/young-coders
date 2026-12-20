@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YC School — Scratch Session 11: Operators</title>
+  <style>
+    /* YC School Brand Variables (Offline-ready Cairo stack) */
+    :root {
+      --royal-blue: #0755E8;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --warm-orange: #FF9638;
+      --ice-blue: #F3F8FF;
+      --light-blue: #DCEBFF;
+      --white: #FFFFFF;
+      --main-canvas: #F7F9FC;
+      --success: #16A34A;
+      --success-bg: #DCFCE7;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 12px 30px rgba(20, 45, 96, 0.08);
+      /* Scratch Block Colors */
+      --sc-event: #FFBF00;
+      --sc-control: #FFAB19;
+      --sc-motion: #4C97FF;
+      --sc-looks: #9966FF;
+      --sc-sound: #CF63CF;
+      --sc-sensing: #5CB1D6;
+      --sc-operator: #59C059;
+      --sc-variable: #FF8C1A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--main-canvas);
+      color: var(--deep-navy);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--light-blue);
+      padding: 12px 20px;
+      box-shadow: 0 6px 20px rgba(20, 45, 96, 0.06);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--deep-navy);
+    }
+
+    .brand-logo { width: 48px; height: 48px; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-name { font-weight: 900; font-size: 1.2rem; letter-spacing: 0.5px; color: var(--deep-navy); }
+    .brand-sub { font-size: 0.78rem; font-weight: 700; color: var(--royal-blue); }
+
+    .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .stars-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF7D6;
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--royal-blue);
+      color: var(--white);
+      border: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #043BA3;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .lang-toggle:hover { background: #064AD0; }
+    .lang-toggle:active { transform: translateY(3px); box-shadow: 0 1px 0 #043BA3; }
+
+    /* Container & Sections */
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 16px 60px; }
+
+    .section-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid var(--light-blue);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ice-blue);
+      color: var(--royal-blue);
+      border: 2px solid var(--light-blue);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 900;
+      color: var(--deep-navy);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .section-desc { font-size: 1.08rem; color: #334E7B; margin-bottom: 20px; font-weight: 600; }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #142D60 0%, #0755E8 50%, #59C059 100%);
+      color: var(--white);
+      border: none;
+      padding: 44px 36px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      text-shadow: 0 3px 0 rgba(20, 45, 96, 0.25);
+    }
+
+    .hero p { font-size: 1.12rem; font-weight: 600; opacity: 0.96; margin-bottom: 22px; }
+
+    .objectives-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .obj-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      border: 2px dashed rgba(255, 255, 255, 0.45);
+      text-align: center;
+    }
+
+    .float-anim { animation: floatY 3.2s ease-in-out infinite; }
+    @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      text-decoration: none;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #C79A00;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cta-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #C79A00; }
+
+    /* Quick Nav */
+    .quick-nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 28px; }
+    .nav-pill {
+      text-decoration: none;
+      background: var(--white);
+      color: var(--deep-navy);
+      border: 2px solid var(--light-blue);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover { background: var(--ice-blue); border-color: var(--royal-blue); color: var(--royal-blue); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+
+    .info-box {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+    .info-box h3 { font-size: 1.15rem; font-weight: 900; margin-bottom: 8px; color: var(--royal-blue); }
+
+    /* Kids Story Cards for AND / OR / NOT */
+    .story-card {
+      border-radius: var(--radius-md);
+      padding: 22px;
+      border: 3px solid var(--light-blue);
+      background: var(--white);
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(20, 45, 96, 0.05);
+    }
+    .story-card.and-card { border-color: #FF9638; background: #FFF8F0; }
+    .story-card.or-card { border-color: #59C059; background: #F2FBF2; }
+    .story-card.not-card { border-color: #9966FF; background: #F7F2FF; }
+    .story-emoji { font-size: 2.8rem; margin-bottom: 6px; line-height: 1.2; }
+    .story-title { font-size: 1.25rem; font-weight: 900; margin-bottom: 8px; color: var(--deep-navy); }
+
+    /* Interactive Mom's Rule Game */
+    .mom-game-stage {
+      background: #FFFFFF;
+      border: 3px dashed var(--sky-blue);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      text-align: center;
+    }
+    .task-toggle-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+    .task-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      border: 3px solid var(--light-blue);
+      background: var(--ice-blue);
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1.02rem;
+      color: var(--deep-navy);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .task-btn.done {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .rule-switch {
+      display: inline-flex;
+      background: var(--light-blue);
+      padding: 5px;
+      border-radius: 999px;
+      gap: 6px;
+    }
+    .rule-pill {
+      border: none;
+      background: transparent;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: var(--deep-navy);
+    }
+    .rule-pill.active {
+      background: var(--royal-blue);
+      color: var(--white);
+    }
+    .mom-result {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+    .mom-result.play { background: var(--success-bg); color: var(--success); border: 2px solid #86EFAC; }
+    .mom-result.no-play { background: var(--danger-bg); color: var(--danger); border: 2px solid #FCA5A5; }
+
+    /* Scratch Blocks */
+    .scratch-stack {
+      background: #F0F4FA;
+      border: 2px solid #D5E2F5;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .sc-block {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .sc-event { background: var(--sc-event); color: #3D2B00; border-radius: 20px 20px 8px 8px; }
+    .sc-control { background: var(--sc-control); }
+    .sc-looks { background: var(--sc-looks); }
+    .sc-sensing { background: var(--sc-sensing); border-radius: 999px; padding: 4px 12px; font-size: 0.86rem; }
+    .sc-operator { background: var(--sc-operator); border-radius: 999px; padding: 6px 14px; font-size: 0.92rem; }
+    .sc-variable { background: var(--sc-variable); border-radius: 999px; padding: 3px 11px; }
+
+    .sc-input { background: #FFFFFF; color: var(--deep-navy); padding: 2px 10px; border-radius: 999px; font-weight: 900; font-size: 0.88rem; }
+    .sc-dropdown { background: rgba(0, 0, 0, 0.16); padding: 2px 10px; border-radius: 6px; font-size: 0.86rem; }
+
+    .sc-indent {
+      margin-left: 20px;
+      border-left: 5px solid var(--sc-control);
+      padding-left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Interactive Game Boxes */
+    .game-box {
+      background: linear-gradient(180deg, var(--ice-blue) 0%, #FFFFFF 100%);
+      border: 3px solid var(--sky-blue);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 20px;
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .game-title { font-size: 1.2rem; font-weight: 900; color: var(--royal-blue); display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: translateY(3px); }
+    .btn-primary { background: var(--royal-blue); color: var(--white); box-shadow: 0 4px 0 #043BA3; }
+    .btn-green { background: var(--sc-operator); color: var(--white); box-shadow: 0 4px 0 #3D8B3D; }
+    .btn-orange { background: var(--warm-orange); color: var(--white); box-shadow: 0 4px 0 #C4630E; }
+    .btn-outline { background: var(--white); color: var(--deep-navy); border: 2px solid var(--light-blue); box-shadow: 0 4px 0 #C7DBF7; }
+
+    .calc-input {
+      width: 86px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--sc-operator);
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1.05rem;
+      text-align: center;
+      color: var(--deep-navy);
+    }
+
+    .calc-select {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--sc-operator);
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--deep-navy);
+      background: var(--white);
+    }
+
+    .result-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 90px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: var(--deep-navy);
+      color: var(--sunny-yellow);
+      font-weight: 900;
+      font-size: 1.2rem;
+    }
+
+    /* Dragon Simulator */
+    .dragon-stage {
+      background: linear-gradient(180deg, #FFF7E0 0%, #FFE8B5 100%);
+      border: 3px solid var(--warm-orange);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .dragon-emoji {
+      font-size: 4.5rem;
+      line-height: 1.2;
+      display: inline-block;
+      transition: transform 0.35s ease;
+    }
+
+    .dragon-flying {
+      animation: dragonFly 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes dragonFly {
+      from { transform: translateY(0px) scale(1.05); }
+      to { transform: translateY(-16px) scale(1.12); }
+    }
+
+    .feedback { margin-top: 14px; padding: 12px 16px; border-radius: var(--radius-sm); font-weight: 800; font-size: 1rem; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: var(--success); border: 2px solid #86EFAC; }
+    .feedback.no { background: var(--danger-bg); color: var(--danger); border: 2px solid #FCA5A5; }
+
+    .challenge-row { background: var(--white); border: 2px solid var(--light-blue); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-q { font-weight: 800; font-size: 1.05rem; margin-bottom: 12px; color: var(--deep-navy); }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+
+    .homework-banner {
+      background: linear-gradient(135deg, #FFF7D6 0%, #FFE4A3 100%);
+      border: 3px solid var(--sunny-yellow);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .footer { text-align: center; padding: 24px 16px; color: #556C96; font-weight: 700; font-size: 0.92rem; }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; padding: 32px 20px; }
+      .section-card { padding: 22px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+          <defs>
+            <linearGradient id="ycGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13A8E8"/>
+              <stop offset="100%" stop-color="#0755E8"/>
+            </linearGradient>
+          </defs>
+          <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+          <circle cx="24" cy="36" r="6" fill="#13A8E8"/>
+          <circle cx="19" cy="52" r="4.5" fill="#1CA0F2"/>
+          <circle cx="29" cy="59" r="3.5" fill="#13A8E8"/>
+          <circle cx="88" cy="49" r="6" fill="#0755E8"/>
+          <path d="M92 20 L95 29 L104 32 L95 35 L92 44 L89 35 L80 32 L89 29 Z" fill="#13A8E8"/>
+          <path d="M35 45 C44 58, 52 72, 58 95 C68 68, 76 52, 86 41 C72 52, 62 66, 56 80 C50 66, 43 54, 35 45 Z" fill="url(#ycGrad)"/>
+          <path d="M56 79 C63 92, 74 96, 86 92 C72 104, 54 104, 48 91 C50 86, 53 82, 56 79 Z" fill="#0755E8"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="headerSub">Scratch Session 11 • Operators</span>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <div class="stars-badge">
+          <span>⭐</span>
+          <span data-i18n="starsLabel">نجومك:</span>
+          <span id="totalStars">0</span>
+        </div>
+        <button id="langToggle" class="lang-toggle" type="button" onclick="toggleLanguage()">
+          <span>🌐</span>
+          <span id="langToggleText">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- 1. Hero -->
+    <section class="section-card hero">
+      <div>
+        <div class="hero-tag" data-i18n="heroTag">🟢 السيشن الحادي عشر • Eng: Habiba Mohamed</div>
+        <h1 data-i18n="heroTitle">Operators in Scratch ➕⚖️🧠</h1>
+        <p data-i18n="heroDesc">
+          أهلاً يا بطل البرمجة! النهاردة هنتعلم قسم <strong>Operators</strong> الأخضر في Scratch: إزاي نعمل عمليات حسابية، نقارن بين الأرقام، ونفهم <code>AND</code> و <code>OR</code> و <code>NOT</code> بقصص وألعاب سهلة جداً!
+        </p>
+        <a href="#types-section" class="cta-btn" data-i18n="heroBtn">يلا نبدأ! 🚀</a>
+
+        <div class="objectives-grid">
+          <div class="obj-pill"><span>➕</span> <span data-i18n="obj1">Mathematical Operators</span></div>
+          <div class="obj-pill"><span>⚖️</span> <span data-i18n="obj2">Comparison Operators</span></div>
+          <div class="obj-pill"><span>🧠</span> <span data-i18n="obj3">AND / OR / NOT (بسهولة!)</span></div>
+          <div class="obj-pill"><span>🐉</span> <span data-i18n="obj4">تمرين التنين التفاعلي</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="float-anim" style="font-size: 4.5rem; line-height: 1.1;">🧮🐉</div>
+        <div style="margin-top: 12px; font-weight: 900; font-size: 1.15rem;" data-i18n="heroMissionCard">
+          3 أنواع من الـ Operators
+        </div>
+        <div style="margin-top: 6px; font-size: 0.92rem; opacity: 0.9;" data-i18n="heroMissionSub">
+          احسب، قارن، وفكّر بالمنطق ⭐
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Nav -->
+    <nav class="quick-nav">
+      <a class="nav-pill" href="#types-section" data-i18n="nav1">1. أنواع الـ Operators</a>
+      <a class="nav-pill" href="#math-section" data-i18n="nav2">2. العمليات الحسابية</a>
+      <a class="nav-pill" href="#compare-section" data-i18n="nav3">3. المقارنات</a>
+      <a class="nav-pill" href="#logic-section" data-i18n="nav4">4. لعبة AND و OR</a>
+      <a class="nav-pill" href="#dragon-section" data-i18n="nav5">5. تمرين التنين</a>
+      <a class="nav-pill" href="#quiz-section" data-i18n="nav6">6. اختبار سريع</a>
+    </nav>
+
+    <!-- 2. Three Types -->
+    <section id="types-section" class="section-card">
+      <div class="section-badge" data-i18n="s1Badge">الجزء 1 • Types of Operators</div>
+      <h2 class="section-title" data-i18n="s1Title">إيه هي أنواع الـ Operators في Scratch؟ 🟢</h2>
+      <p class="section-desc" data-i18n="s1Desc">
+        لما بنضغط على دايرة <strong>Operators</strong> الخضراء، بيظهر لنا 3 أنواع أساسية بنحتاجهم في كل برنامج:
+      </p>
+
+      <div class="grid-3">
+        <div class="info-box">
+          <h3 data-i18n="t1Title">1. Mathematical (حسابية)</h3>
+          <p data-i18n="t1Desc">للجمع والطرح والضرب والقسمة، والنتيجة دايماً <strong>رقم (Number)</strong>.</p>
+          <div style="margin-top: 10px; direction: ltr;">
+            <span class="sc-block sc-operator">+ &nbsp; − &nbsp; * &nbsp; /</span>
+          </div>
+        </div>
+        <div class="info-box">
+          <h3 data-i18n="t2Title">2. Comparison (مقارنة)</h3>
+          <p data-i18n="t2Desc">للمقارنة بين رقمين، والنتيجة دايماً <strong>True</strong> أو <strong>False</strong> بس.</p>
+          <div style="margin-top: 10px; direction: ltr;">
+            <span class="sc-block sc-operator">&gt; &nbsp; &lt; &nbsp; =</span>
+          </div>
+        </div>
+        <div class="info-box">
+          <h3 data-i18n="t3Title">3. Logical (منطقية)</h3>
+          <p data-i18n="t3Desc">لدمج أو عكس الشروط زي شروط ماما للعب!</p>
+          <div style="margin-top: 10px; direction: ltr;">
+            <span class="sc-block sc-operator">and &nbsp; or &nbsp; not</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Mathematical Operators -->
+    <section id="math-section" class="section-card">
+      <div class="section-badge" data-i18n="s2Badge">الجزء 2 • Mathematical Operators</div>
+      <h2 class="section-title" data-i18n="s2Title">العمليات الحسابية (النتيجة دايماً رقم) ➕➖✖️➗</h2>
+      <p class="section-desc" data-i18n="s2Desc">
+        بتاخد رقمين وتطلع النتيجة النهائية. أمثلة من السيشن: <code>20 + 5 = 25</code>، <code>11 - 5 = 6</code>، <code>5 * 6 = 30</code>، <code>20 / 10 = 2</code>.
+      </p>
+
+      <div class="game-box" style="margin-top: 0;">
+        <div class="game-header">
+          <div class="game-title" data-i18n="calcTitle">🧮 جرّب بنفسك (Math Playground)</div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; direction:ltr;">
+          <input id="mathA" class="calc-input" type="number" value="20" oninput="runMath()">
+          <select id="mathOp" class="calc-select" onchange="runMath()">
+            <option value="+">+</option>
+            <option value="-">-</option>
+            <option value="*">*</option>
+            <option value="/">/</option>
+          </select>
+          <input id="mathB" class="calc-input" type="number" value="5" oninput="runMath()">
+          <span style="font-weight:900; font-size:1.3rem;">=</span>
+          <span id="mathResult" class="result-pill">25</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Comparison Operators -->
+    <section id="compare-section" class="section-card">
+      <div class="section-badge" data-i18n="s3Badge">الجزء 3 • Comparison Operators</div>
+      <h2 class="section-title" data-i18n="s3Title">المقارنات: True أو False وبس! ⚖️</h2>
+      <p class="section-desc" data-i18n="s3Desc">
+        المقارنة بتسأل سؤال: هل الرقم الأول أكبر من (<code>&gt;</code>) أو أصغر من (<code>&lt;</code>) أو يساوي (<code>=</code>) التاني؟ الإجابة دايماً <strong>True</strong> أو <strong>False</strong>!
+      </p>
+
+      <div class="game-box" style="margin-top: 0;">
+        <div class="game-header">
+          <div class="game-title" data-i18n="cmpTitle">⚖️ مختبر المقارنة (Comparison Lab)</div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; direction:ltr;">
+          <input id="cmpA" class="calc-input" type="number" value="80" oninput="runCompare()">
+          <select id="cmpOp" class="calc-select" onchange="runCompare()">
+            <option value=">">&gt;</option>
+            <option value="<">&lt;</option>
+            <option value="=">=</option>
+          </select>
+          <input id="cmpB" class="calc-input" type="number" value="50" oninput="runCompare()">
+          <span style="font-weight:900; font-size:1.3rem;">→</span>
+          <span id="cmpResult" class="result-pill" style="background:var(--success); color:#fff;">TRUE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Logical Operators (Kid-Friendly Stories + Game) -->
+    <section id="logic-section" class="section-card">
+      <div class="section-badge" data-i18n="s4Badge">الجزء 4 • Logical Operators</div>
+      <h2 class="section-title" data-i18n="s4Title">حكاية AND و OR و NOT (قاعدة ماما للعب!) 🎮👩‍👦</h2>
+      <p class="section-desc" data-i18n="s4Desc">
+        تخيل إن ماما بتحط شروط قبل ما تلعب... شوف الفرق بين الثلاثة ببساطة:
+      </p>
+
+      <div class="grid-3">
+        <!-- AND Story -->
+        <div class="story-card and-card">
+          <div class="story-emoji">📚🧹</div>
+          <div class="story-title" data-i18n="andTitle">AND (و — ماما صارمة!)</div>
+          <p style="font-weight:700;" data-i18n="andStory">
+            ماما قالت: <strong>"مش هتلعب غير لما تخلص واجبك (AND) توضب أوضتك!"</strong><br>
+            لازم تعمل الحاجتين الاتنين مع بعض! لو عملت واحدة بس = مفيش لعب!
+          </p>
+        </div>
+
+        <!-- OR Story -->
+        <div class="story-card or-card">
+          <div class="story-emoji">🎁✨</div>
+          <div class="story-title" data-i18n="orTitle">OR (أو — ماما طيبة!)</div>
+          <p style="font-weight:700;" data-i18n="orStory">
+            ماما قالت: <strong>"خلص واجبك (OR) وضّب أوضتك وبعدين العب!"</strong><br>
+            كفاية تعمل حاجة واحدة بس (أو الاتنين) وهتلعب على طول!
+          </p>
+        </div>
+
+        <!-- NOT Story -->
+        <div class="story-card not-card">
+          <div class="story-emoji">🔄🤪</div>
+          <div class="story-title" data-i18n="notTitle">NOT (لأ — لعبة العكس!)</div>
+          <p style="font-weight:700;" data-i18n="notStory">
+            زي لعبة العكس تماماً! لو الجو <strong>مش</strong> بتمطر (<code>not raining</code>) يبقى انزل العب! بتقلب الصح غلط والغلط صح.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Mom's Rule Game -->
+      <div class="game-box">
+        <div class="game-header">
+          <div class="game-title" data-i18n="momGameTitle">🎮 نشاط: ماما هتوافق تلعب ولا لأ؟</div>
+          <div class="rule-switch">
+            <button id="ruleAndBtn" class="rule-pill active" type="button" onclick="setMomRule('AND')">AND (و)</button>
+            <button id="ruleOrBtn" class="rule-pill" type="button" onclick="setMomRule('OR')">OR (أو)</button>
+          </div>
+        </div>
+
+        <div class="mom-game-stage">
+          <p id="momRuleText" style="font-weight:900; font-size:1.08rem; color:var(--royal-blue);" data-i18n="momRuleAndText">
+            شرط ماما دلوقتي (AND): لازم تخلص الواجب وتوضب الأوضة!
+          </p>
+
+          <div class="task-toggle-row">
+            <button id="taskHomework" class="task-btn" type="button" onclick="toggleTask('hw')">
+              <span id="hwCheck">⬜</span>
+              <span data-i18n="taskHwLabel">📚 خلصت الواجب</span>
+            </button>
+            <button id="taskRoom" class="task-btn" type="button" onclick="toggleTask('room')">
+              <span id="roomCheck">⬜</span>
+              <span data-i18n="taskRoomLabel">🧹 وضّبت الأوضة</span>
+            </button>
+          </div>
+
+          <div id="momResultBox" class="mom-result no-play" data-i18n="momNoPlay">
+            😔 ماما قالت: لسه! خلّص المهام الأول!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Dragon Exercise -->
+    <section id="dragon-section" class="section-card">
+      <div class="section-badge" data-i18n="s5Badge">الجزء 5 • Dragon Exercise</div>
+      <h2 class="section-title" data-i18n="s5Title">تمرين التنين التفاعلي (AND Condition) 🐉🔥</h2>
+      <p class="section-desc" data-i18n="s5Desc">
+        في مشروع التنين، بيسأل سؤالين: عايزني أطير؟ وعايزني أطلع نار؟ التنين بيطير ويطلع نار <strong>فقط لو الإجابتين (yes)</strong> باستخدام <code>and</code>!
+      </p>
+
+      <div class="grid-2">
+        <div class="scratch-stack">
+          <div class="sc-block sc-event">when 🏁 clicked</div>
+          <div class="sc-block sc-looks">switch costume to <span class="sc-dropdown">dragon-a ▾</span></div>
+          <div class="sc-block sc-sensing">ask <span class="sc-input">Do you want me to fly?</span> and wait</div>
+          <div class="sc-block sc-variable" style="border-radius:8px;">set <span class="sc-dropdown">answer1 ▾</span> to <span class="sc-sensing">answer</span></div>
+          <div class="sc-block sc-sensing">ask <span class="sc-input">Do you want me to make a fire?</span> and wait</div>
+          <div class="sc-block sc-variable" style="border-radius:8px;">set <span class="sc-dropdown">answer2 ▾</span> to <span class="sc-sensing">answer</span></div>
+          <div class="sc-block sc-control">forever</div>
+          <div class="sc-indent">
+            <div class="sc-block sc-control">if
+              <span class="sc-block sc-operator" style="padding:3px 10px;">
+                <span class="sc-block sc-operator" style="padding:2px 8px; background:#45A045;"><span class="sc-variable" style="padding:1px 6px;">answer1</span> = <span class="sc-input">yes</span></span>
+                and
+                <span class="sc-block sc-operator" style="padding:2px 8px; background:#45A045;"><span class="sc-variable" style="padding:1px 6px;">answer2</span> = <span class="sc-input">yes</span></span>
+              </span>
+              then
+            </div>
+            <div class="sc-indent">
+              <div class="sc-block sc-looks">switch costume to <span class="sc-dropdown">dragon-b ▾</span></div>
+              <div class="sc-block sc-control">wait <span class="sc-input">1</span> seconds</div>
+              <div class="sc-block sc-looks">switch costume to <span class="sc-dropdown">dragon-c ▾</span></div>
+              <div class="sc-block sc-control">wait <span class="sc-input">1</span> seconds</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dragon-stage">
+          <div id="dragonEmoji" class="dragon-emoji">🐉</div>
+          <h3 id="dragonStatus" style="font-weight:900; margin:10px 0;" data-i18n="dragonIdle">التنين مستني إجاباتك على السؤالين!</h3>
+
+          <div style="display:flex; flex-direction:column; gap:10px; max-width:320px; margin:14px auto; text-align:start;">
+            <label style="font-weight:800;">
+              <span data-i18n="dragonQ1">1. Do you want me to fly? (answer1)</span>
+              <select id="ans1" class="calc-select" style="width:100%; margin-top:4px;">
+                <option value="yes">yes</option>
+                <option value="no">no</option>
+              </select>
+            </label>
+            <label style="font-weight:800;">
+              <span data-i18n="dragonQ2">2. Do you want me to make a fire? (answer2)</span>
+              <select id="ans2" class="calc-select" style="width:100%; margin-top:4px;">
+                <option value="yes">yes</option>
+                <option value="no">no</option>
+              </select>
+            </label>
+          </div>
+          <button class="btn btn-green" type="button" onclick="runDragon()" data-i18n="dragonRunBtn">▶️ شغّل كود التنين</button>
+          <div id="dragonFeedback" class="feedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Kid-Friendly Quick Quiz -->
+    <section id="quiz-section" class="section-card">
+      <div class="section-badge" data-i18n="s6Badge">الجزء 6 • Quick Quiz</div>
+      <h2 class="section-title" data-i18n="s6Title">فوازير AND و OR السهلة 🧩</h2>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q1Text">1️⃣ ماما قالت: "خلص الواجب <strong>AND</strong> وضّب أوضتك". أنت خلصت الواجب بس وموضبتش الأوضة.. هتلعب؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(1, 'yes')" data-i18n="ansYes">أه هلعب! 🎉</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(1, 'no')" data-i18n="ansNo">لأ مش هلعب 😔</button>
+        </div>
+        <div id="q1Feedback" class="feedback"></div>
+      </div>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q2Text">2️⃣ ماما قالت: "خلص الواجب <strong>OR</strong> وضّب أوضتك". أنت وضّبت الأوضة بس.. هتلعب؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(2, 'yes')" data-i18n="ansYes">أه هلعب! 🎉</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(2, 'no')" data-i18n="ansNo">لأ مش هلعب 😔</button>
+        </div>
+        <div id="q2Feedback" class="feedback"></div>
+      </div>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q3Text">3️⃣ لعبة العكس (<strong>NOT</strong>): لو الجو مش بيمطر (<code>not raining</code>).. ينفع تنزل تلعب؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(3, 'yes')" data-i18n="ansYes">أه ينفع! ☀️</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(3, 'no')" data-i18n="ansNo">لأ مينفعش 🌧️</button>
+        </div>
+        <div id="q3Feedback" class="feedback"></div>
+      </div>
+
+      <div class="homework-banner">
+        <div style="font-size: 2.6rem; margin-bottom: 6px;">📝</div>
+        <h3 style="font-size: 1.4rem; font-weight: 900; color: var(--deep-navy); margin-bottom: 6px;" data-i18n="hwTitle">Home Work</h3>
+        <p style="font-weight: 800; color: #3D2B00;" data-i18n="hwText">
+          برافو عليك يا بطل! Ask your teacher about home work from the worksheet.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    YC School © 2026 — Scratch Session 11: Operators (Eng: Habiba Mohamed) 🟢🐉
+  </footer>
+
+  <script>
+    const i18n = {
+      ar: {
+        headerSub: "Scratch Session 11 • Operators",
+        starsLabel: "نجومك:",
+        heroTag: "🟢 السيشن الحادي عشر • Eng: Habiba Mohamed",
+        heroTitle: "Operators in Scratch ➕⚖️🧠",
+        heroDesc: "أهلاً يا بطل البرمجة! النهاردة هنتعلم قسم <strong>Operators</strong> الأخضر في Scratch: إزاي نعمل عمليات حسابية، نقارن بين الأرقام، ونفهم <code>AND</code> و <code>OR</code> و <code>NOT</code> بقصص وألعاب سهلة جداً!",
+        heroBtn: "يلا نبدأ! 🚀",
+        obj1: "Mathematical Operators",
+        obj2: "Comparison Operators",
+        obj3: "AND / OR / NOT (بسهولة!)",
+        obj4: "تمرين التنين التفاعلي",
+        heroMissionCard: "3 أنواع من الـ Operators",
+        heroMissionSub: "احسب، قارن، وفكّر بالمنطق ⭐",
+        nav1: "1. أنواع الـ Operators",
+        nav2: "2. العمليات الحسابية",
+        nav3: "3. المقارنات",
+        nav4: "4. لعبة AND و OR",
+        nav5: "5. تمرين التنين",
+        nav6: "6. اختبار سريع",
+        s1Badge: "الجزء 1 • Types of Operators",
+        s1Title: "إيه هي أنواع الـ Operators في Scratch؟ 🟢",
+        s1Desc: "لما بنضغط على دايرة <strong>Operators</strong> الخضراء، بيظهر لنا 3 أنواع أساسية بنحتاجهم في كل برنامج:",
+        t1Title: "1. Mathematical (حسابية)",
+        t1Desc: "للجمع والطرح والضرب والقسمة، والنتيجة دايماً <strong>رقم (Number)</strong>.",
+        t2Title: "2. Comparison (مقارنة)",
+        t2Desc: "للمقارنة بين رقمين، والنتيجة دايماً <strong>True</strong> أو <strong>False</strong> بس.",
+        t3Title: "3. Logical (منطقية)",
+        t3Desc: "لدمج أو عكس الشروط زي شروط ماما للعب!",
+        s2Badge: "الجزء 2 • Mathematical Operators",
+        s2Title: "العمليات الحسابية (النتيجة دايماً رقم) ➕➖✖️➗",
+        s2Desc: "بتاخد رقمين وتطلع النتيجة النهائية. أمثلة من السيشن: <code>20 + 5 = 25</code>، <code>11 - 5 = 6</code>، <code>5 * 6 = 30</code>، <code>20 / 10 = 2</code>.",
+        calcTitle: "🧮 جرّب بنفسك (Math Playground)",
+        s3Badge: "الجزء 3 • Comparison Operators",
+        s3Title: "المقارنات: True أو False وبس! ⚖️",
+        s3Desc: "المقارنة بتسأل سؤال: هل الرقم الأول أكبر من (<code>&gt;</code>) أو أصغر من (<code>&lt;</code>) أو يساوي (<code>=</code>) التاني؟ الإجابة دايماً <strong>True</strong> أو <strong>False</strong>!",
+        cmpTitle: "⚖️ مختبر المقارنة (Comparison Lab)",
+        s4Badge: "الجزء 4 • Logical Operators",
+        s4Title: "حكاية AND و OR و NOT (قاعدة ماما للعب!) 🎮👩‍👦",
+        s4Desc: "تخيل إن ماما بتحط شروط قبل ما تلعب... شوف الفرق بين الثلاثة ببساطة:",
+        andTitle: "AND (و — ماما صارمة!)",
+        andStory: "ماما قالت: <strong>\"مش هتلعب غير لما تخلص واجبك (AND) توضب أوضتك!\"</strong><br>لازم تعمل الحاجتين الاتنين مع بعض! لو عملت واحدة بس = مفيش لعب!",
+        orTitle: "OR (أو — ماما طيبة!)",
+        orStory: "ماما قالت: <strong>\"خلص واجبك (OR) وضّب أوضتك وبعدين العب!\"</strong><br>كفاية تعمل حاجة واحدة بس (أو الاتنين) وهتلعب على طول!",
+        notTitle: "NOT (لأ — لعبة العكس!)",
+        notStory: "زي لعبة العكس تماماً! لو الجو <strong>مش</strong> بتمطر (<code>not raining</code>) يبقى انزل العب! بتقلب الصح غلط والغلط صح.",
+        momGameTitle: "🎮 نشاط: ماما هتوافق تلعب ولا لأ؟",
+        momRuleAndText: "شرط ماما دلوقتي (AND): لازم تخلص الواجب وتوضب الأوضة!",
+        momRuleOrText: "شرط ماما دلوقتي (OR): خلّص الواجب أو وضّب الأوضة!",
+        taskHwLabel: "📚 خلصت الواجب",
+        taskRoomLabel: "🧹 وضّبت الأوضة",
+        s5Badge: "الجزء 5 • Dragon Exercise",
+        s5Title: "تمرين التنين التفاعلي (AND Condition) 🐉🔥",
+        s5Desc: "في مشروع التنين، بيسأل سؤالين: عايزني أطير؟ وعايزني أطلع نار؟ التنين بيطير ويطلع نار <strong>فقط لو الإجابتين (yes)</strong> باستخدام <code>and</code>!",
+        dragonIdle: "التنين مستني إجاباتك على السؤالين!",
+        dragonQ1: "1. Do you want me to fly? (answer1)",
+        dragonQ2: "2. Do you want me to make a fire? (answer2)",
+        dragonRunBtn: "▶️ شغّل كود التنين",
+        s6Badge: "الجزء 6 • Quick Quiz",
+        s6Title: "فوازير AND و OR السهلة 🧩",
+        q1Text: "1️⃣ ماما قالت: \"خلص الواجب <strong>AND</strong> وضّب أوضتك\". أنت خلصت الواجب بس وموضبتش الأوضة.. هتلعب؟",
+        q2Text: "2️⃣ ماما قالت: \"خلص الواجب <strong>OR</strong> وضّب أوضتك\". أنت وضّبت الأوضة بس.. هتلعب؟",
+        q3Text: "3️⃣ لعبة العكس (<strong>NOT</strong>): لو الجو مش بيمطر (<code>not raining</code>).. ينفع تنزل تلعب؟",
+        ansYes: "أه هلعب! 🎉",
+        ansNo: "لأ مش هلعب 😔",
+        hwTitle: "Home Work",
+        hwText: "برافو عليك يا بطل! Ask your teacher about home work from the worksheet."
+      },
+      en: {
+        headerSub: "Scratch Session 11 • Operators",
+        starsLabel: "Stars:",
+        heroTag: "🟢 Session 11 • Eng: Habiba Mohamed",
+        heroTitle: "Operators in Scratch ➕⚖️🧠",
+        heroDesc: "Welcome young coder! Today we explore the green <strong>Operators</strong> category in Scratch: math, comparisons, and <code>AND</code> / <code>OR</code> / <code>NOT</code> with fun kid-friendly stories!",
+        heroBtn: "Let's Start! 🚀",
+        obj1: "Mathematical Operators",
+        obj2: "Comparison Operators",
+        obj3: "AND / OR / NOT (Easy!)",
+        obj4: "Interactive Dragon Exercise",
+        heroMissionCard: "3 Types of Operators",
+        heroMissionSub: "Calculate, compare, and think logically ⭐",
+        nav1: "1. Types",
+        nav2: "2. Math",
+        nav3: "3. Comparison",
+        nav4: "4. AND & OR Game",
+        nav5: "5. Dragon Exercise",
+        nav6: "6. Quick Quiz",
+        s1Badge: "Part 1 • Types of Operators",
+        s1Title: "What are the 3 types of Operators in Scratch? 🟢",
+        s1Desc: "Click on the green <strong>Operators</strong> circle to find 3 main types we use in programming:",
+        t1Title: "1. Mathematical",
+        t1Desc: "Add, subtract, multiply, and divide. The result is always a <strong>number</strong>.",
+        t2Title: "2. Comparison",
+        t2Desc: "Compare two values. The result is always <strong>True</strong> or <strong>False</strong>.",
+        t3Title: "3. Logical",
+        t3Desc: "Combine or flip rules, just like Mom's rules for playtime!",
+        s2Badge: "Part 2 • Mathematical Operators",
+        s2Title: "Mathematical Operators (Result is a number) ➕➖✖️➗",
+        s2Desc: "Examples from class: <code>20 + 5 = 25</code>, <code>11 - 5 = 6</code>, <code>5 * 6 = 30</code>, <code>20 / 10 = 2</code>.",
+        calcTitle: "🧮 Math Playground",
+        s3Badge: "Part 3 • Comparison Operators",
+        s3Title: "Comparison Operators: True or False! ⚖️",
+        s3Desc: "Checks if a number is greater than (<code>&gt;</code>), less than (<code>&lt;</code>), or equal to (<code>=</code>) another. Result is <strong>True</strong> or <strong>False</strong> only!",
+        cmpTitle: "⚖️ Comparison Lab",
+        s4Badge: "Part 4 • Logical Operators",
+        s4Title: "The Story of AND, OR & NOT (Mom's Playtime Rule!) 🎮👩‍👦",
+        s4Desc: "Imagine Mom sets rules before you can play... see how easy they are:",
+        andTitle: "AND (Strict Mom!)",
+        andStory: "Mom says: <strong>\"You can play ONLY if you finish homework AND clean your room!\"</strong><br>You must do BOTH! Doing only one = no play!",
+        orTitle: "OR (Chill Mom!)",
+        orStory: "Mom says: <strong>\"Finish homework OR clean your room, then play!\"</strong><br>Doing just ONE (or both) is enough to play!",
+        notTitle: "NOT (Opposite Game!)",
+        notStory: "It flips everything! If it is <strong>NOT</strong> raining (<code>not raining</code>), you can go play outside!",
+        momGameTitle: "🎮 Activity: Will Mom Let You Play?",
+        momRuleAndText: "Mom's rule (AND): Finish homework AND clean your room!",
+        momRuleOrText: "Mom's rule (OR): Finish homework OR clean your room!",
+        taskHwLabel: "📚 Finished Homework",
+        taskRoomLabel: "🧹 Cleaned Room",
+        s5Badge: "Part 5 • Dragon Exercise",
+        s5Title: "Interactive Dragon Exercise (AND) 🐉🔥",
+        s5Desc: "The dragon asks two questions. It flies and makes fire <strong>only when BOTH answers are yes</strong> using <code>and</code>!",
+        dragonIdle: "The dragon is waiting for your answers!",
+        dragonQ1: "1. Do you want me to fly? (answer1)",
+        dragonQ2: "2. Do you want me to make a fire? (answer2)",
+        dragonRunBtn: "▶️ Run Dragon Script",
+        s6Badge: "Part 6 • Quick Quiz",
+        s6Title: "Fun AND & OR Riddles 🧩",
+        q1Text: "1️⃣ Mom says: \"Finish homework <strong>AND</strong> clean your room\". You only finished homework.. Can you play?",
+        q2Text: "2️⃣ Mom says: \"Finish homework <strong>OR</strong> clean your room\". You only cleaned your room.. Can you play?",
+        q3Text: "3️⃣ Opposite game (<strong>NOT</strong>): If it is <code>not raining</code>, can you go play outside?",
+        ansYes: "Yes, I can play! 🎉",
+        ansNo: "No, not yet 😔",
+        hwTitle: "Home Work",
+        hwText: "Awesome work! Ask your teacher about home work from the worksheet."
+      }
+    };
+
+    let currentLang = 'ar';
+    let totalStars = 0;
+    const awardedKeys = new Set();
+
+    function addStar(key, amount = 1) {
+      if (awardedKeys.has(key)) return;
+      awardedKeys.add(key);
+      totalStars += amount;
+      document.getElementById('totalStars').textContent = totalStars;
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langToggleText').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.innerHTML = i18n[currentLang][key];
+      });
+      updateMomGame();
+    }
+
+    function showFeedback(id, isOk, msg) {
+      const el = document.getElementById(id);
+      el.className = 'feedback show ' + (isOk ? 'ok' : 'no');
+      el.textContent = msg;
+    }
+
+    // Mom's Playtime Rule Game (AND vs OR)
+    let momRule = 'AND';
+    let hwDone = false;
+    let roomDone = false;
+
+    function setMomRule(rule) {
+      momRule = rule;
+      document.getElementById('ruleAndBtn').classList.toggle('active', rule === 'AND');
+      document.getElementById('ruleOrBtn').classList.toggle('active', rule === 'OR');
+      updateMomGame();
+    }
+
+    function toggleTask(task) {
+      if (task === 'hw') hwDone = !hwDone;
+      if (task === 'room') roomDone = !roomDone;
+      updateMomGame();
+    }
+
+    function updateMomGame() {
+      document.getElementById('taskHomework').classList.toggle('done', hwDone);
+      document.getElementById('hwCheck').textContent = hwDone ? '✅' : '⬜';
+      document.getElementById('taskRoom').classList.toggle('done', roomDone);
+      document.getElementById('roomCheck').textContent = roomDone ? '✅' : '⬜';
+
+      const ruleText = document.getElementById('momRuleText');
+      ruleText.textContent = momRule === 'AND'
+        ? i18n[currentLang].momRuleAndText
+        : i18n[currentLang].momRuleOrText;
+
+      const canPlay = momRule === 'AND' ? (hwDone && roomDone) : (hwDone || roomDone);
+      const box = document.getElementById('momResultBox');
+      if (canPlay) {
+        box.className = 'mom-result play';
+        box.textContent = currentLang === 'ar'
+          ? '🎉 برافو! ماما وافقت... تقدر تلعب دلوقتي! (TRUE)'
+          : '🎉 Yay! Mom says YES... you can play now! (TRUE)';
+        addStar('mom-' + momRule, 1);
+      } else {
+        box.className = 'mom-result no-play';
+        box.textContent = currentLang === 'ar'
+          ? (momRule === 'AND'
+              ? '😔 ماما قالت: لسه! في شرط (AND) لازم تعمل الحاجتين الاتنين! (FALSE)'
+              : '😔 ماما قالت: لسه! اعمل مهمة واحدة على الأقل عشان تلعب! (FALSE)')
+          : (momRule === 'AND'
+              ? '😔 Mom says: Not yet! With AND you must do BOTH! (FALSE)'
+              : '😔 Mom says: Not yet! Do at least ONE task to play! (FALSE)');
+      }
+    }
+
+    // Math Playground
+    function runMath() {
+      const a = parseFloat(document.getElementById('mathA').value) || 0;
+      const b = parseFloat(document.getElementById('mathB').value) || 0;
+      const op = document.getElementById('mathOp').value;
+      let res = 0;
+      if (op === '+') res = a + b;
+      if (op === '-') res = a - b;
+      if (op === '*') res = a * b;
+      if (op === '/') res = b !== 0 ? (a / b).toFixed(2).replace(/\.00$/, '') : '∞';
+      document.getElementById('mathResult').textContent = res;
+    }
+
+    // Comparison Lab
+    function runCompare() {
+      const a = parseFloat(document.getElementById('cmpA').value) || 0;
+      const b = parseFloat(document.getElementById('cmpB').value) || 0;
+      const op = document.getElementById('cmpOp').value;
+      let res = false;
+      if (op === '>') res = a > b;
+      if (op === '<') res = a < b;
+      if (op === '=') res = a === b;
+      const el = document.getElementById('cmpResult');
+      el.textContent = res ? 'TRUE' : 'FALSE';
+      el.style.background = res ? 'var(--success)' : 'var(--danger)';
+      el.style.color = '#fff';
+    }
+
+    // Dragon Exercise Simulator
+    function runDragon() {
+      const a1 = document.getElementById('ans1').value;
+      const a2 = document.getElementById('ans2').value;
+      const emoji = document.getElementById('dragonEmoji');
+      const status = document.getElementById('dragonStatus');
+      if (a1 === 'yes' && a2 === 'yes') {
+        emoji.textContent = '🐉🔥';
+        emoji.classList.add('dragon-flying');
+        status.textContent = currentLang === 'ar' ? 'التنين بيطير ويطلع نار! (TRUE and TRUE = TRUE)' : 'The dragon flies and breathes fire! (TRUE and TRUE = TRUE)';
+        addStar('dragon-yes', 2);
+        showFeedback('dragonFeedback', true, currentLang === 'ar' ? '🎉 ممتاز! الشرطين اتحققوا (yes AND yes)! (+2 ⭐)' : '🎉 Awesome! Both conditions are TRUE (yes AND yes)! (+2 ⭐)');
+      } else {
+        emoji.textContent = '🐉';
+        emoji.classList.remove('dragon-flying');
+        status.textContent = currentLang === 'ar' ? 'التنين نايم ومش هيتحرك!' : 'The dragon stays calm!';
+        showFeedback('dragonFeedback', false, currentLang === 'ar' ? 'لازم الإجابتين الاتنين يكونوا (yes) عشان شرط AND يبقى TRUE!' : 'Both answers must be "yes" for the AND condition to be TRUE!');
+      }
+    }
+
+    // Quick Quiz
+    function checkQuiz(num, choice) {
+      const answers = { 1: 'no', 2: 'yes', 3: 'yes' };
+      const ok = answers[num] === choice;
+      const id = 'q' + num + 'Feedback';
+      if (ok) {
+        addStar('s11-q' + num, 1);
+        showFeedback(id, true, currentLang === 'ar' ? '🏆 إجابة صحيحة! ممتاز يا بطل (+1 ⭐)' : '🏆 Correct! Awesome job (+1 ⭐)');
+      } else {
+        showFeedback(id, false, currentLang === 'ar' ? '❌ جرّب تاني وافتكر قاعدة ماما للعب!' : '❌ Try again and remember Mom\'s playtime rule!');
+      }
+    }
+  </script>
+</body>
+</html>

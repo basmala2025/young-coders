@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Session 5: Strings, Indexing & len()</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       YC SCHOOL MASTER DESIGN SYSTEM — CSS VARIABLES & RESET
+       ========================================================================= */
+    :root {
+      --royal-blue: #0755E8;
+      --royal-blue-dark: #0541B5;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --sunny-yellow-dark: #E5B400;
+      --warm-orange: #FF9638;
+      --warm-orange-dark: #E57A19;
+      --light-blue: #DCEBFF;
+      --ice-blue: #F3F8FF;
+      --white: #FFFFFF;
+      --canvas-bg: #F7F9FC;
+      --border-color: #E5EAF2;
+      --muted-text: #64748B;
+      --success-green: #16A34A;
+      --success-bg: #DCFCE7;
+      --danger-red: #DC2626;
+      --danger-bg: #FEE2E2;
+      --code-bg: #0F172A;
+      --shadow-sm: 0 4px 12px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 10px 25px rgba(20, 45, 96, 0.1);
+      --shadow-lg: 0 16px 36px rgba(7, 85, 232, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--canvas-bg);
+      color: var(--deep-navy);
+      line-height: 1.65;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(19, 168, 232, 0.08) 0%, transparent 25%),
+        radial-gradient(circle at 88% 22%, rgba(255, 204, 0, 0.1) 0%, transparent 28%),
+        radial-gradient(circle at 20% 75%, rgba(7, 85, 232, 0.06) 0%, transparent 30%);
+    }
+
+    /* Typography & Helpers */
+    h1, h2, h3, h4 {
+      color: var(--deep-navy);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .code-font {
+      font-family: 'Consolas', 'Courier New', monospace;
+      direction: ltr !important;
+      unicode-bidi: isolate;
+    }
+
+    .ltr-box {
+      direction: ltr !important;
+      text-align: left !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* =========================================================================
+       STICKY HEADER
+       ========================================================================= */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--light-blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      max-width: 1140px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--royal-blue);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #FFF8D6 0%, #FFE885 100%);
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 3px 10px rgba(255, 204, 0, 0.25);
+      transition: transform 0.25s ease;
+    }
+
+    .star-pill.pop {
+      transform: scale(1.16);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--deep-navy);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 38px;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--royal-blue);
+      color: var(--white);
+      box-shadow: 0 3px 10px rgba(7, 85, 232, 0.3);
+    }
+
+    /* Progress Bar under header */
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--light-blue);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sky-blue), var(--royal-blue), var(--warm-orange));
+      transition: width 0.4s ease;
+    }
+
+    /* =========================================================================
+       BUTTONS & INTERACTIVE CONTROLS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 10px 20px;
+      min-height: 46px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--royal-blue) 0%, var(--sky-blue) 100%);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(7, 85, 232, 0.28);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 22px rgba(7, 85, 232, 0.38);
+      transform: translateY(-2px);
+    }
+
+    .btn-orange {
+      background: linear-gradient(135deg, var(--warm-orange) 0%, #FF7B1C 100%);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(255, 150, 56, 0.32);
+    }
+
+    .btn-orange:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(255, 150, 56, 0.42);
+    }
+
+    .btn-yellow {
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      box-shadow: 0 5px 14px rgba(255, 204, 0, 0.35);
+    }
+
+    .btn-yellow:hover {
+      background: #FFD633;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--royal-blue);
+      border: 2px solid var(--light-blue);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--sky-blue);
+      background: var(--ice-blue);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      border-radius: 12px;
+    }
+
+    /* =========================================================================
+       HERO SECTION
+       ========================================================================= */
+    .hero-section {
+      padding: 36px 0 24px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0755E8 0%, #142D60 100%);
+      border-radius: var(--radius-lg);
+      padding: 34px 28px;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(19, 168, 232, 0.35) 0%, transparent 70%);
+      top: -80px;
+      right: -60px;
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--sunny-yellow);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .hero-card h1 {
+      color: var(--white);
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      margin-bottom: 12px;
+    }
+
+    .hero-card p {
+      color: #E2ECFF;
+      font-size: 1.05rem;
+      margin-bottom: 20px;
+      max-width: 580px;
+    }
+
+    .hero-objectives {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .obj-chip {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-mascot-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .speech-bubble {
+      background: var(--white);
+      color: var(--deep-navy);
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      margin-bottom: 10px;
+      position: relative;
+      max-width: 260px;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 10px 0;
+      border-style: solid;
+      border-color: var(--white) transparent transparent;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .mascot-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* =========================================================================
+       MISSION SECTION CARDS
+       ========================================================================= */
+    .mission-section {
+      margin: 28px 0;
+      background: var(--white);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .mission-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed var(--light-blue);
+    }
+
+    .mission-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--light-blue);
+      color: var(--royal-blue);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .mission-title {
+      font-size: clamp(1.3rem, 2.4vw, 1.65rem);
+      color: var(--deep-navy);
+    }
+
+    .star-reward-tag {
+      background: #FFF9DB;
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    /* Metaphor Callout Box */
+    .metaphor-box {
+      background: linear-gradient(135deg, var(--ice-blue) 0%, #E8F2FF 100%);
+      border-inline-start: 6px solid var(--sky-blue);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .metaphor-icon {
+      font-size: 2.5rem;
+      flex-shrink: 0;
+      background: var(--white);
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metaphor-box h3 {
+      font-size: 1.12rem;
+      color: var(--royal-blue);
+      margin-bottom: 4px;
+    }
+
+    .metaphor-box p {
+      font-size: 0.98rem;
+      color: var(--deep-navy);
+    }
+
+    /* Python Code Card */
+    .code-card {
+      background: var(--code-bg);
+      color: #F8FAFC;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin: 14px 0;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      border: 2px solid #1E293B;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .code-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--sunny-yellow);
+      margin-bottom: 6px;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .tok-kw { color: #38BDF8; font-weight: bold; }
+    .tok-fn { color: #FACC15; font-weight: bold; }
+    .tok-str { color: #4ADE80; }
+    .tok-num { color: #FB923C; }
+    .tok-cm { color: #94A3B8; font-style: italic; }
+    .tok-err { color: #F87171; font-weight: bold; }
+
+    /* Playground Box */
+    .playground-box {
+      background: var(--canvas-bg);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 18px;
+    }
+
+    .playground-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--royal-blue);
+      margin-bottom: 12px;
+    }
+
+    /* Feedback Banner */
+    .feedback-banner {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      animation: fadePop 0.25s ease;
+    }
+
+    .feedback-banner.show {
+      display: flex;
+    }
+
+    .feedback-success {
+      background: var(--success-bg);
+      color: #14532D;
+      border: 2px solid #86EFAC;
+    }
+
+    .feedback-warn {
+      background: #FEF3C7;
+      color: #78350F;
+      border: 2px solid #FCD34D;
+    }
+
+    .feedback-error {
+      background: var(--danger-bg);
+      color: #7F1D1D;
+      border: 2px solid #FCA5A5;
+    }
+
+    @keyframes fadePop {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shakeAnim 0.4s ease;
+    }
+
+    /* =========================================================================
+       GAME 1: TREASURE BOXES (REVISION)
+       ========================================================================= */
+    .treasure-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .treasure-card {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .treasure-card.solved {
+      border-color: var(--success-green);
+      background: #F0FDF4;
+    }
+
+    .chest-visual {
+      font-size: 2.8rem;
+      margin: 6px 0;
+      transition: transform 0.3s ease;
+    }
+
+    .treasure-card.solved .chest-visual {
+      transform: scale(1.15);
+    }
+
+    .choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    /* =========================================================================
+       GAME 2: WORD SANDWICH BUILDER & SORTER
+       ========================================================================= */
+    .sandwich-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .kid-input {
+      font-family: 'Consolas', 'Courier New', monospace;
+      direction: ltr;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 2px solid var(--sky-blue);
+      background: var(--white);
+      color: var(--deep-navy);
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .kid-input:focus {
+      outline: none;
+      border-color: var(--royal-blue);
+      box-shadow: 0 0 0 4px rgba(7, 85, 232, 0.14);
+    }
+
+    .sandwich-stage {
+      background: var(--white);
+      border: 2px dashed var(--warm-orange);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      direction: ltr;
+      min-height: 92px;
+    }
+
+    .bread-slice {
+      background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+      color: var(--white);
+      font-family: 'Consolas', monospace;
+      font-weight: 900;
+      font-size: 1.4rem;
+      padding: 10px 14px;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(217, 119, 6, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bread-slice small {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .filling-bite {
+      background: #DCFCE7;
+      border: 2px solid #22C55E;
+      color: #14532D;
+      font-family: 'Consolas', monospace;
+      font-weight: 800;
+      font-size: 1.25rem;
+      padding: 10px 13px;
+      border-radius: 12px;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .sorter-card {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .sorter-sample {
+      display: inline-block;
+      background: var(--code-bg);
+      color: var(--sunny-yellow);
+      font-family: 'Consolas', monospace;
+      font-size: 1.45rem;
+      font-weight: 800;
+      padding: 10px 24px;
+      border-radius: 14px;
+      margin: 10px 0;
+      direction: ltr;
+    }
+
+    /* =========================================================================
+       GAMES 3, 4, 5: CHARACTER TRAIN (POSITIVE, NEGATIVE, INDEXERROR)
+       ========================================================================= */
+    .train-track-wrap {
+      background: var(--white);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      overflow-x: auto;
+      direction: ltr;
+    }
+
+    .train-assembly {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 10px 6px 14px;
+      border-bottom: 6px solid #475569;
+      min-width: 100%;
+      justify-content: center;
+    }
+
+    .train-engine {
+      background: linear-gradient(135deg, var(--royal-blue), var(--deep-navy));
+      color: var(--white);
+      border-radius: 18px 26px 10px 10px;
+      padding: 12px 14px;
+      min-width: 82px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 6px 14px rgba(20, 45, 96, 0.25);
+    }
+
+    .train-car {
+      background: var(--ice-blue);
+      border: 3px solid var(--sky-blue);
+      border-radius: 16px;
+      min-width: 64px;
+      padding: 8px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .train-car:hover {
+      transform: translateY(-5px);
+      border-color: var(--royal-blue);
+      background: var(--light-blue);
+    }
+
+    .train-car.active-car {
+      background: var(--sunny-yellow);
+      border-color: var(--warm-orange);
+      transform: translateY(-7px) scale(1.06);
+      box-shadow: 0 8px 18px rgba(255, 150, 56, 0.35);
+    }
+
+    .train-car.driver-car {
+      border-color: var(--warm-orange);
+    }
+
+    .car-pos-idx {
+      font-family: 'Consolas', monospace;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--royal-blue);
+      background: var(--white);
+      border-radius: 8px;
+      padding: 1px 6px;
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+
+    .car-char {
+      font-family: 'Consolas', monospace;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      line-height: 1.2;
+    }
+
+    .car-neg-idx {
+      font-family: 'Consolas', monospace;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--white);
+      background: var(--deep-navy);
+      border-radius: 8px;
+      padding: 1px 6px;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    .car-wheels {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 6px;
+    }
+
+    .wheel {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1E293B;
+      border: 2px solid #94A3B8;
+    }
+
+    .train-readout {
+      margin-top: 14px;
+      background: var(--code-bg);
+      color: var(--white);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      direction: ltr;
+      font-family: 'Consolas', monospace;
+    }
+
+    /* =========================================================================
+       GAME 6: MEASURING TAPE & GHOST SPACES (LEN)
+       ========================================================================= */
+    .tape-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      direction: ltr;
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--white);
+      border-radius: var(--radius-md);
+      border: 2px solid var(--light-blue);
+    }
+
+    .tape-unit {
+      background: #FFFBEB;
+      border: 2px solid var(--sunny-yellow);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 52px;
+      text-align: center;
+      direction: ltr;
+    }
+
+    .tape-unit.ghost-unit {
+      background: #EEF2FF;
+      border: 2px dashed #6366F1;
+    }
+
+    .tape-count {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--warm-orange-dark);
+    }
+
+    .tape-letter {
+      font-family: 'Consolas', monospace;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+    }
+
+    /* =========================================================================
+       BOSS CHALLENGE & RECAP NOTEBOOK
+       ========================================================================= */
+    .boss-card {
+      background: linear-gradient(135deg, #FFFDF5 0%, #FFF4D4 100%);
+      border: 3px solid var(--sunny-yellow);
+    }
+
+    .recap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .recap-item {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .recap-item h4 {
+      color: var(--royal-blue);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .certificate-box {
+      display: none;
+      margin-top: 18px;
+      background: linear-gradient(135deg, var(--royal-blue), var(--deep-navy));
+      color: var(--white);
+      border: 4px solid var(--sunny-yellow);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: fadePop 0.4s ease;
+    }
+
+    .certificate-box.show {
+      display: block;
+    }
+
+    /* =========================================================================
+       CONFETTI OVERLAY
+       ========================================================================= */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* =========================================================================
+       FOOTER
+       ========================================================================= */
+    .yc-footer {
+      margin-top: 40px;
+      background: var(--deep-navy);
+      color: var(--white);
+      text-align: center;
+      padding: 28px 18px;
+      border-top: 5px solid var(--sunny-yellow);
+    }
+
+    .yc-footer p {
+      color: #CBD5E1;
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    /* =========================================================================
+       RESPONSIVE DESIGN
+       ========================================================================= */
+    @media (max-width: 780px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 26px 18px;
+      }
+
+      .hero-objectives {
+        text-align: start;
+      }
+
+      .metaphor-box {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .mission-section {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =========================================================================
+       STICKY BRANDED HEADER
+       ========================================================================= -->
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <!-- Official YC School Inspired SVG Logo -->
+        <svg width="42" height="42" viewBox="0 0 100 100" aria-label="YC School Logo">
+          <defs>
+            <linearGradient id="ycBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13A8E8" />
+              <stop offset="100%" stop-color="#0755E8" />
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="22" r="13" fill="#FFCC00" />
+          <path d="M26 36 C36 42, 43 52, 45 64 C41 53, 33 45, 26 36 Z" fill="#13A8E8" />
+          <path d="M74 28 C58 38, 44 54, 42 74 C41 84, 52 90, 62 84 C70 79, 75 70, 77 62 C72 68, 64 74, 56 72 C50 70, 52 58, 74 28 Z" fill="url(#ycBlue)" />
+          <path d="M30 35 C42 42, 49 54, 49 68 L43 72 C42 58, 36 46, 30 35 Z" fill="#13A8E8" />
+          <circle cx="22" cy="30" r="4" fill="#13A8E8" />
+          <circle cx="17" cy="44" r="3.5" fill="#13A8E8" />
+          <circle cx="78" cy="48" r="4.5" fill="#0755E8" />
+          <path d="M82 14 L84 20 L90 22 L84 24 L82 30 L80 24 L74 22 L80 20 Z" fill="#13A8E8" />
+        </svg>
+        <div class="brand-title">
+          <span class="brand-name">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="headerSub">Python Session 5 • Detective Adventure</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="star-pill" id="star-pill" title="Your Detective Stars">
+          <span>⭐</span>
+          <span id="star-count">0</span> / <span>25</span>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+          <button type="button" class="lang-btn" id="btn-ar" onclick="setLang('ar')">عربي + English</button>
+        </div>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- =========================================================================
+         1. HERO SECTION & LEARNING OBJECTIVES
+         ========================================================================= -->
+    <section class="hero-section">
+      <div class="hero-card">
+        <div>
+          <div class="hero-badge" data-i18n="heroBadge">🕵️‍♂️ Python Session 5 • Secret Mission</div>
+          <h1 data-i18n="heroTitle">The String Detective: Mystery of the Secret Code!</h1>
+          <p data-i18n="heroDesc">
+            Welcome, Junior Detective! Today we will crack the secrets of Python text—building Word Sandwiches, riding the Character Train, sneaking with the Index Ninja, and measuring Ghost Spaces!
+          </p>
+
+          <div class="hero-objectives">
+            <div class="obj-chip">🥪 <span data-i18n="obj1">What is a String?</span></div>
+            <div class="obj-chip">🚂 <span data-i18n="obj2">Positive Indexing (0, 1, 2...)</span></div>
+            <div class="obj-chip">🥷 <span data-i18n="obj3">Negative Indexing (-1, -2...)</span></div>
+            <div class="obj-chip">📏 <span data-i18n="obj4">len() & Ghost Spaces</span></div>
+          </div>
+
+          <a href="#mission-1" class="btn btn-yellow" data-i18n="heroCta">🚀 Start Detective Mission!</a>
+        </div>
+
+        <div class="hero-mascot-wrap">
+          <div class="speech-bubble" id="mascot-speech" data-i18n="mascotIntro">
+            Ready to earn all 25 Stars? Click below to open the Treasure Boxes!
+          </div>
+          <!-- Junior Detective Mascot SVG -->
+          <svg class="mascot-float" width="165" height="165" viewBox="0 0 200 200" aria-label="Detective Mascot">
+            <!-- Cape / Coat -->
+            <path d="M55 175 C55 135, 145 135, 145 175 Z" fill="#13A8E8" stroke="#FFFFFF" stroke-width="4" />
+            <path d="M85 138 L100 162 L115 138 Z" fill="#FFCC00" />
+            <!-- Head -->
+            <circle cx="100" cy="95" r="44" fill="#FFE0BD" stroke="#142D60" stroke-width="4" />
+            <!-- Detective Hat -->
+            <ellipse cx="100" cy="60" rx="58" ry="12" fill="#FF9638" stroke="#142D60" stroke-width="4" />
+            <path d="M64 60 C64 30, 136 30, 136 60 Z" fill="#FFCC00" stroke="#142D60" stroke-width="4" />
+            <rect x="64" y="51" width="72" height="9" fill="#0755E8" />
+            <!-- Eyes & Smile -->
+            <circle cx="85" cy="92" r="5.5" fill="#142D60" />
+            <circle cx="115" cy="92" r="5.5" fill="#142D60" />
+            <circle cx="87" cy="90" r="2" fill="#FFFFFF" />
+            <circle cx="117" cy="90" r="2" fill="#FFFFFF" />
+            <path d="M86 110 Q100 124 114 110" fill="none" stroke="#142D60" stroke-width="4" stroke-linecap="round" />
+            <!-- Magnifying Glass -->
+            <line x1="138" y1="126" x2="165" y2="155" stroke="#FF9638" stroke-width="9" stroke-linecap="round" />
+            <circle cx="128" cy="114" r="22" fill="rgba(220,235,255,0.65)" stroke="#142D60" stroke-width="5" />
+            <path d="M118 106 Q124 100 132 104" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         2. REVISION MISSION: MAGIC TREASURE BOXES (VARIABLES & PRINT)
+         ========================================================================= -->
+    <section class="mission-section" id="mission-1">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m1Tag">Warm-Up • Revision</span>
+          <h2 class="mission-title" data-i18n="m1Title">Mission 1: The Magic Treasure Boxes</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m1">⭐ +3 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">📦</div>
+        <div>
+          <h3 data-i18n="m1MetaTitle">Variables = Magic Treasure Boxes!</h3>
+          <p data-i18n="m1MetaDesc">
+            Remember from our last mission? A Variable is a labeled treasure box that stores data inside your computer's memory, and print() shows what is inside on the screen!
+          </p>
+        </div>
+      </div>
+
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>🔓</span>
+          <span data-i18n="m1GameTitle">Mini-Game 1: Guess What Pops Out of Each Box!</span>
+        </div>
+
+        <div class="treasure-grid" id="treasure-grid">
+          <!-- Box 1 -->
+          <div class="treasure-card" id="box-card-0">
+            <div class="chest-visual" id="chest-icon-0">🧰</div>
+            <div class="code-card">
+              <span class="tok-cm"># Clue #1</span><br/>
+              name = <span class="tok-str">"Mohamed"</span><br/>
+              <span class="tok-fn">print</span>(name)
+            </div>
+            <p style="font-weight:700; font-size:0.92rem;" data-i18n="m1Q1">What prints on screen?</p>
+            <div class="choice-row">
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="solveTreasure(0, false, this)">name</button>
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="solveTreasure(0, true, this)">Mohamed</button>
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="solveTreasure(0, false, this)">"name"</button>
+            </div>
+          </div>
+
+          <!-- Box 2 -->
+          <div class="treasure-card" id="box-card-1">
+            <div class="chest-visual" id="chest-icon-1">🧰</div>
+            <div class="code-card">
+              <span class="tok-cm"># Clue #2</span><br/>
+              student = <span class="tok-str">"Ali"</span><br/>
+              <span class="tok-fn">print</span>(student)
+            </div>
+            <p style="font-weight:700; font-size:0.92rem;" data-i18n="m1Q2">What is inside student?</p>
+            <div class="choice-row">
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="solveTreasure(1, true, this)">Ali</button>
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="solveTreasure(1, false, this)">student</button>
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="solveTreasure(1, false, this)">Mohamed</button>
+            </div>
+          </div>
+
+          <!-- Box 3 -->
+          <div class="treasure-card" id="box-card-2">
+            <div class="chest-visual" id="chest-icon-2">🧰</div>
+            <div class="code-card">
+              <span class="tok-cm"># Clue #3</span><br/>
+              <span class="tok-fn">print</span>(<span class="tok-str">"Hello Python"</span>)<br/>
+              <span class="tok-cm"># Direct message!</span>
+            </div>
+            <p style="font-weight:700; font-size:0.92rem;" data-i18n="m1Q3">What will Python say?</p>
+            <div class="choice-row">
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="solveTreasure(2, false, this)">print</button>
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="solveTreasure(2, false, this)">Hello</button>
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="solveTreasure(2, true, this)">Hello Python</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="fb-m1"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         3. WHAT IS A STRING? (WORD SANDWICH METAPHOR + TOY + SORTER GAME)
+         ========================================================================= -->
+    <section class="mission-section" id="mission-2">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m2Tag">Concept 1 • Strings</span>
+          <h2 class="mission-title" data-i18n="m2Title">Mission 2: What is a String? (The Word Sandwich!)</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m2">⭐ +4 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">🥪</div>
+        <div>
+          <h3 data-i18n="m2MetaTitle">String = The Word Sandwich!</h3>
+          <p data-i18n="m2MetaDesc">
+            A String is any text wrapped between matching quotation marks (" " or ' '). Think of the quotes as TWO slices of bread! Inside the sandwich, you can put letters, spaces, symbols, or even numbers like "123". Forget one slice of bread, and your sandwich falls apart (SyntaxError)!
+          </p>
+        </div>
+      </div>
+
+      <div class="code-card">
+        <div class="code-label">Python Examples from Your Mission File</div><br/>
+        name = <span class="tok-str">"Ali"</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tok-cm"># Double quotes bread " "</span><br/>
+        letter = <span class="tok-str">"A"</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tok-cm"># Even 1 letter is a String!</span><br/>
+        subject = <span class="tok-str">'Math'</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tok-cm"># Single quotes bread ' ' work too!</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-str">"my name is mohamed"</span>)
+      </div>
+
+      <!-- Interactive Toy 2A: Word Sandwich Builder -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>👨‍🍳</span>
+          <span data-i18n="m2ToyTitle">Interactive Toy: Build Your Own Word Sandwich!</span>
+        </div>
+        <div class="sandwich-controls">
+          <input type="text" id="sandwich-input" class="kid-input" value="Ali" maxlength="16" placeholder="Type any word..." oninput="renderSandwich()" />
+          <button type="button" class="btn btn-yellow btn-sm" id="quote-style-btn" onclick="toggleSandwichQuotes()">
+            Bread: Double Quotes " "
+          </button>
+        </div>
+
+        <div class="sandwich-stage" id="sandwich-stage"></div>
+
+        <div class="train-readout" style="margin-top:12px;">
+          <span id="sandwich-code-preview">my_word = "Ali"</span>
+          <span style="color:#4ADE80;" id="sandwich-type-preview">Type: &lt;class 'str'&gt; ✅</span>
+        </div>
+      </div>
+
+      <!-- Mini-Game 2B: Sandwich or Not? -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>🎯</span>
+          <span data-i18n="m2GameTitle">Mini-Game 2: Sandwich or Not? (Sort 5 Cards!)</span>
+        </div>
+
+        <div class="sorter-card" id="sorter-card">
+          <div style="font-size:0.88rem; font-weight:800; color:var(--royal-blue);" id="sorter-progress">Card 1 of 5</div>
+          <div class="sorter-sample" id="sorter-sample">"Hello"</div>
+          <p style="font-weight:700; margin-bottom:12px;" data-i18n="m2GamePrompt">Is this a valid Python String?</p>
+          <div class="choice-row">
+            <button type="button" class="btn btn-primary" onclick="answerSorter(true)" data-i18n="btnValidStr">Valid String 🥪</button>
+            <button type="button" class="btn btn-orange" onclick="answerSorter(false)" data-i18n="btnNotStr">Not a String ❌</button>
+          </div>
+          <div class="feedback-banner" id="fb-m2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         4. POSITIVE INDEXING (THE CHARACTER TRAIN)
+         ========================================================================= -->
+    <section class="mission-section" id="mission-3">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m3Tag">Concept 2 • Positive Indexing</span>
+          <h2 class="mission-title" data-i18n="m3Title">Mission 3: Positive Indexing (The Character Train!)</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m3">⭐ +4 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">🚂</div>
+        <div>
+          <h3 data-i18n="m3MetaTitle">Positive Indexing = The Character Train!</h3>
+          <p data-i18n="m3MetaDesc">
+            Every character in a String rides in its own numbered train car! Golden Detective Rule: Python NEVER starts counting at 1. The Train Driver (the very first letter) ALWAYS sits in Car 0, then 1, 2, 3...
+          </p>
+        </div>
+      </div>
+
+      <div class="code-card">
+        name = <span class="tok-str">"mohamed"</span><br/>
+        <span class="tok-fn">print</span>(name[<span class="tok-num">0</span>]) &nbsp;&nbsp;<span class="tok-cm"># Output: 'm' (First car!)</span><br/>
+        <span class="tok-fn">print</span>(name[<span class="tok-num">6</span>]) &nbsp;&nbsp;<span class="tok-cm"># Output: 'd' (Last car of 7 letters!)</span>
+      </div>
+
+      <!-- Interactive Character Train -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>🎫</span>
+          <span data-i18n="m3ToyTitle">Interactive Character Train: Click Any Train Car to Inspect!</span>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <button type="button" class="btn btn-primary btn-sm code-font" onclick="setPosTrainWord('python')">word = "python"</button>
+          <button type="button" class="btn btn-outline btn-sm code-font" onclick="setPosTrainWord('mohamed')">name = "mohamed"</button>
+          <button type="button" class="btn btn-outline btn-sm code-font" onclick="setPosTrainWord('coding')">code = "coding"</button>
+        </div>
+
+        <div class="train-track-wrap">
+          <div class="train-assembly" id="pos-train-assembly"></div>
+        </div>
+
+        <div class="train-readout">
+          <span id="pos-train-code">python[0]</span>
+          <span style="color:#FFCC00;" id="pos-train-out">Output: 'p' (Driver Car 0!)</span>
+        </div>
+
+        <!-- Mini-Challenge 3: Secret Code Decoder -->
+        <div class="sorter-card" style="margin-top:16px;">
+          <h4 style="color:var(--royal-blue); margin-bottom:6px;" data-i18n="m3ChallengeTitle">🔐 Secret Safe Decoder Challenge!</h4>
+          <p id="m3-clue-text" style="font-weight:700; margin-bottom:10px;">
+            Switch the train to "coding" above, then click the car for: <span class="code-font" style="color:var(--royal-blue);">coding[2]</span>
+          </p>
+          <div class="choice-row">
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkPosQuiz('c')">'c'</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkPosQuiz('o')">'o'</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkPosQuiz('d')">'d'</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkPosQuiz('i')">'i'</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkPosQuiz('n')">'n'</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkPosQuiz('g')">'g'</button>
+          </div>
+          <div class="feedback-banner" id="fb-m3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         5. NEGATIVE INDEXING (THE SNEAKY NINJA)
+         ========================================================================= -->
+    <section class="mission-section" id="mission-4">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m4Tag">Concept 3 • Negative Indexing</span>
+          <h2 class="mission-title" data-i18n="m4Title">Mission 4: Negative Indexing (The Sneaky Ninja!)</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m4">⭐ +4 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">🥷</div>
+        <div>
+          <h3 data-i18n="m4MetaTitle">Negative Indexing = The Sneaky Ninja!</h3>
+          <p data-i18n="m4MetaDesc">
+            What if a train has 1,000 cars and you want the LAST letter without counting from 0? Call the Sneaky Ninja! The Ninja jumps onto the back of the train and counts backwards starting at -1, then -2, -3...
+          </p>
+        </div>
+      </div>
+
+      <div class="code-card">
+        name = <span class="tok-str">"mohamed"</span><br/>
+        <span class="tok-fn">print</span>(name[<span class="tok-num">-1</span>]) &nbsp;<span class="tok-cm"># Output: 'd' (Last letter!)</span><br/>
+        word = <span class="tok-str">"python"</span><br/>
+        <span class="tok-fn">print</span>(word[<span class="tok-num">-6</span>]) &nbsp;<span class="tok-cm"># Output: 'p' (First letter from the back!)</span>
+      </div>
+
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>🔦</span>
+          <span data-i18n="m4ToyTitle">Dual-Track X-Ray View: Positive on Top, Ninja Negative on Bottom!</span>
+        </div>
+
+        <div class="train-track-wrap">
+          <div class="train-assembly" id="neg-train-assembly"></div>
+        </div>
+
+        <div class="train-readout">
+          <span id="neg-train-code">python[-1]</span>
+          <span style="color:#4ADE80;" id="neg-train-out">Output: 'n' (Ninja Last Car!)</span>
+        </div>
+
+        <!-- Mini-Game 4: Ninja Mission -->
+        <div class="sorter-card" style="margin-top:16px;">
+          <h4 style="color:var(--royal-blue); margin-bottom:6px;" data-i18n="m4GameTitle">🥷 Ninja Back-Track Mission (3 Clues)</h4>
+          <p id="m4-clue-text" style="font-weight:700; margin-bottom:10px;">
+            Clue 1/3: On <span class="code-font">word = "python"</span>, which letter is at <span class="code-font" style="color:var(--warm-orange-dark);">word[-1]</span>?
+          </p>
+          <div class="choice-row" id="m4-choices">
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerNinja('p')">'p'</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerNinja('t')">'t'</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerNinja('o')">'o'</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerNinja('n')">'n'</button>
+          </div>
+          <div class="feedback-banner" id="fb-m4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         6. INDEXERROR INVESTIGATION (FALLING OFF THE TRACKS)
+         ========================================================================= -->
+    <section class="mission-section" id="mission-5">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m5Tag">Concept 4 • Debugging</span>
+          <h2 class="mission-title" data-i18n="m5Title">Mission 5: IndexError Investigation (Watch the Tracks!)</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m5">⭐ +2 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">🚧</div>
+        <div>
+          <h3 data-i18n="m5MetaTitle">IndexError = Falling Off the Train Tracks!</h3>
+          <p data-i18n="m5MetaDesc">
+            The string "mohamed" has 7 characters, so its train cars are numbered 0 to 6. If you ask Python for name[8], there is NO car #8! The train stops and flashes an alarm: IndexError: string index out of range.
+          </p>
+        </div>
+      </div>
+
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>🎛️</span>
+          <span data-i18n="m5GameTitle">Mini-Game 5: "Will the Train Crash?" Simulator (name = "mohamed")</span>
+        </div>
+
+        <p style="font-weight:700; margin-bottom:12px;" data-i18n="m5Prompt">
+          Click each button below to test if the train car exists or falls off the tracks!
+        </p>
+
+        <div class="choice-row" style="justify-content:flex-start; margin-bottom:14px;">
+          <button type="button" class="btn btn-primary btn-sm code-font" onclick="testTrainCrash(0)">print(name[0])</button>
+          <button type="button" class="btn btn-primary btn-sm code-font" onclick="testTrainCrash(6)">print(name[6])</button>
+          <button type="button" class="btn btn-orange btn-sm code-font" onclick="testTrainCrash(8)">print(name[8])</button>
+          <button type="button" class="btn btn-primary btn-sm code-font" onclick="testTrainCrash(-1)">print(name[-1])</button>
+          <button type="button" class="btn btn-orange btn-sm code-font" onclick="testTrainCrash(7)">print(name[7])</button>
+        </div>
+
+        <div class="code-card" id="crash-console">
+          <span class="tok-cm"># Click a button above to run Python!</span><br/>
+          name = <span class="tok-str">"mohamed"</span> &nbsp;<span class="tok-cm"># Valid cars: 0, 1, 2, 3, 4, 5, 6</span>
+        </div>
+
+        <div class="feedback-banner" id="fb-m5"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         7. LEN() FUNCTION (MAGIC MEASURING TAPE & GHOST CHARACTERS)
+         ========================================================================= -->
+    <section class="mission-section" id="mission-6">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m6Tag">Concept 5 • len() Function</span>
+          <h2 class="mission-title" data-i18n="m6Title">Mission 6: len() & The Invisible Ghost Characters!</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m6">⭐ +3 Stars</div>
+      </div>
+
+      <div class="metaphor-box">
+        <div class="metaphor-icon">📏</div>
+        <div>
+          <h3 data-i18n="m6MetaTitle">len() = Magic Measuring Tape + Ghost Spaces 👻!</h3>
+          <p data-i18n="m6MetaDesc">
+            The len() function counts how many characters are inside a String (starting from 1, 2, 3...). Watch out for a sneaky trick: every SPACE is an invisible "Ghost Character" sitting in its own train car—so len() counts spaces too!
+          </p>
+        </div>
+      </div>
+
+      <div class="code-card">
+        <span class="tok-fn">print</span>(<span class="tok-fn">len</span>(<span class="tok-str">"mohamed"</span>)) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tok-cm"># 7 characters</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-fn">len</span>(<span class="tok-str">"Ali"</span>)) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tok-cm"># 3 characters</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-fn">len</span>(<span class="tok-str">"A"</span>)) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tok-cm"># 1 character</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-fn">len</span>(<span class="tok-str">"mohamed ashraf"</span>)) &nbsp;<span class="tok-cm"># 14 (13 letters + 1 Ghost Space!)</span><br/>
+        <span class="tok-fn">print</span>(<span class="tok-fn">len</span>(<span class="tok-str">""</span>)) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tok-cm"># 0 (Empty string!)</span>
+      </div>
+
+      <!-- Interactive Measuring Tape Toy -->
+      <div class="playground-box">
+        <div class="playground-title">
+          <span>👻</span>
+          <span data-i18n="m6ToyTitle">Live Measuring Tape Toy: Spot the Ghost Spaces!</span>
+        </div>
+
+        <div class="sandwich-controls">
+          <input type="text" id="len-input" class="kid-input" value="mohamed ashraf" maxlength="22" oninput="renderLenTape()" />
+          <button type="button" class="btn btn-outline btn-sm code-font" onclick="setLenSample('mohamed')">"mohamed"</button>
+          <button type="button" class="btn btn-outline btn-sm code-font" onclick="setLenSample('Ali')">"Ali"</button>
+          <button type="button" class="btn btn-outline btn-sm code-font" onclick="setLenSample('A')">"A"</button>
+          <button type="button" class="btn btn-outline btn-sm code-font" onclick="setLenSample('')">"" (Empty)</button>
+        </div>
+
+        <div class="tape-cards" id="tape-cards"></div>
+
+        <div class="train-readout" style="margin-top:12px;">
+          <span id="len-code-out">len("mohamed ashraf")</span>
+          <span style="color:#FFCC00;" id="len-num-out">Result: 14 characters</span>
+        </div>
+
+        <!-- Mini-Game 6: Count the Cars Quiz -->
+        <div class="sorter-card" style="margin-top:16px;">
+          <h4 style="color:var(--royal-blue); margin-bottom:6px;" data-i18n="m6GameTitle">📏 Quick Measuring Challenge!</h4>
+          <p id="m6-q-text" style="font-weight:700; margin-bottom:10px;">
+            What does <span class="code-font">len("mohamed ashraf")</span> return? (Don't forget the Ghost Space!)
+          </p>
+          <div class="choice-row">
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerLenQuiz(13)">13</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerLenQuiz(14)">14</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerLenQuiz(0)">0</button>
+            <button type="button" class="btn btn-outline btn-sm code-font" onclick="answerLenQuiz(1)">1</button>
+          </div>
+          <div class="feedback-banner" id="fb-m6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         8. ORIGINAL PDF TASK: "YOUNG CODERS" SECRET MISSION
+         ========================================================================= -->
+    <section class="mission-section" id="mission-7">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="m7Tag">Official Session Task</span>
+          <h2 class="mission-title" data-i18n="m7Title">Mission 7: The "young coders" Secret Task</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m7">⭐ +2 Stars</div>
+      </div>
+
+      <p style="font-weight:700; margin-bottom:14px;" data-i18n="m7Desc">
+        Your detective mission from the class sheet: Store name = "young coders", then find TWO clues: (1) its total length using len(), and (2) the index number of the letter 'c'!
+      </p>
+
+      <div class="tape-cards" id="yc-task-cards" style="margin-bottom:16px;"></div>
+
+      <div class="playground-box">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+          <div>
+            <label style="font-weight:800; display:block; margin-bottom:6px;" data-i18n="m7Step1">
+              Step 1: What is len("young coders")?
+            </label>
+            <div class="choice-row" style="justify-content:flex-start;">
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkTaskPart1(11)">11</button>
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkTaskPart1(12)">12</button>
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkTaskPart1(13)">13</button>
+            </div>
+          </div>
+
+          <div>
+            <label style="font-weight:800; display:block; margin-bottom:6px;" data-i18n="m7Step2">
+              Step 2: Which index prints 'c'?
+            </label>
+            <div class="choice-row" style="justify-content:flex-start;">
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkTaskPart2(5)">name[5]</button>
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkTaskPart2(6)">name[6]</button>
+              <button type="button" class="btn btn-outline btn-sm code-font" onclick="checkTaskPart2(7)">name[7]</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="fb-m7"></div>
+
+        <div class="code-card" id="task-solution-box" style="display:none; margin-top:14px;">
+          <div class="code-label">✅ Unlocked Python Task Solution</div><br/>
+          name = <span class="tok-str">"young coders"</span><br/>
+          <span class="tok-fn">print</span>(<span class="tok-fn">len</span>(name)) &nbsp;&nbsp;<span class="tok-cm"># Prints: 12</span><br/>
+          <span class="tok-fn">print</span>(name[<span class="tok-num">6</span>]) &nbsp;&nbsp;&nbsp;&nbsp;<span class="tok-cm"># Prints: c</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         9. FINAL DETECTIVE BOSS CASE & RECAP NOTEBOOK
+         ========================================================================= -->
+    <section class="mission-section boss-card" id="mission-8">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" style="background:var(--sunny-yellow); color:var(--deep-navy);" data-i18n="m8Tag">Final Boss Case 🏆</span>
+          <h2 class="mission-title" data-i18n="m8Title">Mission 8: Crack the Case of academy = "Young Coders"</h2>
+        </div>
+        <div class="star-reward-tag" id="badge-m8">⭐ +3 Stars</div>
+      </div>
+
+      <div class="code-card">
+        academy = <span class="tok-str">"Young Coders"</span> &nbsp;<span class="tok-cm"># 12 characters (indexes 0 to 11)</span>
+      </div>
+
+      <div class="sorter-card" id="boss-quiz-box">
+        <div style="font-size:0.88rem; font-weight:800; color:var(--warm-orange-dark);" id="boss-progress">Boss Clue 1 of 4</div>
+        <h3 style="margin:10px 0;" id="boss-question">What does print(academy[0]) output?</h3>
+        <div class="choice-row" id="boss-options"></div>
+        <div class="feedback-banner" id="fb-m8"></div>
+      </div>
+
+      <!-- Certificate Unlocked on Boss Win -->
+      <div class="certificate-box" id="detective-cert">
+        <div style="font-size:3rem;">🎖️🕵️‍♂️🎉</div>
+        <h2 style="color:var(--sunny-yellow); margin:8px 0;" data-i18n="certTitle">OFFICIAL PYTHON STRING DETECTIVE!</h2>
+        <p style="color:#E2ECFF; max-width:560px; margin:0 auto 12px;" data-i18n="certDesc">
+          Amazing work! You mastered Strings, Positive Indexing, Negative Indexing, IndexError debugging, and len() at YC School!
+        </p>
+        <div style="display:inline-block; background:rgba(255,255,255,0.14); padding:8px 18px; border-radius:999px; font-weight:800; color:var(--sunny-yellow);">
+          YC SCHOOL • PYTHON SESSION 5 CHAMPION
+        </div>
+      </div>
+
+      <!-- Detective Recap Notebook -->
+      <div style="margin-top:24px;">
+        <h3 style="margin-bottom:8px;" data-i18n="recapTitle">📓 Detective's Pocket Cheat-Sheet</h3>
+        <div class="recap-grid">
+          <div class="recap-item">
+            <h4>🥪 String</h4>
+            <p data-i18n="recap1">Text inside " " or ' '. Even "123" or "" (empty) is a String!</p>
+          </div>
+          <div class="recap-item">
+            <h4>🚂 Positive Index</h4>
+            <p data-i18n="recap2">Starts from the front at 0: word[0] is the very first character.</p>
+          </div>
+          <div class="recap-item">
+            <h4>🥷 Negative Index</h4>
+            <p data-i18n="recap3">Starts from the back at -1: word[-1] is always the last character.</p>
+          </div>
+          <div class="recap-item">
+            <h4>📏 len() & IndexError</h4>
+            <p data-i18n="recap4">len() counts all characters + spaces. Asking for an index >= len() causes IndexError!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         10. INTERACTIVE HOMEWORK BUILDER & CHECKER
+         ========================================================================= -->
+    <section class="mission-section" id="homework-section">
+      <div class="mission-header">
+        <div>
+          <span class="mission-tag" data-i18n="hwTag">Home Mission 🏠</span>
+          <h2 class="mission-title" data-i18n="hwTitle">Your Homework: Two Ways to Catch the Last Letter!</h2>
+        </div>
+        <div class="star-reward-tag">📝 YC Homework</div>
+      </div>
+
+      <p style="font-weight:700; margin-bottom:14px;" data-i18n="hwDesc">
+        Create a variable holding any String you like, then print its LAST letter in TWO different ways: (1) using Positive Indexing, and (2) using Negative Indexing! Test your favorite word below:
+      </p>
+
+      <div class="playground-box">
+        <div class="sandwich-controls">
+          <input type="text" id="hw-input" class="kid-input" value="Minecraft" maxlength="20" placeholder="Type your homework word..." oninput="updateHomework()" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="copyHomeworkCode()" data-i18n="hwCopyBtn">📋 Copy Python Code</button>
+        </div>
+
+        <div class="code-card" id="hw-code-box"></div>
+        <div class="feedback-banner" id="fb-hw"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="yc-footer">
+    <strong style="font-size:1.15rem; color:var(--sunny-yellow);">YC SCHOOL — Young Coders Academy</strong>
+    <p data-i18n="footerTag">Learn, Create, Explore • Python Programming Session 5</p>
+  </footer>
+
+  <!-- =========================================================================
+       JAVASCRIPT: BILINGUAL ENGINE, INTERACTIVE TOYS, GAMES & CONFETTI
+       ========================================================================= -->
+  <script>
+    /* -------------------------------------------------------------------------
+       1. STATE MANAGEMENT
+       ------------------------------------------------------------------------- */
+    const state = {
+      lang: 'en',
+      stars: 0,
+      solvedFlags: {
+        box0: false,
+        box1: false,
+        box2: false,
+        sorterDone: false,
+        posQuizDone: false,
+        ninjaDone: false,
+        crashDone: false,
+        lenQuizDone: false,
+        taskPart1: false,
+        taskPart2: false,
+        bossDone: false
+      },
+      sandwichDoubleQuote: true,
+      sorterIndex: 0,
+      posTrainWord: 'python',
+      posActiveIndex: 0,
+      negActiveIndex: 5,
+      ninjaStep: 0,
+      lenQuizStep: 0,
+      bossStep: 0
+    };
+
+    /* -------------------------------------------------------------------------
+       2. BILINGUAL DICTIONARY (EN & EGYPTIAN ARABIC + ENGLISH)
+       ------------------------------------------------------------------------- */
+    const i18n = {
+      en: {
+        headerSub: "Python Session 5 • Detective Adventure",
+        heroBadge: "🕵️‍♂️ Python Session 5 • Secret Mission",
+        heroTitle: "The String Detective: Mystery of the Secret Code!",
+        heroDesc: "Welcome, Junior Detective! Today we will crack the secrets of Python text—building Word Sandwiches, riding the Character Train, sneaking with the Index Ninja, and measuring Ghost Spaces!",
+        obj1: "What is a String?",
+        obj2: "Positive Indexing (0, 1, 2...)",
+        obj3: "Negative Indexing (-1, -2...)",
+        obj4: "len() & Ghost Spaces",
+        heroCta: "🚀 Start Detective Mission!",
+        mascotIntro: "Ready to earn all 25 Stars? Click below to open the Treasure Boxes!",
+        m1Tag: "Warm-Up • Revision",
+        m1Title: "Mission 1: The Magic Treasure Boxes",
+        m1MetaTitle: "Variables = Magic Treasure Boxes!",
+        m1MetaDesc: "Remember from our last mission? A Variable is a labeled treasure box that stores data inside your computer's memory, and print() shows what is inside on the screen!",
+        m1GameTitle: "Mini-Game 1: Guess What Pops Out of Each Box!",
+        m1Q1: "What prints on screen?",
+        m1Q2: "What is inside student?",
+        m1Q3: "What will Python say?",
+        m2Tag: "Concept 1 • Strings",
+        m2Title: "Mission 2: What is a String? (The Word Sandwich!)",
+        m2MetaTitle: "String = The Word Sandwich!",
+        m2MetaDesc: "A String is any text wrapped between matching quotation marks (\" \" or ' '). Think of the quotes as TWO slices of bread! Inside the sandwich, you can put letters, spaces, symbols, or even numbers like \"123\". Forget one slice of bread, and your sandwich falls apart (SyntaxError)!",
+        m2ToyTitle: "Interactive Toy: Build Your Own Word Sandwich!",
+        m2GameTitle: "Mini-Game 2: Sandwich or Not? (Sort 5 Cards!)",
+        m2GamePrompt: "Is this a valid Python String?",
+        btnValidStr: "Valid String 🥪",
+        btnNotStr: "Not a String ❌",
+        m3Tag: "Concept 2 • Positive Indexing",
+        m3Title: "Mission 3: Positive Indexing (The Character Train!)",
+        m3MetaTitle: "Positive Indexing = The Character Train!",
+        m3MetaDesc: "Every character in a String rides in its own numbered train car! Golden Detective Rule: Python NEVER starts counting at 1. The Train Driver (the very first letter) ALWAYS sits in Car 0, then 1, 2, 3...",
+        m3ToyTitle: "Interactive Character Train: Click Any Train Car to Inspect!",
+        m3ChallengeTitle: "🔐 Secret Safe Decoder Challenge!",
+        m4Tag: "Concept 3 • Negative Indexing",
+        m4Title: "Mission 4: Negative Indexing (The Sneaky Ninja!)",
+        m4MetaTitle: "Negative Indexing = The Sneaky Ninja!",
+        m4MetaDesc: "What if a train has 1,000 cars and you want the LAST letter without counting from 0? Call the Sneaky Ninja! The Ninja jumps onto the back of the train and counts backwards starting at -1, then -2, -3...",
+        m4ToyTitle: "Dual-Track X-Ray View: Positive on Top, Ninja Negative on Bottom!",
+        m4GameTitle: "🥷 Ninja Back-Track Mission (3 Clues)",
+        m5Tag: "Concept 4 • Debugging",
+        m5Title: "Mission 5: IndexError Investigation (Watch the Tracks!)",
+        m5MetaTitle: "IndexError = Falling Off the Train Tracks!",
+        m5MetaDesc: "The string \"mohamed\" has 7 characters, so its train cars are numbered 0 to 6. If you ask Python for name[8], there is NO car #8! The train stops and flashes an alarm: IndexError: string index out of range.",
+        m5GameTitle: "Mini-Game 5: \"Will the Train Crash?\" Simulator (name = \"mohamed\")",
+        m5Prompt: "Click each button below to test if the train car exists or falls off the tracks!",
+        m6Tag: "Concept 5 • len() Function",
+        m6Title: "Mission 6: len() & The Invisible Ghost Characters!",
+        m6MetaTitle: "len() = Magic Measuring Tape + Ghost Spaces 👻!",
+        m6MetaDesc: "The len() function counts how many characters are inside a String (starting from 1, 2, 3...). Watch out for a sneaky trick: every SPACE is an invisible \"Ghost Character\" sitting in its own train car—so len() counts spaces too!",
+        m6ToyTitle: "Live Measuring Tape Toy: Spot the Ghost Spaces!",
+        m6GameTitle: "📏 Quick Measuring Challenge!",
+        m7Tag: "Official Session Task",
+        m7Title: "Mission 7: The \"young coders\" Secret Task",
+        m7Desc: "Your detective mission from the class sheet: Store name = \"young coders\", then find TWO clues: (1) its total length using len(), and (2) the index number of the letter 'c'!",
+        m7Step1: "Step 1: What is len(\"young coders\")?",
+        m7Step2: "Step 2: Which index prints 'c'?",
+        m8Tag: "Final Boss Case 🏆",
+        m8Title: "Mission 8: Crack the Case of academy = \"Young Coders\"",
+        certTitle: "OFFICIAL PYTHON STRING DETECTIVE!",
+        certDesc: "Amazing work! You mastered Strings, Positive Indexing, Negative Indexing, IndexError debugging, and len() at YC School!",
+        recapTitle: "📓 Detective's Pocket Cheat-Sheet",
+        recap1: "Text inside \" \" or ' '. Even \"123\" or \"\" (empty) is a String!",
+        recap2: "Starts from the front at 0: word[0] is the very first character.",
+        recap3: "Starts from the back at -1: word[-1] is always the last character.",
+        recap4: "len() counts all characters + spaces. Asking for an index >= len() causes IndexError!",
+        hwTag: "Home Mission 🏠",
+        hwTitle: "Your Homework: Two Ways to Catch the Last Letter!",
+        hwDesc: "Create a variable holding any String you like, then print its LAST letter in TWO different ways: (1) using Positive Indexing, and (2) using Negative Indexing! Test your favorite word below:",
+        hwCopyBtn: "📋 Copy Python Code",
+        footerTag: "Learn, Create, Explore • Python Programming Session 5"
+      },
+      ar: {
+        headerSub: "بايثون سيشن 5 • مغامرة المحقق السري",
+        heroBadge: "🕵️‍♂️ بايثون سيشن 5 • مهمة سرية",
+        heroTitle: "محقق الـ Strings: لغز الشفرة السرية!",
+        heroDesc: "أهلاً بك يا بطل YC School! النهاردة هنكتشف أسرار النصوص في بايثون: هنعمل ساندوتش الكلام، ونركب قطار الحروف، ونتسحب مع النينجا السري، ونقيس الحروف الأشباح!",
+        obj1: "إيه هو الـ String؟",
+        obj2: "العدّ من قدام Positive Indexing",
+        obj3: "العدّ من ورا Negative Indexing",
+        obj4: "دالة len() والحرف الشبح",
+        heroCta: "🚀 ابدأ مغامرة المحقق!",
+        mascotIntro: "جاهز تجمع الـ 25 نجمة؟ افتح صناديق الكنز اللي تحت!",
+        m1Tag: "تسخين • مراجعة سريعة",
+        m1Title: "المهمة 1: صناديق الكنز السحرية (Variables & print)",
+        m1MetaTitle: "الـ Variable عامل زي صندوق الكنز السحري 📦!",
+        m1MetaDesc: "فاكر من المرة اللي فاتت؟ الـ Variable هو صندوق عليه اسم بنخزن جواه قيمة في ذاكرة الكمبيوتر، وأمر print() بيطلع اللي جوه الصندوق على الشاشة!",
+        m1GameTitle: "لعبة 1: خمّن إيه اللي هيطلع من كل صندوق!",
+        m1Q1: "إيه اللي هيطبع على الشاشة؟",
+        m1Q2: "إيه اللي جوه صندوق student؟",
+        m1Q3: "بايثون هيطبع إيه؟",
+        m2Tag: "المفهوم الأول • Strings",
+        m2Title: "المهمة 2: إيه هو الـ String؟ (ساندوتش الكلام!)",
+        m2MetaTitle: "الـ String عامل زي ساندوتش الكلام 🥪!",
+        m2MetaDesc: "تخيل إن الـ String ساندوتش! علامة التنصيص اللي في الأول (\" أو ') هي رغيف العيش اللي فوق، والكلام هو الحشو، وعلامة التنصيص اللي في الآخر هي رغيف العيش اللي تحت. لو نسيت رغيف عيش واحد الساندوتش يقع ويعمل SyntaxError! وحتى الأرقام جوه العيش زي \"123\" بتتعامل كأنها كلام!",
+        m2ToyTitle: "لعبة تفاعلية: اعمل ساندوتش الكلام بتاعك!",
+        m2GameTitle: "لعبة 2: ساندوتش ولا لأ؟ (صنّف 5 كروت!)",
+        m2GamePrompt: "هل ده String صحيح في بايثون؟",
+        btnValidStr: "String صحيح 🥪",
+        btnNotStr: "مش String ❌",
+        m3Tag: "المفهوم الثاني • Positive Indexing",
+        m3Title: "المهمة 3: قطار الحروف (Positive Indexing)",
+        m3MetaTitle: "Positive Indexing = قطار الحروف 🚂!",
+        m3MetaDesc: "كل حرف في الـ String راكب في عربية لوحده في القطر! القاعدة الذهبية للمحققين: بايثون عمره ما بيبدأ عدّ من 1. سواق القطر (أول حرف) دايماً قاعد في العربية رقم 0، وبعده 1، 2، 3...",
+        m3ToyTitle: "قطار الحروف التفاعلي: دوس على أي عربية وشوف الحرف!",
+        m3ChallengeTitle: "🔐 تحدي فك شفرة الخزنة السرية!",
+        m4Tag: "المفهوم الثالث • Negative Indexing",
+        m4Title: "المهمة 4: النينجا السري (Negative Indexing)",
+        m4MetaTitle: "Negative Indexing = النينجا السري 🥷!",
+        m4MetaDesc: "طب لو القطر فيه 1000 عربية وعايز تجيب آخر حرف من غير ما تعدّ من 0؟ انده على النينجا السري! النينجا بينط على آخر عربية في القطر ويعدّ بالعكس: -1 (آخر حرف)، وبعده -2، -3...",
+        m4ToyTitle: "شاشة الأشعة المزدوجة: أرقام القطر فوق، وأرقام النينجا تحت!",
+        m4GameTitle: "🥷 مهمة النينجا السري (3 ألغاز)",
+        m5Tag: "المفهوم الرابع • اكتشاف الأخطاء",
+        m5Title: "المهمة 5: تحقيق IndexError (حاسب تقع من على القضبان!)",
+        m5MetaTitle: "IndexError = القطر خرج بره القضبان 🚧!",
+        m5MetaDesc: "كلمة \"mohamed\" فيها 7 حروف، يعني عربياتها مرقمة من 0 لـ 6 بس. لو طلبت من بايثون name[8]، مفيش عربية رقم 8 أصلاً! فالقطر يقف ويضرب إنذار: IndexError: string index out of range.",
+        m5GameTitle: "لعبة 5: محاكي \"هل القطر هيعمل حادثة؟\" (name = \"mohamed\")",
+        m5Prompt: "دوس على كل زرار وجرّب: العربية موجودة ولا بره القضبان؟",
+        m6Tag: "المفهوم الخامس • دالة len()",
+        m6Title: "المهمة 6: شريط القياس السحري len() والحرف الشبح 👻!",
+        m6MetaTitle: "len() = شريط القياس السحري + الحرف الشبح 📏👻!",
+        m6MetaDesc: "دالة len() بتعدّ كام حرف جوه الـ String (بتعدّ عادي 1، 2، 3...). بس خد بالك من الخدعة: المسافة (Space) عبارة عن \"حرف شبح\" مستخبي في عربية لوحده، و len() بيعدّه معاهم!",
+        m6ToyTitle: "شريط القياس المباشر: اكتشف الحروف الأشباح!",
+        m6GameTitle: "📏 تحدي القياس السريع!",
+        m7Tag: "تاسك السيشن الرسمي",
+        m7Title: "المهمة 7: لغز \"young coders\"",
+        m7Desc: "مهمتك الرسمية من ملف الحصة: خزّن name = \"young coders\"، وبعدين طلع حاجتين: (1) عدد حروفها باستخدام len()، و(2) رقم الـ Index بتاع حرف 'c'!",
+        m7Step1: "الخطوة 1: ناتج len(\"young coders\") كام؟",
+        m7Step2: "الخطوة 2: أنهي Index بيطبع حرف 'c'؟",
+        m8Tag: "تحدي الزعيم النهائي 🏆",
+        m8Title: "المهمة 8: حل قضية academy = \"Young Coders\"",
+        certTitle: "محقق بايثون المعتمد في الـ Strings! 🎖️",
+        certDesc: "عاش يا بطل! إنت كده بقيت محترف في Strings و Positive Indexing و Negative Indexing وحل IndexError ودالة len() في YC School!",
+        recapTitle: "📓 نوتة المحقق السريعة للمراجعة",
+        recap1: "أي كلام جوه \" \" أو ' '. حتى \"123\" أو \"\" (فاضي) يعتبر String!",
+        recap2: "بيبدأ العدّ من الأول عند 0: يعني word[0] هو أول حرف دايماً.",
+        recap3: "بيبدأ العدّ من الآخر عند -1: يعني word[-1] هو آخر حرف دايماً.",
+        recap4: "دالة len() بتعدّ الحروف + المسافات. ولو طلبت رقم >= len() يطلع IndexError!",
+        hwTag: "مهمة البيت 🏠",
+        hwTitle: "الواجب (Homework): طريقتين لاصطياد آخر حرف!",
+        hwDesc: "اعمل Variable خزّن فيه أي كلمة بتحبها، واطبع آخر حرف فيها بطريقتين مختلفتين: (1) باستخدام Positive Indexing، و(2) باستخدام Negative Indexing! جرّب كلمتك المفضلة هنا:",
+        hwCopyBtn: "📋 انسخ كود بايثون",
+        footerTag: "تعلّم، ابتكر، استكشف • كورس بايثون سيشن 5"
+      }
+    };
+
+    function setLang(lang) {
+      state.lang = lang;
+      const htmlEl = document.documentElement;
+      htmlEl.lang = lang === 'ar' ? 'ar' : 'en';
+      htmlEl.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) {
+          el.textContent = i18n[lang][key];
+        }
+      });
+
+      // Re-render dynamic interactive text
+      renderSandwich();
+      renderSorterCard();
+      renderPosTrain();
+      renderNegTrain();
+      renderLenTape();
+      renderNinjaPrompt();
+      renderLenQuizPrompt();
+      renderBossQuestion();
+      updateHomework();
+    }
+
+    /* -------------------------------------------------------------------------
+       3. STARS, PROGRESS BAR & CONFETTI CELEBRATION
+       ------------------------------------------------------------------------- */
+    function awardStars(flagKey, amount, badgeId) {
+      if (state.solvedFlags[flagKey]) return;
+      state.solvedFlags[flagKey] = true;
+      state.stars = Math.min(25, state.stars + amount);
+
+      const starCountEl = document.getElementById('star-count');
+      const starPillEl = document.getElementById('star-pill');
+      const progressFill = document.getElementById('progress-fill');
+
+      starCountEl.textContent = state.stars;
+      progressFill.style.width = `${(state.stars / 25) * 100}%`;
+
+      starPillEl.classList.remove('pop');
+      void starPillEl.offsetWidth;
+      starPillEl.classList.add('pop');
+
+      if (badgeId) {
+        const b = document.getElementById(badgeId);
+        if (b) {
+          b.style.background = '#DCFCE7';
+          b.style.borderColor = '#22C55E';
+          b.textContent = state.lang === 'ar' ? '✅ تم الإنجاز!' : '✅ Completed!';
+        }
+      }
+
+      if (state.stars >= 25) {
+        launchConfetti();
+      }
+    }
+
+    function showFeedback(id, type, msgEn, msgAr) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      box.className = `feedback-banner show feedback-${type}`;
+      box.textContent = state.lang === 'ar' ? msgAr : msgEn;
+      if (type === 'error' || type === 'warn') {
+        box.classList.remove('shake');
+        void box.offsetWidth;
+        box.classList.add('shake');
+      }
+    }
+
+    /* Lightweight Offline Confetti */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#0755E8', '#13A8E8', '#FFCC00', '#FF9638', '#22C55E'];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 7 + 4,
+        d: Math.random() * 4 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.beginPath();
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+          p.y += p.d;
+          p.x += Math.sin(frames * 0.05 + p.tilt) * 1.5;
+        });
+        frames++;
+        if (frames < 150) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    /* -------------------------------------------------------------------------
+       4. GAME 1: TREASURE BOXES (REVISION)
+       ------------------------------------------------------------------------- */
+    function solveTreasure(idx, isCorrect, btnEl) {
+      if (isCorrect) {
+        const card = document.getElementById(`box-card-${idx}`);
+        card.classList.add('solved');
+        document.getElementById(`chest-icon-${idx}`).textContent = '💎';
+        btnEl.style.background = '#16A34A';
+        btnEl.style.color = '#FFFFFF';
+        btnEl.style.borderColor = '#16A34A';
+        awardStars(`box${idx}`, 1);
+
+        if (state.solvedFlags.box0 && state.solvedFlags.box1 && state.solvedFlags.box2) {
+          document.getElementById('badge-m1').textContent = '✅ +3 Stars';
+        }
+        showFeedback(
+          'fb-m1',
+          'success',
+          '🎉 Awesome! You unlocked the treasure box and earned +1 Star!',
+          '🎉 برافو عليك! فتحت صندوق الكنز وكسبت نجمة ⭐!'
+        );
+      } else {
+        showFeedback(
+          'fb-m1',
+          'warn',
+          '🕵️‍♂️ Almost! Look closely at what is inside the quotes " "!',
+          '🕵️‍♂️ قربت جداً! بص كويس على الكلام اللي جوه علامات التنصيص " "!'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       5. GAME 2: WORD SANDWICH BUILDER & SORTER
+       ------------------------------------------------------------------------- */
+    function toggleSandwichQuotes() {
+      state.sandwichDoubleQuote = !state.sandwichDoubleQuote;
+      renderSandwich();
+    }
+
+    function renderSandwich() {
+      const val = document.getElementById('sandwich-input').value;
+      const q = state.sandwichDoubleQuote ? '"' : "'";
+      const btn = document.getElementById('quote-style-btn');
+
+      if (state.lang === 'ar') {
+        btn.textContent = state.sandwichDoubleQuote ? 'العيش: Double Quotes " "' : "العيش: Single Quotes ' '";
+      } else {
+        btn.textContent = state.sandwichDoubleQuote ? 'Bread: Double Quotes " "' : "Bread: Single Quotes ' '";
+      }
+
+      const stage = document.getElementById('sandwich-stage');
+      stage.innerHTML = '';
+
+      const topBread = document.createElement('div');
+      topBread.className = 'bread-slice';
+      topBread.innerHTML = `${q}<small>${state.lang === 'ar' ? 'عيش فوق' : 'TOP'}</small>`;
+      stage.appendChild(topBread);
+
+      if (val.length === 0) {
+        const emptyChip = document.createElement('div');
+        emptyChip.className = 'filling-bite';
+        emptyChip.style.opacity = '0.6';
+        emptyChip.textContent = state.lang === 'ar' ? '(فاضي)' : '(empty)';
+        stage.appendChild(emptyChip);
+      } else {
+        for (const ch of val) {
+          const bite = document.createElement('div');
+          bite.className = 'filling-bite';
+          bite.textContent = ch === ' ' ? '👻' : ch;
+          stage.appendChild(bite);
+        }
+      }
+
+      const botBread = document.createElement('div');
+      botBread.className = 'bread-slice';
+      botBread.innerHTML = `${q}<small>${state.lang === 'ar' ? 'عيش تحت' : 'BOTTOM'}</small>`;
+      stage.appendChild(botBread);
+
+      document.getElementById('sandwich-code-preview').textContent = `my_word = ${q}${val}${q}`;
+    }
+
+    const sorterItems = [
+      {
+        sample: '"Hello"',
+        valid: true,
+        whyEn: 'Yes! "Hello" has matching double-quote bread slices on both sides!',
+        whyAr: 'صح! كلمة "Hello" متقفلة برغيفين عيش " " من الناحيتين!'
+      },
+      {
+        sample: '25',
+        valid: false,
+        whyEn: 'Correct! 25 has NO quotation marks—so it is a Number (int), not a String!',
+        whyAr: 'برافو! الرقم 25 مفيش حواليه علامات تنصيص، ده رقم عادي مش String!'
+      },
+      {
+        sample: "'A'",
+        valid: true,
+        whyEn: "Spot on! Single quotes ' ' make a valid String too—even for 1 letter!",
+        whyAr: "ممتاز! علامات التنصيص الفردية ' ' بتعمل String صحيح حتى لو حرف واحد!"
+      },
+      {
+        sample: '"123"',
+        valid: true,
+        whyEn: 'Tricky catch! Because 123 is wrapped inside " ", Python treats it as a String!',
+        whyAr: 'لقطة ذكية! عشان 123 محطوطة جوه " " بايثون بيعاملها كأنها String!'
+      },
+      {
+        sample: '"Python',
+        valid: false,
+        whyEn: 'Great eye! The closing quote " is missing—the sandwich fell apart (SyntaxError)!',
+        whyAr: 'عين صقر! علامة التنصيص اللي في الآخر ناقصة، الساندوتش وقع (SyntaxError)!'
+      }
+    ];
+
+    function renderSorterCard() {
+      const idx = Math.min(state.sorterIndex, sorterItems.length - 1);
+      const item = sorterItems[idx];
+      document.getElementById('sorter-sample').textContent = item.sample;
+      document.getElementById('sorter-progress').textContent =
+        state.lang === 'ar'
+          ? `كارت ${idx + 1} من ${sorterItems.length}`
+          : `Card ${idx + 1} of ${sorterItems.length}`;
+    }
+
+    function answerSorter(userSaysValid) {
+      const item = sorterItems[state.sorterIndex];
+      if (userSaysValid === item.valid) {
+        showFeedback('fb-m2', 'success', `✅ ${item.whyEn}`, `✅ ${item.whyAr}`);
+        if (state.sorterIndex < sorterItems.length - 1) {
+          state.sorterIndex++;
+          setTimeout(renderSorterCard, 900);
+        } else {
+          awardStars('sorterDone', 4, 'badge-m2');
+          showFeedback(
+            'fb-m2',
+            'success',
+            '🏆 All 5 Sandwich Cards Sorted! You earned +4 Stars!',
+            '🏆 خلصت الـ 5 كروت بنجاح! كسبت +4 نجوم!'
+          );
+        }
+      } else {
+        showFeedback(
+          'fb-m2',
+          'warn',
+          '🤔 Look for matching quotes (" " or \' \') at BOTH the start and end!',
+          '🤔 بص كويس: هل في علامات تنصيص زي بعض في الأول وفي الآخر؟'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       6. GAME 3: POSITIVE INDEXING CHARACTER TRAIN
+       ------------------------------------------------------------------------- */
+    function setPosTrainWord(word) {
+      state.posTrainWord = word;
+      state.posActiveIndex = 0;
+      renderPosTrain();
+    }
+
+    function renderPosTrain() {
+      const word = state.posTrainWord;
+      const container = document.getElementById('pos-train-assembly');
+      container.innerHTML = '';
+
+      const engine = document.createElement('div');
+      engine.className = 'train-engine';
+      engine.innerHTML = `<div style="font-size:1.5rem;">🚂</div><div style="font-size:0.72rem; font-weight:800;">"${word}"</div>`;
+      container.appendChild(engine);
+
+      [...word].forEach((ch, idx) => {
+        const car = document.createElement('div');
+        car.className = 'train-car' + (idx === 0 ? ' driver-car' : '') + (idx === state.posActiveIndex ? ' active-car' : '');
+        car.onclick = () => {
+          state.posActiveIndex = idx;
+          renderPosTrain();
+        };
+        car.innerHTML = `
+          <div class="car-pos-idx">${idx}</div>
+          <div class="car-char">${ch}</div>
+          <div class="car-wheels"><span class="wheel"></span><span class="wheel"></span></div>
+        `;
+        container.appendChild(car);
+      });
+
+      const varName = word === 'mohamed' ? 'name' : word === 'coding' ? 'code' : 'word';
+      const activeChar = word[state.posActiveIndex];
+      document.getElementById('pos-train-code').textContent = `${varName}[${state.posActiveIndex}]`;
+      document.getElementById('pos-train-out').textContent =
+        state.posActiveIndex === 0
+          ? `Output: '${activeChar}' (Driver Car 0!)`
+          : `Output: '${activeChar}' (Car #${state.posActiveIndex})`;
+
+      const clueEl = document.getElementById('m3-clue-text');
+      clueEl.innerHTML =
+        state.lang === 'ar'
+          ? `اختار قطار <span class="code-font">"coding"</span> فوق، وقولي إيه الحرف اللي في <span class="code-font" style="color:var(--royal-blue);">coding[2]</span>؟`
+          : `Switch the train to <span class="code-font">"coding"</span> above, then find: <span class="code-font" style="color:var(--royal-blue);">coding[2]</span>`;
+    }
+
+    function checkPosQuiz(letter) {
+      if (letter === 'd') {
+        setPosTrainWord('coding');
+        state.posActiveIndex = 2;
+        renderPosTrain();
+        awardStars('posQuizDone', 4, 'badge-m3');
+        showFeedback(
+          'fb-m3',
+          'success',
+          "🔓 Safe Unlocked! Car 0 is 'c', Car 1 is 'o', so coding[2] is 'd'! +4 Stars!",
+          "🔓 الخزنة اتفتحت! عربية 0 هي 'c'، وعربية 1 هي 'o'، يبقى coding[2] هو 'd'! +4 نجوم!"
+        );
+      } else {
+        showFeedback(
+          'fb-m3',
+          'warn',
+          "🚂 Remember: Start counting at Car 0! ('c' = 0, 'o' = 1, what is 2?)",
+          "🚂 افتكر: ابدأ العدّ من عربية 0! ('c' = 0، 'o' = 1، يبقى 2 مين؟)"
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       7. GAME 4: NEGATIVE INDEXING SNEAKY NINJA
+       ------------------------------------------------------------------------- */
+    function renderNegTrain() {
+      const word = 'python';
+      const container = document.getElementById('neg-train-assembly');
+      container.innerHTML = '';
+
+      const engine = document.createElement('div');
+      engine.className = 'train-engine';
+      engine.innerHTML = `<div style="font-size:1.5rem;">🥷</div><div style="font-size:0.72rem; font-weight:800;">"${word}"</div>`;
+      container.appendChild(engine);
+
+      [...word].forEach((ch, idx) => {
+        const negIdx = idx - word.length;
+        const car = document.createElement('div');
+        car.className = 'train-car' + (idx === state.negActiveIndex ? ' active-car' : '');
+        car.onclick = () => {
+          state.negActiveIndex = idx;
+          renderNegTrain();
+        };
+        car.innerHTML = `
+          <div class="car-pos-idx">${idx}</div>
+          <div class="car-char">${ch}</div>
+          <div class="car-neg-idx">${negIdx}</div>
+          <div class="car-wheels"><span class="wheel"></span><span class="wheel"></span></div>
+        `;
+        container.appendChild(car);
+      });
+
+      const activeNeg = state.negActiveIndex - word.length;
+      const activeChar = word[state.negActiveIndex];
+      document.getElementById('neg-train-code').textContent = `python[${activeNeg}]`;
+      document.getElementById('neg-train-out').textContent = `Output: '${activeChar}' (Positive [${state.negActiveIndex}] = Negative [${activeNeg}])`;
+    }
+
+    const ninjaClues = [
+      { idx: -1, ans: 'n', pos: 5 },
+      { idx: -3, ans: 'h', pos: 3 },
+      { idx: -6, ans: 'p', pos: 0 }
+    ];
+
+    function renderNinjaPrompt() {
+      const step = Math.min(state.ninjaStep, ninjaClues.length - 1);
+      const clue = ninjaClues[step];
+      const el = document.getElementById('m4-clue-text');
+      el.innerHTML =
+        state.lang === 'ar'
+          ? `لغز ${step + 1}/3: في كلمة <span class="code-font">"python"</span>، أنهي حرف موجود عند <span class="code-font" style="color:var(--warm-orange-dark);">python[${clue.idx}]</span>؟`
+          : `Clue ${step + 1}/3: On <span class="code-font">word = "python"</span>, which letter is at <span class="code-font" style="color:var(--warm-orange-dark);">python[${clue.idx}]</span>?`;
+    }
+
+    function answerNinja(letter) {
+      const clue = ninjaClues[state.ninjaStep];
+      if (letter === clue.ans) {
+        state.negActiveIndex = clue.pos;
+        renderNegTrain();
+        if (state.ninjaStep < ninjaClues.length - 1) {
+          state.ninjaStep++;
+          renderNinjaPrompt();
+          showFeedback(
+            'fb-m4',
+            'success',
+            `🥷 Stealthy hit! python[${clue.idx}] is '${clue.ans}'. Next clue ready!`,
+            `🥷 ضربة نينجا صح! python[${clue.idx}] هو '${clue.ans}'. اللغز اللي بعده!`
+          );
+        } else {
+          awardStars('ninjaDone', 4, 'badge-m4');
+          showFeedback(
+            'fb-m4',
+            'success',
+            '🏆 Master Index Ninja! All 3 clues solved! +4 Stars!',
+            '🏆 بقيت نينجا محترف! حليت الـ 3 ألغاز وكسبت +4 نجوم!'
+          );
+        }
+      } else {
+        showFeedback(
+          'fb-m4',
+          'warn',
+          '🥷 Start from the last car on the right (-1) and hop backwards!',
+          '🥷 ابدأ من آخر عربية على اليمين (-1) ونط لورا!'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       8. GAME 5: INDEXERROR SIMULATOR
+       ------------------------------------------------------------------------- */
+    function testTrainCrash(idx) {
+      const word = 'mohamed';
+      const consoleBox = document.getElementById('crash-console');
+      const resolvedIdx = idx < 0 ? word.length + idx : idx;
+
+      if (resolvedIdx >= 0 && resolvedIdx < word.length) {
+        const ch = word[resolvedIdx];
+        consoleBox.innerHTML = `
+          name = <span class="tok-str">"mohamed"</span><br/>
+          <span class="tok-fn">print</span>(name[<span class="tok-num">${idx}</span>])<br/>
+          <span class="tok-str">&gt;&gt;&gt; ${ch}</span> <span class="tok-cm"># Safe! Train car exists.</span>
+        `;
+        showFeedback(
+          'fb-m5',
+          'success',
+          `✅ Smooth ride! name[${idx}] safely returned '${ch}'. Now try clicking name[8] or name[7] to see what happens!`,
+          `✅ رحلة آمنة! name[${idx}] طبع '${ch}' بنجاح. دلوقتي جرّب تدوس على name[8] أو name[7] وشوف هيحصل إيه!`
+        );
+      } else {
+        consoleBox.innerHTML = `
+          name = <span class="tok-str">"mohamed"</span><br/>
+          <span class="tok-fn">print</span>(name[<span class="tok-num">${idx}</span>])<br/>
+          <span class="tok-err">IndexError: string index out of range</span>
+        `;
+        awardStars('crashDone', 2, 'badge-m5');
+        showFeedback(
+          'fb-m5',
+          'error',
+          `🚨 CRASH! "mohamed" only has cars 0 to 6! Car [${idx}] is off the tracks -> IndexError! (+2 Stars earned!)`,
+          `🚨 القطر وقع! كلمة "mohamed" فيها عربيات من 0 لـ 6 بس! عربية [${idx}] مش موجودة -> IndexError! (كسبت +2 نجمة!)`
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       9. GAME 6: LEN() & GHOST SPACES
+       ------------------------------------------------------------------------- */
+    function setLenSample(txt) {
+      document.getElementById('len-input').value = txt;
+      renderLenTape();
+    }
+
+    function renderLenTape() {
+      const str = document.getElementById('len-input').value;
+      const wrap = document.getElementById('tape-cards');
+      wrap.innerHTML = '';
+
+      if (str.length === 0) {
+        wrap.innerHTML = `<div style="font-weight:800; color:var(--muted-text); padding:8px;">
+          ${state.lang === 'ar' ? 'صندوق فاضي "" = 0 حروف!' : 'Empty String "" = 0 characters!'}
+        </div>`;
+      } else {
+        [...str].forEach((ch, i) => {
+          const isSpace = ch === ' ';
+          const unit = document.createElement('div');
+          unit.className = 'tape-unit' + (isSpace ? ' ghost-unit' : '');
+          unit.innerHTML = `
+            <div class="tape-count">#${i + 1}</div>
+            <div class="tape-letter">${isSpace ? '👻' : ch}</div>
+            <div style="font-size:0.65rem; font-weight:700; color:var(--muted-text);">${isSpace ? 'SPACE' : 'char'}</div>
+          `;
+          wrap.appendChild(unit);
+        });
+      }
+
+      document.getElementById('len-code-out').textContent = `len("${str}")`;
+      document.getElementById('len-num-out').textContent =
+        state.lang === 'ar' ? `النتيجة: ${str.length} حرف` : `Result: ${str.length} characters`;
+    }
+
+    const lenQuestions = [
+      {
+        qEn: 'What does <span class="code-font">len("mohamed ashraf")</span> return? (Don\'t forget the Ghost Space!)',
+        qAr: 'ناتج <span class="code-font">len("mohamed ashraf")</span> كام؟ (اوعى تنسى الحرف الشبح!)',
+        ans: 14
+      },
+      {
+        qEn: 'What does <span class="code-font">len("")</span> (an empty string) return?',
+        qAr: 'ناتج <span class="code-font">len("")</span> (String فاضي) كام؟',
+        ans: 0
+      },
+      {
+        qEn: 'What does <span class="code-font">len("A")</span> return?',
+        qAr: 'ناتج <span class="code-font">len("A")</span> كام؟',
+        ans: 1
+      }
+    ];
+
+    function renderLenQuizPrompt() {
+      const item = lenQuestions[Math.min(state.lenQuizStep, lenQuestions.length - 1)];
+      document.getElementById('m6-q-text').innerHTML = state.lang === 'ar' ? item.qAr : item.qEn;
+    }
+
+    function answerLenQuiz(choice) {
+      const item = lenQuestions[state.lenQuizStep];
+      if (choice === item.ans) {
+        if (state.lenQuizStep < lenQuestions.length - 1) {
+          state.lenQuizStep++;
+          renderLenQuizPrompt();
+          showFeedback('fb-m6', 'success', `✅ Spot on! Answer is ${item.ans}. Next question!`, `✅ إجابة صح (${item.ans})! السؤال اللي بعده!`);
+        } else {
+          awardStars('lenQuizDone', 3, 'badge-m6');
+          showFeedback(
+            'fb-m6',
+            'success',
+            '📏 Master Measurer! You conquered len() and Ghost Spaces! +3 Stars!',
+            '📏 عبقري القياس! فهمت len() والحروف الأشباح 100%! +3 نجوم!'
+          );
+        }
+      } else {
+        showFeedback(
+          'fb-m6',
+          'warn',
+          '👻 Count every letter AND every space starting from 1 (and 0 if empty)!',
+          '👻 عدّ كل حرف وكل مسافة من أول 1 (ولو فاضي يبقى 0)!'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       10. MISSION 7: ORIGINAL PDF TASK ("young coders")
+       ------------------------------------------------------------------------- */
+    function renderYcTaskCards() {
+      const str = 'young coders';
+      const wrap = document.getElementById('yc-task-cards');
+      wrap.innerHTML = '';
+      [...str].forEach((ch, idx) => {
+        const isSpace = ch === ' ';
+        const unit = document.createElement('div');
+        unit.className = 'tape-unit' + (isSpace ? ' ghost-unit' : '');
+        unit.innerHTML = `
+          <div class="tape-count">idx ${idx}</div>
+          <div class="tape-letter">${isSpace ? '👻' : ch}</div>
+          <div style="font-size:0.65rem; font-weight:700; color:var(--royal-blue);">len #${idx + 1}</div>
+        `;
+        wrap.appendChild(unit);
+      });
+    }
+
+    function checkTaskPart1(val) {
+      if (val === 12) {
+        state.solvedFlags.taskPart1 = true;
+        checkTaskComplete();
+      } else {
+        showFeedback(
+          'fb-m7',
+          'warn',
+          '🔍 Count the cards above: 5 letters in "young" + 1 Ghost Space + 6 letters in "coders"!',
+          '🔍 عدّ الكروت فوق: 5 حروف في "young" + 1 مسافة شبح + 6 حروف في "coders"!'
+        );
+      }
+    }
+
+    function checkTaskPart2(idx) {
+      if (idx === 6) {
+        state.solvedFlags.taskPart2 = true;
+        checkTaskComplete();
+      } else {
+        showFeedback(
+          'fb-m7',
+          'warn',
+          "🚂 Look at the card labels above: idx 5 is the Ghost Space, so 'c' is right after it!",
+          "🚂 بص على أرقام الكروت فوق: idx 5 هو المسافة الشبح، يبقى حرف 'c' بعده على طول!"
+        );
+      }
+    }
+
+    function checkTaskComplete() {
+      if (state.solvedFlags.taskPart1 && state.solvedFlags.taskPart2) {
+        document.getElementById('task-solution-box').style.display = 'block';
+        awardStars('taskDone', 2, 'badge-m7');
+        showFeedback(
+          'fb-m7',
+          'success',
+          '🎉 Mission Accomplished! len("young coders") = 12 and name[6] = \'c\'! +2 Stars!',
+          '🎉 مهمة ناجحة! len("young coders") = 12 و name[6] = \'c\'! +2 نجوم!'
+        );
+      } else if (state.solvedFlags.taskPart1) {
+        showFeedback(
+          'fb-m7',
+          'success',
+          '✅ Step 1 right (12)! Now solve Step 2 to unlock the code!',
+          '✅ الخطوة الأولى صح (12)! حل الخطوة التانية عشان تفتح الكود!'
+        );
+      } else if (state.solvedFlags.taskPart2) {
+        showFeedback(
+          'fb-m7',
+          'success',
+          "✅ Step 2 right (name[6] is 'c')! Now solve Step 1 to unlock the code!",
+          "✅ الخطوة التانية صح (name[6] هو 'c')! حل الخطوة الأولى عشان تفتح الكود!"
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       11. MISSION 8: FINAL DETECTIVE BOSS CASE
+       ------------------------------------------------------------------------- */
+    const bossQuestions = [
+      {
+        qEn: 'Clue 1: What does print(academy[0]) output for academy = "Young Coders"?',
+        qAr: 'لغز 1: أمر print(academy[0]) هيطبع إيه في كلمة "Young Coders"؟',
+        options: ["'Y'", "'o'", "'s'", "IndexError"],
+        ans: "'Y'"
+      },
+      {
+        qEn: 'Clue 2: Which Negative Index grabs the last letter \'s\'?',
+        qAr: 'لغز 2: أنهي Negative Index بيجيب آخر حرف \'s\'؟',
+        options: ["academy[-1]", "academy[-0]", "academy[12]", "academy[-12]"],
+        ans: "academy[-1]"
+      },
+      {
+        qEn: 'Clue 3: What does print(len(academy)) output?',
+        qAr: 'لغز 3: أمر print(len(academy)) هيطبع كام؟',
+        options: ["11", "12", "13", "0"],
+        ans: "12"
+      },
+      {
+        qEn: 'Clue 4: What happens if you run print(academy[12])?',
+        qAr: 'لغز 4: إيه اللي يحصل لو شغّلت print(academy[12])؟',
+        options: ["Prints 's'", "Prints 'Y'", "IndexError", "Prints 12"],
+        ans: "IndexError"
+      }
+    ];
+
+    function renderBossQuestion() {
+      const step = Math.min(state.bossStep, bossQuestions.length - 1);
+      const q = bossQuestions[step];
+      document.getElementById('boss-progress').textContent =
+        state.lang === 'ar'
+          ? `لغز الزعيم ${step + 1} من ${bossQuestions.length}`
+          : `Boss Clue ${step + 1} of ${bossQuestions.length}`;
+      document.getElementById('boss-question').textContent = state.lang === 'ar' ? q.qAr : q.qEn;
+
+      const optWrap = document.getElementById('boss-options');
+      optWrap.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-outline btn-sm code-font';
+        btn.textContent = opt;
+        btn.onclick = () => answerBoss(opt);
+        optWrap.appendChild(btn);
+      });
+    }
+
+    function answerBoss(choice) {
+      const q = bossQuestions[state.bossStep];
+      if (choice === q.ans) {
+        if (state.bossStep < bossQuestions.length - 1) {
+          state.bossStep++;
+          renderBossQuestion();
+          showFeedback('fb-m8', 'success', '🔥 Brilliant deduction! Next Boss Clue unlocked!', '🔥 استنتاج عبقري! اللغز اللي بعده اتفتح!');
+        } else {
+          awardStars('bossDone', 3, 'badge-m8');
+          document.getElementById('detective-cert').classList.add('show');
+          launchConfetti();
+          showFeedback(
+            'fb-m8',
+            'success',
+            '🏆 CASE CLOSED! You solved the Final Boss Mystery and unlocked your Detective Certificate!',
+            '🏆 القضية اتقفلت بنجاح! حليت لغز الزعيم النهائي وفتحت شهادة المحقق!'
+          );
+        }
+      } else {
+        showFeedback(
+          'fb-m8',
+          'warn',
+          '🕵️‍♂️ Check your Detective Notebook below for a hint and try again!',
+          '🕵️‍♂️ بص في نوتة المحقق اللي تحت عشان تفتكر القاعدة وجرّب تاني!'
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       12. INTERACTIVE HOMEWORK BUILDER & CHECKER
+       ------------------------------------------------------------------------- */
+    function updateHomework() {
+      let word = document.getElementById('hw-input').value;
+      if (!word) word = 'Python';
+      const lastPos = word.length - 1;
+      const lastChar = word[lastPos];
+
+      const box = document.getElementById('hw-code-box');
+      box.innerHTML = `
+        <div class="code-label">✅ Your Ready-to-Submit Homework Solution</div><br/>
+        my_word = <span class="tok-str">"${word.replace(/"/g, '\\"')}"</span><br/><br/>
+        <span class="tok-cm"># Way 1: Positive Indexing (length is ${word.length}, so last index is ${lastPos})</span><br/>
+        <span class="tok-fn">print</span>(my_word[<span class="tok-num">${lastPos}</span>]) &nbsp;&nbsp;<span class="tok-cm"># Output: '${lastChar}'</span><br/><br/>
+        <span class="tok-cm"># Way 2: Negative Indexing (Sneaky Ninja -1!)</span><br/>
+        <span class="tok-fn">print</span>(my_word[<span class="tok-num">-1</span>]) &nbsp;&nbsp;<span class="tok-cm"># Output: '${lastChar}'</span>
+      `;
+    }
+
+    function copyHomeworkCode() {
+      let word = document.getElementById('hw-input').value || 'Python';
+      const lastPos = word.length - 1;
+      const plainCode = `my_word = "${word}"\nprint(my_word[${lastPos}])\nprint(my_word[-1])`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(plainCode).catch(() => {});
+      }
+      showFeedback(
+        'fb-hw',
+        'success',
+        '📋 Copied to clipboard! Paste it into your Python editor and show your YC School instructor!',
+        '📋 تم نسخ الكود! الزقه في برنامج بايثون وورّيه لمدربك في YC School!'
+      );
+    }
+
+    /* -------------------------------------------------------------------------
+       13. INITIALIZATION
+       ------------------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSandwich();
+      renderSorterCard();
+      renderPosTrain();
+      renderNegTrain();
+      renderNinjaPrompt();
+      renderLenTape();
+      renderLenQuizPrompt();
+      renderYcTaskCards();
+      renderBossQuestion();
+      updateHomework();
+    });
+  </script>
+</body>
+</html>

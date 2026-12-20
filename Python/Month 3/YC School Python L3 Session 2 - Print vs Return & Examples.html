@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Level 3 - Session 2: Print vs. Return & Function Examples</title>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['Consolas', 'Monaco', 'Courier New', 'monospace'],
+          },
+          colors: {
+            yc: {
+              royal: '#0755E8',
+              sky: '#13A8E8',
+              navy: '#142D60',
+              yellow: '#FFCC00',
+              orange: '#FF9638',
+              mint: '#10B981',
+              purple: '#7C3AED',
+              lightblue: '#DCEBFF',
+              ice: '#F3F8FF',
+              canvas: '#F7F9FC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #F7F9FC;
+      color: #142D60;
+      scroll-behavior: smooth;
+    }
+    code, pre, .font-mono {
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+      direction: ltr !important;
+      text-align: left !important;
+    }
+
+    /* Animations */
+    @keyframes soundWave {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .wave-pulse {
+      transform-origin: center;
+      animation: soundWave 1.6s infinite ease-out;
+    }
+    .wave-pulse-delay {
+      transform-origin: center;
+      animation: soundWave 1.6s infinite ease-out 0.6s;
+    }
+
+    @keyframes floatBox {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .box-float {
+      animation: floatBox 2.4s infinite ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #DCEBFF; }
+    ::-webkit-scrollbar-thumb { background: #0755E8; border-radius: 9999px; }
+
+    /* RTL Alignment & Layout Safeguards */
+    [dir="rtl"] .rtl-flip-border {
+      border-left-width: 0 !important;
+      border-right-width: 4px !important;
+    }
+    [dir="rtl"] .match-left-btn,
+    [dir="rtl"] .match-right-btn,
+    [dir="rtl"] .quiz-opt {
+      text-align: right;
+    }
+    [dir="rtl"] input[type="number"],
+    [dir="rtl"] input[type="text"],
+    [dir="rtl"] select {
+      direction: ltr;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-yc-yellow selection:text-yc-navy">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-2 border-yc-lightblue shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <!-- YC School Official SVG Brand Logo -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-12 h-12 rounded-2xl bg-yc-ice border border-yc-lightblue flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg viewBox="0 0 120 120" class="w-10 h-10" aria-label="YC School Logo">
+            <defs>
+              <linearGradient id="ycBlueMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#13A8E8" />
+                <stop offset="100%" stop-color="#0755E8" />
+              </linearGradient>
+              <linearGradient id="ycBlueDark" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0755E8" />
+                <stop offset="100%" stop-color="#142D60" />
+              </linearGradient>
+            </defs>
+            <circle cx="58" cy="28" r="15" fill="#FFCC00" />
+            <path d="M28 45 C42 48, 53 58, 58 70 C50 66, 38 56, 28 45 Z" fill="#13A8E8" />
+            <path d="M90 36 C70 42, 46 65, 46 88 C46 102, 62 106, 76 96 C88 88, 94 76, 92 73 C89 71, 80 83, 68 85 C58 86, 56 75, 65 62 C73 50, 86 42, 90 36 Z" fill="url(#ycBlueMain)" />
+            <path d="M58 78 C59 90, 67 96, 76 96 C64 104, 49 102, 47 89 C46 82, 52 78, 58 78 Z" fill="url(#ycBlueDark)" />
+            <path d="M98 18 Q98 28 108 28 Q98 28 98 38 Q98 28 88 28 Q98 28 98 18 Z" fill="#13A8E8" />
+            <circle cx="22" cy="34" r="4.5" fill="#13A8E8" />
+            <circle cx="15" cy="50" r="5" fill="#38BDF8" />
+            <circle cx="24" cy="66" r="4" fill="#0755E8" />
+            <circle cx="31" cy="78" r="2.5" fill="#13A8E8" />
+            <circle cx="96" cy="55" r="5.5" fill="#1D4ED8" />
+            <circle cx="83" cy="71" r="3.5" fill="#3B82F6" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-black text-lg sm:text-xl tracking-tight text-yc-navy leading-none">YC SCHOOL</span>
+          <span class="text-xs font-bold text-yc-royal mt-0.5" data-i18n="academySub">Young Coders Academy</span>
+        </div>
+      </a>
+
+      <!-- Center Session Badge -->
+      <div class="hidden md:flex items-center gap-2 bg-yc-ice border border-yc-lightblue px-4 py-1.5 rounded-full">
+        <span class="w-2.5 h-2.5 rounded-full bg-yc-mint animate-pulse"></span>
+        <span class="font-extrabold text-sm text-yc-navy" data-i18n="sessionBadge">Python • Level 3 • Session 2</span>
+      </div>
+
+      <!-- Right Controls: Live Stars + Language Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="starCounterBox" class="flex items-center gap-1.5 bg-amber-50 border-2 border-yc-yellow px-3 py-1.5 rounded-2xl shadow-sm transition-transform">
+          <span class="text-lg">⭐</span>
+          <span id="starCount" class="font-black text-sm sm:text-base text-yc-navy">0 / 10</span>
+        </div>
+
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="flex items-center gap-1.5 bg-yc-royal hover:bg-yc-navy text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer">
+          <span>🌐</span>
+          <span id="langToggleLabel">عربي + English</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+    <!-- 1. HERO & SESSION 2 ROADMAP -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-yc-navy via-yc-royal to-yc-purple text-white p-6 sm:p-10 shadow-xl">
+      <div class="absolute -right-14 -top-14 w-72 h-72 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-14 -bottom-14 w-72 h-72 bg-yc-yellow/20 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold">
+            <span>🐍</span>
+            <span data-i18n="heroPill">Level 3 • Session 2 — Print vs. Return &amp; Real Functions</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight" data-i18n="heroTitle">
+            Loudspeaker <code class="text-yc-yellow">print()</code> vs. Delivery Box <code class="text-yc-yellow">return</code>! 📢📦
+          </h1>
+          <p class="text-blue-100 text-base sm:text-lg font-semibold leading-relaxed" data-i18n="heroDesc">
+            Master the secret difference between printing inside a function vs. returning a value, build 8 fun interactive functions, and code a real Password Strength Checker!
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#sec-print-return" class="bg-yc-yellow hover:bg-amber-300 text-yc-navy font-black px-5 py-3 rounded-2xl shadow-lg transition-transform hover:-translate-y-0.5 inline-flex items-center gap-2">
+              <span>🔬</span>
+              <span data-i18n="heroCta">Explore Print vs. Return Lab</span>
+            </a>
+            <a href="#sec-examples" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold px-5 py-3 rounded-2xl transition-colors inline-flex items-center gap-2">
+              <span>🚀</span>
+              <span data-i18n="heroExBtn">Test 8 Function Examples</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Session 2 Roadmap -->
+        <div class="lg:col-span-5 bg-white/12 backdrop-blur-md border border-white/25 rounded-3xl p-5 sm:p-6 space-y-3">
+          <h2 class="font-black text-lg flex items-center gap-2 text-yc-yellow">
+            <span>🗺️</span>
+            <span data-i18n="roadmapTitle">Session 2 Mission Roadmap</span>
+          </h2>
+          <ul class="space-y-2.5 text-sm font-bold">
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-sky text-white font-black flex items-center justify-center text-xs">1</span>
+              <span data-i18n="road1">Quick Revision: Sleeping Function (def) &amp; Calling ()</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-yellow text-yc-navy font-black flex items-center justify-center text-xs">2</span>
+              <span data-i18n="road2">print vs. return: The 3 show_name() Experiments</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-mint text-white font-black flex items-center justify-center text-xs">3</span>
+              <span data-i18n="road3">4 Simple Kid-Friendly Warm-Up Functions</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-orange text-white font-black flex items-center justify-center text-xs">4</span>
+              <span data-i18n="road4">4 Official Slide Functions (Calculator, Table, Grade, Triangle)</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-white text-yc-navy font-black flex items-center justify-center text-xs">★</span>
+              <span data-i18n="road5">Matching Game, Password Checker &amp; Even/Odd Homework</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. QUICK REVISION CARD (SLEEPING FUNCTION & CALLING) -->
+    <section class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-5">
+      <div class="flex items-start sm:items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-100 border-2 border-indigo-300 flex items-center justify-center text-3xl shrink-0">
+          😴🔔
+        </div>
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-yc-purple bg-purple-100 px-2.5 py-0.5 rounded-full" data-i18n="revBadge">Quick Revision from Session 1</span>
+          <h2 class="text-lg sm:text-xl font-black text-yc-navy mt-1" data-i18n="revTitle">Remember: <code class="text-yc-royal">def</code> Sleeps Until You Call It!</h2>
+          <p class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5" data-i18n="revDesc">
+            Writing <code class="bg-yc-ice px-1.5 py-0.5 rounded text-yc-royal">def say_hello():</code> builds the function in bed (😴). Writing <code class="bg-yc-ice px-1.5 py-0.5 rounded text-yc-mint">say_hello()</code> rings the alarm (🔔) so it runs!
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <button onclick="quickRecapWake()" class="bg-yc-royal hover:bg-yc-navy text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow transition-transform active:scale-95 cursor-pointer">
+          🔔 Test Wake-Up Recap
+        </button>
+        <div id="recapOut" dir="ltr" class="font-mono text-xs font-bold bg-slate-900 text-emerald-400 px-3.5 py-2.5 rounded-xl">
+          😴 Sleeping...
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TOPIC 2: PRINT VS. RETURN VISUAL LAB (LOUDSPEAKER VS. DELIVERY BOX + 3 SHOW_NAME CASES) -->
+    <section id="sec-print-return" class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+      <div class="bg-yc-ice border-b-2 border-yc-lightblue px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-yc-royal text-white font-black text-lg flex items-center justify-center shadow">1</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-yc-navy" data-i18n="prTitle"><code class="text-yc-orange">print</code> vs. <code class="text-yc-mint">return</code> Inside a Function</h2>
+            <p class="text-sm font-bold text-slate-600" data-i18n="prSub">Loudspeaker 📢 vs. Sealed Delivery Box 📦 — Test all 3 slide cases!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-8">
+        <!-- Visual SVG Metaphor Banner: Loudspeaker vs Delivery Box -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Loudspeaker Card (print) -->
+          <div class="bg-amber-50/80 border-2 border-amber-200 rounded-3xl p-5 flex items-center gap-4">
+            <div class="w-24 h-24 shrink-0" dir="ltr">
+              <svg viewBox="0 0 110 110" class="w-full h-full">
+                <circle cx="55" cy="55" r="48" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3" />
+                <!-- Megaphone -->
+                <polygon points="26,46 46,46 72,30 72,80 46,64 26,64" fill="#FF9638" stroke="#142D60" stroke-width="3" stroke-linejoin="round" />
+                <rect x="30" y="64" width="9" height="16" rx="3" fill="#142D60" />
+                <!-- Sound Waves -->
+                <path class="wave-pulse" d="M80 42 Q90 55 80 68" fill="none" stroke="#0755E8" stroke-width="3.5" stroke-linecap="round" />
+                <path class="wave-pulse-delay" d="M88 34 Q102 55 88 76" fill="none" stroke="#13A8E8" stroke-width="3" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div>
+              <span class="inline-block bg-yc-orange text-white text-xs font-black px-3 py-0.5 rounded-full mb-1">📢 print('Mohamed')</span>
+              <h3 class="font-black text-lg text-yc-navy" data-i18n="loudTitle">The Loudspeaker (Shouts to Screen)</h3>
+              <p class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed mt-1" data-i18n="loudDesc">
+                Shows the text immediately on the screen so humans can read it, but gives back <code class="bg-white px-1 rounded font-bold">None</code> to your code!
+              </p>
+            </div>
+          </div>
+
+          <!-- Delivery Box Card (return) -->
+          <div class="bg-emerald-50/80 border-2 border-emerald-200 rounded-3xl p-5 flex items-center gap-4">
+            <div class="w-24 h-24 shrink-0" dir="ltr">
+              <svg viewBox="0 0 110 110" class="w-full h-full">
+                <circle cx="55" cy="55" r="48" fill="#D1FAE5" stroke="#10B981" stroke-width="3" />
+                <!-- Sealed Gift/Delivery Box -->
+                <g class="box-float">
+                  <rect x="28" y="42" width="54" height="42" rx="8" fill="#10B981" stroke="#142D60" stroke-width="3" />
+                  <rect x="24" y="34" width="62" height="12" rx="4" fill="#34D399" stroke="#142D60" stroke-width="3" />
+                  <line x1="55" y1="34" x2="55" y2="84" stroke="#FFCC00" stroke-width="5" />
+                  <text x="55" y="68" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="10" font-weight="bold">'Mohamed'</text>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <span class="inline-block bg-yc-mint text-white text-xs font-black px-3 py-0.5 rounded-full mb-1">📦 return 'Mohamed'</span>
+              <h3 class="font-black text-lg text-yc-navy" data-i18n="boxTitle">The Delivery Box (Brings Value Back)</h3>
+              <p class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed mt-1" data-i18n="boxDesc">
+                Hands the answer back inside a sealed box! You won't see it on screen unless you open the box with <code class="bg-white px-1 rounded font-bold text-yc-royal">print(show_name())</code>!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 OFFICIAL SLIDE CASES FOR show_name() -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- CASE 1 -->
+          <div class="bg-slate-50 rounded-3xl border-2 border-yc-lightblue p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-amber-100 text-amber-900 font-black text-xs px-3 py-1 rounded-full">Case 1 • Loudspeaker 📢</span>
+                <span id="case1Star" class="text-lg opacity-30">⭐</span>
+              </div>
+              <h4 class="font-black text-base text-yc-navy mb-2" data-i18n="c1Title">Using <code class="text-yc-orange">print</code> inside</h4>
+              <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">show_name</span>():
+    <span class="text-amber-300">print</span>(<span class="text-emerald-300">'Mohamed'</span>)
+
+show_name()</pre>
+            </div>
+            <div class="space-y-2.5">
+              <button onclick="runShowNameCase(1)" class="w-full bg-yc-orange hover:bg-orange-500 text-white font-black py-2.5 rounded-2xl text-xs sm:text-sm shadow cursor-pointer transition-transform active:scale-95">
+                ▶️ Run Case 1
+              </button>
+              <div id="case1Out" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-3 rounded-xl min-h-[54px]">
+                &gt;&gt;&gt; (Click Run Case 1)
+              </div>
+            </div>
+          </div>
+
+          <!-- CASE 2 (Interactive Wrap Toggle!) -->
+          <div class="bg-slate-50 rounded-3xl border-2 border-yc-royal p-5 flex flex-col justify-between space-y-4 shadow-sm">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-emerald-100 text-emerald-900 font-black text-xs px-3 py-1 rounded-full">Case 2 • Delivery Box 📦</span>
+                <span id="case2Star" class="text-lg opacity-30">⭐</span>
+              </div>
+              <h4 class="font-black text-base text-yc-navy mb-2" data-i18n="c2Title">Using <code class="text-yc-mint">return</code> inside</h4>
+              <pre id="case2Code" dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">show_name</span>():
+    <span class="text-indigo-400">return</span> <span class="text-emerald-300">'Mohamed'</span>
+
+show_name()  <span class="text-slate-400"># Sealed box!</span></pre>
+            </div>
+            <div class="space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="runShowNameCase(2, false)" class="bg-slate-700 hover:bg-slate-800 text-white font-black py-2 px-2 rounded-xl text-xs shadow cursor-pointer">
+                  ▶️ show_name()
+                </button>
+                <button onclick="runShowNameCase(2, true)" class="bg-yc-mint hover:bg-emerald-600 text-white font-black py-2 px-2 rounded-xl text-xs shadow cursor-pointer">
+                  ✨ print(show_name())
+                </button>
+              </div>
+              <div id="case2Out" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-3 rounded-xl min-h-[54px]">
+                &gt;&gt;&gt; (Try both buttons above!)
+              </div>
+            </div>
+          </div>
+
+          <!-- CASE 3 -->
+          <div class="bg-slate-50 rounded-3xl border-2 border-yc-lightblue p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-purple-100 text-purple-900 font-black text-xs px-3 py-1 rounded-full">Case 3 • Combo</span>
+                <span id="case3Star" class="text-lg opacity-30">⭐</span>
+              </div>
+              <h4 class="font-black text-base text-yc-navy mb-2" data-i18n="c3Title"><code class="text-yc-purple">return print(...)</code></h4>
+              <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">show_name</span>():
+    <span class="text-indigo-400">return</span> <span class="text-amber-300">print</span>(<span class="text-emerald-300">'Mohamed'</span>)
+
+show_name()</pre>
+            </div>
+            <div class="space-y-2.5">
+              <button onclick="runShowNameCase(3)" class="w-full bg-yc-purple hover:bg-purple-700 text-white font-black py-2.5 rounded-2xl text-xs sm:text-sm shadow cursor-pointer transition-transform active:scale-95">
+                ▶️ Run Case 3
+              </button>
+              <div id="case3Out" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-3 rounded-xl min-h-[54px]">
+                &gt;&gt;&gt; (Click Run Case 3)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROGRESSIVE FUNCTION EXAMPLES GALLERY (WARM-UPS + SLIDE EXAMPLES) -->
+    <section id="sec-examples" class="space-y-8">
+      <!-- PART 3A: 4 SIMPLE KID-FRIENDLY WARM-UP EXAMPLES -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-yc-mint text-white font-black text-lg flex items-center justify-center shadow">2</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-yc-navy" data-i18n="warmTitle">Level 1: 4 Simple &amp; Fun Kid-Friendly Warm-Up Examples</h2>
+            <p class="text-sm font-bold text-slate-600" data-i18n="warmSub">Warm up your coding muscles with games, roller coasters, birthdays, and stars!</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Warm-up 1: coins_to_points -->
+          <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 shadow-md flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-amber-100 text-amber-900 font-black text-xs px-3 py-1 rounded-full">🪙 Warm-Up 1 • Math Return</span>
+                <span id="w1Star" class="text-lg opacity-30">⭐</span>
+              </div>
+              <h3 class="font-black text-lg text-yc-navy mb-2" data-i18n="w1Name">Game Coins to Points (<code class="text-yc-royal">coins_to_points</code>)</h3>
+              <pre id="w1Code" dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto"><span class="text-indigo-400">def</span> <span class="text-sky-400">coins_to_points</span>(coins):
+    <span class="text-indigo-400">return</span> coins * 10
+
+<span class="text-amber-300">print</span>(coins_to_points(5))</pre>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-black text-yc-navy shrink-0">coins =</label>
+                <input id="w1Input" type="number" value="5" class="w-24 px-3 py-1.5 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-navy" />
+                <button onclick="runWarmup(1)" class="flex-1 bg-yc-royal hover:bg-yc-navy text-white font-black py-2 px-3 rounded-xl text-xs sm:text-sm shadow cursor-pointer">
+                  ▶️ Run Function
+                </button>
+              </div>
+              <div id="w1Out" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-3 rounded-xl">
+                &gt;&gt;&gt; 50
+              </div>
+            </div>
+          </div>
+
+          <!-- Warm-up 2: can_ride -->
+          <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 shadow-md flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-blue-100 text-yc-royal font-black text-xs px-3 py-1 rounded-full">🎢 Warm-Up 2 • if / else Return</span>
+                <span id="w2Star" class="text-lg opacity-30">⭐</span>
+              </div>
+              <h3 class="font-black text-lg text-yc-navy mb-2" data-i18n="w2Name">Theme Park Height Check (<code class="text-yc-royal">can_ride</code>)</h3>
+              <pre id="w2Code" dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto"><span class="text-indigo-400">def</span> <span class="text-sky-400">can_ride</span>(height):
+    <span class="text-indigo-400">if</span> height &gt;= 120:
+        <span class="text-indigo-400">return</span> <span class="text-emerald-300">"Enjoy the roller coaster!"</span>
+    <span class="text-indigo-400">else</span>:
+        <span class="text-indigo-400">return</span> <span class="text-emerald-300">"Sorry, grow a bit taller!"</span>
+
+<span class="text-amber-300">print</span>(can_ride(125))</pre>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-black text-yc-navy shrink-0">height =</label>
+                <input id="w2Input" type="number" value="125" class="w-24 px-3 py-1.5 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-navy" />
+                <button onclick="runWarmup(2)" class="flex-1 bg-yc-sky hover:bg-yc-royal text-white font-black py-2 px-3 rounded-xl text-xs sm:text-sm shadow cursor-pointer">
+                  ▶️ Check Height
+                </button>
+              </div>
+              <div id="w2Out" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-3 rounded-xl">
+                &gt;&gt;&gt; Enjoy the roller coaster!
+              </div>
+            </div>
+          </div>
+
+          <!-- Warm-up 3: age_in_days -->
+          <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 shadow-md flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-purple-100 text-purple-900 font-black text-xs px-3 py-1 rounded-full">🎂 Warm-Up 3 • Age Calculator</span>
+                <span id="w3Star" class="text-lg opacity-30">⭐</span>
+              </div>
+              <h3 class="font-black text-lg text-yc-navy mb-2" data-i18n="w3Name">Age in Days (<code class="text-yc-royal">age_in_days</code>)</h3>
+              <pre id="w3Code" dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto"><span class="text-indigo-400">def</span> <span class="text-sky-400">age_in_days</span>(years):
+    <span class="text-indigo-400">return</span> years * 365
+
+<span class="text-amber-300">print</span>(age_in_days(10))</pre>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-black text-yc-navy shrink-0">years =</label>
+                <input id="w3Input" type="number" value="10" class="w-24 px-3 py-1.5 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-navy" />
+                <button onclick="runWarmup(3)" class="flex-1 bg-yc-purple hover:bg-purple-700 text-white font-black py-2 px-3 rounded-xl text-xs sm:text-sm shadow cursor-pointer">
+                  ▶️ Calculate Days
+                </button>
+              </div>
+              <div id="w3Out" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-3 rounded-xl">
+                &gt;&gt;&gt; 3650
+              </div>
+            </div>
+          </div>
+
+          <!-- Warm-up 4: cheer_stars -->
+          <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 shadow-md flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-emerald-100 text-emerald-900 font-black text-xs px-3 py-1 rounded-full">⭐ Warm-Up 4 • String Multiply</span>
+                <span id="w4Star" class="text-lg opacity-30">⭐</span>
+              </div>
+              <h3 class="font-black text-lg text-yc-navy mb-2" data-i18n="w4Name">Star Cheer Generator (<code class="text-yc-royal">cheer_stars</code>)</h3>
+              <pre id="w4Code" dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto"><span class="text-indigo-400">def</span> <span class="text-sky-400">cheer_stars</span>(count):
+    <span class="text-amber-300">print</span>(<span class="text-emerald-300">"⭐"</span> * count)
+
+cheer_stars(5)</pre>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-black text-yc-navy shrink-0">count =</label>
+                <input id="w4Input" type="number" min="1" max="15" value="5" class="w-24 px-3 py-1.5 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-navy" />
+                <button onclick="runWarmup(4)" class="flex-1 bg-yc-mint hover:bg-emerald-600 text-white font-black py-2 px-3 rounded-xl text-xs sm:text-sm shadow cursor-pointer">
+                  ▶️ Print Stars
+                </button>
+              </div>
+              <div id="w4Out" dir="ltr" class="font-mono text-xs bg-black text-amber-300 p-3 rounded-xl">
+                &gt;&gt;&gt; ⭐⭐⭐⭐⭐
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 3B: 4 OFFICIAL SLIDE EXAMPLES -->
+      <div class="space-y-4 pt-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-yc-orange text-white font-black text-lg flex items-center justify-center shadow">3</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-yc-navy" data-i18n="slideExTitle">Level 2: All 4 Official Slide Examples (Interactive Lab)</h2>
+            <p class="text-sm font-bold text-slate-600" data-i18n="slideExSub">Change the arguments and test every official example from your YC School slides!</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Slide Example 1: calculator(n1, op, n2) -->
+          <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 sm:p-6 shadow-md flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-blue-100 text-yc-royal font-black text-xs px-3 py-1 rounded-full">Slide Example 1 • Smart Calculator</span>
+                <span id="s1Star" class="text-lg opacity-30">⭐</span>
+              </div>
+              <h3 class="font-black text-lg text-yc-navy mb-2">calculator(n1, op, n2)</h3>
+              <pre id="s1Code" dir="ltr" class="font-mono text-xs bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">calculator</span>(n1, op, n2):
+    <span class="text-indigo-400">if</span> op == <span class="text-emerald-300">'+'</span>:
+        <span class="text-indigo-400">return</span> n1 + n2
+    <span class="text-indigo-400">elif</span> op == <span class="text-emerald-300">'-'</span>:
+        <span class="text-indigo-400">return</span> n1 - n2
+    <span class="text-indigo-400">elif</span> op == <span class="text-emerald-300">'*'</span>:
+        <span class="text-indigo-400">return</span> n1 * n2
+    <span class="text-indigo-400">elif</span> op == <span class="text-emerald-300">'/'</span>:
+        <span class="text-indigo-400">return</span> n1 / n2
+    <span class="text-indigo-400">else</span>:
+        <span class="text-indigo-400">return</span> <span class="text-emerald-300">"Invalid Operator"</span>
+
+<span class="text-amber-300">print</span>(calculator(4, <span class="text-emerald-300">'%'</span>, 8))</pre>
+            </div>
+            <div class="space-y-2.5">
+              <div class="grid grid-cols-4 gap-2">
+                <input id="calcN1" type="number" value="4" class="px-2 py-2 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-navy" />
+                <select id="calcOp" class="px-2 py-2 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-royal bg-white">
+                  <option value="%" selected>'%'</option>
+                  <option value="+">'+'</option>
+                  <option value="-">'-'</option>
+                  <option value="*">'*'</option>
+                  <option value="/">'/'</option>
+                </select>
+                <input id="calcN2" type="number" value="8" class="px-2 py-2 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-navy" />
+                <button onclick="runSlideCalc()" class="bg-yc-royal hover:bg-yc-navy text-white font-black py-2 rounded-xl text-xs shadow cursor-pointer">
+                  ▶️ Run
+                </button>
+              </div>
+              <div id="s1Out" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-3 rounded-xl">
+                &gt;&gt;&gt; Invalid Operator
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide Example 2: multiplication_table(num) -->
+          <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 sm:p-6 shadow-md flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-amber-100 text-amber-900 font-black text-xs px-3 py-1 rounded-full">Slide Example 2 • For Loop + Print</span>
+                <span id="s2Star" class="text-lg opacity-30">⭐</span>
+              </div>
+              <h3 class="font-black text-lg text-yc-navy mb-2">multiplication_table(num)</h3>
+              <pre id="s2Code" dir="ltr" class="font-mono text-xs bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">multiplication_table</span>(num):
+    <span class="text-indigo-400">for</span> i <span class="text-indigo-400">in</span> <span class="text-amber-300">range</span>(1, 13):
+        <span class="text-amber-300">print</span>(num, <span class="text-emerald-300">'x'</span>, i, <span class="text-emerald-300">'='</span>, num * i)
+
+multiplication_table(5)</pre>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-black text-yc-navy shrink-0">num =</label>
+                <input id="tableNumInput" type="number" value="5" class="w-24 px-3 py-1.5 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-navy" />
+                <button onclick="runSlideTable()" class="flex-1 bg-yc-orange hover:bg-orange-500 text-white font-black py-2 px-3 rounded-xl text-xs sm:text-sm shadow cursor-pointer">
+                  ▶️ Print Table (1 to 12)
+                </button>
+              </div>
+              <div id="s2Out" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-3 rounded-xl max-h-36 overflow-y-auto leading-relaxed">
+                &gt;&gt;&gt; Click button to generate 5 x 1 ... 5 x 12
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide Example 3: grade(score) -->
+          <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 sm:p-6 shadow-md flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-emerald-100 text-emerald-900 font-black text-xs px-3 py-1 rounded-full">Slide Example 3 • elif Conditions</span>
+                <span id="s3Star" class="text-lg opacity-30">⭐</span>
+              </div>
+              <h3 class="font-black text-lg text-yc-navy mb-2">grade(score)</h3>
+              <pre id="s3Code" dir="ltr" class="font-mono text-xs bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">grade</span>(score):
+    <span class="text-indigo-400">if</span> score &gt;= 90:
+        <span class="text-indigo-400">return</span> <span class="text-emerald-300">"A"</span>
+    <span class="text-indigo-400">elif</span> score &gt;= 80:
+        <span class="text-indigo-400">return</span> <span class="text-emerald-300">"B"</span>
+    <span class="text-indigo-400">elif</span> score &gt;= 70:
+        <span class="text-indigo-400">return</span> <span class="text-emerald-300">"C"</span>
+    <span class="text-indigo-400">else</span>:
+        <span class="text-indigo-400">return</span> <span class="text-emerald-300">"F"</span>
+
+<span class="text-amber-300">print</span>(grade(82))</pre>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-black text-yc-navy shrink-0">score =</label>
+                <input id="gradeInput" type="number" min="0" max="100" value="82" class="w-24 px-3 py-1.5 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-navy" />
+                <button onclick="runSlideGrade()" class="flex-1 bg-yc-mint hover:bg-emerald-600 text-white font-black py-2 px-3 rounded-xl text-xs sm:text-sm shadow cursor-pointer">
+                  ▶️ Check Grade
+                </button>
+              </div>
+              <div id="s3Out" dir="ltr" class="font-mono text-xs bg-black text-emerald-400 p-3 rounded-xl">
+                &gt;&gt;&gt; B
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide Example 4: Draw_triangle(n) -->
+          <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 sm:p-6 shadow-md flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-purple-100 text-purple-900 font-black text-xs px-3 py-1 rounded-full">Slide Example 4 • Star Pattern Loop</span>
+                <span id="s4Star" class="text-lg opacity-30">⭐</span>
+              </div>
+              <h3 class="font-black text-lg text-yc-navy mb-2">Draw_triangle(n)</h3>
+              <pre id="s4Code" dir="ltr" class="font-mono text-xs bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">Draw_triangle</span>(n):
+    <span class="text-indigo-400">for</span> i <span class="text-indigo-400">in</span> <span class="text-amber-300">range</span>(1, n):
+        <span class="text-amber-300">print</span>(<span class="text-emerald-300">"*"</span> * i)
+
+Draw_triangle(10)</pre>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-black text-yc-navy shrink-0">n =</label>
+                <input id="triInput" type="number" min="2" max="15" value="10" class="w-24 px-3 py-1.5 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-navy" />
+                <button onclick="runSlideTriangle()" class="flex-1 bg-yc-purple hover:bg-purple-700 text-white font-black py-2 px-3 rounded-xl text-xs sm:text-sm shadow cursor-pointer">
+                  ▶️ Draw Triangle
+                </button>
+              </div>
+              <pre id="s4Out" dir="ltr" class="font-mono text-xs bg-black text-amber-300 p-3 rounded-xl max-h-36 overflow-y-auto leading-tight">*
+**
+***
+****
+*****
+******
+*******
+********
+*********</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. INTERACTIVE SVG LINE-DRAWING MATCHING GAME & QUIZ -->
+    <section id="sec-game" class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+      <div class="bg-gradient-to-r from-yc-navy to-yc-royal text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🎮</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black" data-i18n="gameTitle">Interactive Function &amp; Output Connector Game</h2>
+            <p class="text-xs sm:text-sm text-blue-100 font-bold" data-i18n="gameSub">Click a Python snippet on the left, then click its matching result on the right!</p>
+          </div>
+        </div>
+        <button onclick="resetMatchGame()" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer" data-i18n="btnResetGame">
+          🔄 Reset Game
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-8">
+        <div id="matchBoardWrapper" class="relative bg-yc-ice border-2 border-yc-lightblue rounded-3xl p-4 sm:p-6">
+          <svg id="matchSvgOverlay" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+          <div class="relative z-20 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <!-- Left Column -->
+            <div class="md:col-span-5 space-y-3">
+              <button data-pair="return" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">1. return</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="print" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">2. print()</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="len" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">3. len(password) &lt; 6</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="stars" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">4. "*" * i</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="calc" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">5. calculator(4, '%', 8)</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+            </div>
+
+            <div class="hidden md:block md:col-span-2"></div>
+
+            <!-- Right Column -->
+            <div class="md:col-span-5 space-y-3">
+              <button data-pair="stars" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mStars">⭐ Repeats the star symbol i times to build a triangle</span>
+              </button>
+              <button data-pair="calc" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mCalc">🚫 Returns "Invalid Operator" because % is not handled</span>
+              </button>
+              <button data-pair="return" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mReturn">📦 Delivery Box: Sends a value back from the function</span>
+              </button>
+              <button data-pair="len" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mLen">🔐 Checks if password has fewer than 6 characters</span>
+              </button>
+              <button data-pair="print" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mPrint">📢 Loudspeaker: Displays text directly on the screen</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="matchFeedbackMsg" class="mt-4 text-center font-black text-sm text-yc-royal min-h-[24px]"></div>
+        </div>
+
+        <!-- Mini Quiz on print vs return -->
+        <div class="bg-amber-50 border-2 border-yc-yellow rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="font-black text-lg text-yc-navy flex items-center gap-2">
+              <span>🧠</span>
+              <span data-i18n="quizTitle">Brain Check: What appears on screen when we run this?</span>
+            </h3>
+            <span class="text-xs font-black bg-white px-3 py-1 rounded-full border border-yc-yellow text-yc-navy">+1 ⭐ Challenge</span>
+          </div>
+          <pre dir="ltr" class="font-mono text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl"><span class="text-indigo-400">def</span> <span class="text-sky-400">get_secret</span>():
+    <span class="text-indigo-400">return</span> <span class="text-emerald-300">"Diamond Key"</span>
+
+get_secret()</pre>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="answerPRQuiz(this, false)" class="quiz-opt bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-sm text-yc-navy cursor-pointer transition-all" data-i18n="qOpt1">
+              A) Prints "Diamond Key"
+            </button>
+            <button onclick="answerPRQuiz(this, true)" class="quiz-opt bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-sm text-yc-navy cursor-pointer transition-all" data-i18n="qOpt2">
+              B) Prints NOTHING (The box wasn't opened with print()! 📦)
+            </button>
+            <button onclick="answerPRQuiz(this, false)" class="quiz-opt bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-sm text-yc-navy cursor-pointer transition-all" data-i18n="qOpt3">
+              C) Prints None
+            </button>
+          </div>
+          <p id="quizFeedback" class="font-black text-sm min-h-[20px]"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. IN-SESSION TASK (CHECK PASSWORD) & HOMEWORK (EVEN OR ODD) STUDIO -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- In-Session Task: Check Password -->
+      <div class="bg-white rounded-3xl border-2 border-yc-royal shadow-md overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="bg-yc-royal text-white px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🔐</span>
+              <h2 class="font-black text-lg" data-i18n="taskHeader">In-Session Task: Check Password</h2>
+            </div>
+            <span id="taskStar" class="text-xl opacity-40">⭐</span>
+          </div>
+          <div class="p-6 space-y-4">
+            <p class="text-sm font-bold text-yc-navy bg-yc-ice p-3.5 rounded-2xl border border-yc-lightblue" data-i18n="taskPrompt">
+              <strong>Task:</strong> Write a function <code class="text-yc-royal">check_password(password)</code> that checks <code class="text-yc-purple">len(password) &lt; 6</code> and returns <code class="text-rose-600">"Very Weak"</code> or <code class="text-yc-mint">"Strong Password"</code>!
+            </p>
+            <pre id="pwCodeDisplay" dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">check_password</span>(password):
+    <span class="text-indigo-400">if</span> <span class="text-amber-300">len</span>(password) &lt; 6:
+        <span class="text-indigo-400">return</span> <span class="text-emerald-300">"Very Weak"</span>
+    <span class="text-indigo-400">else</span>:
+        <span class="text-indigo-400">return</span> <span class="text-emerald-300">"Strong Password"</span>
+
+<span class="text-amber-300">print</span>(check_password(<span class="text-emerald-300">"abc12"</span>))</pre>
+            <div class="text-xs font-bold text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200" data-i18n="spellingNote">
+              💡 <strong>Spelling Tip:</strong> In English, password strength uses <strong>"Weak"</strong> (ضَعيف) rather than "Week" (أسبوع)!
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Live Password Tester -->
+        <div class="px-6 pb-6 space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setTestPassword('abc12')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 font-black text-xs px-3 py-1.5 rounded-xl cursor-pointer">Test "abc12" (5 chars)</button>
+            <button onclick="setTestPassword('python2026')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-black text-xs px-3 py-1.5 rounded-xl cursor-pointer">Test "python2026" (10 chars)</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="pwInput" type="text" value="abc12" placeholder="Type a password..." class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-yc-navy focus:border-yc-royal focus:outline-none" />
+            <button onclick="runPasswordChecker()" class="bg-yc-royal hover:bg-yc-navy text-white font-black py-2.5 px-4 rounded-xl shadow cursor-pointer text-xs sm:text-sm shrink-0">
+              🔍 Check
+            </button>
+          </div>
+          <div id="pwConsole" dir="ltr" class="font-mono text-xs sm:text-sm bg-black text-rose-400 p-3.5 rounded-2xl flex items-center justify-between">
+            <span>&gt;&gt;&gt; Very Weak</span>
+            <span class="text-slate-400">len = 5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Homework: Even or Odd Function -->
+      <div class="bg-white rounded-3xl border-2 border-yc-orange shadow-md overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="bg-gradient-to-r from-yc-orange to-amber-500 text-white px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🏠</span>
+              <h2 class="font-black text-lg" data-i18n="hwHeader">Home Work: Even or Odd Function</h2>
+            </div>
+            <span id="hwStar" class="text-xl opacity-40">⭐</span>
+          </div>
+          <div class="p-6 space-y-4">
+            <p class="text-sm font-bold text-yc-navy bg-amber-50 p-3.5 rounded-2xl border border-amber-200" data-i18n="hwPrompt">
+              <strong>Home Work:</strong> Make a function <code class="text-yc-orange">even_or_odd(num)</code> that returns <code class="text-yc-mint">"Even"</code> if the number is divisible by 2, or <code class="text-yc-purple">"Odd"</code> otherwise!
+            </p>
+
+            <!-- Starter Code Builder -->
+            <div class="bg-slate-900 text-slate-100 p-4 rounded-2xl font-mono text-xs sm:text-sm space-y-2" dir="ltr">
+              <div><span class="text-indigo-400">def</span> <span class="text-sky-400">even_or_odd</span>(num):</div>
+              <div class="pl-4 flex items-center gap-2 flex-wrap">
+                <span class="text-indigo-400">if</span>
+                <input id="hwCondInput" type="text" placeholder="num % 2 == 0" class="bg-slate-800 border border-amber-400 text-amber-300 px-2.5 py-1 rounded-lg font-mono text-xs sm:text-sm w-40 focus:outline-none" />
+                <span>:</span>
+              </div>
+              <div class="pl-8"><span class="text-indigo-400">return</span> <span class="text-emerald-300">"Even"</span></div>
+              <div class="pl-4"><span class="text-indigo-400">else</span>:</div>
+              <div class="pl-8"><span class="text-indigo-400">return</span> <span class="text-emerald-300">"Odd"</span></div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <button onclick="toggleHwHint()" class="text-xs font-black text-yc-orange hover:underline cursor-pointer" data-i18n="btnHwHint">
+                💡 Need a Hint?
+              </button>
+              <span id="hwHintText" class="hidden text-xs font-mono font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg">
+                Hint: num % 2 == 0
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 pb-6 space-y-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-black text-yc-navy shrink-0">Test num =</label>
+            <input id="hwTestNum" type="number" value="14" class="w-24 px-3 py-2 rounded-xl border-2 border-amber-200 font-mono font-bold text-center text-yc-navy" />
+            <button onclick="checkHomework()" class="flex-1 bg-yc-orange hover:bg-orange-500 text-white font-black py-2.5 px-3 rounded-xl shadow cursor-pointer text-xs sm:text-sm">
+              🚀 Check &amp; Test Homework
+            </button>
+          </div>
+          <div id="hwConsole" dir="ltr" class="font-mono text-xs sm:text-sm bg-black text-emerald-400 p-3.5 rounded-2xl min-h-[60px]">
+            &gt;&gt;&gt; Complete the if condition above and click Check!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SUMMARY & BRANDED YC SCHOOL FOOTER -->
+    <section class="bg-yc-navy text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/15 pb-6">
+        <div>
+          <span class="text-xs font-black uppercase tracking-widest text-yc-yellow">Session 2 Golden Takeaways</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1" data-i18n="summaryTitle">What Did We Master Today? 🏆</h2>
+        </div>
+        <div class="bg-white/10 border border-white/20 px-4 py-2.5 rounded-2xl text-sm font-black text-yc-yellow">
+          YC School — Learn, Create, Explore.
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">📢 vs 📦</div>
+          <div class="font-black text-yc-yellow mb-1">print vs. return</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum1">
+            <code class="text-white">print()</code> displays on screen; <code class="text-white">return</code> hands back a value you can store or wrap in <code class="text-white">print()</code>.
+          </p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">🔀</div>
+          <div class="font-black text-yc-sky mb-1">if / elif / else</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum2">
+            Functions can make smart decisions like <code class="text-white">calculator()</code>, <code class="text-white">grade()</code>, and <code class="text-white">can_ride()</code>!
+          </p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">🔁</div>
+          <div class="font-black text-yc-orange mb-1">Loops Inside Functions</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum3">
+            Combine <code class="text-white">for</code> loops with functions to build <code class="text-white">multiplication_table()</code> and <code class="text-white">Draw_triangle()</code>.
+          </p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">🔐</div>
+          <div class="font-black text-yc-mint mb-1">len() &amp; % Modulo</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum4">
+            Use <code class="text-white">len()</code> to measure password length and <code class="text-white">num % 2 == 0</code> to check Even or Odd numbers.
+          </p>
+        </div>
+      </div>
+
+      <footer class="pt-2 text-center text-xs text-blue-200 font-bold">
+        © Young Coders Academy (YC School) • Python Programming Course — Level 3, Session 2
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ==================== JAVASCRIPT INTERACTIVITY ENGINE ==================== -->
+  <script>
+    // ---------- GLOBAL STATE & STARS ----------
+    let currentLang = 'en';
+    const earnedStars = new Set();
+
+    function awardStar(key) {
+      if (!earnedStars.has(key)) {
+        earnedStars.add(key);
+        const countEl = document.getElementById('starCount');
+        const boxEl = document.getElementById('starCounterBox');
+        countEl.textContent = `${earnedStars.size} / 10`;
+        boxEl.classList.add('scale-110', 'bg-amber-100');
+        setTimeout(() => boxEl.classList.remove('scale-110', 'bg-amber-100'), 400);
+      }
+    }
+
+    // ---------- BILINGUAL TRANSLATION DICTIONARY ----------
+    const i18n = {
+      en: {
+        academySub: 'Young Coders Academy',
+        sessionBadge: 'Python • Level 3 • Session 2',
+        heroPill: 'Level 3 • Session 2 — Print vs. Return & Real Functions',
+        heroTitle: 'Loudspeaker <code class="text-yc-yellow">print()</code> vs. Delivery Box <code class="text-yc-yellow">return</code>! 📢📦',
+        heroDesc: 'Master the secret difference between printing inside a function vs. returning a value, build 8 fun interactive functions, and code a real Password Strength Checker!',
+        heroCta: 'Explore Print vs. Return Lab',
+        heroExBtn: 'Test 8 Function Examples',
+        roadmapTitle: 'Session 2 Mission Roadmap',
+        road1: 'Quick Revision: Sleeping Function (def) & Calling ()',
+        road2: 'print vs. return: The 3 show_name() Experiments',
+        road3: '4 Simple Kid-Friendly Warm-Up Functions',
+        road4: '4 Official Slide Functions (Calculator, Table, Grade, Triangle)',
+        road5: 'Matching Game, Password Checker & Even/Odd Homework',
+        revBadge: 'Quick Revision from Session 1',
+        revTitle: 'Remember: <code class="text-yc-royal">def</code> Sleeps Until You Call It!',
+        revDesc: 'Writing <code class="bg-yc-ice px-1.5 py-0.5 rounded text-yc-royal">def say_hello():</code> builds the function in bed (😴). Writing <code class="bg-yc-ice px-1.5 py-0.5 rounded text-yc-mint">say_hello()</code> rings the alarm (🔔) so it runs!',
+        prTitle: '<code class="text-yc-orange">print</code> vs. <code class="text-yc-mint">return</code> Inside a Function',
+        prSub: 'Loudspeaker 📢 vs. Sealed Delivery Box 📦 — Test all 3 slide cases!',
+        loudTitle: 'The Loudspeaker (Shouts to Screen)',
+        loudDesc: 'Shows the text immediately on the screen so humans can read it, but gives back <code class="bg-white px-1 rounded font-bold">None</code> to your code!',
+        boxTitle: 'The Delivery Box (Brings Value Back)',
+        boxDesc: 'Hands the answer back inside a sealed box! You won\'t see it on screen unless you open the box with <code class="bg-white px-1 rounded font-bold text-yc-royal">print(show_name())</code>!',
+        c1Title: 'Using <code class="text-yc-orange">print</code> inside',
+        c2Title: 'Using <code class="text-yc-mint">return</code> inside',
+        c3Title: '<code class="text-yc-purple">return print(...)</code>',
+        warmTitle: 'Level 1: 4 Simple & Fun Kid-Friendly Warm-Up Examples',
+        warmSub: 'Warm up your coding muscles with games, roller coasters, birthdays, and stars!',
+        w1Name: 'Game Coins to Points (<code class="text-yc-royal">coins_to_points</code>)',
+        w2Name: 'Theme Park Height Check (<code class="text-yc-royal">can_ride</code>)',
+        w3Name: 'Age in Days (<code class="text-yc-royal">age_in_days</code>)',
+        w4Name: 'Star Cheer Generator (<code class="text-yc-royal">cheer_stars</code>)',
+        slideExTitle: 'Level 2: All 4 Official Slide Examples (Interactive Lab)',
+        slideExSub: 'Change the arguments and test every official example from your YC School slides!',
+        gameTitle: 'Interactive Function & Output Connector Game',
+        gameSub: 'Click a Python snippet on the left, then click its matching result on the right!',
+        btnResetGame: '🔄 Reset Game',
+        mStars: '⭐ Repeats the star symbol i times to build a triangle',
+        mCalc: '🚫 Returns "Invalid Operator" because % is not handled',
+        mReturn: '📦 Delivery Box: Sends a value back from the function',
+        mLen: '🔐 Checks if password has fewer than 6 characters',
+        mPrint: '📢 Loudspeaker: Displays text directly on the screen',
+        quizTitle: 'Brain Check: What appears on screen when we run this?',
+        qOpt1: 'A) Prints "Diamond Key"',
+        qOpt2: 'B) Prints NOTHING (The box wasn\'t opened with print()! 📦)',
+        qOpt3: 'C) Prints None',
+        taskHeader: 'In-Session Task: Check Password',
+        taskPrompt: '<strong>Task:</strong> Write a function <code class="text-yc-royal">check_password(password)</code> that checks <code class="text-yc-purple">len(password) &lt; 6</code> and returns <code class="text-rose-600">"Very Weak"</code> or <code class="text-yc-mint">"Strong Password"</code>!',
+        spellingNote: '💡 <strong>Spelling Tip:</strong> In English, password strength uses <strong>"Weak"</strong> (ضَعيف) rather than "Week" (أسبوع)!',
+        hwHeader: 'Home Work: Even or Odd Function',
+        hwPrompt: '<strong>Home Work:</strong> Make a function <code class="text-yc-orange">even_or_odd(num)</code> that returns <code class="text-yc-mint">"Even"</code> if the number is divisible by 2, or <code class="text-yc-purple">"Odd"</code> otherwise!',
+        btnHwHint: '💡 Need a Hint?',
+        summaryTitle: 'What Did We Master Today? 🏆',
+        sum1: '<code class="text-white">print()</code> displays on screen; <code class="text-white">return</code> hands back a value you can store or wrap in <code class="text-white">print()</code>.',
+        sum2: 'Functions can make smart decisions like <code class="text-white">calculator()</code>, <code class="text-white">grade()</code>, and <code class="text-white">can_ride()</code>!',
+        sum3: 'Combine <code class="text-white">for</code> loops with functions to build <code class="text-white">multiplication_table()</code> and <code class="text-white">Draw_triangle()</code>.',
+        sum4: 'Use <code class="text-white">len()</code> to measure password length and <code class="text-white">num % 2 == 0</code> to check Even or Odd numbers.'
+      },
+      ar: {
+        academySub: 'أكاديمية المبرمجين الصغار (YC School)',
+        sessionBadge: 'بايثون • المستوى الثالث • الحصة الثانية',
+        heroPill: 'المستوى 3 • الحصة 2 — الفرق بين print و return وأمثلة عملية',
+        heroTitle: 'مكبر الصوت <code class="text-yc-yellow">print()</code> أم صندوق التوصيل <code class="text-yc-yellow">return</code>؟ 📢📦',
+        heroDesc: 'افهم الفرق السحري بين الطباعة جوه الدالة وإرجاع القيمة بـ return، وجرّب 8 دوال تفاعلية ممتعة، وابني برنامج فحص قوة كلمة السر!',
+        heroCta: 'ادخل مختبر print vs. return',
+        heroExBtn: 'جرّب الـ 8 أمثلة التفاعلية',
+        roadmapTitle: 'خريطة رحلة الحصة الثانية',
+        road1: 'مراجعة سريعة: الدالة النائمة (def) ومنبه الاستدعاء ()',
+        road2: 'الفرق بين print و return: تجارب show_name() الثلاثة',
+        road3: '4 أمثلة تمهيدية بسيطة وممتعة للأطفال',
+        road4: 'أمثلة السلايدز الأربعة (الآلة الحاسبة، جدول الضرب، التقدير، المثلث)',
+        road5: 'لعبة التوصيل، فحص الباسورد، وهوم وورك الزوجي والفردي',
+        revBadge: 'مراجعة سريعة من الحصة الأولى',
+        revTitle: 'افتكر دايماً: <code class="text-yc-royal">def</code> بتنام لحد ما ننادي عليها!',
+        revDesc: 'كتابة <code class="bg-yc-ice px-1.5 py-0.5 rounded text-yc-royal">def say_hello():</code> بتبني الدالة في سريرها (😴). وكتابة <code class="bg-yc-ice px-1.5 py-0.5 rounded text-yc-mint">say_hello()</code> بترن المنبه (🔔) عشان تشتغل!',
+        prTitle: 'الفرق بين <code class="text-yc-orange">print</code> و <code class="text-yc-mint">return</code> جوه الدالة',
+        prSub: 'مكبر الصوت 📢 أم صندوق التوصيل المغلق 📦 — جرّب حالات السلايدز الثلاثة!',
+        loudTitle: 'مكبر الصوت (بيطبع فوراً على الشاشة)',
+        loudDesc: 'بيعرض الكلام على الشاشة عشان نشوفه بعينينا، لكن بيرجع للبرنامج قيمة فاضية <code class="bg-white px-1 rounded font-bold">None</code>!',
+        boxTitle: 'صندوق التوصيل (بيرجع لك النتيجة في إيدك)',
+        boxDesc: 'بيسلمك الإجابة جوه صندوق مقفول! مش هتظهر على الشاشة غير لما تفتح الصندوق بـ <code class="bg-white px-1 rounded font-bold text-yc-royal">print(show_name())</code>!',
+        c1Title: 'استخدام <code class="text-yc-orange">print</code> جوه الدالة',
+        c2Title: 'استخدام <code class="text-yc-mint">return</code> جوه الدالة',
+        c3Title: 'دمج <code class="text-yc-purple">return print(...)</code>',
+        warmTitle: 'المستوى الأول: 4 أمثلة تمهيدية بسيطة وممتعة',
+        warmSub: 'سخّن عضلات البرمجة بأمثلة الألعاب، الملاهي، الأيام، والنجوم!',
+        w1Name: 'تحويل عملات اللعبة لنقاط (<code class="text-yc-royal">coins_to_points</code>)',
+        w2Name: 'فحص الطول في الملاهي (<code class="text-yc-royal">can_ride</code>)',
+        w3Name: 'حساب العمر بالأيام (<code class="text-yc-royal">age_in_days</code>)',
+        w4Name: 'مولد نجوم التشجيع (<code class="text-yc-royal">cheer_stars</code>)',
+        slideExTitle: 'المستوى الثاني: أمثلة السلايدز الأربعة كاملة (مختبر تفاعلي)',
+        slideExSub: 'غيّر الأرقام والمدخلات وجرّب كل أمثلة السلايدز الرسمية بنفسك!',
+        gameTitle: 'لعبة توصيل الدوال والنتائج',
+        gameSub: 'اضغط على كود بايثون على الشمال، وبعدين اضغط على نتيجته الصح على اليمين!',
+        btnResetGame: '🔄 إعادة اللعبة',
+        mStars: '⭐ بتكرر النجمة i مرة عشان ترسم شكل مثلث',
+        mCalc: '🚫 بترجع "Invalid Operator" لأن علامة % مش متعرفة',
+        mReturn: '📦 صندوق التوصيل: بيرجع قيمة من الدالة عشان نستخدمها',
+        mLen: '🔐 بتتأكد هل عدد حروف الباسورد أقل من 6 حروف',
+        mPrint: '📢 مكبر الصوت: بيعرض النص مباشرة على الشاشة',
+        quizTitle: 'اختبر تركيزك: إيه اللي هيظهر على الشاشة لما نشغل الكود ده؟',
+        qOpt1: 'A) هيطبع "Diamond Key"',
+        qOpt2: 'B) مش هيطبع أي حاجة (الصندوق ماتفتحش بـ print()! 📦)',
+        qOpt3: 'C) هيطبع None',
+        taskHeader: 'تاسك الحصة: فحص قوة كلمة السر (Check Password)',
+        taskPrompt: '<strong>المطلوب:</strong> اكتب دالة <code class="text-yc-royal">check_password(password)</code> تفحص <code class="text-yc-purple">len(password) &lt; 6</code> وترجع <code class="text-rose-600">"Very Weak"</code> أو <code class="text-yc-mint">"Strong Password"</code>!',
+        spellingNote: '💡 <strong>معلومة إملائية:</strong> كلمة ضعيف بالإنجليزي بتتكتب <strong>"Weak"</strong> مش "Week" (أسبوع)!',
+        hwHeader: 'الواجب (Home Work): دالة العدد الزوجي والفردي',
+        hwPrompt: '<strong>الواجب:</strong> اعمل دالة <code class="text-yc-orange">even_or_odd(num)</code> ترجع <code class="text-yc-mint">"Even"</code> لو الرقم زوجي يقبل القسمة على 2، أو <code class="text-yc-purple">"Odd"</code> لو فردي!',
+        btnHwHint: '💡 محتاج مساعدة (Hint)؟',
+        summaryTitle: 'ملخص أبطال بايثون النهاردة 🏆',
+        sum1: '<code class="text-white">print()</code> بتعرض على الشاشة، و <code class="text-white">return</code> بترجع قيمة نقدر نخزنها أو نطبعها بـ <code class="text-white">print()</code>.',
+        sum2: 'الدوال بتاخد قرارات ذكية باستخدام <code class="text-white">if / elif / else</code> زي <code class="text-white">calculator()</code> و <code class="text-white">grade()</code>.',
+        sum3: 'دمجنا الحلقات <code class="text-white">for</code> جوه الدوال عشان نعمل <code class="text-white">multiplication_table()</code> و <code class="text-white">Draw_triangle()</code>.',
+        sum4: 'استخدمنا <code class="text-white">len()</code> لقياس طول الباسورد و <code class="text-white">num % 2 == 0</code> لمعرفة الزوجي والفردي.'
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      const htmlEl = document.documentElement;
+      htmlEl.lang = currentLang;
+      htmlEl.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+      document.getElementById('langToggleLabel').textContent =
+        currentLang === 'en' ? 'عربي + English' : 'English Mode';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.innerHTML = i18n[currentLang][key];
+        }
+      });
+
+      requestAnimationFrame(() => {
+        setTimeout(redrawMatchLines, 60);
+      });
+    }
+
+    // ---------- QUICK RECAP ----------
+    function quickRecapWake() {
+      const out = document.getElementById('recapOut');
+      out.textContent = '🔔 Hello Young Coder!';
+      out.classList.add('pop-in');
+      setTimeout(() => out.classList.remove('pop-in'), 350);
+    }
+
+    // ---------- PRINT VS RETURN 3 CASES ----------
+    function runShowNameCase(caseNum, wrappedInPrint = false) {
+      if (caseNum === 1) {
+        document.getElementById('case1Out').innerHTML = `<div>&gt;&gt;&gt; Mohamed</div><div class="text-slate-400 text-[11px] mt-1"># Printed directly by loudspeaker!</div>`;
+        document.getElementById('case1Star').classList.remove('opacity-30');
+        awardStar('prCase1');
+      } else if (caseNum === 2) {
+        const codeEl = document.getElementById('case2Code');
+        const outEl = document.getElementById('case2Out');
+        if (!wrappedInPrint) {
+          codeEl.innerHTML = `<span class="text-indigo-400">def</span> <span class="text-sky-400">show_name</span>():\n    <span class="text-indigo-400">return</span> <span class="text-emerald-300">'Mohamed'</span>\n\nshow_name()  <span class="text-slate-400"># Sealed box!</span>`;
+          outEl.innerHTML = `<div class="text-amber-300">&gt;&gt;&gt; (Nothing printed! Box is sealed 📦)</div>`;
+        } else {
+          codeEl.innerHTML = `<span class="text-indigo-400">def</span> <span class="text-sky-400">show_name</span>():\n    <span class="text-indigo-400">return</span> <span class="text-emerald-300">'Mohamed'</span>\n\n<span class="text-amber-300">print</span>(show_name())  <span class="text-emerald-300"># Box opened!</span>`;
+          outEl.innerHTML = `<div class="text-emerald-400 font-bold">&gt;&gt;&gt; Mohamed</div><div class="text-slate-400 text-[11px] mt-1"># Opened the box with print()!</div>`;
+          document.getElementById('case2Star').classList.remove('opacity-30');
+          awardStar('prCase2');
+        }
+      } else if (caseNum === 3) {
+        document.getElementById('case3Out').innerHTML = `<div>&gt;&gt;&gt; Mohamed</div><div class="text-slate-400 text-[11px] mt-1"># print() ran, and returned None</div>`;
+        document.getElementById('case3Star').classList.remove('opacity-30');
+        awardStar('prCase3');
+      }
+    }
+
+    // ---------- LEVEL 1: 4 WARM-UP FUNCTIONS ----------
+    function runWarmup(id) {
+      if (id === 1) {
+        const coins = Number(document.getElementById('w1Input').value) || 0;
+        document.getElementById('w1Code').innerHTML =
+          `<span class="text-indigo-400">def</span> <span class="text-sky-400">coins_to_points</span>(coins):\n    <span class="text-indigo-400">return</span> coins * 10\n\n<span class="text-amber-300">print</span>(coins_to_points(${coins}))`;
+        document.getElementById('w1Out').textContent = `>>> ${coins * 10}`;
+        document.getElementById('w1Star').classList.remove('opacity-30');
+        awardStar('warmup1');
+      } else if (id === 2) {
+        const h = Number(document.getElementById('w2Input').value) || 0;
+        const msg = h >= 120 ? 'Enjoy the roller coaster!' : 'Sorry, grow a bit taller!';
+        document.getElementById('w2Code').innerHTML =
+          `<span class="text-indigo-400">def</span> <span class="text-sky-400">can_ride</span>(height):\n    <span class="text-indigo-400">if</span> height &gt;= 120:\n        <span class="text-indigo-400">return</span> <span class="text-emerald-300">"Enjoy the roller coaster!"</span>\n    <span class="text-indigo-400">else</span>:\n        <span class="text-indigo-400">return</span> <span class="text-emerald-300">"Sorry, grow a bit taller!"</span>\n\n<span class="text-amber-300">print</span>(can_ride(${h}))`;
+        document.getElementById('w2Out').textContent = `>>> ${msg}`;
+        document.getElementById('w2Star').classList.remove('opacity-30');
+        awardStar('warmup2');
+      } else if (id === 3) {
+        const y = Number(document.getElementById('w3Input').value) || 0;
+        document.getElementById('w3Code').innerHTML =
+          `<span class="text-indigo-400">def</span> <span class="text-sky-400">age_in_days</span>(years):\n    <span class="text-indigo-400">return</span> years * 365\n\n<span class="text-amber-300">print</span>(age_in_days(${y}))`;
+        document.getElementById('w3Out').textContent = `>>> ${y * 365}`;
+        document.getElementById('w3Star').classList.remove('opacity-30');
+        awardStar('warmup3');
+      } else if (id === 4) {
+        const c = Math.max(1, Math.min(15, Number(document.getElementById('w4Input').value) || 1));
+        document.getElementById('w4Code').innerHTML =
+          `<span class="text-indigo-400">def</span> <span class="text-sky-400">cheer_stars</span>(count):\n    <span class="text-amber-300">print</span>(<span class="text-emerald-300">"⭐"</span> * count)\n\ncheer_stars(${c})`;
+        document.getElementById('w4Out').textContent = `>>> ${'⭐'.repeat(c)}`;
+        document.getElementById('w4Star').classList.remove('opacity-30');
+        awardStar('warmup4');
+      }
+    }
+
+    // ---------- LEVEL 2: 4 OFFICIAL SLIDE EXAMPLES ----------
+    function runSlideCalc() {
+      const n1 = Number(document.getElementById('calcN1').value) || 0;
+      const op = document.getElementById('calcOp').value;
+      const n2 = Number(document.getElementById('calcN2').value) || 0;
+      let res;
+      if (op === '+') res = n1 + n2;
+      else if (op === '-') res = n1 - n2;
+      else if (op === '*') res = n1 * n2;
+      else if (op === '/') res = n2 !== 0 ? (n1 / n2).toFixed(2) : 'ZeroDivisionError';
+      else res = 'Invalid Operator';
+
+      document.getElementById('s1Out').textContent = `>>> ${res}`;
+      document.getElementById('s1Star').classList.remove('opacity-30');
+      awardStar('slideCalc');
+    }
+
+    function runSlideTable() {
+      const num = Number(document.getElementById('tableNumInput').value) || 1;
+      const lines = [];
+      for (let i = 1; i <= 12; i++) {
+        lines.push(`${num} x ${i} = ${num * i}`);
+      }
+      document.getElementById('s2Out').innerHTML = lines.map(l => `<div>${l}</div>`).join('');
+      document.getElementById('s2Star').classList.remove('opacity-30');
+      awardStar('slideTable');
+    }
+
+    function runSlideGrade() {
+      const score = Number(document.getElementById('gradeInput').value) || 0;
+      let g = 'F';
+      if (score >= 90) g = 'A';
+      else if (score >= 80) g = 'B';
+      else if (score >= 70) g = 'C';
+      document.getElementById('s3Out').textContent = `>>> ${g}`;
+      document.getElementById('s3Star').classList.remove('opacity-30');
+      awardStar('slideGrade');
+    }
+
+    function runSlideTriangle() {
+      const n = Math.max(2, Math.min(15, Number(document.getElementById('triInput').value) || 10));
+      const rows = [];
+      for (let i = 1; i < n; i++) {
+        rows.push('*'.repeat(i));
+      }
+      document.getElementById('s4Out').textContent = rows.join('\n');
+      document.getElementById('s4Star').classList.remove('opacity-30');
+      awardStar('slideTri');
+    }
+
+    // ---------- INTERACTIVE SVG MATCHING GAME ----------
+    let selectedLeftBtn = null;
+    const solvedPairs = new Set();
+
+    function selectMatchLeft(btn) {
+      const pair = btn.getAttribute('data-pair');
+      if (solvedPairs.has(pair)) return;
+
+      document.querySelectorAll('.match-left-btn').forEach(b => {
+        if (!solvedPairs.has(b.getAttribute('data-pair'))) {
+          b.classList.remove('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal');
+        }
+      });
+
+      selectedLeftBtn = btn;
+      btn.classList.add('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal');
+      document.getElementById('matchFeedbackMsg').textContent = currentLang === 'en'
+        ? 'Now click its matching meaning on the right! 👉'
+        : 'دلوقتي اضغط على المعنى المناسب على اليمين! 👈';
+    }
+
+    function selectMatchRight(rightBtn) {
+      const msg = document.getElementById('matchFeedbackMsg');
+      if (!selectedLeftBtn) {
+        msg.textContent = currentLang === 'en'
+          ? '👈 First click a Python snippet on the left!'
+          : '👉 الأول اضغط على الكود على الشمال!';
+        return;
+      }
+
+      const leftPair = selectedLeftBtn.getAttribute('data-pair');
+      const rightPair = rightBtn.getAttribute('data-pair');
+
+      if (leftPair === rightPair) {
+        solvedPairs.add(leftPair);
+        selectedLeftBtn.classList.remove('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal', 'border-yc-lightblue');
+        selectedLeftBtn.classList.add('border-yc-mint', 'bg-emerald-50', 'text-emerald-900');
+        rightBtn.classList.remove('border-yc-lightblue');
+        rightBtn.classList.add('border-yc-mint', 'bg-emerald-50', 'text-emerald-900');
+
+        selectedLeftBtn = null;
+        redrawMatchLines();
+
+        if (solvedPairs.size === 5) {
+          msg.textContent = currentLang === 'en'
+            ? '🎉 Awesome! You matched all 5 items! +1 Star!'
+            : '🎉 ممتاز يا بطل! وصلت كل العناصر الخمسة صح! كسبت نجمة ⭐';
+          awardStar('matchGame');
+        } else {
+          msg.textContent = currentLang === 'en'
+            ? `✅ Great match! (${solvedPairs.size} / 5 connected)`
+            : `✅ توصيل صحيح! (${solvedPairs.size} من 5)`;
+        }
+      } else {
+        rightBtn.classList.add('border-rose-500', 'bg-rose-50');
+        msg.textContent = currentLang === 'en'
+          ? '❌ Not quite! Try another match.'
+          : '❌ مش ده المعنى الصح! جرّب اختيار تاني.';
+        setTimeout(() => rightBtn.classList.remove('border-rose-500', 'bg-rose-50'), 550);
+      }
+    }
+
+    function redrawMatchLines() {
+      const svg = document.getElementById('matchSvgOverlay');
+      const wrapper = document.getElementById('matchBoardWrapper');
+      if (!svg || !wrapper) return;
+
+      svg.innerHTML = '';
+      const wrapRect = wrapper.getBoundingClientRect();
+
+      solvedPairs.forEach(pair => {
+        const leftBtn = document.querySelector(`.match-left-btn[data-pair="${pair}"]`);
+        const rightBtn = document.querySelector(`.match-right-btn[data-pair="${pair}"]`);
+        if (!leftBtn || !rightBtn) return;
+
+        const leftDot = leftBtn.querySelector('.dot-anchor') || leftBtn;
+        const rightDot = rightBtn.querySelector('.dot-anchor') || rightBtn;
+
+        const lRect = leftDot.getBoundingClientRect();
+        const rRect = rightDot.getBoundingClientRect();
+
+        const x1 = lRect.left - wrapRect.left + lRect.width / 2;
+        const y1 = lRect.top - wrapRect.top + lRect.height / 2;
+        const x2 = rRect.left - wrapRect.left + rRect.width / 2;
+        const y2 = rRect.top - wrapRect.top + rRect.height / 2;
+
+        const cx1 = x1 + (x2 - x1) * 0.45;
+        const cx2 = x2 - (x2 - x1) * 0.45;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#10B981');
+        path.setAttribute('stroke-width', '3.5');
+        path.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(path);
+      });
+    }
+
+    function resetMatchGame() {
+      solvedPairs.clear();
+      selectedLeftBtn = null;
+      document.getElementById('matchSvgOverlay').innerHTML = '';
+      document.getElementById('matchFeedbackMsg').textContent = '';
+      document.querySelectorAll('.match-left-btn, .match-right-btn').forEach(btn => {
+        btn.className = btn.className
+          .replace(/border-yc-mint|bg-emerald-50|text-emerald-900|border-yc-royal|bg-blue-100|ring-2|ring-yc-royal/g, '')
+          .trim();
+        btn.classList.add('border-yc-lightblue', 'bg-white', 'text-yc-navy');
+      });
+    }
+
+    window.addEventListener('resize', redrawMatchLines);
+
+    // ---------- MINI QUIZ ----------
+    function answerPRQuiz(btn, isCorrect) {
+      const fb = document.getElementById('quizFeedback');
+      document.querySelectorAll('.quiz-opt').forEach(b => {
+        b.classList.remove('border-yc-mint', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+      });
+
+      if (isCorrect) {
+        btn.classList.add('border-yc-mint', 'bg-emerald-50');
+        fb.className = 'font-black text-sm text-emerald-700';
+        fb.textContent = currentLang === 'en'
+          ? '🎉 Spot on! return puts "Diamond Key" in a sealed box—you need print(get_secret()) to see it! +1 Star!'
+          : '🎉 إجابة عبقرية! كلمة return بترجع النتيجة في صندوق مقفول، لازم print(get_secret()) عشان تظهر! كسبت نجمة ⭐';
+        awardStar('prQuiz');
+      } else {
+        btn.classList.add('border-rose-500', 'bg-rose-50');
+        fb.className = 'font-black text-sm text-rose-600';
+        fb.textContent = currentLang === 'en'
+          ? '📦 Remember Case 2! return hands back the box quietly without printing!'
+          : '📦 افتكر الحالة التانية! return بترجع القيمة في صمت من غير طباعة على الشاشة!';
+      }
+    }
+
+    // ---------- IN-SESSION TASK: PASSWORD CHECKER ----------
+    function setTestPassword(val) {
+      document.getElementById('pwInput').value = val;
+      runPasswordChecker();
+    }
+
+    function runPasswordChecker() {
+      const pw = document.getElementById('pwInput').value;
+      const out = document.getElementById('pwConsole');
+      const isWeak = pw.length < 6;
+      const resultText = isWeak ? 'Very Weak' : 'Strong Password';
+
+      out.className = `font-mono text-xs sm:text-sm bg-black p-3.5 rounded-2xl flex items-center justify-between ${isWeak ? 'text-rose-400' : 'text-emerald-400'}`;
+      out.innerHTML = `<span>&gt;&gt;&gt; ${resultText}</span><span class="text-slate-400">len = ${pw.length}</span>`;
+      document.getElementById('taskStar').classList.remove('opacity-40');
+      awardStar('sessionTask');
+    }
+
+    // ---------- HOMEWORK: EVEN OR ODD ----------
+    function toggleHwHint() {
+      document.getElementById('hwHintText').classList.toggle('hidden');
+    }
+
+    function checkHomework() {
+      const cond = document.getElementById('hwCondInput').value.replace(/\s+/g, '');
+      const num = Number(document.getElementById('hwTestNum').value) || 0;
+      const out = document.getElementById('hwConsole');
+
+      if (cond === 'num%2==0' || cond === '0==num%2') {
+        const res = num % 2 === 0 ? 'Even' : 'Odd';
+        out.innerHTML = `
+          <div class="text-emerald-300 font-bold">✅ Awesome! Correct Even/Odd condition!</div>
+          <div class="text-white font-bold mt-1">&gt;&gt;&gt; even_or_odd(${num}) ➔ "${res}"</div>
+        `;
+        document.getElementById('hwStar').classList.remove('opacity-40');
+        awardStar('homework');
+      } else {
+        out.innerHTML = `
+          <div class="text-rose-400 font-bold">❌ Almost there! Type <span class="text-amber-300">num % 2 == 0</span> inside the if box.</div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

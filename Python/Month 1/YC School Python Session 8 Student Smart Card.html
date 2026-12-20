@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Session 8: Student Smart Card Capstone Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --royal-blue: #0755E8;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --warm-orange: #FF9638;
+      --light-blue: #DCEBFF;
+      --ice-blue: #F3F8FF;
+      --white: #FFFFFF;
+      --main-canvas: #F7F9FC;
+      --border: #E5EAF2;
+      --muted-text: #64748B;
+      --success: #10B981;
+      --success-bg: #ECFDF5;
+      --danger: #EF4444;
+      --danger-bg: #FEF2F2;
+      --code-bg: #0F172A;
+      --shadow-sm: 0 4px 12px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 10px 28px rgba(7, 85, 232, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: var(--main-canvas);
+      color: var(--deep-navy);
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Sticky Header */
+    .yc-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--royal-blue);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-pill {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      padding: 6px 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: var(--deep-navy);
+      font-size: 0.95rem;
+    }
+
+    .score-star {
+      color: var(--sunny-yellow);
+      font-size: 1.2rem;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+    }
+
+    .lang-toggle {
+      background: var(--royal-blue);
+      color: var(--white);
+      border: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s, background 0.2s;
+      box-shadow: 0 4px 12px rgba(7, 85, 232, 0.25);
+    }
+
+    .lang-toggle:hover {
+      background: var(--deep-navy);
+      transform: translateY(-2px);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Hero Section */
+    .hero-card {
+      background: linear-gradient(135deg, var(--royal-blue) 0%, #0A3FB5 55%, var(--deep-navy) 100%);
+      border-radius: 28px;
+      padding: 40px 36px;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(19, 168, 232, 0.35), transparent 70%);
+      top: -70px;
+      right: -50px;
+      border-radius: 50%;
+    }
+
+    .session-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 204, 0, 0.22);
+      border: 1.5px solid var(--sunny-yellow);
+      color: var(--sunny-yellow);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: 2.15rem;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: 1.08rem;
+      color: var(--light-blue);
+      margin-bottom: 22px;
+      max-width: 600px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      font-family: 'Consolas', monospace;
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-mascot {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+
+    .floating-svg {
+      animation: floatCard 3.2s ease-in-out infinite;
+      max-width: 230px;
+      width: 100%;
+    }
+
+    /* 30-Minute Coding Sprint Timer Banner */
+    .sprint-banner {
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+      border: 3px solid var(--warm-orange);
+      border-radius: 22px;
+      padding: 20px 26px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .timer-display {
+      background: var(--deep-navy);
+      color: var(--sunny-yellow);
+      font-family: 'Consolas', monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      padding: 8px 22px;
+      border-radius: 16px;
+      letter-spacing: 2px;
+      border: 2px solid var(--sky-blue);
+      direction: ltr;
+    }
+
+    .checklist-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .check-chip {
+      background: var(--white);
+      border: 2px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .check-chip.done {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065F46;
+    }
+
+    /* Section Card */
+    .section-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--ice-blue);
+      padding-bottom: 14px;
+    }
+
+    .section-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--royal-blue);
+      color: var(--white);
+      font-weight: 900;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-num.orange { background: var(--warm-orange); }
+    .section-num.sky { background: var(--sky-blue); }
+
+    .section-title {
+      font-size: 1.48rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+    }
+
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--deep-navy);
+      margin-bottom: 18px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--royal-blue);
+      color: var(--white);
+      box-shadow: 0 4px 0 #053BA3;
+    }
+
+    .btn-primary:hover {
+      background: #0648C7;
+      transform: translateY(-2px);
+    }
+
+    .btn-orange {
+      background: var(--warm-orange);
+      color: var(--white);
+      box-shadow: 0 4px 0 #C25E0A;
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--royal-blue);
+      border: 2px solid var(--royal-blue);
+    }
+
+    .btn-outline:hover {
+      background: var(--light-blue);
+    }
+
+    /* Toolkit Revision Grid */
+    .toolkit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .tool-card {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .tool-card code {
+      background: var(--deep-navy);
+      color: var(--sunny-yellow);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: 'Consolas', monospace;
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: inline-block;
+      margin-bottom: 6px;
+      direction: ltr;
+    }
+
+    /* ============================================================
+       LIVE 3-STAGE STUDENT SMART CARD FACTORY
+       ============================================================ */
+    .factory-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .form-panel {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+      color: var(--deep-navy);
+    }
+
+    .yc-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-family: 'Consolas', 'Cairo', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--deep-navy);
+      background: var(--white);
+      outline: none;
+      direction: ltr;
+    }
+
+    .yc-input:focus {
+      border-color: var(--royal-blue);
+    }
+
+    /* Visual ID Card */
+    .smart-id-card {
+      background: linear-gradient(135deg, var(--deep-navy) 0%, #0A389E 100%);
+      border: 3px solid var(--sunny-yellow);
+      border-radius: 22px;
+      padding: 22px;
+      color: var(--white);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .id-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .id-badge {
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      font-weight: 900;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .id-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .id-stat-box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .id-stat-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--light-blue);
+    }
+
+    .id-stat-box strong {
+      font-family: 'Consolas', monospace;
+      color: var(--sunny-yellow);
+      font-size: 0.98rem;
+      word-break: break-all;
+    }
+
+    /* Code & Console Blocks (Always LTR) */
+    .code-wrapper {
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin: 12px 0;
+      direction: ltr;
+      text-align: left;
+      border-left: 5px solid var(--sky-blue);
+      overflow-x: auto;
+    }
+
+    .code-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--sunny-yellow);
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    pre, code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: #F8FAFC;
+    }
+
+    .kw { color: #38BDF8; font-weight: bold; }
+    .fn { color: #FACC15; }
+    .str { color: #4ADE80; }
+    .num { color: #FB923C; }
+    .cm { color: #94A3B8; font-style: italic; }
+
+    .console-out {
+      background: #090D16;
+      border: 2px solid var(--sky-blue);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #A7F3D0;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    /* Stage Blueprints */
+    .stage-accordion {
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      background: var(--ice-blue);
+    }
+
+    .stage-acc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ============================================================
+       INTERACTIVE SVG LINE-DRAWING MATCHING GAME
+       ============================================================ */
+    .matching-wrapper {
+      position: relative;
+      background: var(--white);
+      border: 2.5px solid var(--sky-blue);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 16px;
+    }
+
+    #match-svg-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .matching-columns {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      direction: ltr;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .match-card {
+      background: var(--ice-blue);
+      border: 2.5px solid var(--light-blue);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: 'Consolas', monospace;
+      font-weight: 900;
+      font-size: 0.96rem;
+      color: var(--deep-navy);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      user-select: none;
+    }
+
+    .match-card:hover {
+      border-color: var(--royal-blue);
+      transform: scale(1.02);
+    }
+
+    .match-card.selected {
+      background: var(--sunny-yellow);
+      border-color: var(--deep-navy);
+      box-shadow: 0 4px 12px rgba(255, 204, 0, 0.4);
+    }
+
+    .match-card.matched {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065F46;
+      cursor: default;
+    }
+
+    .match-card.wrong-shake {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Bug Fixer Quiz */
+    .activity-box {
+      background: linear-gradient(135deg, #FFFDF5 0%, #FFF7E6 100%);
+      border: 2.5px solid var(--sunny-yellow);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 18px;
+    }
+
+    .activity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--warm-orange);
+      color: var(--white);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .opt-btn {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      color: var(--deep-navy);
+      font-family: 'Consolas', 'Cairo', sans-serif;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s;
+      direction: ltr;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--royal-blue);
+      background: var(--light-blue);
+    }
+
+    .opt-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065F46;
+    }
+
+    .opt-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #991B1B;
+    }
+
+    .feedback-msg {
+      margin-top: 8px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    /* Footer */
+    .yc-footer {
+      background: var(--deep-navy);
+      color: var(--white);
+      text-align: center;
+      padding: 32px 20px;
+      border-top: 4px solid var(--sunny-yellow);
+    }
+
+    .yc-footer p {
+      color: var(--light-blue);
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .hero-card, .factory-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-card { text-align: center; padding: 30px 22px; }
+      .hero-badges { justify-content: center; }
+      .matching-columns { gap: 28px; }
+      .section-card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- STICKY HEADER -->
+  <header class="yc-header">
+    <div class="header-inner">
+      <a href="#" class="brand-logo">
+        <!-- Official YC School Inline SVG Logo -->
+        <svg width="52" height="52" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ycRibbonMain" x1="35" y1="88" x2="82" y2="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0755E8"/>
+              <stop offset="100%" stop-color="#13A8E8"/>
+            </linearGradient>
+            <linearGradient id="ycRibbonLeft" x1="36" y1="40" x2="60" y2="68" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#13A8E8"/>
+              <stop offset="100%" stop-color="#0755E8"/>
+            </linearGradient>
+            <linearGradient id="ycRibbonFold" x1="52" y1="78" x2="85" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0439A8"/>
+              <stop offset="100%" stop-color="#0755E8"/>
+            </linearGradient>
+          </defs>
+          <circle cx="58" cy="27" r="12.5" fill="#FFCC00"/>
+          <circle cx="30" cy="33" r="4.2" fill="#13A8E8"/>
+          <circle cx="24" cy="46" r="4.5" fill="#2998FF"/>
+          <circle cx="31" cy="59" r="3.6" fill="#0755E8"/>
+          <circle cx="38" cy="67" r="2.2" fill="#2998FF"/>
+          <path d="M90 19C90 24.5 91.5 26 97 26C91.5 26 90 27.5 90 33C90 27.5 88.5 26 83 26C88.5 26 90 24.5 90 19Z" fill="#13A8E8"/>
+          <circle cx="88" cy="48" r="5" fill="#1B3FE8"/>
+          <circle cx="77" cy="61" r="3.2" fill="#2998FF"/>
+          <path d="M36 39C44 40 53 47 58 55L50 67C46 56 41 47 35 41C34.3 40.3 34.8 39 36 39Z" fill="url(#ycRibbonLeft)"/>
+          <path d="M55 88C64 91 77 83 84 70C85.5 67 82 65 79.5 67.5C73 74 64 78 57 76L55 88Z" fill="url(#ycRibbonFold)"/>
+          <path d="M81 30C66 36 47 55 46 74C45.5 83 51 89 60 89C55 86 55 77 59 68C64 56 75 42 83 33C84.2 31.6 82.8 29.3 81 30Z" fill="url(#ycRibbonMain)"/>
+          <text x="60" y="109" text-anchor="middle" fill="#142D60" font-family="Cairo, sans-serif" font-weight="900" font-size="14.5" letter-spacing="0.8">YC SCHOOL</text>
+        </svg>
+        <div class="brand-text">
+          <h1>YC School</h1>
+          <span data-i18n="headerSub">Young Coders Academy • Python Capstone</span>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <div class="score-pill">
+          <span class="score-star">⭐</span>
+          <span data-i18n="starsLabel">Stars:</span>
+          <span id="star-count">0</span> / 7
+        </div>
+        <button id="lang-btn" class="lang-toggle" onclick="toggleLanguage()">
+          <span>🌐</span>
+          <span id="lang-btn-text">عربي + English</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO SECTION -->
+    <section class="hero-card">
+      <div>
+        <div class="session-tag" data-i18n="sessionTag">🏆 Python Course • Session 8 Capstone Project</div>
+        <h2 class="hero-title" data-i18n="heroTitle">Student Smart Card Project</h2>
+        <p class="hero-subtitle" data-i18n="heroSub">
+          Combine every Python skill you've mastered—input(), float(), .strip(), .upper(), .lower(), len(), .find(), and Slicing—to build an intelligent Student ID Card in 30 minutes!
+        </p>
+        <div class="hero-badges">
+          <span class="hero-pill">input()</span>
+          <span class="hero-pill">float()</span>
+          <span class="hero-pill">.strip('*')</span>
+          <span class="hero-pill">.upper()</span>
+          <span class="hero-pill">.find()</span>
+          <span class="hero-pill">[:5]</span>
+        </div>
+      </div>
+
+      <!-- Inline SVG Floating Smart ID Card -->
+      <div class="hero-mascot">
+        <svg class="floating-svg" viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="16" width="216" height="148" rx="22" fill="#FFFFFF" stroke="#FFCC00" stroke-width="5"/>
+          <rect x="12" y="16" width="216" height="40" rx="18" fill="#13A8E8"/>
+          <circle cx="56" cy="96" r="24" fill="#DCEBFF" stroke="#0755E8" stroke-width="4"/>
+          <circle cx="56" cy="89" r="8" fill="#0755E8"/>
+          <path d="M41 112C44 103 68 103 71 112" stroke="#0755E8" stroke-width="4" stroke-linecap="round"/>
+          <rect x="94" y="76" width="110" height="12" rx="6" fill="#142D60"/>
+          <rect x="94" y="98" width="84" height="10" rx="5" fill="#13A8E8"/>
+          <rect x="94" y="116" width="96" height="10" rx="5" fill="#FF9638"/>
+          <text x="120" y="42" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, sans-serif" font-weight="900" font-size="14">SMART STUDENT ID</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 30-MINUTE CODING SPRINT TIMER -->
+    <section class="sprint-banner">
+      <div>
+        <h3 style="font-weight:900; color:var(--deep-navy); font-size:1.2rem;" data-i18n="timerTitle">⏱️ Task: Build This Project in 30 Minutes!</h3>
+        <p style="font-size:0.94rem; font-weight:700; color:#9A3412;" data-i18n="timerDesc">
+          Start the 30-minute timer and check off each stage as you write it in Python:
+        </p>
+        <div class="checklist-pills" style="margin-top:8px;">
+          <div class="check-chip" onclick="this.classList.toggle('done')" data-i18n="chk1">⬜ Stage 1: Input Data</div>
+          <div class="check-chip" onclick="this.classList.toggle('done')" data-i18n="chk2">⬜ Stage 2: Process Data</div>
+          <div class="check-chip" onclick="this.classList.toggle('done')" data-i18n="chk3">⬜ Stage 3: Final Report</div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <div class="timer-display" id="sprint-timer">30:00</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="startSprintTimer()" data-i18n="btnStart">▶ Start</button>
+          <button class="btn btn-orange" onclick="pauseSprintTimer()" data-i18n="btnPause">⏸ Pause</button>
+          <button class="btn btn-outline" onclick="resetSprintTimer()" data-i18n="btnReset">🔄 Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 1: COURSE TOOLKIT REVISION
+         ============================================================ -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <h3 class="section-title" data-i18n="sec1Title">Course Toolkit Revision (All Powers Used Today)</h3>
+      </div>
+      <p class="section-desc" data-i18n="sec1Desc">
+        Here is your complete Python toolbox from Sessions 1 to 7 that powers the Student Smart Card Generator:
+      </p>
+
+      <div class="toolkit-grid">
+        <div class="tool-card">
+          <code>input() & float()</code>
+          <p style="font-size:0.9rem;" data-i18n="tool1">Reads text strings like name & hobby, and converts age into a decimal number with float().</p>
+        </div>
+        <div class="tool-card">
+          <code>.strip('*') & .strip()</code>
+          <p style="font-size:0.9rem;" data-i18n="tool2">Removes '*' from name edges and cleans extra spaces around sentence.</p>
+        </div>
+        <div class="tool-card">
+          <code>.upper() & .lower()</code>
+          <p style="font-size:0.9rem;" data-i18n="tool3">Transforms name to CAPITAL letters and hobby/sentence to small letters.</p>
+        </div>
+        <div class="tool-card">
+          <code>name * 2 vs age * 12</code>
+          <p style="font-size:0.9rem;" data-i18n="tool4">Repeats a string twice (name * 2) and multiplies age in years by 12 months!</p>
+        </div>
+        <div class="tool-card">
+          <code>len(), [0], [-1], [:5], .find()</code>
+          <p style="font-size:0.9rem;" data-i18n="tool5">Counts letters, grabs first/last characters, slices first 5 chars, and finds favorite_word.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: LIVE STUDENT SMART CARD FACTORY
+         ============================================================ -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-num sky">2</div>
+        <h3 class="section-title" data-i18n="sec2Title">Live Interactive Student Smart Card Factory</h3>
+      </div>
+      <p class="section-desc" data-i18n="sec2Desc">
+        Edit the 5 student inputs on the left and watch Stage 2 process your data and generate the exact 15-line Student Smart Card report!
+      </p>
+
+      <div class="factory-grid">
+        <!-- Stage 1 Input Form -->
+        <div class="form-panel">
+          <h4 style="color:var(--royal-blue); font-weight:900; margin-bottom:12px;" data-i18n="formTitle">📥 Stage 1: Input Student Data</h4>
+
+          <div class="field-group">
+            <label>name = input("Enter your name: ")</label>
+            <input type="text" id="in-name" class="yc-input" value="***mohamed***" oninput="generateSmartCard()" />
+          </div>
+
+          <div class="field-group">
+            <label>age = float(input("Enter your age: "))</label>
+            <input type="number" step="0.5" id="in-age" class="yc-input" value="11.5" oninput="generateSmartCard()" />
+          </div>
+
+          <div class="field-group">
+            <label>hobby = input("Enter your hobby: ")</label>
+            <input type="text" id="in-hobby" class="yc-input" value="FOOTBALL & CODING" oninput="generateSmartCard()" />
+          </div>
+
+          <div class="field-group">
+            <label>favorite_word = input("Enter your favorite word: ")</label>
+            <input type="text" id="in-fav" class="yc-input" value="python" oninput="generateSmartCard()" />
+          </div>
+
+          <div class="field-group">
+            <label>sentence = input("Enter a sentence you like: ")</label>
+            <input type="text" id="in-sent" class="yc-input" value="   I love python programming!   " oninput="generateSmartCard()" />
+          </div>
+
+          <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:6px;" onclick="generateSmartCard()" data-i18n="btnGenCard">
+            🚀 Generate Smart Card
+          </button>
+        </div>
+
+        <!-- Stage 3 Smart ID Card & Exact Console Output -->
+        <div>
+          <div class="smart-id-card">
+            <div class="id-header">
+              <div>
+                <div style="font-size:0.75rem; color:var(--light-blue);">YC SCHOOL • YOUNG CODERS</div>
+                <div id="card-name-title" style="font-size:1.35rem; font-weight:900; color:var(--sunny-yellow);">MOHAMED</div>
+              </div>
+              <span class="id-badge" id="card-age-badge">11.5 YRS • 138.0 MOS</span>
+            </div>
+
+            <div class="id-stats-grid">
+              <div class="id-stat-box">
+                <span>len(name) | [0] | [-1]</span>
+                <strong id="card-name-stats">7 | M | D</strong>
+              </div>
+              <div class="id-stat-box">
+                <span>hobby.lower()</span>
+                <strong id="card-hobby-stat">football & coding</strong>
+              </div>
+              <div class="id-stat-box">
+                <span>sentence.find(favorite_word)</span>
+                <strong id="card-find-stat">10</strong>
+              </div>
+              <div class="id-stat-box">
+                <span>name * 2</span>
+                <strong id="card-double-stat">MOHAMEDMOHAMED</strong>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-weight:900; font-size:0.9rem; margin-bottom:6px; color:var(--deep-navy);" data-i18n="consoleLbl">
+            🖥️ Exact Python Terminal Output (Stage 3 Final Report):
+          </div>
+          <div class="console-out" id="exact-console-output"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: STEP-BY-STEP CODE BLUEPRINT (COLLAPSIBLE)
+         ============================================================ -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-num orange">3</div>
+        <h3 class="section-title" data-i18n="sec3Title">Step-by-Step Code Blueprint (Try First, Then Check!)</h3>
+      </div>
+      <p class="section-desc" data-i18n="sec3Desc">
+        During your 30-minute sprint, try writing each stage yourself first! Click a button below if you need to inspect the exact reference code for any stage.
+      </p>
+
+      <!-- Stage 1 Blueprint -->
+      <div class="stage-accordion">
+        <div class="stage-acc-head">
+          <strong style="font-size:1.05rem;" data-i18n="st1H">📥 Stage 1: # Input student data</strong>
+          <button class="btn btn-outline" onclick="toggleBlock('bp-stage1')" data-i18n="btnPeek1">👀 Show / Hide Stage 1 Code</button>
+        </div>
+        <div id="bp-stage1" style="display:none;" class="code-wrapper">
+          <pre><span class="cm"># Input student data</span>
+<span class="fn">print</span>(<span class="str">"========== Sign up in Students Form =========="</span>)
+name = <span class="fn">input</span>(<span class="str">"Enter your name: "</span>)
+age = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Enter your age: "</span>))
+hobby = <span class="fn">input</span>(<span class="str">"Enter your hobby: "</span>)
+favorite_word = <span class="fn">input</span>(<span class="str">"Enter your favorite word: "</span>)
+sentence = <span class="fn">input</span>(<span class="str">"Enter a sentence you like: "</span>)</pre>
+        </div>
+      </div>
+
+      <!-- Stage 2 Blueprint -->
+      <div class="stage-accordion">
+        <div class="stage-acc-head">
+          <strong style="font-size:1.05rem;" data-i18n="st2H">⚙️ Stage 2: # Processing data</strong>
+          <button class="btn btn-outline" onclick="toggleBlock('bp-stage2')" data-i18n="btnPeek2">👀 Show / Hide Stage 2 Code</button>
+        </div>
+        <div id="bp-stage2" style="display:none;" class="code-wrapper">
+          <pre><span class="cm"># Processing data</span>
+name = name.<span class="fn">strip</span>(<span class="str">'*'</span>)
+name = name.<span class="fn">upper</span>()
+<span class="cm"># Arithmetic operation</span>
+name_double = name * <span class="num">2</span></pre>
+        </div>
+      </div>
+
+      <!-- Stage 3 Blueprint -->
+      <div class="stage-accordion">
+        <div class="stage-acc-head">
+          <strong style="font-size:1.05rem;" data-i18n="st3H">🖨️ Stage 3: # Final report (All 15 Print Lines)</strong>
+          <button class="btn btn-outline" onclick="toggleBlock('bp-stage3')" data-i18n="btnPeek3">👀 Show / Hide Stage 3 Code</button>
+        </div>
+        <div id="bp-stage3" style="display:none;" class="code-wrapper">
+          <pre><span class="cm"># Final report</span>
+<span class="fn">print</span>(<span class="str">"========== Student Smart Card =========="</span>)
+<span class="fn">print</span>(<span class="str">"Name:"</span>, name)
+<span class="fn">print</span>(<span class="str">"Number of letters in the name:"</span>, <span class="fn">len</span>(name))
+<span class="fn">print</span>(<span class="str">"First letter of the name:"</span>, name[<span class="num">0</span>])
+<span class="fn">print</span>(<span class="str">"Last letter of the name:"</span>, name[<span class="num">-1</span>])
+
+<span class="fn">print</span>(<span class="str">"Age (in years):"</span>, age)
+<span class="fn">print</span>(<span class="str">"Age in months:"</span>, age * <span class="num">12</span>)
+
+<span class="fn">print</span>(<span class="str">"Hobby (in lowercase):"</span>, hobby.<span class="fn">lower</span>())
+<span class="fn">print</span>(<span class="str">"Favorite word:"</span>, favorite_word)
+<span class="fn">print</span>(<span class="str">"Sentence length:"</span>, <span class="fn">len</span>(sentence))
+<span class="fn">print</span>(<span class="str">"Position of favorite word in sentence:"</span>, sentence.<span class="fn">find</span>(favorite_word))
+<span class="fn">print</span>(<span class="str">"First 5 letters of the sentence:"</span>, sentence[:<span class="num">5</span>])
+<span class="fn">print</span>(<span class="str">"Cleaned sentence:"</span>, sentence.<span class="fn">strip</span>().<span class="fn">lower</span>())
+<span class="fn">print</span>(<span class="str">"Name repeated twice:"</span>, name_double)
+<span class="fn">print</span>(<span class="str">"========================================"</span>)</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 4: INTERACTIVE SVG LINE-DRAWING MATCHING GAME
+         ============================================================ -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <h3 class="section-title" data-i18n="sec4Title">Course Toolkit Matching Game (لعبة التوصيل)</h3>
+      </div>
+      <p class="section-desc" data-i18n="sec4Desc">
+        Click a Python expression on the left, then click its matching output on the right to connect them! Match all 5 pairs to earn 4 stars!
+      </p>
+
+      <div class="matching-wrapper" id="matching-container">
+        <svg id="match-svg-layer"></svg>
+        <div class="matching-columns">
+          <div class="match-col" id="match-left-col"></div>
+          <div class="match-col" id="match-right-col"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:14px;">
+        <div id="match-status" style="font-weight:900; color:var(--royal-blue);" data-i18n="matchPrompt">
+          👉 Click any code card on the left to start connecting!
+        </div>
+        <button class="btn btn-outline" onclick="initMatchingGame()" data-i18n="btnShuffleMatch">🔀 Shuffle & Play Again</button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 5: BUG FIXER CLINIC & HOMEWORK
+         ============================================================ -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-num orange">5</div>
+        <h3 class="section-title" data-i18n="sec5Title">Common Bugs Clinic & Course Homework</h3>
+      </div>
+
+      <div class="activity-box">
+        <div class="activity-badge" data-i18n="bugBadge">🐞 Bug Fixer Clinic • Earn 3 Final Stars!</div>
+
+        <div class="quiz-q">
+          <p style="font-weight:800;" data-i18n="bq1">1. Bug: age * 12 repeats the age text 12 times instead of multiplying! How do we fix Stage 1?</p>
+          <div class="options-row">
+            <button class="opt-btn" onclick="checkQuiz(this, true, 'fb-b1')">age = float(input("Enter your age: "))</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false, 'fb-b1')">age = input("Enter your age: ")</button>
+          </div>
+          <div id="fb-b1" class="feedback-msg"></div>
+        </div>
+
+        <div class="quiz-q">
+          <p style="font-weight:800;" data-i18n="bq2">2. Bug: We want to find the position of favorite_word inside sentence. Which line is right?</p>
+          <div class="options-row">
+            <button class="opt-btn" onclick="checkQuiz(this, false, 'fb-b2')">favorite_word.find(sentence)</button>
+            <button class="opt-btn" onclick="checkQuiz(this, true, 'fb-b2')">sentence.find(favorite_word)</button>
+          </div>
+          <div id="fb-b2" class="feedback-msg"></div>
+        </div>
+
+        <div class="quiz-q">
+          <p style="font-weight:800;" data-i18n="bq3">3. Bug: We want the first 5 letters of sentence. Which slice should we write?</p>
+          <div class="options-row">
+            <button class="opt-btn" onclick="checkQuiz(this, true, 'fb-b3')">sentence[:5]</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false, 'fb-b3')">sentence[:4]</button>
+          </div>
+          <div id="fb-b3" class="feedback-msg"></div>
+        </div>
+      </div>
+
+      <!-- HOMEWORK & GRADUATION CELEBRATION -->
+      <div class="visual-stage" style="background:var(--deep-navy); color:var(--white); border-color:var(--sunny-yellow); border-width:3px; border-style:solid; border-radius:22px; padding:24px; margin-top:26px;">
+        <h4 style="color:var(--sunny-yellow); font-size:1.25rem; font-weight:900; margin-bottom:10px;" data-i18n="hwTitle">📝 Home Work & Course Wrap-Up</h4>
+        <ul style="margin: 0 22px 18px; font-size:1.05rem; font-weight:700;">
+          <li data-i18n="hw1">1. Repeat project — Build the Student Smart Card project from scratch on your own!</li>
+          <li data-i18n="hw2">2. Revise Course — Review all Python concepts from Session 1 to Session 8.</li>
+        </ul>
+        <button class="btn btn-orange" onclick="launchConfetti()" data-i18n="btnCelebrate">🎉 Celebrate Completing Python Course!</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="yc-footer">
+    <div style="display:inline-flex; align-items:center; justify-content:center; background:#FFFFFF; padding:10px 22px; border-radius:18px; margin-bottom:12px; box-shadow: 0 4px 14px rgba(0,0,0,0.2);">
+      <svg width="110" height="95" viewBox="0 0 120 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="58" cy="27" r="12.5" fill="#FFCC00"/>
+        <circle cx="30" cy="33" r="4.2" fill="#13A8E8"/>
+        <circle cx="24" cy="46" r="4.5" fill="#2998FF"/>
+        <circle cx="31" cy="59" r="3.6" fill="#0755E8"/>
+        <circle cx="38" cy="67" r="2.2" fill="#2998FF"/>
+        <path d="M90 19C90 24.5 91.5 26 97 26C91.5 26 90 27.5 90 33C90 27.5 88.5 26 83 26C88.5 26 90 24.5 90 19Z" fill="#13A8E8"/>
+        <circle cx="88" cy="48" r="5" fill="#1B3FE8"/>
+        <circle cx="77" cy="61" r="3.2" fill="#2998FF"/>
+        <path d="M36 39C44 40 53 47 58 55L50 67C46 56 41 47 35 41C34.3 40.3 34.8 39 36 39Z" fill="#13A8E8"/>
+        <path d="M55 88C64 91 77 83 84 70C85.5 67 82 65 79.5 67.5C73 74 64 78 57 76L55 88Z" fill="#0439A8"/>
+        <path d="M81 30C66 36 47 55 46 74C45.5 83 51 89 60 89C55 86 55 77 59 68C64 56 75 42 83 33C84.2 31.6 82.8 29.3 81 30Z" fill="#0755E8"/>
+        <text x="60" y="109" text-anchor="middle" fill="#142D60" font-family="Cairo, sans-serif" font-weight="900" font-size="14.5" letter-spacing="0.8">YC SCHOOL</text>
+      </svg>
+    </div>
+    <h3>YC School • Young Coders Academy</h3>
+    <p data-i18n="footerTag">Learn, Create, Explore • Python Session 8 Capstone</p>
+  </footer>
+
+  <script>
+    let currentLang = 'en';
+    let stars = 0;
+
+    const translations = {
+      en: {
+        headerSub: "Young Coders Academy • Python Capstone",
+        starsLabel: "Stars:",
+        sessionTag: "🏆 Python Course • Session 8 Capstone Project",
+        heroTitle: "Student Smart Card Project",
+        heroSub: "Combine every Python skill you've mastered—input(), float(), .strip(), .upper(), .lower(), len(), .find(), and Slicing—to build an intelligent Student ID Card in 30 minutes!",
+        timerTitle: "⏱️ Task: Build This Project in 30 Minutes!",
+        timerDesc: "Start the 30-minute timer and check off each stage as you write it in Python:",
+        chk1: "⬜ Stage 1: Input Data",
+        chk2: "⬜ Stage 2: Process Data",
+        chk3: "⬜ Stage 3: Final Report",
+        btnStart: "▶ Start",
+        btnPause: "⏸ Pause",
+        btnReset: "🔄 Reset",
+        sec1Title: "Course Toolkit Revision (All Powers Used Today)",
+        sec1Desc: "Here is your complete Python toolbox from Sessions 1 to 7 that powers the Student Smart Card Generator:",
+        tool1: "Reads text strings like name & hobby, and converts age into a decimal number with float().",
+        tool2: "Removes '*' from name edges and cleans extra spaces around sentence.",
+        tool3: "Transforms name to CAPITAL letters and hobby/sentence to small letters.",
+        tool4: "Repeats a string twice (name * 2) and multiplies age in years by 12 months!",
+        tool5: "Counts letters, grabs first/last characters, slices first 5 chars, and finds favorite_word.",
+        sec2Title: "Live Interactive Student Smart Card Factory",
+        sec2Desc: "Edit the 5 student inputs on the left and watch Stage 2 process your data and generate the exact 15-line Student Smart Card report!",
+        formTitle: "📥 Stage 1: Input Student Data",
+        btnGenCard: "🚀 Generate Smart Card",
+        consoleLbl: "🖥️ Exact Python Terminal Output (Stage 3 Final Report):",
+        sec3Title: "Step-by-Step Code Blueprint (Try First, Then Check!)",
+        sec3Desc: "During your 30-minute sprint, try writing each stage yourself first! Click a button below if you need to inspect the exact reference code for any stage.",
+        st1H: "📥 Stage 1: # Input student data",
+        btnPeek1: "👀 Show / Hide Stage 1 Code",
+        st2H: "⚙️ Stage 2: # Processing data",
+        btnPeek2: "👀 Show / Hide Stage 2 Code",
+        st3H: "🖨️ Stage 3: # Final report (All 15 Print Lines)",
+        btnPeek3: "👀 Show / Hide Stage 3 Code",
+        sec4Title: "Course Toolkit Matching Game",
+        sec4Desc: "Click a Python expression on the left, then click its matching output on the right to connect them! Match all 5 pairs to earn 4 stars!",
+        matchPrompt: "👉 Click any code card on the left to start connecting!",
+        btnShuffleMatch: "🔀 Shuffle & Play Again",
+        sec5Title: "Common Bugs Clinic & Course Homework",
+        bugBadge: "🐞 Bug Fixer Clinic • Earn 3 Final Stars!",
+        bq1: "1. Bug: age * 12 repeats the age text 12 times instead of multiplying! How do we fix Stage 1?",
+        bq2: "2. Bug: We want to find the position of favorite_word inside sentence. Which line is right?",
+        bq3: "3. Bug: We want the first 5 letters of sentence. Which slice should we write?",
+        hwTitle: "📝 Home Work & Course Wrap-Up",
+        hw1: "1. Repeat project — Build the Student Smart Card project from scratch on your own!",
+        hw2: "2. Revise Course — Review all Python concepts from Session 1 to Session 8.",
+        btnCelebrate: "🎉 Celebrate Completing Python Course!",
+        footerTag: "Learn, Create, Explore • Python Session 8 Capstone",
+        correctMsg: "🌟 Awesome! You earned a star!",
+        wrongMsg: "💡 Not quite! Try again!"
+      },
+      ar: {
+        headerSub: "أكاديمية المبرمجين الصغار • مشروع التخرج",
+        starsLabel: "النجوم:",
+        sessionTag: "🏆 كورس البايثون • مشروع السيشن الثامنة",
+        heroTitle: "مشروع بطاقة الطالب الذكية (Student Smart Card)",
+        heroSub: "اجمع كل مهارات البايثون اللي اتعلمتها—input() و float() و .strip() و .upper() و .lower() و len() و .find() والـ Slicing—وابني بطاقة الطالب الذكية في 30 دقيقة!",
+        timerTitle: "⏱️ التحدي: نفّذ المشروع بالكامل في 30 دقيقة!",
+        timerDesc: "شغّل مؤقت الـ 30 دقيقة وعلّم على كل مرحلة تخلصها في كود البايثون:",
+        chk1: "⬜ المرحلة 1: إدخال البيانات",
+        chk2: "⬜ المرحلة 2: معالجة البيانات",
+        chk3: "⬜ المرحلة 3: التقرير النهائي",
+        btnStart: "▶ ابدأ",
+        btnPause: "⏸ إيقاف مؤقت",
+        btnReset: "🔄 إعادة ضبط",
+        sec1Title: "مراجعة أدوات الكورس (كل المهارات المستخدمة اليوم)",
+        sec1Desc: "دي كل أدوات البايثون من سيشن 1 لحد سيشن 7 اللي هنستخدمها لبناء مشروع Student Smart Card:",
+        tool1: "بتاخد النصوص زي الاسم والهواية، وبتحول العمر لرقم عشري باستخدام float().",
+        tool2: "بتشيل علامات '*' من أطراف الاسم وبتنضف المسافات الزيادة من الجملة.",
+        tool3: "بتحول الاسم لحروف كبيرة CAPITAL والهواية والجملة لحروف صغيرة small.",
+        tool4: "بتكرر النص مرتين (name * 2) وبتضرب العمر بالسنين في 12 شهر!",
+        tool5: "بتعد الحروف، وبتجيب أول وآخر حرف، وبتقص أول 5 حروف، وبتدور على الكلمة المفضلة.",
+        sec2Title: "مصنع بطاقة الطالب الذكية التفاعلي",
+        sec2Desc: "عدّل بيانات الطالب الخمسة على الشمال وشوف المرحلة التانية وهي بتعالج البيانات وتطلع تقرير الـ 15 سطر بالظبط!",
+        formTitle: "📥 المرحلة 1: إدخال بيانات الطالب",
+        btnGenCard: "🚀 أنشئ البطاقة الذكية",
+        consoleLbl: "🖥️ مخرجات شاشة البايثون المطابقة للسلايد (Stage 3):",
+        sec3Title: "مخطط الكود خطوة بخطوة (جرّب بنفسك الأول!)",
+        sec3Desc: "خلال تحدي الـ 30 دقيقة، حاول تكتب كل مرحلة بنفسك الأول! ولو احتجت تتأكد اضغط على الزر لإظهار كود المرحلة.",
+        st1H: "📥 المرحلة 1: # Input student data",
+        btnPeek1: "👀 إظهار / إخفاء كود المرحلة 1",
+        st2H: "⚙️ المرحلة 2: # Processing data",
+        btnPeek2: "👀 إظهار / إخفاء كود المرحلة 2",
+        st3H: "🖨️ المرحلة 3: # Final report (كل سطور الطباعة الـ 15)",
+        btnPeek3: "👀 إظهار / إخفاء كود المرحلة 3",
+        sec4Title: "لعبة توصيل أدوات الكورس (Matching Game)",
+        sec4Desc: "اضغط على أمر البايثون على الشمال، وبعدين اضغط على نتيجته الصح على اليمين عشان توصلهم! وصّل الـ 5 أزواج واكسب 4 نجوم!",
+        matchPrompt: "👉 اضغط على أي بطاقة كود على الشمال عشان تبدأ التوصيل!",
+        btnShuffleMatch: "🔀 لخبط والعب تاني",
+        sec5Title: "عيادة تصحيح الأخطاء والواجب النهائي",
+        bugBadge: "🐞 عيادة تصحيح الأخطاء • اكسب 3 نجوم!",
+        bq1: "1. خطأ شائع: أمر age * 12 بيكرر نص العمر 12 مرة بدل ما يضربه حسابيًا! نصلح المرحلة 1 إزاي؟",
+        bq2: "2. خطأ شائع: عايزين نلاقي مكان favorite_word جوه sentence. أي سطر هو الصح؟",
+        bq3: "3. خطأ شائع: عايزين أول 5 حروف من sentence. نكتب أي Slicing؟",
+        hwTitle: "📝 الواجب وختام الكورس (Home Work)",
+        hw1: "1. Repeat project — كرر بناء مشروع Student Smart Card لوحدك بالكامل!",
+        hw2: "2. Revise Course — راجع كل مفاهيم البايثون من سيشن 1 لحد سيشن 8.",
+        btnCelebrate: "🎉 احتفل بإتمام كورس البايثون!",
+        footerTag: "تعلّم، ابتكر، استكشف • مشروع تخرج بايثون سيشن 8",
+        correctMsg: "🌟 ممتاز يا بطل! كسبت نجمة!",
+        wrongMsg: "💡 قربت جدًا! فكر وجرب تاني!"
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn-text').textContent = currentLang === 'en' ? 'عربي + English' : 'English';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang][key]) {
+          el.textContent = translations[currentLang][key];
+        }
+      });
+      setTimeout(redrawMatchLines, 50);
+    }
+
+    /* ============================================================
+       1. 30-MINUTE SPRINT TIMER
+       ============================================================ */
+    let sprintSeconds = 30 * 60;
+    let sprintInterval = null;
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(sprintSeconds / 60);
+      const secs = sprintSeconds % 60;
+      document.getElementById('sprint-timer').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function startSprintTimer() {
+      if (sprintInterval) return;
+      sprintInterval = setInterval(() => {
+        if (sprintSeconds > 0) {
+          sprintSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(sprintInterval);
+          sprintInterval = null;
+          launchConfetti();
+        }
+      }, 1000);
+    }
+
+    function pauseSprintTimer() {
+      if (sprintInterval) {
+        clearInterval(sprintInterval);
+        sprintInterval = null;
+      }
+    }
+
+    function resetSprintTimer() {
+      pauseSprintTimer();
+      sprintSeconds = 30 * 60;
+      updateTimerDisplay();
+    }
+
+    /* ============================================================
+       2. LIVE STUDENT SMART CARD GENERATOR
+       ============================================================ */
+    function generateSmartCard() {
+      const rawName = document.getElementById('in-name').value || "Student";
+      const age = parseFloat(document.getElementById('in-age').value) || 0;
+      const hobby = document.getElementById('in-hobby').value || "";
+      const favoriteWord = document.getElementById('in-fav').value || "";
+      const sentence = document.getElementById('in-sent').value || "";
+
+      // Stage 2: Processing data
+      let name = rawName.replace(/^\*+|\*+$/g, '');
+      name = name.toUpperCase();
+      if (!name) name = "STUDENT";
+      const nameDouble = name + name;
+      const ageMonths = age * 12;
+
+      // Update Visual ID Card
+      document.getElementById('card-name-title').textContent = name;
+      document.getElementById('card-age-badge').textContent = `${age} YRS • ${ageMonths} MOS`;
+      document.getElementById('card-name-stats').textContent = `${name.length} | ${name[0]} | ${name[name.length - 1]}`;
+      document.getElementById('card-hobby-stat').textContent = hobby.toLowerCase();
+      document.getElementById('card-find-stat').textContent = sentence.indexOf(favoriteWord);
+      document.getElementById('card-double-stat').textContent = nameDouble;
+
+      // Exact 15-Line Console Output
+      const reportLines = [
+        "========== Student Smart Card ==========",
+        `Name: ${name}`,
+        `Number of letters in the name: ${name.length}`,
+        `First letter of the name: ${name[0]}`,
+        `Last letter of the name: ${name[name.length - 1]}`,
+        `Age (in years): ${age}`,
+        `Age in months: ${ageMonths}`,
+        `Hobby (in lowercase): ${hobby.toLowerCase()}`,
+        `Favorite word: ${favoriteWord}`,
+        `Sentence length: ${sentence.length}`,
+        `Position of favorite word in sentence: ${sentence.indexOf(favoriteWord)}`,
+        `First 5 letters of the sentence: ${sentence.slice(0, 5)}`,
+        `Cleaned sentence: ${sentence.trim().toLowerCase()}`,
+        `Name repeated twice: ${nameDouble}`,
+        "========================================"
+      ];
+
+      document.getElementById('exact-console-output').textContent = reportLines.join('\n');
+    }
+
+    /* ============================================================
+       3. INTERACTIVE SVG LINE-DRAWING MATCHING GAME
+       ============================================================ */
+    const matchPairs = [
+      { id: 1, code: '"***ali***".strip("*")', out: '"ali"' },
+      { id: 2, code: '"CODING".lower()', out: '"coding"' },
+      { id: 3, code: '"Python"[0]', out: '"P"' },
+      { id: 4, code: '"Python"[-1]', out: '"n"' },
+      { id: 5, code: '"Hello World"[:5]', out: '"Hello"' }
+    ];
+
+    let selectedLeft = null;
+    let completedMatches = [];
+    let matchStarAwarded = false;
+
+    function initMatchingGame() {
+      selectedLeft = null;
+      completedMatches = [];
+      const leftCol = document.getElementById('match-left-col');
+      const rightCol = document.getElementById('match-right-col');
+      const svg = document.getElementById('match-svg-layer');
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+      svg.innerHTML = '';
+
+      const shuffledRight = [...matchPairs].sort(() => Math.random() - 0.5);
+
+      matchPairs.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'match-card';
+        card.textContent = item.code;
+        card.dataset.id = item.id;
+        card.onclick = () => selectLeftCard(card);
+        leftCol.appendChild(card);
+      });
+
+      shuffledRight.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'match-card';
+        card.textContent = item.out;
+        card.dataset.id = item.id;
+        card.onclick = () => selectRightCard(card);
+        rightCol.appendChild(card);
+      });
+    }
+
+    function selectLeftCard(card) {
+      if (card.classList.contains('matched')) return;
+      document.querySelectorAll('#match-left-col .match-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedLeft = card;
+    }
+
+    function selectRightCard(rightCard) {
+      if (!selectedLeft || rightCard.classList.contains('matched')) return;
+
+      if (selectedLeft.dataset.id === rightCard.dataset.id) {
+        selectedLeft.classList.remove('selected');
+        selectedLeft.classList.add('matched');
+        rightCard.classList.add('matched');
+        completedMatches.push({ left: selectedLeft, right: rightCard });
+        selectedLeft = null;
+        redrawMatchLines();
+
+        if (completedMatches.length === matchPairs.length) {
+          document.getElementById('match-status').textContent = currentLang === 'en'
+            ? '🎉 All 5 pairs matched! +4 Bonus Stars!'
+            : '🎉 وصّلت كل الـ 5 أزواج صح! +4 نجوم إضافية!';
+          if (!matchStarAwarded) {
+            stars += 4;
+            document.getElementById('star-count').textContent = stars;
+            matchStarAwarded = true;
+          }
+          if (stars >= 7) launchConfetti();
+        }
+      } else {
+        rightCard.classList.add('wrong-shake');
+        setTimeout(() => rightCard.classList.remove('wrong-shake'), 400);
+      }
+    }
+
+    function redrawMatchLines() {
+      const container = document.getElementById('matching-container');
+      const svg = document.getElementById('match-svg-layer');
+      if (!container || !svg) return;
+      svg.innerHTML = '';
+      const rect = container.getBoundingClientRect();
+
+      completedMatches.forEach(pair => {
+        const r1 = pair.left.getBoundingClientRect();
+        const r2 = pair.right.getBoundingClientRect();
+        const x1 = r1.right - rect.left;
+        const y1 = r1.top + r1.height / 2 - rect.top;
+        const x2 = r2.left - rect.left;
+        const y2 = r2.top + r2.height / 2 - rect.top;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        line.setAttribute('stroke', '#10B981');
+        line.setAttribute('stroke-width', '4');
+        line.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(line);
+      });
+    }
+
+    window.addEventListener('resize', redrawMatchLines);
+
+    /* ============================================================
+       QUIZ & HELPERS & CONFETTI
+       ============================================================ */
+    function checkQuiz(btn, isCorrect, fbId) {
+      const parent = btn.parentElement;
+      const fb = document.getElementById(fbId);
+      if (parent.dataset.answered === 'true' && isCorrect) return;
+
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.textContent = translations[currentLang].correctMsg;
+        fb.style.color = '#065F46';
+        if (parent.dataset.answered !== 'true') {
+          stars++;
+          document.getElementById('star-count').textContent = stars;
+          parent.dataset.answered = 'true';
+        }
+        if (stars >= 7) launchConfetti();
+      } else {
+        btn.classList.add('wrong');
+        fb.textContent = translations[currentLang].wrongMsg;
+        fb.style.color = '#991B1B';
+      }
+    }
+
+    function toggleBlock(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#0755E8', '#13A8E8', '#FFCC00', '#FF9638', '#10B981'];
+      const pieces = Array.from({ length: 95 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        r: 6 + Math.random() * 6,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 4,
+        vx: -2 + Math.random() * 4
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.r, p.r);
+        });
+        frames++;
+        if (frames < 130) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // Initialize on load
+    generateSmartCard();
+    initMatchingGame();
+  </script>
+</body>
+</html>

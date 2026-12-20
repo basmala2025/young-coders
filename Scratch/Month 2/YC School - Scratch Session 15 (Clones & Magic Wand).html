@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YC School — Scratch Session 15: Clones & Magic Wand</title>
+  <style>
+    /* YC School Brand Variables (Offline-ready Cairo stack) */
+    :root {
+      --royal-blue: #0755E8;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --warm-orange: #FF9638;
+      --ice-blue: #F3F8FF;
+      --light-blue: #DCEBFF;
+      --white: #FFFFFF;
+      --main-canvas: #F7F9FC;
+      --success: #16A34A;
+      --success-bg: #DCFCE7;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 12px 30px rgba(20, 45, 96, 0.08);
+      /* Scratch Block Colors */
+      --sc-event: #FFBF00;
+      --sc-control: #FFAB19;
+      --sc-motion: #4C97FF;
+      --sc-looks: #9966FF;
+      --sc-sensing: #5CB1D6;
+      --sc-variable: #FF8C1A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--main-canvas);
+      color: var(--deep-navy);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--light-blue);
+      padding: 12px 20px;
+      box-shadow: 0 6px 20px rgba(20, 45, 96, 0.06);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--deep-navy);
+    }
+
+    .brand-logo { width: 48px; height: 48px; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-name { font-weight: 900; font-size: 1.2rem; letter-spacing: 0.5px; color: var(--deep-navy); }
+    .brand-sub { font-size: 0.78rem; font-weight: 700; color: var(--royal-blue); }
+
+    .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .stars-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF7D6;
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--royal-blue);
+      color: var(--white);
+      border: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #043BA3;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .lang-toggle:hover { background: #064AD0; }
+    .lang-toggle:active { transform: translateY(3px); box-shadow: 0 1px 0 #043BA3; }
+
+    /* Container & Sections */
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 16px 60px; }
+
+    .section-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid var(--light-blue);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ice-blue);
+      color: var(--royal-blue);
+      border: 2px solid var(--light-blue);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 900;
+      color: var(--deep-navy);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .section-desc { font-size: 1.08rem; color: #334E7B; margin-bottom: 20px; font-weight: 600; }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #0D2B6B 0%, #0755E8 50%, #FFAB19 100%);
+      color: var(--white);
+      border: none;
+      padding: 44px 36px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      text-shadow: 0 3px 0 rgba(20, 45, 96, 0.25);
+    }
+
+    .hero p { font-size: 1.12rem; font-weight: 600; opacity: 0.96; margin-bottom: 22px; }
+
+    .objectives-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .obj-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      border: 2px dashed rgba(255, 255, 255, 0.45);
+      text-align: center;
+    }
+
+    .float-anim { animation: floatY 3.2s ease-in-out infinite; }
+    @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      text-decoration: none;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #C79A00;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cta-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #C79A00; }
+
+    /* Quick Nav */
+    .quick-nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 28px; }
+    .nav-pill {
+      text-decoration: none;
+      background: var(--white);
+      color: var(--deep-navy);
+      border: 2px solid var(--light-blue);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover { background: var(--ice-blue); border-color: var(--royal-blue); color: var(--royal-blue); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+
+    .info-box {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+    .info-box h3 { font-size: 1.15rem; font-weight: 900; margin-bottom: 8px; color: var(--royal-blue); }
+
+    /* Scratch Blocks */
+    .scratch-stack {
+      background: #F0F4FA;
+      border: 2px solid #D5E2F5;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .sc-block {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .sc-event { background: var(--sc-event); color: #3D2B00; border-radius: 20px 20px 8px 8px; }
+    .sc-control { background: var(--sc-control); }
+    .sc-control-hat { background: var(--sc-control); border-radius: 20px 20px 8px 8px; }
+    .sc-motion { background: var(--sc-motion); }
+    .sc-looks { background: var(--sc-looks); }
+    .sc-sensing { background: var(--sc-sensing); border-radius: 999px; padding: 4px 12px; font-size: 0.86rem; }
+    .sc-variable { background: var(--sc-variable); }
+
+    .sc-input { background: #FFFFFF; color: var(--deep-navy); padding: 2px 10px; border-radius: 999px; font-weight: 900; font-size: 0.88rem; }
+    .sc-dropdown { background: rgba(0, 0, 0, 0.16); padding: 2px 10px; border-radius: 6px; font-size: 0.86rem; }
+
+    .sc-indent {
+      margin-left: 20px;
+      border-left: 5px solid var(--sc-control);
+      padding-left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Clone Cards */
+    .clone-card {
+      background: #FFF9EB;
+      border: 2px solid var(--sc-control);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+    }
+
+    /* Buttons & Game Boxes */
+    .game-box {
+      background: linear-gradient(180deg, var(--ice-blue) 0%, #FFFFFF 100%);
+      border: 3px solid var(--sky-blue);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 22px;
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .game-title { font-size: 1.2rem; font-weight: 900; color: var(--royal-blue); display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: translateY(3px); }
+    .btn-primary { background: var(--royal-blue); color: var(--white); box-shadow: 0 4px 0 #043BA3; }
+    .btn-orange { background: var(--warm-orange); color: var(--white); box-shadow: 0 4px 0 #C4630E; }
+    .btn-yellow { background: var(--sunny-yellow); color: var(--deep-navy); box-shadow: 0 4px 0 #C79A00; }
+    .btn-outline { background: var(--white); color: var(--deep-navy); border: 2px solid var(--light-blue); box-shadow: 0 4px 0 #C7DBF7; }
+
+    /* Interactive Clone Shooter Stage */
+    .shooter-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: linear-gradient(180deg, #0A3A75 0%, #0E69B5 60%, #13A8E8 100%);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 4px solid var(--deep-navy);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .shooter-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .score-pill {
+      background: var(--sc-variable);
+      color: var(--white);
+      border: 2px solid #FFFFFF;
+      border-radius: 10px;
+      padding: 4px 12px;
+      font-weight: 900;
+      font-size: 0.96rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .score-val { background: #FFFFFF; color: var(--deep-navy); padding: 1px 10px; border-radius: 8px; min-width: 34px; text-align: center; }
+
+    .player-sprite {
+      position: absolute;
+      left: 10%;
+      top: 50%;
+      font-size: 3rem;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.35));
+      transition: top 0.08s linear;
+    }
+
+    .wand-clone {
+      position: absolute;
+      font-size: 1.7rem;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(255, 230, 100, 0.95));
+    }
+
+    .fish-enemy {
+      position: absolute;
+      font-size: 2.7rem;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.3));
+    }
+
+    .controls-bar {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .pop-text {
+      position: absolute;
+      color: var(--sunny-yellow);
+      font-weight: 900;
+      font-size: 1.35rem;
+      pointer-events: none;
+      z-index: 6;
+      animation: popUp 0.7s ease forwards;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    }
+    @keyframes popUp { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); } 100% { opacity: 0; transform: translate(-50%, -130%) scale(1.3); } }
+
+    .feedback { margin-top: 14px; padding: 12px 16px; border-radius: var(--radius-sm); font-weight: 800; font-size: 1rem; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: var(--success); border: 2px solid #86EFAC; }
+    .feedback.no { background: var(--danger-bg); color: var(--danger); border: 2px solid #FCA5A5; }
+
+    .challenge-row { background: var(--white); border: 2px solid var(--light-blue); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-q { font-weight: 800; font-size: 1.05rem; margin-bottom: 12px; color: var(--deep-navy); }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+
+    .homework-banner {
+      background: linear-gradient(135deg, #FFF7D6 0%, #FFE4A3 100%);
+      border: 3px solid var(--sunny-yellow);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .footer { text-align: center; padding: 24px 16px; color: #556C96; font-weight: 700; font-size: 0.92rem; }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; padding: 32px 20px; }
+      .section-card { padding: 22px 16px; }
+      .shooter-wrap { height: 300px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+          <defs>
+            <linearGradient id="ycGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13A8E8"/>
+              <stop offset="100%" stop-color="#0755E8"/>
+            </linearGradient>
+          </defs>
+          <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+          <circle cx="24" cy="36" r="6" fill="#13A8E8"/>
+          <circle cx="19" cy="52" r="4.5" fill="#1CA0F2"/>
+          <circle cx="29" cy="59" r="3.5" fill="#13A8E8"/>
+          <circle cx="88" cy="49" r="6" fill="#0755E8"/>
+          <path d="M92 20 L95 29 L104 32 L95 35 L92 44 L89 35 L80 32 L89 29 Z" fill="#13A8E8"/>
+          <path d="M35 45 C44 58, 52 72, 58 95 C68 68, 76 52, 86 41 C72 52, 62 66, 56 80 C50 66, 43 54, 35 45 Z" fill="url(#ycGrad)"/>
+          <path d="M56 79 C63 92, 74 96, 86 92 C72 104, 54 104, 48 91 C50 86, 53 82, 56 79 Z" fill="#0755E8"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="headerSub">Scratch Session 15 • Clones</span>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <div class="stars-badge">
+          <span>⭐</span>
+          <span data-i18n="starsLabel">نجومك:</span>
+          <span id="totalStars">0</span>
+        </div>
+        <button id="langToggle" class="lang-toggle" type="button" onclick="toggleLanguage()">
+          <span>🌐</span>
+          <span id="langToggleText">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- 1. Hero -->
+    <section class="section-card hero">
+      <div>
+        <div class="hero-tag" data-i18n="heroTag">🪄 السيشن الخامس عشر • Eng: Habiba Mohamed</div>
+        <h1 data-i18n="heroTitle">Clones & Magic Wand 🪄🐡</h1>
+        <p data-i18n="heroDesc">
+          أهلاً يا بطل البرمجة! النهاردة هنتعلم سر خطير في Scratch اسمه <strong>النسخ (Clones)</strong>! بدل ما نعمل 50 شخصية للعصا السحرية، هنعمل شخصية واحدة بس ونخليها تطلّع نسخ (Clones) تضرب بيها الـ <strong>Pufferfish</strong>!
+        </p>
+        <a href="#clones-section" class="cta-btn" data-i18n="heroBtn">يلا نبدأ! 🚀</a>
+
+        <div class="objectives-grid">
+          <div class="obj-pill"><span>🧬</span> <span data-i18n="obj1">يعني إيه Clone؟</span></div>
+          <div class="obj-pill"><span>🪄</span> <span data-i18n="obj2">كود الـ Magic Wand</span></div>
+          <div class="obj-pill"><span>🐡</span> <span data-i18n="obj3">ضرب الـ Pufferfish</span></div>
+          <div class="obj-pill"><span>🎮</span> <span data-i18n="obj4">جرّب لعبة Clones هنا!</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="float-anim" style="font-size: 4.5rem; line-height: 1.1;">🪄✨🐡</div>
+        <div style="margin-top: 12px; font-weight: 900; font-size: 1.15rem;" data-i18n="heroMissionCard">
+          Let's Do This! Magic Clones
+        </div>
+        <div style="margin-top: 6px; font-size: 0.92rem; opacity: 0.9;" data-i18n="heroMissionSub">
+          اضغط Space واطلق نسخ العصا السحرية ⭐
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Nav -->
+    <nav class="quick-nav">
+      <a class="nav-pill" href="#clones-section" data-i18n="nav1">1. بلوكات الـ Clones</a>
+      <a class="nav-pill" href="#wand-section" data-i18n="nav2">2. كود Magic Wand</a>
+      <a class="nav-pill" href="#game-section" data-i18n="nav3">3. العب Shooter</a>
+      <a class="nav-pill" href="#quiz-section" data-i18n="nav4">4. اختبار سريع</a>
+    </nav>
+
+    <!-- 2. The 3 Clone Blocks -->
+    <section id="clones-section" class="section-card">
+      <div class="section-badge" data-i18n="s1Badge">الجزء 1 • What is a Clone?</div>
+      <h2 class="section-title" data-i18n="s1Title">الـ 3 بلوكات السحرية للـ Clones! 🧬</h2>
+      <p class="section-desc" data-i18n="s1Desc">
+        النسخة من الشخصية في Scratch اسمها <strong>Clone</strong>. عشان نعمل نسخ ونتحكم فيها ونمسحها، بنستخدم الـ 3 بلوكات دول من قسم <strong>Control</strong> البرتقالي:
+      </p>
+
+      <div class="grid-3">
+        <div class="clone-card">
+          <div class="sc-block sc-control" style="margin-bottom: 10px;">create clone of <span class="sc-dropdown">myself ▾</span></div>
+          <p style="font-weight: 700;" data-i18n="c1Desc">بتعمل نسخة جديدة من الشخصية (بس النسخة مش بتعمل حاجة غير لما نبرمجها!).</p>
+        </div>
+
+        <div class="clone-card">
+          <div class="sc-block sc-control-hat" style="margin-bottom: 10px;">when I start as a clone</div>
+          <p style="font-weight: 700;" data-i18n="c2Desc">ده الكود اللي بيتنفذ أول ما النسخة تتولد (زي: اظهر، اتحرك، اضرب السمكة).</p>
+        </div>
+
+        <div class="clone-card">
+          <div class="sc-block sc-control" style="margin-bottom: 10px;">delete this clone</div>
+          <p style="font-weight: 700;" data-i18n="c3Desc">بتمسح النسخة لما تضرب الـ <strong>Pufferfish</strong> أو توصل لطرف الشاشة (edge).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Magic Wand Blocks -->
+    <section id="wand-section" class="section-card">
+      <div class="section-badge" data-i18n="s2Badge">الجزء 2 • Magic Wand Blocks</div>
+      <h2 class="section-title" data-i18n="s2Title">إزاي نبرمج الـ Magic Wand؟ 🪄</h2>
+      <p class="section-desc" data-i18n="s2Desc">
+        في كود العصا السحرية عندنا <strong>كودين</strong>: الأول بيستخبى ويعمل نسخ كل ما نضغط <code>space</code>، والتاني بيبرمج كل نسخة إنها تظهر وتنطلق ناحية الـ <strong>Pufferfish</strong>!
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="font-weight:900; color:var(--royal-blue); margin-bottom:8px;" data-i18n="wandScript1Title">الكود الأول: عمل النسخ عند الضغط على Space</h4>
+          <div class="scratch-stack">
+            <div class="sc-block sc-event">when 🏁 clicked</div>
+            <div class="sc-block sc-looks">hide</div>
+            <div class="sc-block sc-control">forever</div>
+            <div class="sc-indent">
+              <div class="sc-block sc-control">if <span class="sc-sensing">key <span class="sc-dropdown">space ▾</span> pressed?</span> then</div>
+              <div class="sc-indent">
+                <div class="sc-block sc-control">create clone of <span class="sc-dropdown">myself ▾</span></div>
+                <div class="sc-block sc-control">wait <span class="sc-input">.25</span> seconds</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-weight:900; color:var(--royal-blue); margin-bottom:8px;" data-i18n="wandScript2Title">الكود الثاني: برمجة كل نسخة (Clone)</h4>
+          <div class="scratch-stack">
+            <div class="sc-block sc-control-hat">when I start as a clone</div>
+            <div class="sc-block sc-looks">show</div>
+            <div class="sc-block sc-motion">go to <span class="sc-dropdown">Outfielder ▾</span></div>
+            <div class="sc-block sc-motion">point in direction <span class="sc-sensing">direction of Outfielder</span></div>
+            <div class="sc-block sc-control">forever</div>
+            <div class="sc-indent">
+              <div class="sc-block sc-motion">move <span class="sc-input">10</span> steps</div>
+              <div class="sc-block sc-control">if <span class="sc-sensing">touching <span class="sc-dropdown">Pufferfish ▾</span> ?</span> then</div>
+              <div class="sc-indent">
+                <div class="sc-block sc-control">wait <span class="sc-input">0.1</span> seconds</div>
+                <div class="sc-block sc-variable">change <span class="sc-dropdown">points ▾</span> by <span class="sc-input">1</span></div>
+                <div class="sc-block sc-control">delete this clone</div>
+              </div>
+              <div class="sc-block sc-control">if <span class="sc-sensing">touching <span class="sc-dropdown">edge ▾</span> ?</span> then</div>
+              <div class="sc-indent">
+                <div class="sc-block sc-control">delete this clone</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Interactive Clone Shooter Game -->
+    <section id="game-section" class="section-card">
+      <div class="section-badge" data-i18n="s3Badge">الجزء 3 • Try Clones Yourself!</div>
+      <h2 class="section-title" data-i18n="s3Title">جرّب إطلاق الـ Clones بنفسك دلوقتي! 🎮🪄</h2>
+      <p class="section-desc" data-i18n="s3Desc">
+        حرّك اللاعب لفوق وتحت بـ <strong>الأسهم</strong> (أو الأزرار تحت)، واضغط زرار <strong>Space</strong> عشان تطلق نسخ (Clones) من العصا السحرية وتضرب الـ <strong>Pufferfish</strong>!
+      </p>
+
+      <div class="game-box" style="margin-top: 0;">
+        <div class="game-header">
+          <div class="game-title" data-i18n="g1Title">🪄 لعبة Magic Wand Clones</div>
+          <button class="btn btn-orange" type="button" onclick="resetShooter()" data-i18n="g1Reset">🔄 تصفير الـ Points</button>
+        </div>
+
+        <div id="shooterWrap" class="shooter-wrap">
+          <div class="shooter-hud">
+            <div class="score-pill">
+              <span>points</span>
+              <span id="shooterScore" class="score-val">0</span>
+            </div>
+            <div class="score-pill" style="background: rgba(20, 45, 96, 0.8);">
+              <span>Clones:</span>
+              <span id="activeClones" class="score-val">0</span>
+            </div>
+          </div>
+
+          <div id="playerSprite" class="player-sprite">🏃‍♂️</div>
+          <div id="fishEnemy" class="fish-enemy" style="left: 84%; top: 45%;">🐡</div>
+        </div>
+
+        <div class="controls-bar">
+          <button class="btn btn-primary" type="button" onclick="movePlayer(-10)">⬆️ Up</button>
+          <button class="btn btn-primary" type="button" onclick="movePlayer(10)">⬇️ Down</button>
+          <button class="btn btn-yellow" type="button" onclick="shootClone()">🪄 Shoot Clone (Space)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Quick Quiz + Homework -->
+    <section id="quiz-section" class="section-card">
+      <div class="section-badge" data-i18n="s4Badge">الجزء 4 • Quick Quiz</div>
+      <h2 class="section-title" data-i18n="s4Title">اختبار سريع على الـ Clones 🧩</h2>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q1Text">1️⃣ إيه البلوك اللي بيعمل نسخة جديدة من العصا السحرية؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(1, 'create')">create clone of myself</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(1, 'delete')">delete this clone</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(1, 'hide')">hide</button>
+        </div>
+        <div id="q1Feedback" class="feedback"></div>
+      </div>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q2Text">2️⃣ لو النسخة (Clone) خبطت في الـ Pufferfish أو وصلت لطرف الشاشة، نمسحها بإيه؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(2, 'start')">when I start as a clone</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(2, 'delete')">delete this clone</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(2, 'move')">move 10 steps</button>
+        </div>
+        <div id="q2Feedback" class="feedback"></div>
+      </div>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q3Text">3️⃣ ليه بنحط بلوك <code>hide</code> تحت العلم الأخضر في كود الـ Magic Wand؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(3, 'hideOrig')">عشان نخفي الأصلية ونظهر النسخ بس</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(3, 'stop')">عشان نوقف اللعبة</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(3, 'score')">عشان نزود النقاط</button>
+        </div>
+        <div id="q3Feedback" class="feedback"></div>
+      </div>
+
+      <div class="homework-banner">
+        <div style="font-size: 2.8rem; margin-bottom: 6px;">📝</div>
+        <h3 style="font-size: 1.45rem; font-weight: 900; color: var(--deep-navy); margin-bottom: 8px;" data-i18n="hwTitle">Home Work</h3>
+        <p style="font-size: 1.1rem; font-weight: 800; color: #3D2B00;" data-i18n="hwText">
+          برافو عليك يا بطل! Ask your teacher about home work from the worksheet.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    YC School © 2026 — Scratch Session 15: Clones & Magic Wand (Eng: Habiba Mohamed) 🪄🐡
+  </footer>
+
+  <script>
+    const i18n = {
+      ar: {
+        headerSub: "Scratch Session 15 • Clones",
+        starsLabel: "نجومك:",
+        heroTag: "🪄 السيشن الخامس عشر • Eng: Habiba Mohamed",
+        heroTitle: "Clones & Magic Wand 🪄🐡",
+        heroDesc: "أهلاً يا بطل البرمجة! النهاردة هنتعلم سر خطير في Scratch اسمه <strong>النسخ (Clones)</strong>! بدل ما نعمل 50 شخصية للعصا السحرية، هنعمل شخصية واحدة بس ونخليها تطلّع نسخ (Clones) تضرب بيها الـ <strong>Pufferfish</strong>!",
+        heroBtn: "يلا نبدأ! 🚀",
+        obj1: "يعني إيه Clone؟",
+        obj2: "كود الـ Magic Wand",
+        obj3: "ضرب الـ Pufferfish",
+        obj4: "جرّب لعبة Clones هنا!",
+        heroMissionCard: "Let's Do This! Magic Clones",
+        heroMissionSub: "اضغط Space واطلق نسخ العصا السحرية ⭐",
+        nav1: "1. بلوكات الـ Clones",
+        nav2: "2. كود Magic Wand",
+        nav3: "3. العب Shooter",
+        nav4: "4. اختبار سريع",
+        s1Badge: "الجزء 1 • What is a Clone?",
+        s1Title: "الـ 3 بلوكات السحرية للـ Clones! 🧬",
+        s1Desc: "النسخة من الشخصية في Scratch اسمها <strong>Clone</strong>. عشان نعمل نسخ ونتحكم فيها ونمسحها، بنستخدم الـ 3 بلوكات دول من قسم <strong>Control</strong> البرتقالي:",
+        c1Desc: "بتعمل نسخة جديدة من الشخصية (بس النسخة مش بتعمل حاجة غير لما نبرمجها!).",
+        c2Desc: "ده الكود اللي بيتنفذ أول ما النسخة تتولد (زي: اظهر، اتحرك، اضرب السمكة).",
+        c3Desc: "بتمسح النسخة لما تضرب الـ <strong>Pufferfish</strong> أو توصل لطرف الشاشة (edge).",
+        s2Badge: "الجزء 2 • Magic Wand Blocks",
+        s2Title: "إزاي نبرمج الـ Magic Wand؟ 🪄",
+        s2Desc: "في كود العصا السحرية عندنا <strong>كودين</strong>: الأول بيستخبى ويعمل نسخ كل ما نضغط <code>space</code>، والتاني بيبرمج كل نسخة إنها تظهر وتنطلق ناحية الـ <strong>Pufferfish</strong>!",
+        wandScript1Title: "الكود الأول: عمل النسخ عند الضغط على Space",
+        wandScript2Title: "الكود الثاني: برمجة كل نسخة (Clone)",
+        s3Badge: "الجزء 3 • Try Clones Yourself!",
+        s3Title: "جرّب إطلاق الـ Clones بنفسك دلوقتي! 🎮🪄",
+        s3Desc: "حرّك اللاعب لفوق وتحت بـ <strong>الأسهم</strong> (أو الأزرار تحت)، واضغط زرار <strong>Space</strong> عشان تطلق نسخ (Clones) من العصا السحرية وتضرب الـ <strong>Pufferfish</strong>!",
+        g1Title: "🪄 لعبة Magic Wand Clones",
+        g1Reset: "🔄 تصفير الـ Points",
+        s4Badge: "الجزء 4 • Quick Quiz",
+        s4Title: "اختبار سريع على الـ Clones 🧩",
+        q1Text: "1️⃣ إيه البلوك اللي بيعمل نسخة جديدة من العصا السحرية؟",
+        q2Text: "2️⃣ لو النسخة (Clone) خبطت في الـ Pufferfish أو وصلت لطرف الشاشة، نمسحها بإيه؟",
+        q3Text: "3️⃣ ليه بنحط بلوك <code>hide</code> تحت العلم الأخضر في كود الـ Magic Wand؟",
+        hwTitle: "Home Work",
+        hwText: "برافو عليك يا بطل! Ask your teacher about home work from the worksheet."
+      },
+      en: {
+        headerSub: "Scratch Session 15 • Clones",
+        starsLabel: "Stars:",
+        heroTag: "🪄 Session 15 • Eng: Habiba Mohamed",
+        heroTitle: "Clones & Magic Wand 🪄🐡",
+        heroDesc: "Welcome young coder! Today we learn a cool Scratch superpower called <strong>Clones</strong>! Use just one Magic Wand sprite and make copies of it to hit the <strong>Pufferfish</strong>!",
+        heroBtn: "Let's Start! 🚀",
+        obj1: "What is a Clone?",
+        obj2: "Magic Wand blocks",
+        obj3: "Hit the Pufferfish",
+        obj4: "Play the Clone game here!",
+        heroMissionCard: "Let's Do This! Magic Clones",
+        heroMissionSub: "Press Space to fire magic wand clones ⭐",
+        nav1: "1. Clone Blocks",
+        nav2: "2. Magic Wand Code",
+        nav3: "3. Play Shooter",
+        nav4: "4. Quick Quiz",
+        s1Badge: "Part 1 • What is a Clone?",
+        s1Title: "The 3 Magic Blocks for Clones! 🧬",
+        s1Desc: "A copy of a sprite in Scratch is called a <strong>clone</strong>. Use these 3 blocks from the orange <strong>Control</strong> category:",
+        c1Desc: "Creates a new copy of the sprite (remember: you must code the clone to make it do things!).",
+        c2Desc: "Runs automatically when a clone is created (show, move, check touching).",
+        c3Desc: "Deletes the clone when it hits the <strong>Pufferfish</strong> or touches the edge.",
+        s2Badge: "Part 2 • Magic Wand Blocks",
+        s2Title: "How to code the Magic Wand? 🪄",
+        s2Desc: "The Magic Wand uses <strong>two scripts</strong>: one hides the original and creates clones on <code>space</code>; the other tells each clone to fly toward the <strong>Pufferfish</strong>!",
+        wandScript1Title: "Script 1: Create clones when Space is pressed",
+        wandScript2Title: "Script 2: Code what each clone does",
+        s3Badge: "Part 3 • Try Clones Yourself!",
+        s3Title: "Fire Magic Wand Clones Now! 🎮🪄",
+        s3Desc: "Move the player up/down using <strong>Arrow Keys</strong> (or buttons below), and press <strong>Space</strong> to create wand clones and hit the <strong>Pufferfish</strong>!",
+        g1Title: "🪄 Magic Wand Clones Game",
+        g1Reset: "🔄 Reset Points",
+        s4Badge: "Part 4 • Quick Quiz",
+        s4Title: "Quick Clones Quiz 🧩",
+        q1Text: "1️⃣ Which block creates a new copy of the magic wand?",
+        q2Text: "2️⃣ When a clone hits the Pufferfish or the edge, which block removes it?",
+        q3Text: "3️⃣ Why do we put <code>hide</code> under the green flag on the Magic Wand?",
+        hwTitle: "Home Work",
+        hwText: "Awesome work! Ask your teacher about home work from the worksheet."
+      }
+    };
+
+    let currentLang = 'ar';
+    let totalStars = 0;
+    const awardedKeys = new Set();
+
+    function addStar(key, amount = 1) {
+      if (awardedKeys.has(key)) return;
+      awardedKeys.add(key);
+      totalStars += amount;
+      document.getElementById('totalStars').textContent = totalStars;
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langToggleText').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.innerHTML = i18n[currentLang][key];
+      });
+    }
+
+    function showFeedback(id, isOk, msg) {
+      const el = document.getElementById(id);
+      el.className = 'feedback show ' + (isOk ? 'ok' : 'no');
+      el.textContent = msg;
+    }
+
+    // Interactive Magic Wand Clone Shooter
+    const wrapEl = document.getElementById('shooterWrap');
+    const playerEl = document.getElementById('playerSprite');
+    const fishEl = document.getElementById('fishEnemy');
+
+    let playerY = 50;
+    let fishX = 84, fishY = 45, fishDir = 1;
+    let shooterScore = 0;
+    let clones = [];
+    let lastShot = 0;
+
+    function movePlayer(dy) {
+      playerY = Math.max(18, Math.min(86, playerY + dy));
+      playerEl.style.top = playerY + '%';
+    }
+
+    function spawnPop(x, y, text) {
+      const pop = document.createElement('div');
+      pop.className = 'pop-text';
+      pop.textContent = text;
+      pop.style.left = x + '%';
+      pop.style.top = y + '%';
+      wrapEl.appendChild(pop);
+      setTimeout(() => pop.remove(), 700);
+    }
+
+    function shootClone() {
+      const now = Date.now();
+      if (now - lastShot < 220) return; // matches wait 0.25s feel
+      lastShot = now;
+      const el = document.createElement('div');
+      el.className = 'wand-clone';
+      el.textContent = '🪄';
+      el.style.left = '15%';
+      el.style.top = playerY + '%';
+      wrapEl.appendChild(el);
+      clones.push({ x: 15, y: playerY, el });
+      document.getElementById('activeClones').textContent = clones.length;
+    }
+
+    function resetShooter() {
+      shooterScore = 0;
+      document.getElementById('shooterScore').textContent = shooterScore;
+      clones.forEach(c => c.el.remove());
+      clones = [];
+      document.getElementById('activeClones').textContent = 0;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') { e.preventDefault(); movePlayer(-8); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); movePlayer(8); }
+      if (e.code === 'Space') { e.preventDefault(); shootClone(); }
+    });
+
+    function shooterLoop() {
+      // Move pufferfish up and down
+      fishY += fishDir * 0.45;
+      if (fishY <= 18 || fishY >= 84) fishDir = -fishDir;
+      fishEl.style.top = fishY + '%';
+
+      // Move all clones right & check collisions
+      for (let i = clones.length - 1; i >= 0; i--) {
+        const c = clones[i];
+        c.x += 1.4;
+        c.el.style.left = c.x + '%';
+
+        // Touching Pufferfish?
+        if (Math.hypot(c.x - fishX, c.y - fishY) < 9) {
+          c.el.remove();
+          clones.splice(i, 1);
+          shooterScore += 1;
+          document.getElementById('shooterScore').textContent = shooterScore;
+          spawnPop(fishX, fishY, '+1 ✨');
+          fishY = 20 + Math.random() * 60;
+          if (shooterScore === 3) addStar('clone-3', 2);
+          continue;
+        }
+
+        // Touching edge? -> delete this clone
+        if (c.x >= 98) {
+          c.el.remove();
+          clones.splice(i, 1);
+        }
+      }
+      document.getElementById('activeClones').textContent = clones.length;
+      requestAnimationFrame(shooterLoop);
+    }
+
+    requestAnimationFrame(shooterLoop);
+
+    function checkQuiz(num, choice) {
+      const answers = { 1: 'create', 2: 'delete', 3: 'hideOrig' };
+      const ok = answers[num] === choice;
+      const id = 'q' + num + 'Feedback';
+      if (ok) {
+        addStar('s15-q' + num, 1);
+        showFeedback(id, true, currentLang === 'ar' ? '🏆 إجابة صحيحة! ممتاز يا بطل (+1 ⭐)' : '🏆 Correct! Awesome job (+1 ⭐)');
+      } else {
+        showFeedback(id, false, currentLang === 'ar' ? '❌ جرّب تاني وراجع البلوكات اللي فوق!' : '❌ Try again and check the blocks above!');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YC School — Scratch Session 8: Witch & Crystal Revision</title>
+  <style>
+    /* YC School Brand Variables (Offline-ready Cairo stack) */
+    :root {
+      --royal-blue: #0755E8;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --warm-orange: #FF9638;
+      --ice-blue: #F3F8FF;
+      --light-blue: #DCEBFF;
+      --white: #FFFFFF;
+      --main-canvas: #F7F9FC;
+      --success: #16A34A;
+      --success-bg: #DCFCE7;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 12px 30px rgba(20, 45, 96, 0.08);
+      /* Scratch Block Colors */
+      --sc-event: #FFBF00;
+      --sc-control: #FFAB19;
+      --sc-motion: #4C97FF;
+      --sc-looks: #9966FF;
+      --sc-sound: #CF63CF;
+      --sc-sensing: #5CB1D6;
+      --sc-variable: #FF8C1A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--main-canvas);
+      color: var(--deep-navy);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--light-blue);
+      padding: 12px 20px;
+      box-shadow: 0 6px 20px rgba(20, 45, 96, 0.06);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--deep-navy);
+    }
+
+    .brand-logo { width: 48px; height: 48px; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-name { font-weight: 900; font-size: 1.2rem; letter-spacing: 0.5px; color: var(--deep-navy); }
+    .brand-sub { font-size: 0.78rem; font-weight: 700; color: var(--royal-blue); }
+
+    .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .stars-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF7D6;
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--royal-blue);
+      color: var(--white);
+      border: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #043BA3;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .lang-toggle:hover { background: #064AD0; }
+    .lang-toggle:active { transform: translateY(3px); box-shadow: 0 1px 0 #043BA3; }
+
+    /* Container & Sections */
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 16px 60px; }
+
+    .section-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid var(--light-blue);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ice-blue);
+      color: var(--royal-blue);
+      border: 2px solid var(--light-blue);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 900;
+      color: var(--deep-navy);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .section-desc { font-size: 1.08rem; color: #334E7B; margin-bottom: 20px; font-weight: 600; }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #2D1B69 0%, var(--royal-blue) 60%, var(--sky-blue) 100%);
+      color: var(--white);
+      border: none;
+      padding: 44px 36px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      text-shadow: 0 3px 0 rgba(20, 45, 96, 0.25);
+    }
+
+    .hero p { font-size: 1.12rem; font-weight: 600; opacity: 0.96; margin-bottom: 22px; }
+
+    .objectives-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .obj-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      border: 2px dashed rgba(255, 255, 255, 0.45);
+      text-align: center;
+    }
+
+    .float-anim { animation: floatY 3.2s ease-in-out infinite; }
+    @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      text-decoration: none;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #C79A00;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cta-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #C79A00; }
+
+    /* Quick Nav */
+    .quick-nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 28px; }
+    .nav-pill {
+      text-decoration: none;
+      background: var(--white);
+      color: var(--deep-navy);
+      border: 2px solid var(--light-blue);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover { background: var(--ice-blue); border-color: var(--royal-blue); color: var(--royal-blue); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+    .arrows-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 18px; }
+
+    .info-box {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+    .info-box h3 { font-size: 1.15rem; font-weight: 900; margin-bottom: 8px; color: var(--royal-blue); }
+
+    /* Scratch Blocks */
+    .scratch-stack {
+      background: #F0F4FA;
+      border: 2px solid #D5E2F5;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    .sc-block {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .sc-event { background: var(--sc-event); color: #3D2B00; border-radius: 20px 20px 8px 8px; }
+    .sc-control { background: var(--sc-control); }
+    .sc-motion { background: var(--sc-motion); }
+    .sc-looks { background: var(--sc-looks); }
+    .sc-sound { background: var(--sc-sound); }
+    .sc-sensing { background: var(--sc-sensing); border-radius: 999px; padding: 4px 12px; font-size: 0.86rem; }
+    .sc-variable { background: var(--sc-variable); }
+
+    .sc-input { background: #FFFFFF; color: var(--deep-navy); padding: 2px 10px; border-radius: 999px; font-weight: 900; font-size: 0.88rem; }
+    .sc-dropdown { background: rgba(0, 0, 0, 0.16); padding: 2px 10px; border-radius: 6px; font-size: 0.86rem; }
+
+    .sc-indent {
+      margin-left: 20px;
+      border-left: 5px solid var(--sc-control);
+      padding-left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Buttons & Game Boxes */
+    .game-box {
+      background: linear-gradient(180deg, var(--ice-blue) 0%, #FFFFFF 100%);
+      border: 3px solid var(--sky-blue);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 22px;
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .game-title { font-size: 1.2rem; font-weight: 900; color: var(--royal-blue); display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: translateY(3px); }
+    .btn-primary { background: var(--royal-blue); color: var(--white); box-shadow: 0 4px 0 #043BA3; }
+    .btn-sky { background: var(--sky-blue); color: var(--white); box-shadow: 0 4px 0 #0B78AB; }
+    .btn-orange { background: var(--warm-orange); color: var(--white); box-shadow: 0 4px 0 #C4630E; }
+    .btn-yellow { background: var(--sunny-yellow); color: var(--deep-navy); box-shadow: 0 4px 0 #C79A00; }
+    .btn-outline { background: var(--white); color: var(--deep-navy); border: 2px solid var(--light-blue); box-shadow: 0 4px 0 #C7DBF7; }
+
+    .feedback { margin-top: 14px; padding: 12px 16px; border-radius: var(--radius-sm); font-weight: 800; font-size: 1rem; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: var(--success); border: 2px solid #86EFAC; }
+    .feedback.no { background: var(--danger-bg); color: var(--danger); border: 2px solid #FCA5A5; }
+
+    /* Forest Stage Game */
+    .forest-wrap {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      background: linear-gradient(180deg, #1E1145 0%, #3A226E 45%, #5C5B24 46%, #4A4918 100%);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 4px solid var(--deep-navy);
+      user-select: none;
+    }
+
+    .forest-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .score-pill {
+      background: var(--sc-variable);
+      color: var(--white);
+      border: 2px solid #FFFFFF;
+      border-radius: 10px;
+      padding: 4px 12px;
+      font-weight: 900;
+      font-size: 0.96rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .score-val { background: #FFFFFF; color: var(--deep-navy); padding: 1px 10px; border-radius: 8px; min-width: 34px; text-align: center; }
+
+    .sprite { position: absolute; transform: translate(-50%, -50%); pointer-events: none; transition: left 0.08s linear, top 0.08s linear; }
+    .witch-sprite { font-size: 3.1rem; z-index: 3; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45)); }
+    .crystal-sprite { font-size: 2.3rem; z-index: 2; filter: drop-shadow(0 0 12px rgba(100,220,255,0.9)); transition: left 0.2s ease, top 0.2s ease, filter 0.2s ease; }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      gap: 8px;
+      justify-content: center;
+      margin-top: 14px;
+      direction: ltr;
+    }
+    .dpad .btn { padding: 10px 0; font-size: 1.2rem; }
+
+    .pop-text {
+      position: absolute;
+      color: var(--sunny-yellow);
+      font-weight: 900;
+      font-size: 1.35rem;
+      pointer-events: none;
+      z-index: 6;
+      animation: popUp 0.7s ease forwards;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    }
+    @keyframes popUp { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); } 100% { opacity: 0; transform: translate(-50%, -130%) scale(1.3); } }
+
+    .challenge-row { background: var(--white); border: 2px solid var(--light-blue); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-q { font-weight: 800; font-size: 1.05rem; margin-bottom: 12px; color: var(--deep-navy); }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+
+    .homework-banner {
+      background: linear-gradient(135deg, #FFF7D6 0%, #FFE4A3 100%);
+      border: 3px solid var(--sunny-yellow);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .footer { text-align: center; padding: 24px 16px; color: #556C96; font-weight: 700; font-size: 0.92rem; }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; padding: 32px 20px; }
+      .section-card { padding: 22px 16px; }
+      .forest-wrap { height: 270px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+          <defs>
+            <linearGradient id="ycGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13A8E8"/>
+              <stop offset="100%" stop-color="#0755E8"/>
+            </linearGradient>
+          </defs>
+          <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+          <circle cx="24" cy="36" r="6" fill="#13A8E8"/>
+          <circle cx="19" cy="52" r="4.5" fill="#1CA0F2"/>
+          <circle cx="29" cy="59" r="3.5" fill="#13A8E8"/>
+          <circle cx="88" cy="49" r="6" fill="#0755E8"/>
+          <path d="M92 20 L95 29 L104 32 L95 35 L92 44 L89 35 L80 32 L89 29 Z" fill="#13A8E8"/>
+          <path d="M35 45 C44 58, 52 72, 58 95 C68 68, 76 52, 86 41 C72 52, 62 66, 56 80 C50 66, 43 54, 35 45 Z" fill="url(#ycGrad)"/>
+          <path d="M56 79 C63 92, 74 96, 86 92 C72 104, 54 104, 48 91 C50 86, 53 82, 56 79 Z" fill="#0755E8"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="headerSub">Scratch Session 8 • Revision</span>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <div class="stars-badge">
+          <span>⭐</span>
+          <span data-i18n="starsLabel">نجومك:</span>
+          <span id="totalStars">0</span>
+        </div>
+        <button id="langToggle" class="lang-toggle" type="button" onclick="toggleLanguage()">
+          <span>🌐</span>
+          <span id="langToggleText">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- 1. Hero -->
+    <section class="section-card hero">
+      <div>
+        <div class="hero-tag" data-i18n="heroTag">🎮 مراجعة السيشن الثامن • Eng: Habiba Mohamed</div>
+        <h1 data-i18n="heroTitle">Witch & Crystal Mission 🧙‍♀️💎</h1>
+        <p data-i18n="heroDesc">
+          أهلاً يا بطل البرمجة! النهاردة سيشن مراجعة وتطبيق كامل: هنكمل لعبة الساحرة والكريستالة (Complete Game) باستخدام الأسهم، المتغيرات، الشرط، والأصوات!
+        </p>
+        <a href="#arrows-section" class="cta-btn" data-i18n="heroBtn">يلا نبدأ المراجعة! 🚀</a>
+
+        <div class="objectives-grid">
+          <div class="obj-pill"><span>✅</span> <span data-i18n="obj1">تحريك الساحرة بالأسهم</span></div>
+          <div class="obj-pill"><span>✅</span> <span data-i18n="obj2">كود الساحرة (Witch Blocks)</span></div>
+          <div class="obj-pill"><span>✅</span> <span data-i18n="obj3">كود الكريستالة (Crystal Blocks)</span></div>
+          <div class="obj-pill"><span>✅</span> <span data-i18n="obj4">العب اللعبة الكاملة هنا!</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="float-anim" style="font-size: 4.8rem; line-height: 1.1;">🧙‍♀️💎</div>
+        <div style="margin-top: 12px; font-weight: 900; font-size: 1.15rem;" data-i18n="heroMissionCard">
+          Let's Do This! Complete Game
+        </div>
+        <div style="margin-top: 6px; font-size: 0.92rem; opacity: 0.9;" data-i18n="heroMissionSub">
+          اجمع أكبر عدد من الكريستالات ⭐
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Nav -->
+    <nav class="quick-nav">
+      <a class="nav-pill" href="#arrows-section" data-i18n="nav1">1. الحركة بالأسهم</a>
+      <a class="nav-pill" href="#witch-section" data-i18n="nav2">2. كود الساحرة</a>
+      <a class="nav-pill" href="#crystal-section" data-i18n="nav3">3. كود الكريستالة</a>
+      <a class="nav-pill" href="#game-section" data-i18n="nav4">4. اللعبة التفاعلية</a>
+      <a class="nav-pill" href="#quiz-section" data-i18n="nav5">5. اختبار المراجعة</a>
+    </nav>
+
+    <!-- 2. Moving Sprite Using Arrows -->
+    <section id="arrows-section" class="section-card">
+      <div class="section-badge" data-i18n="s1Badge">الجزء 1 • Arrow Movement</div>
+      <h2 class="section-title" data-i18n="s1Title">إزاي نحرك الشخصية بالأسهم؟ (X و Y) ⌨️</h2>
+      <p class="section-desc" data-i18n="s1Desc">
+        في Scratch، الشاشة مقسمة لمحورين: <strong>X</strong> (يمين وشمال) و <strong>Y</strong> (فوق وتحت). دي البلوكات الأربعة لتحريك الساحرة:
+      </p>
+
+      <div class="arrows-grid">
+        <div class="scratch-stack">
+          <div class="sc-block sc-event">when <span class="sc-dropdown">up arrow ▾</span> key pressed</div>
+          <div class="sc-block sc-motion">change y by <span class="sc-input">10</span></div>
+        </div>
+        <div class="scratch-stack">
+          <div class="sc-block sc-event">when <span class="sc-dropdown">down arrow ▾</span> key pressed</div>
+          <div class="sc-block sc-motion">change y by <span class="sc-input">-10</span></div>
+        </div>
+        <div class="scratch-stack">
+          <div class="sc-block sc-event">when <span class="sc-dropdown">right arrow ▾</span> key pressed</div>
+          <div class="sc-block sc-motion">change x by <span class="sc-input">10</span></div>
+        </div>
+        <div class="scratch-stack">
+          <div class="sc-block sc-event">when <span class="sc-dropdown">left arrow ▾</span> key pressed</div>
+          <div class="sc-block sc-motion">change x by <span class="sc-input">-10</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Witch Blocks -->
+    <section id="witch-section" class="section-card">
+      <div class="section-badge" data-i18n="s2Badge">الجزء 2 • Witch Blocks</div>
+      <h2 class="section-title" data-i18n="s2Title">إزاي نعمل بلوكات الساحرة؟ 🧙‍♀️</h2>
+      <p class="section-desc" data-i18n="s2Desc">
+        أول ما اللعبة تبدأ، الساحرة بترجع لمكانها الثابت، وتصفّر عداد الـ <strong>crystal</strong>، وبعدين تفضل تراقب: لو لمست الكريستالة تزود 1 وتشغل صوت السحر!
+      </p>
+
+      <div class="grid-2">
+        <div class="scratch-stack">
+          <div class="sc-block sc-event">when 🏁 clicked</div>
+          <div class="sc-block sc-motion">go to x: <span class="sc-input">-172</span> y: <span class="sc-input">-30</span></div>
+          <div class="sc-block sc-variable">set <span class="sc-dropdown">crystal ▾</span> to <span class="sc-input">0</span></div>
+          <div class="sc-block sc-control">forever</div>
+          <div class="sc-indent">
+            <div class="sc-block sc-control">if <span class="sc-sensing">touching <span class="sc-dropdown">Crystal ▾</span> ?</span> then</div>
+            <div class="sc-indent">
+              <div class="sc-block sc-variable">change <span class="sc-dropdown">crystal ▾</span> by <span class="sc-input">1</span></div>
+              <div class="sc-block sc-sound">play sound <span class="sc-dropdown">Magic Spell ▾</span> until done</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h3 data-i18n="s2NoteTitle">💡 خطوات الكود بالبساطة:</h3>
+          <ul style="padding-inline-start: 20px; font-weight: 700; color: #243E6B;">
+            <li data-i18n="s2Step1"><code>go to x: -172 y: -30</code>: عشان تبدأ كل جيم من نفس المكان.</li>
+            <li data-i18n="s2Step2"><code>set crystal to 0</code>: بنصفّر السكور في أول اللعبة.</li>
+            <li data-i18n="s2Step3"><code>forever + if touching Crystal</code>: لو لمست الكريستالة نزود 1 ونشغل صوت <strong>Magic Spell</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Crystal Blocks -->
+    <section id="crystal-section" class="section-card">
+      <div class="section-badge" data-i18n="s3Badge">الجزء 3 • Crystal Blocks</div>
+      <h2 class="section-title" data-i18n="s3Title">إزاي نعمل بلوكات الكريستالة؟ 💎</h2>
+      <p class="section-desc" data-i18n="s3Desc">
+        الكريستالة بتفضل تتنقل لمكان عشوائي، وتغير شكلها (<code>next costume</code>)، وتستنى نص ثانية عشان اللعبة تبقى سريعة وممتعة!
+      </p>
+
+      <div class="grid-2">
+        <div class="scratch-stack">
+          <div class="sc-block sc-event">when 🏁 clicked</div>
+          <div class="sc-block sc-control">forever</div>
+          <div class="sc-indent">
+            <div class="sc-block sc-motion">go to <span class="sc-dropdown">random position ▾</span></div>
+            <div class="sc-block sc-looks">next costume</div>
+            <div class="sc-block sc-control">wait <span class="sc-input">0.5</span> seconds</div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h3 data-i18n="s3NoteTitle">✨ ليه بنحط wait 0.5 seconds؟</h3>
+          <p data-i18n="s3NoteText">
+            لو محطيناش <strong>wait</strong>، الكريستالة هتنط بسرعة جنونية جداً ومش هتلحق تلمسها! نص ثانية بتخليها تقف لحظة صغيرة تقدر تلحقها فيها.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Interactive Witch & Crystal Game -->
+    <section id="game-section" class="section-card">
+      <div class="section-badge" data-i18n="s4Badge">الجزء 4 • Complete Game</div>
+      <h2 class="section-title" data-i18n="s4Title">جرّب لعبة الساحرة والكريستالة دلوقتي! 🎮</h2>
+      <p class="section-desc" data-i18n="s4Desc">
+        استخدم <strong>أسهم الكيبورد</strong> (أو أزرار الأسهم اللي تحت للموبايل) وحاول تلمس الكريستالة قبل ما تنط لمكان جديد!
+      </p>
+
+      <div class="game-box" style="margin-top: 0;">
+        <div class="game-header">
+          <div class="game-title" data-i18n="g1Title">🌲 الغابة السحرية (Crystal Collector)</div>
+          <button class="btn btn-orange" type="button" onclick="resetWitchGame()" data-i18n="g1Reset">🔄 set crystal to 0</button>
+        </div>
+
+        <div id="forestStage" class="forest-wrap">
+          <div class="forest-hud">
+            <div class="score-pill">
+              <span>crystal</span>
+              <span id="crystalScore" class="score-val">0</span>
+            </div>
+            <div class="score-pill" style="background: rgba(20, 45, 96, 0.75);">
+              <span>Best:</span>
+              <span id="crystalBest" class="score-val">0</span>
+            </div>
+          </div>
+          <!-- Decorative trees -->
+          <div style="position:absolute; left:8%; bottom:30%; font-size:4.2rem; opacity:0.65; pointer-events:none;">🌲</div>
+          <div style="position:absolute; right:10%; bottom:32%; font-size:4.5rem; opacity:0.65; pointer-events:none;">🌳</div>
+          <div style="position:absolute; left:48%; bottom:36%; font-size:3.2rem; opacity:0.5; pointer-events:none;">🌲</div>
+
+          <div id="witchSprite" class="sprite witch-sprite" style="left: 20%; top: 68%;">🧙‍♀️</div>
+          <div id="crystalSprite" class="sprite crystal-sprite" style="left: 72%; top: 55%;">💎</div>
+        </div>
+
+        <!-- Mobile / Click D-Pad -->
+        <div class="dpad" aria-label="Arrow Controls">
+          <div></div>
+          <button class="btn btn-primary" type="button" onclick="moveWitch(0, -10)">⬆️</button>
+          <div></div>
+          <button class="btn btn-primary" type="button" onclick="moveWitch(-10, 0)">⬅️</button>
+          <button class="btn btn-primary" type="button" onclick="moveWitch(0, 10)">⬇️</button>
+          <button class="btn btn-primary" type="button" onclick="moveWitch(10, 0)">➡️</button>
+        </div>
+        <div id="witchFeedback" class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- 6. Revision Quiz -->
+    <section id="quiz-section" class="section-card">
+      <div class="section-badge" data-i18n="s5Badge">الجزء 5 • Revision Quiz</div>
+      <h2 class="section-title" data-i18n="s5Title">اختبار المراجعة السريع 🧩</h2>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q1Text">1️⃣ عشان نحرك الساحرة لفوق لما نضغط <code>up arrow</code>، بنستخدم إيه؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(1, 'y10')">change y by 10</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(1, 'y-10')">change y by -10</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(1, 'x10')">change x by 10</button>
+        </div>
+        <div id="q1Feedback" class="feedback"></div>
+      </div>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q2Text">2️⃣ إيه البلوك اللي بيخلي الكريستالة تغيّر شكلها كل مرة تنط فيها؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(2, 'wait')">wait 0.5 seconds</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(2, 'costume')">next costume</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(2, 'sound')">play sound</button>
+        </div>
+        <div id="q2Feedback" class="feedback"></div>
+      </div>
+
+      <div class="challenge-row">
+        <div class="quiz-q" data-i18n="q3Text">3️⃣ عشان نرجع عداد الكريستال لصفر أول ما نضغط العلم الأخضر، نختار إيه؟</div>
+        <div class="options-grid">
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(3, 'set0')">set crystal to 0</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(3, 'change1')">change crystal by 1</button>
+          <button class="btn btn-outline" type="button" onclick="checkQuiz(3, 'random')">go to random position</button>
+        </div>
+        <div id="q3Feedback" class="feedback"></div>
+      </div>
+
+      <div class="homework-banner">
+        <div style="font-size: 2.8rem; margin-bottom: 6px;">📝</div>
+        <h3 style="font-size: 1.45rem; font-weight: 900; color: var(--deep-navy); margin-bottom: 8px;" data-i18n="hwTitle">
+          الواجب (Home Work)
+        </h3>
+        <p style="font-size: 1.1rem; font-weight: 800; color: #3D2B00;" data-i18n="hwText">
+          برافو عليك يا بطل! Ask your teacher about home work from the worksheet.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    YC School © 2026 — Scratch Session 8: Witch & Crystal Revision (Eng: Habiba Mohamed) 🧙‍♀️💎
+  </footer>
+
+  <script>
+    // Bilingual text map
+    const i18n = {
+      ar: {
+        headerSub: "Scratch Session 8 • Revision",
+        starsLabel: "نجومك:",
+        heroTag: "🎮 مراجعة السيشن الثامن • Eng: Habiba Mohamed",
+        heroTitle: "Witch & Crystal Mission 🧙‍♀️💎",
+        heroDesc: "أهلاً يا بطل البرمجة! النهاردة سيشن مراجعة وتطبيق كامل: هنكمل لعبة الساحرة والكريستالة (Complete Game) باستخدام الأسهم، المتغيرات، الشرط، والأصوات!",
+        heroBtn: "يلا نبدأ المراجعة! 🚀",
+        obj1: "تحريك الساحرة بالأسهم",
+        obj2: "كود الساحرة (Witch Blocks)",
+        obj3: "كود الكريستالة (Crystal Blocks)",
+        obj4: "العب اللعبة الكاملة هنا!",
+        heroMissionCard: "Let's Do This! Complete Game",
+        heroMissionSub: "اجمع أكبر عدد من الكريستالات ⭐",
+        nav1: "1. الحركة بالأسهم",
+        nav2: "2. كود الساحرة",
+        nav3: "3. كود الكريستالة",
+        nav4: "4. اللعبة التفاعلية",
+        nav5: "5. اختبار المراجعة",
+        s1Badge: "الجزء 1 • Arrow Movement",
+        s1Title: "إزاي نحرك الشخصية بالأسهم؟ (X و Y) ⌨️",
+        s1Desc: "في Scratch، الشاشة مقسمة لمحورين: <strong>X</strong> (يمين وشمال) و <strong>Y</strong> (فوق وتحت). دي البلوكات الأربعة لتحريك الساحرة:",
+        s2Badge: "الجزء 2 • Witch Blocks",
+        s2Title: "إزاي نعمل بلوكات الساحرة؟ 🧙‍♀️",
+        s2Desc: "أول ما اللعبة تبدأ، الساحرة بترجع لمكانها الثابت، وتصفّر عداد الـ <strong>crystal</strong>، وبعدين تفضل تراقب: لو لمست الكريستالة تزود 1 وتشغل صوت السحر!",
+        s2NoteTitle: "💡 خطوات الكود بالبساطة:",
+        s2Step1: "<code>go to x: -172 y: -30</code>: عشان تبدأ كل جيم من نفس المكان.",
+        s2Step2: "<code>set crystal to 0</code>: بنصفّر السكور في أول اللعبة.",
+        s2Step3: "<code>forever + if touching Crystal</code>: لو لمست الكريستالة نزود 1 ونشغل صوت <strong>Magic Spell</strong>.",
+        s3Badge: "الجزء 3 • Crystal Blocks",
+        s3Title: "إزاي نعمل بلوكات الكريستالة؟ 💎",
+        s3Desc: "الكريستالة بتفضل تتنقل لمكان عشوائي، وتغير شكلها (<code>next costume</code>)، وتستنى نص ثانية عشان اللعبة تبقى سريعة وممتعة!",
+        s3NoteTitle: "✨ ليه بنحط wait 0.5 seconds؟",
+        s3NoteText: "لو محطيناش <strong>wait</strong>، الكريستالة هتنط بسرعة جنونية جداً ومش هتلحق تلمسها! نص ثانية بتخليها تقف لحظة صغيرة تقدر تلحقها فيها.",
+        s4Badge: "الجزء 4 • Complete Game",
+        s4Title: "جرّب لعبة الساحرة والكريستالة دلوقتي! 🎮",
+        s4Desc: "استخدم <strong>أسهم الكيبورد</strong> (أو أزرار الأسهم اللي تحت للموبايل) وحاول تلمس الكريستالة قبل ما تنط لمكان جديد!",
+        g1Title: "🌲 الغابة السحرية (Crystal Collector)",
+        g1Reset: "🔄 set crystal to 0",
+        s5Badge: "الجزء 5 • Revision Quiz",
+        s5Title: "اختبار المراجعة السريع 🧩",
+        q1Text: "1️⃣ عشان نحرك الساحرة لفوق لما نضغط <code>up arrow</code>، بنستخدم إيه؟",
+        q2Text: "2️⃣ إيه البلوك اللي بيخلي الكريستالة تغيّر شكلها كل مرة تنط فيها؟",
+        q3Text: "3️⃣ عشان نرجع عداد الكريستال لصفر أول ما نضغط العلم الأخضر، نختار إيه؟",
+        hwTitle: "الواجب (Home Work)",
+        hwText: "برافو عليك يا بطل! Ask your teacher about home work from the worksheet."
+      },
+      en: {
+        headerSub: "Scratch Session 8 • Revision",
+        starsLabel: "Stars:",
+        heroTag: "🎮 Session 8 Revision • Eng: Habiba Mohamed",
+        heroTitle: "Witch & Crystal Mission 🧙‍♀️💎",
+        heroDesc: "Welcome back young coder! Today we complete the Witch & Crystal game using arrow keys, variables, conditions, and sound effects!",
+        heroBtn: "Start Revision! 🚀",
+        obj1: "Move sprite with arrows",
+        obj2: "Build Witch blocks",
+        obj3: "Build Crystal blocks",
+        obj4: "Play the complete game!",
+        heroMissionCard: "Let's Do This! Complete Game",
+        heroMissionSub: "Collect as many crystals as you can ⭐",
+        nav1: "1. Arrow Keys",
+        nav2: "2. Witch Blocks",
+        nav3: "3. Crystal Blocks",
+        nav4: "4. Play Game",
+        nav5: "5. Revision Quiz",
+        s1Badge: "Part 1 • Arrow Movement",
+        s1Title: "How to move sprite using arrows? (X & Y) ⌨️",
+        s1Desc: "In Scratch, the stage uses <strong>X</strong> (left/right) and <strong>Y</strong> (up/down). Use these 4 blocks to move the witch:",
+        s2Badge: "Part 2 • Witch Blocks",
+        s2Title: "How to do Witch blocks? 🧙‍♀️",
+        s2Desc: "When the green flag is clicked, the witch resets her position and crystal score, then forever checks if she is touching the Crystal!",
+        s2NoteTitle: "💡 Step-by-step logic:",
+        s2Step1: "<code>go to x: -172 y: -30</code>: Start from the same spot every game.",
+        s2Step2: "<code>set crystal to 0</code>: Reset the counter at the beginning.",
+        s2Step3: "<code>forever + if touching Crystal</code>: Add 1 and play <strong>Magic Spell</strong> sound.",
+        s3Badge: "Part 3 • Crystal Blocks",
+        s3Title: "How to do Crystal blocks? 💎",
+        s3Desc: "The crystal keeps jumping to a random position, switches to the <code>next costume</code>, and waits 0.5 seconds!",
+        s3NoteTitle: "✨ Why add wait 0.5 seconds?",
+        s3NoteText: "Without <strong>wait</strong>, the crystal would teleport too fast to catch! Half a second gives players a fun chance to grab it.",
+        s4Badge: "Part 4 • Complete Game",
+        s4Title: "Play the Witch & Crystal Game Now! 🎮",
+        s4Desc: "Use your <strong>Keyboard Arrow Keys</strong> (or the on-screen buttons below) to catch the crystal!",
+        g1Title: "🌲 Magic Forest (Crystal Collector)",
+        g1Reset: "🔄 set crystal to 0",
+        s5Badge: "Part 5 • Revision Quiz",
+        s5Title: "Quick Revision Quiz 🧩",
+        q1Text: "1️⃣ To move the witch UP when <code>up arrow</code> is pressed, which block do we use?",
+        q2Text: "2️⃣ Which block makes the crystal change its look every time it jumps?",
+        q3Text: "3️⃣ To reset the crystal score to zero at the start, which block do we pick?",
+        hwTitle: "Home Work",
+        hwText: "Awesome work! Ask your teacher about home work from the worksheet."
+      }
+    };
+
+    let currentLang = 'ar';
+    let totalStars = 0;
+    const awardedKeys = new Set();
+
+    function addStar(key, amount = 1) {
+      if (awardedKeys.has(key)) return;
+      awardedKeys.add(key);
+      totalStars += amount;
+      document.getElementById('totalStars').textContent = totalStars;
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langToggleText').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.innerHTML = i18n[currentLang][key];
+      });
+    }
+
+    function showFeedback(id, isOk, msg) {
+      const el = document.getElementById(id);
+      el.className = 'feedback show ' + (isOk ? 'ok' : 'no');
+      el.textContent = msg;
+    }
+
+    // Witch & Crystal Game Logic
+    let witchX = 20, witchY = 68;
+    let crystalX = 72, crystalY = 55;
+    let crystalScore = 0, crystalBest = 0;
+    const crystalColors = ['hue-rotate(0deg)', 'hue-rotate(70deg)', 'hue-rotate(140deg)', 'hue-rotate(240deg)'];
+    let costumeIdx = 0;
+
+    function spawnPop(x, y, text) {
+      const stage = document.getElementById('forestStage');
+      const pop = document.createElement('div');
+      pop.className = 'pop-text';
+      pop.textContent = text;
+      pop.style.left = x + '%';
+      pop.style.top = y + '%';
+      stage.appendChild(pop);
+      setTimeout(() => pop.remove(), 700);
+    }
+
+    function jumpCrystal() {
+      const c = document.getElementById('crystalSprite');
+      crystalX = 12 + Math.random() * 76;
+      crystalY = 24 + Math.random() * 62;
+      costumeIdx = (costumeIdx + 1) % crystalColors.length;
+      c.style.left = crystalX + '%';
+      c.style.top = crystalY + '%';
+      c.style.filter = `${crystalColors[costumeIdx]} drop-shadow(0 0 12px rgba(100,220,255,0.9))`;
+    }
+
+    function checkTouch() {
+      if (Math.hypot(witchX - crystalX, witchY - crystalY) < 12) {
+        crystalScore += 1;
+        if (crystalScore > crystalBest) crystalBest = crystalScore;
+        document.getElementById('crystalScore').textContent = crystalScore;
+        document.getElementById('crystalBest').textContent = crystalBest;
+        spawnPop(crystalX, crystalY, '+1 💎');
+        if (crystalScore === 3) addStar('crystal-3', 1);
+        jumpCrystal();
+      }
+    }
+
+    function moveWitch(dx, dy) {
+      witchX = Math.max(6, Math.min(94, witchX + dx));
+      witchY = Math.max(18, Math.min(88, witchY + dy));
+      const w = document.getElementById('witchSprite');
+      w.style.left = witchX + '%';
+      w.style.top = witchY + '%';
+      checkTouch();
+    }
+
+    function resetWitchGame() {
+      crystalScore = 0;
+      witchX = 20;
+      witchY = 68;
+      document.getElementById('crystalScore').textContent = crystalScore;
+      const w = document.getElementById('witchSprite');
+      w.style.left = witchX + '%';
+      w.style.top = witchY + '%';
+      jumpCrystal();
+      showFeedback('witchFeedback', true, currentLang === 'ar' ? '🔄 تم تصفير العداد باستخدام set crystal to 0!' : '🔄 Counter reset using set crystal to 0!');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        if (e.key === 'ArrowUp') moveWitch(0, -6);
+        if (e.key === 'ArrowDown') moveWitch(0, 6);
+        if (e.key === 'ArrowLeft') moveWitch(-6, 0);
+        if (e.key === 'ArrowRight') moveWitch(6, 0);
+      }
+    });
+
+    // Crystal auto-jumps every 1.2s (friendly pace for browser play)
+    setInterval(() => {
+      jumpCrystal();
+      checkTouch();
+    }, 1200);
+
+    // Revision Quiz
+    function checkQuiz(num, choice) {
+      const answers = { 1: 'y10', 2: 'costume', 3: 'set0' };
+      const ok = answers[num] === choice;
+      const id = 'q' + num + 'Feedback';
+      if (ok) {
+        addStar('s8-q' + num, 1);
+        showFeedback(id, true, currentLang === 'ar' ? '🏆 إجابة صحيحة! ممتاز يا بطل (+1 ⭐)' : '🏆 Correct! Awesome job (+1 ⭐)');
+      } else {
+        showFeedback(id, false, currentLang === 'ar' ? '❌ جرّب تاني وراجع البلوكات اللي فوق!' : '❌ Try again and check the blocks above!');
+      }
+    }
+  </script>
+</body>
+</html>

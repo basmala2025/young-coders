@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Level 3 - Session 1: Functions & The Sleeping Function Lab</title>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['Consolas', 'Monaco', 'Courier New', 'monospace'],
+          },
+          colors: {
+            yc: {
+              royal: '#0755E8',
+              sky: '#13A8E8',
+              navy: '#142D60',
+              yellow: '#FFCC00',
+              orange: '#FF9638',
+              indigo: '#6366F1',
+              emerald: '#10B981',
+              lightblue: '#DCEBFF',
+              ice: '#F3F8FF',
+              canvas: '#F7F9FC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #F7F9FC;
+      color: #142D60;
+      scroll-behavior: smooth;
+    }
+    code, pre, .font-mono {
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+      direction: ltr !important;
+      text-align: left !important;
+    }
+    /* Custom Animations for Sleeping & Waking Metaphor */
+    @keyframes floatZzz {
+      0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+      40% { opacity: 1; }
+      100% { transform: translate(18px, -28px) scale(1.25); opacity: 0; }
+    }
+    .zzz-1 { animation: floatZzz 2.6s infinite ease-out; }
+    .zzz-2 { animation: floatZzz 2.6s infinite ease-out 0.8s; }
+    .zzz-3 { animation: floatZzz 2.6s infinite ease-out 1.6s; }
+
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(18deg); }
+      30% { transform: rotate(-16deg); }
+      45% { transform: rotate(14deg); }
+      60% { transform: rotate(-12deg); }
+      75% { transform: rotate(6deg); }
+    }
+    .ring-active {
+      transform-origin: top center;
+      animation: bellRing 0.65s ease-in-out;
+    }
+
+    @keyframes bounceWake {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-16px) scale(1.06); }
+      65% { transform: translateY(4px) scale(0.98); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .wake-bounce {
+      animation: bounceWake 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+    }
+    .awake-glow {
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    @keyframes dropItem {
+      0% { transform: translateY(-28px); opacity: 0; }
+      70% { transform: translateY(4px); opacity: 1; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .arg-drop {
+      animation: dropItem 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #DCEBFF; }
+    ::-webkit-scrollbar-thumb { background: #0755E8; border-radius: 9999px; }
+
+    /* RTL Alignment & Layout Fixes */
+    [dir="rtl"] .rtl-flip-border {
+      border-left-width: 0 !important;
+      border-right-width: 4px !important;
+    }
+    [dir="rtl"] .match-left-btn,
+    [dir="rtl"] .match-right-btn {
+      text-align: right;
+    }
+    [dir="rtl"] .quiz-opt {
+      text-align: right;
+    }
+    [dir="rtl"] input[type="number"],
+    [dir="rtl"] input[type="text"] {
+      direction: ltr;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-yc-yellow selection:text-yc-navy">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-2 border-yc-lightblue shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <!-- YC School Official SVG Brand Logo -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-12 h-12 rounded-2xl bg-yc-ice border border-yc-lightblue flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg viewBox="0 0 120 120" class="w-10 h-10" aria-label="YC School Logo">
+            <defs>
+              <linearGradient id="ycBlueMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#13A8E8" />
+                <stop offset="100%" stop-color="#0755E8" />
+              </linearGradient>
+              <linearGradient id="ycBlueDark" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0755E8" />
+                <stop offset="100%" stop-color="#142D60" />
+              </linearGradient>
+            </defs>
+            <!-- Sun Circle -->
+            <circle cx="58" cy="28" r="15" fill="#FFCC00" />
+            <!-- Left & Right Uplifted Arms (Y-curve) -->
+            <path d="M28 45 C42 48, 53 58, 58 70 C50 66, 38 56, 28 45 Z" fill="#13A8E8" />
+            <path d="M90 36 C70 42, 46 65, 46 88 C46 102, 62 106, 76 96 C88 88, 94 76, 92 73 C89 71, 80 83, 68 85 C58 86, 56 75, 65 62 C73 50, 86 42, 90 36 Z" fill="url(#ycBlueMain)" />
+            <path d="M58 78 C59 90, 67 96, 76 96 C64 104, 49 102, 47 89 C46 82, 52 78, 58 78 Z" fill="url(#ycBlueDark)" />
+            <!-- Four-point Sparkle -->
+            <path d="M98 18 Q98 28 108 28 Q98 28 98 38 Q98 28 88 28 Q98 28 98 18 Z" fill="#13A8E8" />
+            <!-- Floating Bubbles -->
+            <circle cx="22" cy="34" r="4.5" fill="#13A8E8" />
+            <circle cx="15" cy="50" r="5" fill="#38BDF8" />
+            <circle cx="24" cy="66" r="4" fill="#0755E8" />
+            <circle cx="31" cy="78" r="2.5" fill="#13A8E8" />
+            <circle cx="96" cy="55" r="5.5" fill="#1D4ED8" />
+            <circle cx="83" cy="71" r="3.5" fill="#3B82F6" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-black text-lg sm:text-xl tracking-tight text-yc-navy leading-none">YC SCHOOL</span>
+          <span class="text-xs font-bold text-yc-royal mt-0.5" data-i18n="academySub">Young Coders Academy</span>
+        </div>
+      </a>
+
+      <!-- Center Badge -->
+      <div class="hidden md:flex items-center gap-2 bg-yc-ice border border-yc-lightblue px-4 py-1.5 rounded-full">
+        <span class="w-2.5 h-2.5 rounded-full bg-yc-sky animate-pulse"></span>
+        <span class="font-extrabold text-sm text-yc-navy" data-i18n="sessionBadge">Python • Level 3 • Session 1</span>
+      </div>
+
+      <!-- Right Controls: Live Stars + Language Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Stars Counter -->
+        <div id="starCounterBox" class="flex items-center gap-1.5 bg-amber-50 border-2 border-yc-yellow px-3 py-1.5 rounded-2xl shadow-sm transition-transform">
+          <span class="text-lg">⭐</span>
+          <span id="starCount" class="font-black text-sm sm:text-base text-yc-navy">0 / 8</span>
+        </div>
+
+        <!-- Instant Bilingual Toggle -->
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="flex items-center gap-1.5 bg-yc-royal hover:bg-yc-navy text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer">
+          <span>🌐</span>
+          <span id="langToggleLabel">عربي + English</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+    <!-- 1. HERO & SESSION ROADMAP -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-yc-navy via-yc-royal to-yc-sky text-white p-6 sm:p-10 shadow-xl">
+      <div class="absolute -right-12 -top-12 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-12 -bottom-12 w-64 h-64 bg-yc-yellow/20 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold">
+            <span>🐍</span>
+            <span data-i18n="heroPill">Level 3 • Session 1 — Functions Mastery</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight" data-i18n="heroTitle">
+            Python Functions: The Sleeping Function &amp; Calling Lab! 😴🔔
+          </h1>
+          <p class="text-blue-100 text-base sm:text-lg font-semibold leading-relaxed" data-i18n="heroDesc">
+            Discover how to build smart reusable code machines with <code class="bg-white/20 text-yc-yellow px-2 py-0.5 rounded-lg font-bold">def</code>, wake them up with <code class="bg-white/20 text-yc-yellow px-2 py-0.5 rounded-lg font-bold">Calling ()</code>, feed them <code class="bg-white/20 text-yc-yellow px-2 py-0.5 rounded-lg font-bold">Parameters</code>, and get answers back with <code class="bg-white/20 text-yc-yellow px-2 py-0.5 rounded-lg font-bold">return</code>!
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#sec-sleep" class="bg-yc-yellow hover:bg-amber-300 text-yc-navy font-black px-5 py-3 rounded-2xl shadow-lg transition-transform hover:-translate-y-0.5 inline-flex items-center gap-2">
+              <span>🔔</span>
+              <span data-i18n="heroCta">Enter the Sleeping Function Lab</span>
+            </a>
+            <a href="#sec-game" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold px-5 py-3 rounded-2xl transition-colors inline-flex items-center gap-2">
+              <span>🎮</span>
+              <span data-i18n="heroGameBtn">Play Matching Game</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Session 1 Roadmap Card -->
+        <div class="lg:col-span-5 bg-white/12 backdrop-blur-md border border-white/25 rounded-3xl p-5 sm:p-6 space-y-3">
+          <h2 class="font-black text-lg flex items-center gap-2 text-yc-yellow">
+            <span>🗺️</span>
+            <span data-i18n="roadmapTitle">Today's Mission Roadmap</span>
+          </h2>
+          <ul class="space-y-2.5 text-sm font-bold">
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-yellow text-yc-navy font-black flex items-center justify-center text-xs">1</span>
+              <span data-i18n="road1">Sleeping Function (def) vs. Calling Alarm ()</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-sky text-white font-black flex items-center justify-center text-xs">2</span>
+              <span data-i18n="road2">Why Use Functions? (Clean, Reusable, Easy to Fix)</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-orange text-white font-black flex items-center justify-center text-xs">3</span>
+              <span data-i18n="road3">Parameters &amp; Arguments Machine (a, b)</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-yc-emerald text-white font-black flex items-center justify-center text-xs">4</span>
+              <span data-i18n="road4">return Statement &amp; Default Parameters</span>
+            </li>
+            <li class="flex items-center gap-2.5 bg-white/10 px-3.5 py-2 rounded-xl">
+              <span class="w-6 h-6 rounded-full bg-white text-yc-navy font-black flex items-center justify-center text-xs">★</span>
+              <span data-i18n="road5">Mini-Game, In-Session Task &amp; Homework Studio</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TOPIC 1: WHAT IS A FUNCTION? + THE SLEEPING FUNCTION & CALLING SIMULATOR -->
+    <section id="sec-sleep" class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+      <div class="bg-yc-ice border-b-2 border-yc-lightblue px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-yc-royal text-white font-black text-lg flex items-center justify-center shadow">1</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-yc-navy" data-i18n="t1Title">What is a Function? &amp; The Sleeping Function Metaphor</h2>
+            <p class="text-sm font-bold text-slate-600" data-i18n="t1Sub">A reusable code machine that sleeps until you call its name!</p>
+          </div>
+        </div>
+        <span id="sleepStatusBadge" class="px-4 py-1.5 rounded-full font-black text-xs sm:text-sm bg-indigo-100 text-yc-indigo border border-indigo-300 flex items-center gap-2">
+          <span>😴</span>
+          <span data-i18n="badgeSleeping">SLEEPING STATE (def only)</span>
+        </span>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-8">
+        <!-- Definition Explanation Banner -->
+        <div class="bg-yc-ice border-l-4 rtl-flip-border border-yc-royal rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div class="text-3xl shrink-0">🤖</div>
+          <p class="text-sm sm:text-base font-bold text-yc-navy leading-relaxed" data-i18n="t1DefText">
+            A <strong>Function</strong> is a block of code we write once and reuse anytime—just like a smart robot machine! When we write <code class="bg-white px-2 py-0.5 rounded border border-yc-lightblue text-yc-royal font-bold">def greet():</code>, the robot goes into its cozy bed and <strong>sleeps (😴 Zzz...)</strong>. It does <strong>NOTHING</strong> until we ring the alarm by <strong>Calling</strong> it: <code class="bg-white px-2 py-0.5 rounded border border-yc-lightblue text-yc-emerald font-bold">greet()</code>!
+          </p>
+        </div>
+
+        <!-- VISUAL ANATOMY OF A PYTHON FUNCTION (FROM SLIDES) -->
+        <div class="bg-slate-50 border-2 border-yc-lightblue rounded-3xl p-5 sm:p-6">
+          <h3 class="text-base sm:text-lg font-black text-yc-navy mb-4 flex items-center gap-2">
+            <span>🔍</span>
+            <span data-i18n="anatomyHeading">Anatomy of a Python Function (Slide Breakdown)</span>
+          </h3>
+          <div class="w-full overflow-x-auto" dir="ltr">
+            <svg viewBox="0 0 820 275" class="w-full min-w-[640px] h-auto select-none" role="img" aria-label="Anatomy of a Python Function Diagram">
+              <!-- Code Card Background -->
+              <rect x="20" y="20" width="380" height="235" rx="20" fill="#142D60" />
+              <circle cx="48" cy="44" r="6" fill="#FF5F56" />
+              <circle cx="68" cy="44" r="6" fill="#FFBD2E" />
+              <circle cx="88" cy="44" r="6" fill="#27C93F" />
+              <text x="115" y="49" fill="#93C5FD" font-family="Consolas, monospace" font-size="13" font-weight="bold">anatomy.py</text>
+
+              <!-- Line 1: def greet(): -->
+              <rect x="36" y="68" width="54" height="32" rx="8" fill="#6366F1" fill-opacity="0.35" stroke="#818CF8" stroke-width="2" />
+              <text x="45" y="90" fill="#C7D2FE" font-family="Consolas, monospace" font-size="20" font-weight="bold">def</text>
+
+              <rect x="98" y="68" width="112" height="32" rx="8" fill="#13A8E8" fill-opacity="0.3" stroke="#38BDF8" stroke-width="2" />
+              <text x="106" y="90" fill="#7DD3FC" font-family="Consolas, monospace" font-size="20" font-weight="bold">greet()</text>
+              <text x="214" y="90" fill="#FFFFFF" font-family="Consolas, monospace" font-size="20" font-weight="bold">:</text>
+
+              <!-- Line 2: indented body -->
+              <rect x="64" y="114" width="295" height="34" rx="8" fill="#FF9638" fill-opacity="0.25" stroke="#FB923C" stroke-width="2" />
+              <text x="74" y="137" fill="#FDE68A" font-family="Consolas, monospace" font-size="18" font-weight="bold">print('Hello World!')</text>
+
+              <!-- Line 4: greet() call -->
+              <rect x="36" y="176" width="115" height="34" rx="8" fill="#10B981" fill-opacity="0.3" stroke="#34D399" stroke-width="2" />
+              <text x="46" y="199" fill="#6EE7B7" font-family="Consolas, monospace" font-size="20" font-weight="bold">greet()</text>
+              <text x="162" y="198" fill="#94A3B8" font-family="Consolas, monospace" font-size="14"># Wake up!</text>
+
+              <!-- Callout Labels on Right -->
+              <!-- 1. def keyword -->
+              <path d="M63 68 L63 44 L430 44" fill="none" stroke="#6366F1" stroke-width="2.5" stroke-dasharray="5,4" />
+              <rect x="430" y="24" width="370" height="40" rx="12" fill="#EEF2FF" stroke="#6366F1" stroke-width="2" />
+              <text x="445" y="49" fill="#3730A3" font-family="Cairo, sans-serif" font-size="14" font-weight="800">1. def keyword ➔ Creates the sleeping function</text>
+
+              <!-- 2. Function name -->
+              <path d="M210 84 L430 96" fill="none" stroke="#13A8E8" stroke-width="2.5" />
+              <rect x="430" y="76" width="370" height="40" rx="12" fill="#E0F2FE" stroke="#13A8E8" stroke-width="2" />
+              <text x="445" y="101" fill="#075985" font-family="Cairo, sans-serif" font-size="14" font-weight="800">2. greet() ➔ Name of the function</text>
+
+              <!-- 3. Function's Body -->
+              <path d="M359 131 L430 148" fill="none" stroke="#FF9638" stroke-width="2.5" />
+              <rect x="430" y="128" width="370" height="40" rx="12" fill="#FFF7ED" stroke="#FF9638" stroke-width="2" />
+              <text x="445" y="153" fill="#9A3412" font-family="Cairo, sans-serif" font-size="14" font-weight="800">3. Indented Body ➔ What it does when awake</text>
+
+              <!-- 4. Call to the Function -->
+              <path d="M151 193 L430 202" fill="none" stroke="#10B981" stroke-width="2.5" />
+              <rect x="430" y="182" width="370" height="42" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="2" />
+              <text x="445" y="208" fill="#065F46" font-family="Cairo, sans-serif" font-size="14" font-weight="800">4. Call greet() ➔ Rings alarm &amp; prints Hello World!</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SLEEPING FUNCTION BEDROOM & LIVE CODE SIMULATOR -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Left: Interactive SVG Bedroom -->
+          <div id="bedroomCard" class="lg:col-span-6 rounded-3xl border-2 border-indigo-200 bg-gradient-to-b from-indigo-950 via-slate-900 to-indigo-900 p-5 text-white flex flex-col justify-between transition-all duration-500 shadow-lg">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full" data-i18n="bedroomLabel">
+                🛏️ Function Bedroom Simulator
+              </span>
+              <span id="wakeCounterPill" class="text-xs font-black bg-yc-yellow text-yc-navy px-3 py-1 rounded-full">
+                Calls: 0
+              </span>
+            </div>
+
+            <!-- Custom Inline SVG Character in Bed -->
+            <div class="my-3 flex justify-center" dir="ltr">
+              <svg id="sleepRobotSvg" viewBox="0 0 360 210" class="w-full max-w-sm h-auto">
+                <!-- Bedroom Window (Night vs Day) -->
+                <rect id="roomWindow" x="25" y="18" width="76" height="68" rx="12" fill="#1E1B4B" stroke="#6366F1" stroke-width="3" />
+                <circle id="moonOrSun" cx="55" cy="45" r="13" fill="#FDE047" />
+                <circle id="moonShadow" cx="61" cy="41" r="11" fill="#1E1B4B" />
+
+                <!-- Alarm Clock on Nightstand -->
+                <g id="alarmClockGroup">
+                  <rect x="275" y="118" width="58" height="58" rx="10" fill="#334155" />
+                  <circle cx="304" cy="96" r="20" fill="#FFFFFF" stroke="#FF9638" stroke-width="4" />
+                  <path d="M286 78 L294 84 M322 78 L314 84" stroke="#FFCC00" stroke-width="4" stroke-linecap="round" />
+                  <path d="M304 96 L304 85 M304 96 L313 96" stroke="#142D60" stroke-width="2.5" stroke-linecap="round" />
+                  <text id="alarmRingText" x="272" y="68" fill="#FFCC00" font-family="Cairo, sans-serif" font-size="13" font-weight="900" opacity="0">🔔 RING RING!</text>
+                </g>
+
+                <!-- Cozy Bed Frame -->
+                <rect x="42" y="148" width="215" height="36" rx="10" fill="#0755E8" />
+                <rect x="36" y="112" width="18" height="78" rx="6" fill="#13A8E8" />
+                <rect x="245" y="132" width="16" height="58" rx="6" fill="#13A8E8" />
+                <!-- Pillow -->
+                <ellipse cx="78" cy="140" rx="26" ry="12" fill="#E0F2FE" />
+
+                <!-- Function Helper Bot Character -->
+                <g id="funcBotGroup">
+                  <!-- Robot Head -->
+                  <rect x="115" y="76" width="74" height="58" rx="18" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3" />
+                  <!-- Antenna -->
+                  <line x1="152" y1="76" x2="152" y2="58" stroke="#FFCC00" stroke-width="4" />
+                  <circle id="botAntennaLight" cx="152" cy="54" r="7" fill="#6366F1" />
+
+                  <!-- Sleeping Eyes (Closed) -->
+                  <g id="eyesSleeping">
+                    <path d="M130 103 Q138 110 146 103" fill="none" stroke="#142D60" stroke-width="3.5" stroke-linecap="round" />
+                    <path d="M158 103 Q166 110 174 103" fill="none" stroke="#142D60" stroke-width="3.5" stroke-linecap="round" />
+                    <path d="M146 118 Q152 122 158 118" fill="none" stroke="#142D60" stroke-width="2.5" stroke-linecap="round" />
+                  </g>
+
+                  <!-- Awake Eyes (Open & Happy) -->
+                  <g id="eyesAwake" opacity="0">
+                    <circle cx="138" cy="101" r="6" fill="#142D60" />
+                    <circle cx="140" cy="99" r="2" fill="#FFFFFF" />
+                    <circle cx="166" cy="101" r="6" fill="#142D60" />
+                    <circle cx="168" cy="99" r="2" fill="#FFFFFF" />
+                    <path d="M140 115 Q152 127 164 115" fill="none" stroke="#142D60" stroke-width="3.5" stroke-linecap="round" />
+                  </g>
+
+                  <!-- Name Tag on Bot -->
+                  <rect x="122" y="136" width="60" height="18" rx="6" fill="#142D60" />
+                  <text x="152" y="149" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="11" font-weight="bold">greet()</text>
+                </g>
+
+                <!-- Blanket (Covers Bot when sleeping) -->
+                <rect id="bedBlanket" x="88" y="128" width="156" height="34" rx="14" fill="#6366F1" stroke="#A5B4FC" stroke-width="2" />
+
+                <!-- Floating Zzz Group -->
+                <g id="zzzGroup">
+                  <text class="zzz-1" x="195" y="75" fill="#C7D2FE" font-family="Cairo, sans-serif" font-size="18" font-weight="900">Z</text>
+                  <text class="zzz-2" x="212" y="60" fill="#A5B4FC" font-family="Cairo, sans-serif" font-size="22" font-weight="900">z</text>
+                  <text class="zzz-3" x="230" y="45" fill="#818CF8" font-family="Cairo, sans-serif" font-size="26" font-weight="900">z</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Interactive Controls -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between bg-white/10 p-3 rounded-2xl border border-white/15">
+                <span class="text-xs sm:text-sm font-bold" data-i18n="toggleCallLabel">Include <code class="text-yc-yellow">greet()</code> Call Line:</span>
+                <button id="toggleCallBtn" onclick="toggleGreetCall()" class="px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-rose-500 text-white shadow transition-all cursor-pointer">
+                  OFF (Sleeping 😴)
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="runSleepSimulator(false)" class="bg-yc-royal hover:bg-blue-600 text-white font-black py-2.5 px-3 rounded-2xl text-xs sm:text-sm shadow-md transition-transform active:scale-95 cursor-pointer flex items-center justify-center gap-1.5">
+                  <span>▶️</span>
+                  <span data-i18n="btnRunCode">Run Code</span>
+                </button>
+                <button onclick="runSleepSimulator(true)" class="bg-yc-emerald hover:bg-emerald-500 text-white font-black py-2.5 px-3 rounded-2xl text-xs sm:text-sm shadow-md transition-transform active:scale-95 cursor-pointer flex items-center justify-center gap-1.5">
+                  <span>🔔</span>
+                  <span data-i18n="btnRingAlarm">Ring Alarm (Call!)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Python Code & Terminal Console -->
+          <div class="lg:col-span-6 flex flex-col justify-between bg-slate-900 rounded-3xl border-2 border-slate-700 p-5 text-white shadow-lg">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                  <span class="font-mono text-xs text-slate-300 ml-2">sleeping_function.py</span>
+                </div>
+                <button onclick="resetSleepSimulator()" class="text-xs font-bold text-slate-400 hover:text-white underline cursor-pointer" data-i18n="btnReset">Reset</button>
+              </div>
+
+              <!-- Live Python Code Display -->
+              <pre id="sleepCodeDisplay" dir="ltr" class="font-mono text-sm sm:text-base leading-relaxed bg-slate-950/80 p-4 rounded-2xl border border-slate-800 overflow-x-auto"><span class="text-indigo-400 font-bold">def</span> <span class="text-sky-400 font-bold">greet</span>():
+    <span class="text-amber-300">print</span>(<span class="text-emerald-300">'Hello World!'</span>)
+
+<span id="sleepCallLine" class="text-slate-500 italic"># No function call yet! greet() is sleeping...</span></pre>
+            </div>
+
+            <!-- Live Console Output -->
+            <div class="mt-5">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-2">
+                <span>💻 PYTHON CONSOLE OUTPUT</span>
+                <span id="consoleHint" class="text-indigo-300" data-i18n="consoleEmptyHint">Nothing printed while sleeping!</span>
+              </div>
+              <div id="sleepConsoleOutput" dir="ltr" class="font-mono text-sm bg-black/90 text-emerald-400 p-4 rounded-2xl border border-slate-700 min-h-[115px] max-h-[150px] overflow-y-auto space-y-1">
+                <div class="text-slate-500 italic">&gt;&gt;&gt; (Waiting to run... Click "Run Code" or "Ring Alarm")</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TOPIC 2: WHY DO WE NEED TO USE FUNCTIONS? (3 VISUAL BENEFIT CARDS) -->
+    <section class="space-y-5">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-2xl bg-yc-sky text-white font-black text-lg flex items-center justify-center shadow">2</span>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-yc-navy" data-i18n="t2Title">Why Do We Need to Use Functions?</h2>
+          <p class="text-sm font-bold text-slate-600" data-i18n="t2Sub">3 superpowers that make professional programmers love functions!</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Card 1: Clean & Readable -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-6 shadow-md hover:-translate-y-1 transition-transform">
+          <div class="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center mb-4">
+            <svg viewBox="0 0 48 48" class="w-9 h-9">
+              <rect x="8" y="6" width="32" height="36" rx="6" fill="#DCEBFF" stroke="#0755E8" stroke-width="3" />
+              <line x1="15" y1="16" x2="33" y2="16" stroke="#0755E8" stroke-width="3" stroke-linecap="round" />
+              <line x1="15" y1="24" x2="28" y2="24" stroke="#13A8E8" stroke-width="3" stroke-linecap="round" />
+              <line x1="15" y1="32" x2="31" y2="32" stroke="#10B981" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-black text-yc-navy mb-2" data-i18n="why1Title">1. Clean &amp; Readable</h3>
+          <p class="text-sm font-bold text-slate-600 leading-relaxed" data-i18n="why1Desc">
+            Organizes our program into neat, labeled blocks so anyone reading the code understands it immediately!
+          </p>
+        </div>
+
+        <!-- Card 2: Reusable -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-6 shadow-md hover:-translate-y-1 transition-transform">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mb-4">
+            <svg viewBox="0 0 48 48" class="w-9 h-9">
+              <path d="M14 18 A12 12 0 0 1 34 14" fill="none" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" />
+              <polygon points="34,9 39,16 31,17" fill="#10B981" />
+              <path d="M34 30 A12 12 0 0 1 14 34" fill="none" stroke="#0755E8" stroke-width="3.5" stroke-linecap="round" />
+              <polygon points="14,39 9,32 17,31" fill="#0755E8" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-black text-yc-navy mb-2" data-i18n="why2Title">2. Reusable (Write Once!)</h3>
+          <p class="text-sm font-bold text-slate-600 leading-relaxed" data-i18n="why2Desc">
+            Instead of copying and pasting the same 10 lines over and over, write it once and call it 100 times!
+          </p>
+        </div>
+
+        <!-- Card 3: Easy to Fix -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-6 shadow-md hover:-translate-y-1 transition-transform">
+          <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center mb-4">
+            <svg viewBox="0 0 48 48" class="w-9 h-9">
+              <path d="M31 11 A9 9 0 0 0 21 23 L11 33 A3 3 0 0 0 15 37 L25 27 A9 9 0 0 0 37 17 L32 22 L26 16 Z" fill="#FFCC00" stroke="#FF9638" stroke-width="2.5" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-black text-yc-navy mb-2" data-i18n="why3Title">3. Easy to Fix &amp; Update</h3>
+          <p class="text-sm font-bold text-slate-600 leading-relaxed" data-i18n="why3Desc">
+            If there is a bug or you want an upgrade, fix it in ONE single place inside the function instead of everywhere!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TOPIC 3: PARAMETERS & ARGUMENTS INTERACTIVE MACHINE (my_sum(a, b)) -->
+    <section class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+      <div class="bg-yc-ice border-b-2 border-yc-lightblue px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-yc-orange text-white font-black text-lg flex items-center justify-center shadow">3</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-yc-navy" data-i18n="t3Title">Parameters vs. Arguments Machine</h2>
+            <p class="text-sm font-bold text-slate-600" data-i18n="t3Sub">Drop real Argument values into Parameter slots inside <code class="text-yc-royal font-bold">my_sum(a, b)</code>!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Side-by-Side Concept Pills -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4">
+            <span class="inline-block bg-yc-royal text-white text-xs font-black px-3 py-1 rounded-full mb-2">PARAMETERS (a, b)</span>
+            <p class="text-sm font-bold text-yc-navy" data-i18n="paramDef">
+              Empty variable containers listed inside parentheses in the <strong>function definition</strong>: <code class="bg-white px-1.5 py-0.5 rounded text-yc-royal">def my_sum(a, b):</code>
+            </p>
+          </div>
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+            <span class="inline-block bg-yc-orange text-white text-xs font-black px-3 py-1 rounded-full mb-2">ARGUMENTS (10, 20)</span>
+            <p class="text-sm font-bold text-yc-navy" data-i18n="argDef">
+              The actual real values passed into the machine during a <strong>function call</strong>: <code class="bg-white px-1.5 py-0.5 rounded text-yc-orange">my_sum(10, 20)</code>
+            </p>
+          </div>
+        </div>
+
+        <!-- Visual Interactive Machine + Live Code -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Interactive SVG Machine -->
+          <div class="lg:col-span-7 bg-yc-ice border-2 border-yc-lightblue rounded-3xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-black text-yc-navy uppercase" data-i18n="machinePresetLabel">Try Slide Presets or Type Numbers:</span>
+              <div class="flex gap-2">
+                <button onclick="setSumArgs(10, 20)" class="bg-yc-royal hover:bg-yc-navy text-white text-xs font-black px-3 py-1.5 rounded-xl cursor-pointer transition-colors">my_sum(10, 20)</button>
+                <button onclick="setSumArgs(7, 8)" class="bg-yc-sky hover:bg-yc-royal text-white text-xs font-black px-3 py-1.5 rounded-xl cursor-pointer transition-colors">my_sum(7, 8)</button>
+              </div>
+            </div>
+
+            <!-- Custom Inputs -->
+            <div class="grid grid-cols-3 gap-3 mb-4">
+              <div>
+                <label class="block text-xs font-black text-yc-navy mb-1" data-i18n="arg1Label">Argument 1 ➔ <code class="text-yc-royal">a</code></label>
+                <input id="argAInput" type="number" value="10" class="w-full px-3 py-2 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-navy focus:border-yc-royal focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-black text-yc-navy mb-1" data-i18n="arg2Label">Argument 2 ➔ <code class="text-yc-royal">b</code></label>
+                <input id="argBInput" type="number" value="20" class="w-full px-3 py-2 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-center text-yc-navy focus:border-yc-royal focus:outline-none" />
+              </div>
+              <div class="flex items-end">
+                <button onclick="runSumMachine()" class="w-full bg-yc-emerald hover:bg-emerald-600 text-white font-black py-2.5 px-3 rounded-xl shadow transition-transform active:scale-95 cursor-pointer text-xs sm:text-sm" data-i18n="btnCallMachine">
+                  ⚡ Call Machine
+                </button>
+              </div>
+            </div>
+
+            <!-- SVG Machine Diagram -->
+            <div dir="ltr">
+            <svg viewBox="0 0 540 215" class="w-full h-auto select-none">
+              <!-- Input Funnels -->
+              <polygon points="125,18 195,18 180,55 140,55" fill="#FF9638" />
+              <polygon points="345,18 415,18 400,55 360,55" fill="#FF9638" />
+              <text x="160" y="13" text-anchor="middle" fill="#9A3412" font-family="Cairo, sans-serif" font-size="11" font-weight="800">Argument 1</text>
+              <text x="380" y="13" text-anchor="middle" fill="#9A3412" font-family="Cairo, sans-serif" font-size="11" font-weight="800">Argument 2</text>
+
+              <!-- Main Machine Body -->
+              <rect x="70" y="55" width="400" height="105" rx="22" fill="#142D60" stroke="#0755E8" stroke-width="4" />
+              <text x="270" y="80" text-anchor="middle" fill="#7DD3FC" font-family="Consolas, monospace" font-size="15" font-weight="bold">def my_sum(a, b):</text>
+
+              <!-- Slot A -->
+              <rect x="115" y="92" width="90" height="48" rx="12" fill="#0755E8" stroke="#38BDF8" stroke-width="2.5" />
+              <text x="160" y="108" text-anchor="middle" fill="#BAE6FD" font-family="Consolas, monospace" font-size="11">Param a</text>
+              <text id="svgSlotA" x="160" y="130" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="20" font-weight="bold">10</text>
+
+              <!-- Plus Gear -->
+              <circle cx="270" cy="116" r="20" fill="#FFCC00" />
+              <text x="270" y="123" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="22" font-weight="bold">+</text>
+
+              <!-- Slot B -->
+              <rect x="335" y="92" width="90" height="48" rx="12" fill="#0755E8" stroke="#38BDF8" stroke-width="2.5" />
+              <text x="380" y="108" text-anchor="middle" fill="#BAE6FD" font-family="Consolas, monospace" font-size="11">Param b</text>
+              <text id="svgSlotB" x="380" y="130" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="20" font-weight="bold">20</text>
+
+              <!-- Output Chute -->
+              <rect x="205" y="160" width="130" height="46" rx="14" fill="#10B981" />
+              <text x="270" y="176" text-anchor="middle" fill="#ECFDF5" font-family="Consolas, monospace" font-size="11" font-weight="bold">return a + b</text>
+              <text id="svgSumResult" x="270" y="198" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="20" font-weight="bold">30</text>
+            </svg>
+            </div>
+          </div>
+
+          <!-- Live Code & Console Beneath/Beside -->
+          <div class="lg:col-span-5 bg-slate-900 rounded-3xl border-2 border-slate-700 p-5 text-white space-y-4">
+            <div class="text-xs font-mono text-sky-400 font-bold">parameters_machine.py</div>
+            <pre id="sumCodePanel" dir="ltr" class="font-mono text-sm bg-slate-950 p-4 rounded-2xl border border-slate-800 overflow-x-auto leading-relaxed"><span class="text-indigo-400 font-bold">def</span> <span class="text-sky-400 font-bold">my_sum</span>(a, b):
+    <span class="text-indigo-400 font-bold">return</span> a + b
+
+result = my_sum(<span class="text-amber-300 font-bold">10</span>, <span class="text-amber-300 font-bold">20</span>)
+<span class="text-amber-300">print</span>(result)</pre>
+            <div>
+              <div class="text-xs font-bold text-slate-400 mb-1.5">💻 CONSOLE OUTPUT</div>
+              <div id="sumConsolePanel" dir="ltr" class="font-mono text-base font-bold bg-black text-emerald-400 px-4 py-3 rounded-2xl border border-slate-700">
+                &gt;&gt;&gt; 30
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TOPIC 4: RETURN & DEFAULT PARAMETERS INTERACTIVE LAB -->
+    <section class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+      <div class="bg-yc-ice border-b-2 border-yc-lightblue px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-yc-emerald text-white font-black text-lg flex items-center justify-center shadow">4</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-yc-navy" data-i18n="t4Title">The <code class="text-yc-royal">return</code> Statement &amp; Default Parameters</h2>
+            <p class="text-sm font-bold text-slate-600" data-i18n="t4Sub">How functions send answers back &amp; use backup default values!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- return card -->
+          <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-5">
+            <h3 class="font-black text-lg text-yc-navy mb-1 flex items-center gap-2">
+              <span>📦</span>
+              <span data-i18n="returnTitle">What does <code class="text-yc-emerald">return</code> do?</span>
+            </h3>
+            <p class="text-sm font-bold text-slate-700 leading-relaxed" data-i18n="returnDesc">
+              <code class="bg-white px-1.5 py-0.5 rounded font-bold text-yc-emerald">return</code> sends the final answer back out of the function so we can save it in a variable or print it!
+            </p>
+          </div>
+          <!-- default parameter card -->
+          <div class="bg-indigo-50/70 border-2 border-indigo-200 rounded-2xl p-5">
+            <h3 class="font-black text-lg text-yc-navy mb-1 flex items-center gap-2">
+              <span>🛡️</span>
+              <span data-i18n="defaultTitle">Default Parameter Value</span>
+            </h3>
+            <p class="text-sm font-bold text-slate-700 leading-relaxed" data-i18n="defaultDesc">
+              We give a parameter a backup value like <code class="bg-white px-1.5 py-0.5 rounded font-bold text-yc-indigo">def greet(name="Ahmed"):</code> in case the user calls <code class="bg-white px-1.5 py-0.5 rounded font-bold">greet()</code> without typing a name!
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Default Parameter Visual + Live Code -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-yc-ice border-2 border-yc-lightblue rounded-3xl p-5 sm:p-6">
+          <div class="lg:col-span-6 space-y-4">
+            <h4 class="font-black text-yc-navy text-base" data-i18n="defaultLabHeading">🧪 Test Default Parameter: <code class="text-yc-royal">def greet(name="Ahmed"):</code></h4>
+            <div class="flex flex-wrap gap-2.5">
+              <button id="btnDefaultEmpty" onclick="testDefaultParam('')" class="bg-yc-indigo hover:bg-indigo-700 text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow cursor-pointer transition-transform active:scale-95">
+                1. Call greet() (Empty!)
+              </button>
+              <button id="btnDefaultSara" onclick="testDefaultParam('Sara')" class="bg-yc-royal hover:bg-yc-navy text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow cursor-pointer transition-transform active:scale-95">
+                2. Call greet("Sara")
+              </button>
+              <button onclick="testDefaultParam('Omar')" class="bg-yc-sky hover:bg-yc-royal text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow cursor-pointer transition-transform active:scale-95">
+                3. Call greet("Omar")
+              </button>
+            </div>
+
+            <!-- SVG Visual Explanation -->
+            <div dir="ltr">
+            <svg viewBox="0 0 460 155" class="w-full h-auto bg-white rounded-2xl border border-yc-lightblue p-2">
+              <rect x="16" y="18" width="180" height="52" rx="12" fill="#EEF2FF" stroke="#6366F1" stroke-width="2" />
+              <text x="106" y="38" text-anchor="middle" fill="#4338CA" font-family="Cairo, sans-serif" font-size="11" font-weight="800">Incoming Call Argument</text>
+              <text id="svgCallArgText" x="106" y="59" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="15" font-weight="bold">greet() ➔ None</text>
+
+              <path d="M196 44 L245 44" stroke="#0755E8" stroke-width="3" marker-end="url(#arrowBlue)" />
+
+              <rect x="248" y="14" width="196" height="62" rx="12" fill="#DCEBFF" stroke="#0755E8" stroke-width="2" />
+              <text x="346" y="35" text-anchor="middle" fill="#0755E8" font-family="Cairo, sans-serif" font-size="11" font-weight="800">Selected Value for name</text>
+              <text id="svgSelectedNameText" x="346" y="59" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="16" font-weight="bold">"Ahmed" (Default!)</text>
+
+              <rect x="75" y="92" width="310" height="48" rx="14" fill="#10B981" />
+              <text id="svgGreetingBubble" x="230" y="122" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="18" font-weight="bold">Output: Hello Ahmed</text>
+            </svg>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-slate-900 rounded-3xl border-2 border-slate-700 p-5 text-white space-y-3">
+            <div class="text-xs font-mono text-indigo-300 font-bold">default_parameter.py</div>
+            <pre id="defaultCodePanel" dir="ltr" class="font-mono text-sm bg-slate-950 p-4 rounded-2xl border border-slate-800 overflow-x-auto leading-relaxed"><span class="text-indigo-400 font-bold">def</span> <span class="text-sky-400 font-bold">greet</span>(name=<span class="text-emerald-300">"Ahmed"</span>):
+    <span class="text-amber-300">print</span>(<span class="text-emerald-300">"Hello"</span>, name)
+
+greet()  <span class="text-slate-400"># Uses backup default "Ahmed"</span></pre>
+            <div class="text-xs font-bold text-slate-400">💻 CONSOLE OUTPUT</div>
+            <div id="defaultConsolePanel" dir="ltr" class="font-mono text-base font-bold bg-black text-emerald-400 px-4 py-3 rounded-2xl border border-slate-700">
+              &gt;&gt;&gt; Hello Ahmed
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SLIDES EXAMPLES PLAYGROUND ("WAKE UP & TEST" CARDS) -->
+    <section class="space-y-5">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-yc-royal text-white font-black text-lg flex items-center justify-center shadow">5</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-yc-navy" data-i18n="t5Title">Slides Examples Gallery: Wake Up &amp; Test!</h2>
+            <p class="text-sm font-bold text-slate-600" data-i18n="t5Sub">Click "Wake Up &amp; Run" on each official slide example to earn stars ⭐</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Example 1: welcome() -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 shadow-md flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-blue-100 text-yc-royal font-black text-xs px-3 py-1 rounded-full">Example 1 • No Parameters</span>
+              <span id="ex1Star" class="text-lg opacity-30">⭐</span>
+            </div>
+            <h3 class="font-black text-lg text-yc-navy mb-2">welcome()</h3>
+            <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">welcome</span>():
+    <span class="text-amber-300">print</span>(<span class="text-emerald-300">"Welcome to Python World!"</span>)
+
+welcome()</pre>
+          </div>
+          <div class="space-y-2.5">
+            <button onclick="runSlideExample(1)" class="w-full bg-yc-royal hover:bg-yc-navy text-white font-black py-2.5 rounded-2xl text-sm shadow transition-transform active:scale-95 cursor-pointer">
+              🔔 Wake Up welcome()
+            </button>
+            <div id="ex1Out" dir="ltr" class="font-mono text-xs bg-slate-950 text-emerald-400 p-3 rounded-xl min-h-[44px] flex items-center">
+              &gt;&gt;&gt; (Click button to wake up!)
+            </div>
+          </div>
+        </div>
+
+        <!-- Example 2: double_number(n) -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 shadow-md flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-amber-100 text-amber-800 font-black text-xs px-3 py-1 rounded-full">Example 2 • 1 Parameter + return</span>
+              <span id="ex2Star" class="text-lg opacity-30">⭐</span>
+            </div>
+            <h3 class="font-black text-lg text-yc-navy mb-2">double_number(n)</h3>
+            <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">double_number</span>(n):
+    <span class="text-indigo-400">return</span> n * 2
+
+<span class="text-amber-300">print</span>(double_number(3))</pre>
+          </div>
+          <div class="space-y-2.5">
+            <button onclick="runSlideExample(2)" class="w-full bg-yc-orange hover:bg-orange-500 text-white font-black py-2.5 rounded-2xl text-sm shadow transition-transform active:scale-95 cursor-pointer">
+              🔔 Wake Up double_number(3)
+            </button>
+            <div id="ex2Out" dir="ltr" class="font-mono text-xs bg-slate-950 text-emerald-400 p-3 rounded-xl min-h-[44px] flex items-center">
+              &gt;&gt;&gt; (Click button to wake up!)
+            </div>
+          </div>
+        </div>
+
+        <!-- Example 3: full_name(first, last) -->
+        <div class="bg-white rounded-3xl border-2 border-yc-lightblue p-5 shadow-md flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-emerald-100 text-emerald-800 font-black text-xs px-3 py-1 rounded-full">Example 3 • 2 String Parameters</span>
+              <span id="ex3Star" class="text-lg opacity-30">⭐</span>
+            </div>
+            <h3 class="font-black text-lg text-yc-navy mb-2">full_name(first, last)</h3>
+            <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">full_name</span>(first, last):
+    <span class="text-indigo-400">return</span> first + <span class="text-emerald-300">" "</span> + last
+
+<span class="text-amber-300">print</span>(full_name(<span class="text-emerald-300">"Mohamed"</span>, <span class="text-emerald-300">"Ashraf"</span>))</pre>
+          </div>
+          <div class="space-y-2.5">
+            <button onclick="runSlideExample(3)" class="w-full bg-yc-emerald hover:bg-emerald-600 text-white font-black py-2.5 rounded-2xl text-sm shadow transition-transform active:scale-95 cursor-pointer">
+              🔔 Wake Up full_name()
+            </button>
+            <div id="ex3Out" dir="ltr" class="font-mono text-xs bg-slate-950 text-emerald-400 p-3 rounded-xl min-h-[44px] flex items-center">
+              &gt;&gt;&gt; (Click button to wake up!)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. INTERACTIVE LINE-DRAWING MATCHING GAME & SLEEP/AWAKE QUIZ -->
+    <section id="sec-game" class="bg-white rounded-3xl border-2 border-yc-lightblue shadow-md overflow-hidden">
+      <div class="bg-gradient-to-r from-yc-navy to-yc-royal text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🎮</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black" data-i18n="gameTitle">Interactive Function Connector Game</h2>
+            <p class="text-xs sm:text-sm text-blue-100 font-bold" data-i18n="gameSub">Click a Python code piece on the left, then click its matching superpower on the right!</p>
+          </div>
+        </div>
+        <button onclick="resetMatchGame()" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer" data-i18n="btnResetGame">
+          🔄 Reset Game
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-8">
+        <!-- SVG Line Drawing Board -->
+        <div id="matchBoardWrapper" class="relative bg-yc-ice border-2 border-yc-lightblue rounded-3xl p-4 sm:p-6">
+          <svg id="matchSvgOverlay" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+          <div class="relative z-20 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <!-- Left Column: Code Terms -->
+            <div class="md:col-span-5 space-y-3" id="matchLeftCol">
+              <button data-pair="def" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-sm sm:text-base text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">1. def</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="call" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-sm sm:text-base text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">2. greet()</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="params" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-sm sm:text-base text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">3. Parameters (a, b)</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="args" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-sm sm:text-base text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">4. Arguments (10, 20)</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+              <button data-pair="return" onclick="selectMatchLeft(this)" class="match-left-btn w-full text-left bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-mono font-bold text-sm sm:text-base text-yc-navy shadow-sm transition-all cursor-pointer flex items-center justify-between">
+                <span dir="ltr">5. return</span>
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-royal inline-block dot-anchor"></span>
+              </button>
+            </div>
+
+            <!-- Middle Spacer for Lines -->
+            <div class="hidden md:block md:col-span-2"></div>
+
+            <!-- Right Column: Shuffled Meanings -->
+            <div class="md:col-span-5 space-y-3" id="matchRightCol">
+              <button data-pair="call" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mCall">🔔 Ring alarm &amp; wake up the sleeping function!</span>
+              </button>
+              <button data-pair="return" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mReturn">📦 Send the final answer back from the function</span>
+              </button>
+              <button data-pair="def" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mDef">😴 Keyword used to create/define a new function</span>
+              </button>
+              <button data-pair="args" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mArgs">🎁 Real values sent during the function call</span>
+              </button>
+              <button data-pair="params" onclick="selectMatchRight(this)" class="match-right-btn w-full text-left bg-white hover:bg-amber-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-xs sm:text-sm text-yc-navy shadow-sm transition-all cursor-pointer flex items-center gap-3">
+                <span class="w-3.5 h-3.5 rounded-full bg-yc-orange shrink-0 dot-anchor"></span>
+                <span data-i18n="mParams">📥 Variable slots inside the function definition</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="matchFeedbackMsg" class="mt-4 text-center font-black text-sm text-yc-royal min-h-[24px]"></div>
+        </div>
+
+        <!-- Quick Sleep/Awake Check Quiz -->
+        <div class="bg-amber-50 border-2 border-yc-yellow rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="font-black text-lg text-yc-navy flex items-center gap-2">
+              <span>🧠</span>
+              <span data-i18n="quizTitle">Quick Brain Check: What happens if we run this code?</span>
+            </h3>
+            <span id="quizStarBadge" class="text-xs font-black bg-white px-3 py-1 rounded-full border border-yc-yellow text-yc-navy">+1 ⭐ Challenge</span>
+          </div>
+          <pre dir="ltr" class="font-mono text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl"><span class="text-indigo-400">def</span> <span class="text-sky-400">say_hi</span>():
+    <span class="text-amber-300">print</span>(<span class="text-emerald-300">"Hi Young Coder!"</span>)</pre>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="answerSleepQuiz(this, false)" class="quiz-opt bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-sm text-yc-navy cursor-pointer transition-all" data-i18n="qOpt1">
+              A) Prints "Hi Young Coder!"
+            </button>
+            <button onclick="answerSleepQuiz(this, true)" class="quiz-opt bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-sm text-yc-navy cursor-pointer transition-all" data-i18n="qOpt2">
+              B) Prints NOTHING (The function is still sleeping! 😴)
+            </button>
+            <button onclick="answerSleepQuiz(this, false)" class="quiz-opt bg-white hover:bg-blue-50 border-2 border-yc-lightblue p-3.5 rounded-2xl font-bold text-sm text-yc-navy cursor-pointer transition-all" data-i18n="qOpt3">
+              C) Shows a Syntax Error
+            </button>
+          </div>
+          <p id="quizFeedback" class="font-black text-sm min-h-[20px]"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. IN-SESSION TASK & HOMEWORK CODING STUDIO -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- In-Session Task Card -->
+      <div class="bg-white rounded-3xl border-2 border-yc-royal shadow-md overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="bg-yc-royal text-white px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">💻</span>
+              <h2 class="font-black text-lg" data-i18n="taskHeader">In-Session Task: Sum Two Numbers</h2>
+            </div>
+            <span id="taskStar" class="text-xl opacity-40">⭐</span>
+          </div>
+          <div class="p-6 space-y-4">
+            <p class="text-sm font-bold text-yc-navy bg-yc-ice p-3.5 rounded-2xl border border-yc-lightblue" data-i18n="taskPrompt">
+              <strong>Task:</strong> Make a function that takes 2 numbers from the user (<code class="text-yc-royal">input</code>) and returns their sum (<code class="text-yc-emerald">+</code>).
+            </p>
+            <pre dir="ltr" class="font-mono text-xs sm:text-sm bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto leading-relaxed"><span class="text-indigo-400">def</span> <span class="text-sky-400">sum_two_numbers</span>():
+    num1 = <span class="text-amber-300">int</span>(<span class="text-amber-300">input</span>(<span class="text-emerald-300">"Enter First Number: "</span>))
+    num2 = <span class="text-amber-300">int</span>(<span class="text-amber-300">input</span>(<span class="text-emerald-300">"Enter Second Number: "</span>))
+    <span class="text-indigo-400">return</span> num1 + num2
+
+<span class="text-slate-400"># Wake up the function!</span>
+<span class="text-amber-300">print</span>(sum_two_numbers())</pre>
+          </div>
+        </div>
+
+        <!-- Interactive Task Simulator -->
+        <div class="px-6 pb-6 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-black text-yc-navy mb-1">Enter First Number:</label>
+              <input id="taskNum1" type="number" value="15" class="w-full px-3 py-2 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-yc-navy" />
+            </div>
+            <div>
+              <label class="block text-xs font-black text-yc-navy mb-1">Enter Second Number:</label>
+              <input id="taskNum2" type="number" value="25" class="w-full px-3 py-2 rounded-xl border-2 border-yc-lightblue font-mono font-bold text-yc-navy" />
+            </div>
+          </div>
+          <button onclick="runTaskSimulator()" class="w-full bg-yc-royal hover:bg-yc-navy text-white font-black py-3 rounded-2xl shadow transition-transform active:scale-95 cursor-pointer text-sm">
+            ▶️ Run sum_two_numbers()
+          </button>
+          <div id="taskConsole" dir="ltr" class="font-mono text-xs sm:text-sm bg-black text-emerald-400 p-3.5 rounded-2xl min-h-[68px]">
+            &gt;&gt;&gt; Ready to test sum_two_numbers()...
+          </div>
+        </div>
+      </div>
+
+      <!-- Homework Card -->
+      <div class="bg-white rounded-3xl border-2 border-yc-orange shadow-md overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="bg-gradient-to-r from-yc-orange to-amber-500 text-white px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🏠</span>
+              <h2 class="font-black text-lg" data-i18n="hwHeader">Home Work: Multiply Two Numbers (*)</h2>
+            </div>
+            <span id="hwStar" class="text-xl opacity-40">⭐</span>
+          </div>
+          <div class="p-6 space-y-4">
+            <p class="text-sm font-bold text-yc-navy bg-amber-50 p-3.5 rounded-2xl border border-amber-200" data-i18n="hwPrompt">
+              <strong>Home Work:</strong> Make a function that takes 2 numbers from the user and returns their <strong>multiplication (<code class="text-yc-orange">*</code>)</strong>!
+            </p>
+
+            <!-- Interactive Code Completion Builder -->
+            <div class="bg-slate-900 text-slate-100 p-4 rounded-2xl font-mono text-xs sm:text-sm space-y-2" dir="ltr">
+              <div><span class="text-indigo-400">def</span> <span class="text-sky-400">multiply_two_numbers</span>():</div>
+              <div class="pl-4">num1 = <span class="text-amber-300">int</span>(<span class="text-amber-300">input</span>(<span class="text-emerald-300">"Enter First Number: "</span>))</div>
+              <div class="pl-4">num2 = <span class="text-amber-300">int</span>(<span class="text-amber-300">input</span>(<span class="text-emerald-300">"Enter Second Number: "</span>))</div>
+              <div class="pl-4 flex items-center gap-2 flex-wrap">
+                <span class="text-indigo-400">return</span>
+                <input id="hwReturnInput" type="text" placeholder="num1 * num2" class="bg-slate-800 border border-amber-400 text-amber-300 px-2.5 py-1 rounded-lg font-mono text-xs sm:text-sm w-40 focus:outline-none" />
+              </div>
+              <div class="pt-1"><span class="text-amber-300">print</span>(multiply_two_numbers())</div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <button onclick="toggleHwHint()" class="text-xs font-black text-yc-orange hover:underline cursor-pointer" data-i18n="btnHwHint">
+                💡 Need a Hint?
+              </button>
+              <span id="hwHintText" class="hidden text-xs font-mono font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg">
+                Use: num1 * num2
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 pb-6 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-black text-yc-navy mb-1">Test num1:</label>
+              <input id="hwNum1" type="number" value="6" class="w-full px-3 py-2 rounded-xl border-2 border-amber-200 font-mono font-bold text-yc-navy" />
+            </div>
+            <div>
+              <label class="block text-xs font-black text-yc-navy mb-1">Test num2:</label>
+              <input id="hwNum2" type="number" value="7" class="w-full px-3 py-2 rounded-xl border-2 border-amber-200 font-mono font-bold text-yc-navy" />
+            </div>
+          </div>
+          <button onclick="checkHomework()" class="w-full bg-yc-orange hover:bg-orange-500 text-white font-black py-3 rounded-2xl shadow transition-transform active:scale-95 cursor-pointer text-sm">
+            🚀 Check &amp; Test Homework
+          </button>
+          <div id="hwConsole" dir="ltr" class="font-mono text-xs sm:text-sm bg-black text-emerald-400 p-3.5 rounded-2xl min-h-[68px]">
+            &gt;&gt;&gt; Complete the return line above and click Check!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. SUMMARY & BRANDED YC SCHOOL FOOTER -->
+    <section class="bg-yc-navy text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/15 pb-6">
+        <div>
+          <span class="text-xs font-black uppercase tracking-widest text-yc-yellow">Session 1 Golden Rules</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1" data-i18n="summaryTitle">What Did We Master Today? 🏆</h2>
+        </div>
+        <div class="bg-white/10 border border-white/20 px-4 py-2.5 rounded-2xl text-sm font-black text-yc-yellow">
+          YC School — Learn, Create, Explore.
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">😴 ➔ 🔔</div>
+          <div class="font-black text-yc-yellow mb-1">def &amp; Calling</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum1">
+            <code class="text-white">def</code> builds a sleeping function. Calling <code class="text-white">name()</code> rings the alarm to wake it up!
+          </p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">✨</div>
+          <div class="font-black text-yc-sky mb-1">3 Benefits</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum2">
+            Functions keep code Clean, Reusable, and Easy to Fix in one place.
+          </p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">📥 🎁</div>
+          <div class="font-black text-yc-orange mb-1">Parameters &amp; Args</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum3">
+            Parameters are variables in <code class="text-white">def</code>; Arguments are real values sent in the call.
+          </p>
+        </div>
+        <div class="bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div class="text-xl mb-1">📦 🛡️</div>
+          <div class="font-black text-yc-emerald mb-1">return &amp; Defaults</div>
+          <p class="text-blue-100 font-semibold text-xs leading-relaxed" data-i18n="sum4">
+            <code class="text-white">return</code> sends back a result; default values act as safe backups.
+          </p>
+        </div>
+      </div>
+
+      <footer class="pt-2 text-center text-xs text-blue-200 font-bold">
+        © Young Coders Academy (YC School) • Python Programming Course — Level 3, Session 1
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ==================== JAVASCRIPT INTERACTIVITY ENGINE ==================== -->
+  <script>
+    // ---------- GLOBAL STATE & STARS ----------
+    let currentLang = 'en';
+    const earnedStars = new Set();
+
+    function awardStar(key) {
+      if (!earnedStars.has(key)) {
+        earnedStars.add(key);
+        const countEl = document.getElementById('starCount');
+        const boxEl = document.getElementById('starCounterBox');
+        countEl.textContent = `${earnedStars.size} / 8`;
+        boxEl.classList.add('scale-110', 'bg-amber-100');
+        setTimeout(() => boxEl.classList.remove('scale-110', 'bg-amber-100'), 400);
+      }
+    }
+
+    // ---------- BILINGUAL TRANSLATION DICTIONARY ----------
+    const i18n = {
+      en: {
+        academySub: 'Young Coders Academy',
+        sessionBadge: 'Python • Level 3 • Session 1',
+        heroPill: 'Level 3 • Session 1 — Functions Mastery',
+        heroTitle: 'Python Functions: The Sleeping Function & Calling Lab! 😴🔔',
+        heroDesc: 'Discover how to build smart reusable code machines with def, wake them up with Calling (), feed them Parameters, and get answers back with return!',
+        heroCta: 'Enter the Sleeping Function Lab',
+        heroGameBtn: 'Play Matching Game',
+        roadmapTitle: "Today's Mission Roadmap",
+        road1: 'Sleeping Function (def) vs. Calling Alarm ()',
+        road2: 'Why Use Functions? (Clean, Reusable, Easy to Fix)',
+        road3: 'Parameters & Arguments Machine (a, b)',
+        road4: 'return Statement & Default Parameters',
+        road5: 'Mini-Game, In-Session Task & Homework Studio',
+        t1Title: 'What is a Function? & The Sleeping Function Metaphor',
+        t1Sub: 'A reusable code machine that sleeps until you call its name!',
+        badgeSleeping: 'SLEEPING STATE (def only)',
+        badgeAwake: 'AWAKE STATE (Called! 🔔)',
+        t1DefText: 'A <strong>Function</strong> is a block of code we write once and reuse anytime—just like a smart robot machine! When we write <code class="bg-white px-2 py-0.5 rounded border border-yc-lightblue text-yc-royal font-bold">def greet():</code>, the robot goes into its cozy bed and <strong>sleeps (😴 Zzz...)</strong>. It does <strong>NOTHING</strong> until we ring the alarm by <strong>Calling</strong> it: <code class="bg-white px-2 py-0.5 rounded border border-yc-lightblue text-yc-emerald font-bold">greet()</code>!',
+        anatomyHeading: 'Anatomy of a Python Function (Slide Breakdown)',
+        bedroomLabel: '🛏️ Function Bedroom Simulator',
+        toggleCallLabel: 'Include <code class="text-yc-yellow">greet()</code> Call Line:',
+        btnRunCode: 'Run Code',
+        btnRingAlarm: 'Ring Alarm (Call!)',
+        btnReset: 'Reset',
+        consoleEmptyHint: 'Nothing printed while sleeping!',
+        t2Title: 'Why Do We Need to Use Functions?',
+        t2Sub: '3 superpowers that make professional programmers love functions!',
+        why1Title: '1. Clean & Readable',
+        why1Desc: 'Organizes our program into neat, labeled blocks so anyone reading the code understands it immediately!',
+        why2Title: '2. Reusable (Write Once!)',
+        why2Desc: 'Instead of copying and pasting the same 10 lines over and over, write it once and call it 100 times!',
+        why3Title: '3. Easy to Fix & Update',
+        why3Desc: 'If there is a bug or you want an upgrade, fix it in ONE single place inside the function instead of everywhere!',
+        t3Title: 'Parameters vs. Arguments Machine',
+        t3Sub: 'Drop real Argument values into Parameter slots inside my_sum(a, b)!',
+        paramDef: 'Empty variable containers listed inside parentheses in the <strong>function definition</strong>: <code class="bg-white px-1.5 py-0.5 rounded text-yc-royal">def my_sum(a, b):</code>',
+        argDef: 'The actual real values passed into the machine during a <strong>function call</strong>: <code class="bg-white px-1.5 py-0.5 rounded text-yc-orange">my_sum(10, 20)</code>',
+        machinePresetLabel: 'Try Slide Presets or Type Numbers:',
+        arg1Label: 'Argument 1 ➔ <code class="text-yc-royal">a</code>',
+        arg2Label: 'Argument 2 ➔ <code class="text-yc-royal">b</code>',
+        btnCallMachine: '⚡ Call Machine',
+        t4Title: 'The return Statement & Default Parameters',
+        t4Sub: 'How functions send answers back & use backup default values!',
+        returnTitle: 'What does return do?',
+        returnDesc: '<code class="bg-white px-1.5 py-0.5 rounded font-bold text-yc-emerald">return</code> sends the final answer back out of the function so we can save it in a variable or print it!',
+        defaultTitle: 'Default Parameter Value',
+        defaultDesc: 'We give a parameter a backup value like <code class="bg-white px-1.5 py-0.5 rounded font-bold text-yc-indigo">def greet(name="Ahmed"):</code> in case the user calls <code class="bg-white px-1.5 py-0.5 rounded font-bold">greet()</code> without typing a name!',
+        defaultLabHeading: '🧪 Test Default Parameter: def greet(name="Ahmed"):',
+        t5Title: 'Slides Examples Gallery: Wake Up & Test!',
+        t5Sub: 'Click "Wake Up & Run" on each official slide example to earn stars ⭐',
+        gameTitle: 'Interactive Function Connector Game',
+        gameSub: 'Click a Python code piece on the left, then click its matching superpower on the right!',
+        btnResetGame: '🔄 Reset Game',
+        mCall: '🔔 Ring alarm & wake up the sleeping function!',
+        mReturn: '📦 Send the final answer back from the function',
+        mDef: '😴 Keyword used to create/define a new function',
+        mArgs: '🎁 Real values sent during the function call',
+        mParams: '📥 Variable slots inside the function definition',
+        quizTitle: 'Quick Brain Check: What happens if we run this code?',
+        qOpt1: 'A) Prints "Hi Young Coder!"',
+        qOpt2: 'B) Prints NOTHING (The function is still sleeping! 😴)',
+        qOpt3: 'C) Shows a Syntax Error',
+        taskHeader: 'In-Session Task: Sum Two Numbers',
+        taskPrompt: '<strong>Task:</strong> Make a function that takes 2 numbers from the user (<code class="text-yc-royal">input</code>) and returns their sum (<code class="text-yc-emerald">+</code>).',
+        hwHeader: 'Home Work: Multiply Two Numbers (*)',
+        hwPrompt: '<strong>Home Work:</strong> Make a function that takes 2 numbers from the user and returns their <strong>multiplication (<code class="text-yc-orange">*</code>)</strong>!',
+        btnHwHint: '💡 Need a Hint?',
+        summaryTitle: 'What Did We Master Today? 🏆',
+        sum1: '<code class="text-white">def</code> builds a sleeping function. Calling <code class="text-white">name()</code> rings the alarm to wake it up!',
+        sum2: 'Functions keep code Clean, Reusable, and Easy to Fix in one place.',
+        sum3: 'Parameters are variables in <code class="text-white">def</code>; Arguments are real values sent in the call.',
+        sum4: '<code class="text-white">return</code> sends back a result; default values act as safe backups.'
+      },
+      ar: {
+        academySub: 'أكاديمية المبرمجين الصغار (YC School)',
+        sessionBadge: 'بايثون • المستوى الثالث • الحصة الأولى',
+        heroPill: 'المستوى 3 • الحصة 1 — احتراف الدوال (Functions)',
+        heroTitle: 'دوال بايثون: مختبر الدالة النائمة ومنبه الاستدعاء! 😴🔔',
+        heroDesc: 'اتعلم إزاي تبني آلة كود ذكية باستخدام def، وتصحّيها بمنبه الاستدعاء Calling ()، وتبعت لها مدخلات Parameters، وترجع لك النتيجة بـ return!',
+        heroCta: 'ادخل مختبر الدالة النائمة',
+        heroGameBtn: 'العب لعبة التوصيل',
+        roadmapTitle: 'خريطة رحلتنا النهاردة',
+        road1: 'الدالة النائمة (def) ومنبه الاستدعاء Calling ()',
+        road2: 'ليه بنستخدم الدوال؟ (ترتيب، إعادة استخدام، سهولة التصليح)',
+        road3: 'آلة المعلمات والمدخلات Parameters & Arguments (a, b)',
+        road4: 'أمر الإرجاع return والقيم الافتراضية Default Parameters',
+        road5: 'لعبة التوصيل، تاسك الحصة، وتحدي الهوم وورك',
+        t1Title: 'ما هي الدالة (Function)؟ وفكرة الدالة النائمة',
+        t1Sub: 'آلة كود بنكتبها مرة واحدة وتفضل نايمة لحد ما ننادي عليها!',
+        badgeSleeping: 'حالة النوم (def فقط بدون استدعاء 😴)',
+        badgeAwake: 'حالة الاستيقاظ (تم الاستدعاء! 🔔)',
+        t1DefText: '<strong>الدالة (Function)</strong> هي جزء من الكود بنكتبه مرة واحدة، وبعدين نقدر نستخدمه في أي وقت، زي آلة بتعمل حاجة معينة لما نطلب منها! لما بنكتب <code class="bg-white px-2 py-0.5 rounded border border-yc-lightblue text-yc-royal font-bold">def greet():</code> الدالة بتدخل سريرها وتنام <strong>(😴 Zzz...)</strong> ومش بتطبع أي حاجة لحد ما نرن المنبه ونصحّيها بـ <strong>Calling</strong>: <code class="bg-white px-2 py-0.5 rounded border border-yc-lightblue text-yc-emerald font-bold">greet()</code>!',
+        anatomyHeading: 'تشريح مكونات الدالة في بايثون (من السلايدز)',
+        bedroomLabel: '🛏️ محاكي غرفة نوم الدالة',
+        toggleCallLabel: 'تفعيل سطر استدعاء الدالة <code class="text-yc-yellow">greet()</code>:',
+        btnRunCode: 'شغّل الكود (Run)',
+        btnRingAlarm: 'رن المنبه (صحّيها! 🔔)',
+        btnReset: 'إعادة ضبط',
+        consoleEmptyHint: 'مفيش أي طباعة طول ما الدالة نايمة!',
+        t2Title: 'ليه بنحتاج نستخدم الدوال (Functions)؟',
+        t2Sub: '3 قوى خارقة بتخلي المبرمجين يعشقوا الدوال!',
+        why1Title: '1. تخلي الكود مرتب وسهل نقرأه',
+        why1Desc: 'بتقسم البرنامج لأجزاء منظمة وكل جزء له اسم واضح، فأي حد يقرأ الكود يفهمه بسرعة!',
+        why2Title: '2. إعادة الاستخدام (Reusable)',
+        why2Desc: 'بنستخدم الكود أكتر من مرة بدل ما نكرره ونكتبه من الأول كل شوية!',
+        why3Title: '3. سهلة في التعديل والتصليح',
+        why3Desc: 'لو حصل خطأ أو حبيت تطور الكود، بتعدله في مكان واحد بس جوه الدالة بدل ما تعدله في كل مرة!',
+        t3Title: 'آلة المعلمات (Parameters) والمدخلات (Arguments)',
+        t3Sub: 'جرب تبعت أرقام حقيقية (Arguments) جوه خانات الـ Parameters في my_sum(a, b)!',
+        paramDef: 'المتغيرات اللي بتتكتب جوه الأقواس وقت <strong>تعريف الدالة</strong>: <code class="bg-white px-1.5 py-0.5 rounded text-yc-royal">def my_sum(a, b):</code>',
+        argDef: 'القيم الحقيقية اللي بنبعتها للدالة وقت <strong>استدعائها (Call)</strong>: <code class="bg-white px-1.5 py-0.5 rounded text-yc-orange">my_sum(10, 20)</code>',
+        machinePresetLabel: 'جرب أمثلة السلايدز أو اكتب أرقامك:',
+        arg1Label: 'المدخل 1 ➔ <code class="text-yc-royal">a</code>',
+        arg2Label: 'المدخل 2 ➔ <code class="text-yc-royal">b</code>',
+        btnCallMachine: '⚡ شغّل الآلة',
+        t4Title: 'أمر return والقيم الافتراضية (Default Parameters)',
+        t4Sub: 'إزاي الدالة ترجع لنا نتيجة، وإزاي نحط قيمة احتياطية لو المستخدم مدخلش قيمة!',
+        returnTitle: 'يعني إيه return؟',
+        returnDesc: 'كلمة <code class="bg-white px-1.5 py-0.5 rounded font-bold text-yc-emerald">return</code> معناها إن الدالة بترجع لنا نتيجة نقدر نخزنها في متغير أو نطبعها!',
+        defaultTitle: 'القيم الافتراضية (Default Parameters)',
+        defaultDesc: 'بندي للدالة قيمة افتراضية احتياطية زي <code class="bg-white px-1.5 py-0.5 rounded font-bold text-yc-indigo">def greet(name="Ahmed"):</code> لو المستخدم ما دخلش قيمة وقت الاستدعاء!',
+        defaultLabHeading: '🧪 جرب القيمة الافتراضية: def greet(name="Ahmed"):',
+        t5Title: 'معرض أمثلة السلايدز: صحّي الدالة وجرّب!',
+        t5Sub: 'اضغط على زر "Wake Up" في كل مثال من السلايدز واكسب نجوم ⭐',
+        gameTitle: 'لعبة توصيل أجزاء الـ Function',
+        gameSub: 'اضغط على جزء الكود على الشمال، وبعدين اضغط على وظيفته الصح على اليمين!',
+        btnResetGame: '🔄 إعادة اللعبة',
+        mCall: '🔔 رن المنبه وصحّي الدالة النائمة عشان تشتغل!',
+        mReturn: '📦 إرجاع النتيجة النهائية من الدالة',
+        mDef: '😴 الكلمة المفتاحية اللي بننشئ بيها دالة جديدة',
+        mArgs: '🎁 القيم الحقيقية اللي بنبعتها وقت استدعاء الدالة',
+        mParams: '📥 خانات المتغيرات جوه تعريف الدالة',
+        quizTitle: 'اختبر تركيزك: إيه اللي هيحصل لو شغلنا الكود ده؟',
+        qOpt1: 'A) هيطبع "Hi Young Coder!"',
+        qOpt2: 'B) مش هيطبع أي حاجة (الدالة لسه نايمة! 😴)',
+        qOpt3: 'C) هيطلع رسالة خطأ (Error)',
+        taskHeader: 'تاسك الحصة: دالة جمع رقمين من المستخدم',
+        taskPrompt: '<strong>المطلوب:</strong> اعمل دالة تاخد رقمين من المستخدم (<code class="text-yc-royal">input</code>) وترجع مجموعهم (<code class="text-yc-emerald">+</code>).',
+        hwHeader: 'الواجب (Home Work): ضرب رقمين (*)',
+        hwPrompt: '<strong>الواجب:</strong> اعمل دالة تاخد رقمين من المستخدم وترجع <strong>حاصل ضربهم (<code class="text-yc-orange">*</code>)</strong>!',
+        btnHwHint: '💡 محتاج مساعدة (Hint)؟',
+        summaryTitle: 'ملخص أبطال بايثون النهاردة 🏆',
+        sum1: '<code class="text-white">def</code> بتبني دالة نايمة، واستدعاء <code class="text-white">name()</code> بيرن المنبه ويصحّيها!',
+        sum2: 'الدوال بتخلي الكود مرتب، قابل لإعادة الاستخدام، وسهل التعديل.',
+        sum3: 'الـ Parameters متغيرات في التعريف، والـ Arguments قيم حقيقية وقت الاستدعاء.',
+        sum4: '<code class="text-white">return</code> بترجع النتيجة، والقيم الافتراضية بتحمينا لو مدخلناش قيمة.'
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      const htmlEl = document.documentElement;
+      htmlEl.lang = currentLang;
+      htmlEl.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+      document.getElementById('langToggleLabel').textContent =
+        currentLang === 'en' ? 'عربي + English' : 'English Mode';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.innerHTML = i18n[currentLang][key];
+        }
+      });
+
+      // Refresh dynamic badges & redraw SVG lines cleanly after RTL layout reflow
+      updateSleepVisualState(isCallIncluded, wakeCallsCount > 0 && isCallIncluded);
+      requestAnimationFrame(() => {
+        setTimeout(redrawMatchLines, 60);
+      });
+    }
+
+    // ---------- 2. SLEEPING FUNCTION & CALLING SIMULATOR ----------
+    let isCallIncluded = false;
+    let wakeCallsCount = 0;
+
+    function updateSleepVisualState(hasCall, isAwakeNow) {
+      const badge = document.getElementById('sleepStatusBadge');
+      const bedroom = document.getElementById('bedroomCard');
+      const roomWin = document.getElementById('roomWindow');
+      const moonShadow = document.getElementById('moonShadow');
+      const eyesSleep = document.getElementById('eyesSleeping');
+      const eyesAwake = document.getElementById('eyesAwake');
+      const blanket = document.getElementById('bedBlanket');
+      const zzz = document.getElementById('zzzGroup');
+      const botGroup = document.getElementById('funcBotGroup');
+      const antenna = document.getElementById('botAntennaLight');
+      const ringText = document.getElementById('alarmRingText');
+      const clockGroup = document.getElementById('alarmClockGroup');
+
+      if (isAwakeNow) {
+        badge.className = 'px-4 py-1.5 rounded-full font-black text-xs sm:text-sm bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-2 awake-glow';
+        badge.innerHTML = `<span>🔔</span><span>${i18n[currentLang].badgeAwake}</span>`;
+
+        bedroom.className = 'lg:col-span-6 rounded-3xl border-2 border-emerald-400 bg-gradient-to-b from-sky-700 via-blue-800 to-indigo-900 p-5 text-white flex flex-col justify-between transition-all duration-500 shadow-lg';
+        roomWin.setAttribute('fill', '#38BDF8');
+        moonShadow.setAttribute('opacity', '0');
+        eyesSleep.setAttribute('opacity', '0');
+        eyesAwake.setAttribute('opacity', '1');
+        blanket.setAttribute('y', '142');
+        blanket.setAttribute('height', '20');
+        zzz.setAttribute('opacity', '0');
+        antenna.setAttribute('fill', '#10B981');
+        ringText.setAttribute('opacity', '1');
+
+        botGroup.classList.remove('wake-bounce');
+        clockGroup.classList.remove('ring-active');
+        void botGroup.offsetWidth;
+        botGroup.classList.add('wake-bounce');
+        clockGroup.classList.add('ring-active');
+      } else {
+        badge.className = 'px-4 py-1.5 rounded-full font-black text-xs sm:text-sm bg-indigo-100 text-yc-indigo border border-indigo-300 flex items-center gap-2';
+        badge.innerHTML = `<span>😴</span><span>${i18n[currentLang].badgeSleeping}</span>`;
+
+        bedroom.className = 'lg:col-span-6 rounded-3xl border-2 border-indigo-200 bg-gradient-to-b from-indigo-950 via-slate-900 to-indigo-900 p-5 text-white flex flex-col justify-between transition-all duration-500 shadow-lg';
+        roomWin.setAttribute('fill', '#1E1B4B');
+        moonShadow.setAttribute('opacity', '1');
+        eyesSleep.setAttribute('opacity', '1');
+        eyesAwake.setAttribute('opacity', '0');
+        blanket.setAttribute('y', '128');
+        blanket.setAttribute('height', '34');
+        zzz.setAttribute('opacity', '1');
+        antenna.setAttribute('fill', '#6366F1');
+        ringText.setAttribute('opacity', '0');
+      }
+    }
+
+    function toggleGreetCall() {
+      isCallIncluded = !isCallIncluded;
+      const btn = document.getElementById('toggleCallBtn');
+      const callLine = document.getElementById('sleepCallLine');
+
+      if (isCallIncluded) {
+        btn.className = 'px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-yc-emerald text-white shadow transition-all cursor-pointer';
+        btn.textContent = 'ON (greet() Added 🔔)';
+        callLine.className = 'text-emerald-400 font-bold';
+        callLine.textContent = 'greet()  # 🔔 Wake-up alarm!';
+      } else {
+        btn.className = 'px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-rose-500 text-white shadow transition-all cursor-pointer';
+        btn.textContent = 'OFF (Sleeping 😴)';
+        callLine.className = 'text-slate-500 italic';
+        callLine.textContent = '# No function call yet! greet() is sleeping...';
+        updateSleepVisualState(false, false);
+      }
+    }
+
+    function runSleepSimulator(forceRing) {
+      if (forceRing && !isCallIncluded) {
+        toggleGreetCall();
+      }
+      const consoleOut = document.getElementById('sleepConsoleOutput');
+      const hint = document.getElementById('consoleHint');
+      const counterPill = document.getElementById('wakeCounterPill');
+
+      if (!isCallIncluded) {
+        updateSleepVisualState(false, false);
+        hint.textContent = currentLang === 'en'
+          ? '😴 Zzz... Nothing printed because greet() was never called!'
+          : '😴 الدالة لسه نايمة! مفيش طباعة لأننا ما عملناش greet()!';
+        consoleOut.innerHTML = `<div class="text-indigo-300">&gt;&gt;&gt; (No output — greet() is fast asleep in bed! 😴)</div>`;
+      } else {
+        wakeCallsCount++;
+        counterPill.textContent = `Calls: ${wakeCallsCount}`;
+        updateSleepVisualState(true, true);
+        hint.textContent = currentLang === 'en'
+          ? `🔔 Awake! Called ${wakeCallsCount} time(s)!`
+          : `🔔 صحيت! تم استدعاء الدالة ${wakeCallsCount} مرة!`;
+
+        if (wakeCallsCount === 1) {
+          consoleOut.innerHTML = '';
+        }
+        const line = document.createElement('div');
+        line.className = 'text-emerald-400 font-bold';
+        line.textContent = `>>> [Call #${wakeCallsCount}] Hello World!`;
+        consoleOut.appendChild(line);
+        consoleOut.scrollTop = consoleOut.scrollHeight;
+        awardStar('sleepSim');
+      }
+    }
+
+    function resetSleepSimulator() {
+      wakeCallsCount = 0;
+      isCallIncluded = false;
+      document.getElementById('wakeCounterPill').textContent = 'Calls: 0';
+      const btn = document.getElementById('toggleCallBtn');
+      btn.className = 'px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-rose-500 text-white shadow transition-all cursor-pointer';
+      btn.textContent = 'OFF (Sleeping 😴)';
+      const callLine = document.getElementById('sleepCallLine');
+      callLine.className = 'text-slate-500 italic';
+      callLine.textContent = '# No function call yet! greet() is sleeping...';
+      document.getElementById('sleepConsoleOutput').innerHTML = `<div class="text-slate-500 italic">&gt;&gt;&gt; (Waiting to run... Click "Run Code" or "Ring Alarm")</div>`;
+      updateSleepVisualState(false, false);
+    }
+
+    // ---------- 3. PARAMETERS & ARGUMENTS MACHINE ----------
+    function setSumArgs(a, b) {
+      document.getElementById('argAInput').value = a;
+      document.getElementById('argBInput').value = b;
+      runSumMachine();
+    }
+
+    function runSumMachine() {
+      const a = Number(document.getElementById('argAInput').value) || 0;
+      const b = Number(document.getElementById('argBInput').value) || 0;
+      const sum = a + b;
+
+      const slotA = document.getElementById('svgSlotA');
+      const slotB = document.getElementById('svgSlotB');
+      const resEl = document.getElementById('svgSumResult');
+
+      slotA.textContent = a;
+      slotB.textContent = b;
+      resEl.textContent = sum;
+
+      [slotA, slotB, resEl].forEach(el => {
+        el.classList.remove('arg-drop');
+        void el.offsetWidth;
+        el.classList.add('arg-drop');
+      });
+
+      document.getElementById('sumCodePanel').innerHTML =
+        `<span class="text-indigo-400 font-bold">def</span> <span class="text-sky-400 font-bold">my_sum</span>(a, b):\n` +
+        `    <span class="text-indigo-400 font-bold">return</span> a + b\n\n` +
+        `result = my_sum(<span class="text-amber-300 font-bold">${a}</span>, <span class="text-amber-300 font-bold">${b}</span>)\n` +
+        `<span class="text-amber-300">print</span>(result)`;
+
+      document.getElementById('sumConsolePanel').textContent = `>>> ${sum}`;
+      awardStar('paramMachine');
+    }
+
+    // ---------- 4. RETURN & DEFAULT PARAMETERS LAB ----------
+    function testDefaultParam(argVal) {
+      const callText = document.getElementById('svgCallArgText');
+      const selectedText = document.getElementById('svgSelectedNameText');
+      const bubble = document.getElementById('svgGreetingBubble');
+      const codePanel = document.getElementById('defaultCodePanel');
+      const consolePanel = document.getElementById('defaultConsolePanel');
+
+      if (!argVal) {
+        callText.textContent = 'greet() ➔ None';
+        selectedText.textContent = '"Ahmed" (Default!)';
+        bubble.textContent = 'Output: Hello Ahmed';
+        codePanel.innerHTML =
+          `<span class="text-indigo-400 font-bold">def</span> <span class="text-sky-400 font-bold">greet</span>(name=<span class="text-emerald-300">"Ahmed"</span>):\n` +
+          `    <span class="text-amber-300">print</span>(<span class="text-emerald-300">"Hello"</span>, name)\n\n` +
+          `greet()  <span class="text-slate-400"># Uses backup default "Ahmed"</span>`;
+        consolePanel.textContent = '>>> Hello Ahmed';
+      } else {
+        callText.textContent = `greet("${argVal}")`;
+        selectedText.textContent = `"${argVal}" (Passed!)`;
+        bubble.textContent = `Output: Hello ${argVal}`;
+        codePanel.innerHTML =
+          `<span class="text-indigo-400 font-bold">def</span> <span class="text-sky-400 font-bold">greet</span>(name=<span class="text-emerald-300">"Ahmed"</span>):\n` +
+          `    <span class="text-amber-300">print</span>(<span class="text-emerald-300">"Hello"</span>, name)\n\n` +
+          `greet(<span class="text-emerald-300">"${argVal}"</span>)  <span class="text-slate-400"># Overrides default!</span>`;
+        consolePanel.textContent = `>>> Hello ${argVal}`;
+      }
+      awardStar('defaultLab');
+    }
+
+    // ---------- 5. SLIDES EXAMPLES GALLERY ----------
+    function runSlideExample(num) {
+      if (num === 1) {
+        document.getElementById('ex1Out').textContent = '>>> Welcome to Python World!';
+        document.getElementById('ex1Star').classList.remove('opacity-30');
+        awardStar('slideEx1');
+      } else if (num === 2) {
+        document.getElementById('ex2Out').textContent = '>>> 6';
+        document.getElementById('ex2Star').classList.remove('opacity-30');
+        awardStar('slideEx2');
+      } else if (num === 3) {
+        document.getElementById('ex3Out').textContent = '>>> Mohamed Ashraf';
+        document.getElementById('ex3Star').classList.remove('opacity-30');
+        awardStar('slideEx3');
+      }
+    }
+
+    // ---------- 6. INTERACTIVE SVG LINE-DRAWING MATCHING GAME ----------
+    let selectedLeftBtn = null;
+    const solvedPairs = new Set();
+
+    function selectMatchLeft(btn) {
+      const pair = btn.getAttribute('data-pair');
+      if (solvedPairs.has(pair)) return;
+
+      document.querySelectorAll('.match-left-btn').forEach(b => {
+        if (!solvedPairs.has(b.getAttribute('data-pair'))) {
+          b.classList.remove('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal');
+        }
+      });
+
+      selectedLeftBtn = btn;
+      btn.classList.add('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal');
+      document.getElementById('matchFeedbackMsg').textContent = currentLang === 'en'
+        ? 'Now click its matching meaning on the right! 👉'
+        : 'دلوقتي اضغط على المعنى المناسب على اليمين! 👈';
+    }
+
+    function selectMatchRight(rightBtn) {
+      const msg = document.getElementById('matchFeedbackMsg');
+      if (!selectedLeftBtn) {
+        msg.textContent = currentLang === 'en'
+          ? '👈 First click a Python term on the left!'
+          : '👉 الأول اضغط على مصطلح بايثون على الشمال!';
+        return;
+      }
+
+      const leftPair = selectedLeftBtn.getAttribute('data-pair');
+      const rightPair = rightBtn.getAttribute('data-pair');
+
+      if (leftPair === rightPair) {
+        solvedPairs.add(leftPair);
+        selectedLeftBtn.classList.remove('border-yc-royal', 'bg-blue-100', 'ring-2', 'ring-yc-royal', 'border-yc-lightblue');
+        selectedLeftBtn.classList.add('border-yc-emerald', 'bg-emerald-50', 'text-emerald-900');
+        rightBtn.classList.remove('border-yc-lightblue');
+        rightBtn.classList.add('border-yc-emerald', 'bg-emerald-50', 'text-emerald-900');
+
+        selectedLeftBtn = null;
+        redrawMatchLines();
+
+        if (solvedPairs.size === 5) {
+          msg.textContent = currentLang === 'en'
+            ? '🎉 Awesome! You matched all 5 Python Function parts! +1 Star!'
+            : '🎉 ممتاز يا بطل! وصلت كل أجزاء الدالة الخمسة صح! كسبت نجمة ⭐';
+          awardStar('matchGame');
+        } else {
+          msg.textContent = currentLang === 'en'
+            ? `✅ Great match! (${solvedPairs.size} / 5 connected)`
+            : `✅ توصيل صحيح! (${solvedPairs.size} من 5)`;
+        }
+      } else {
+        rightBtn.classList.add('border-rose-500', 'bg-rose-50');
+        msg.textContent = currentLang === 'en'
+          ? '❌ Not quite! Try another match.'
+          : '❌ مش ده المعنى الصح! جرّب اختيار تاني.';
+        setTimeout(() => rightBtn.classList.remove('border-rose-500', 'bg-rose-50'), 550);
+      }
+    }
+
+    function redrawMatchLines() {
+      const svg = document.getElementById('matchSvgOverlay');
+      const wrapper = document.getElementById('matchBoardWrapper');
+      if (!svg || !wrapper) return;
+
+      svg.innerHTML = '';
+      const wrapRect = wrapper.getBoundingClientRect();
+
+      solvedPairs.forEach(pair => {
+        const leftBtn = document.querySelector(`.match-left-btn[data-pair="${pair}"]`);
+        const rightBtn = document.querySelector(`.match-right-btn[data-pair="${pair}"]`);
+        if (!leftBtn || !rightBtn) return;
+
+        const leftDot = leftBtn.querySelector('.dot-anchor') || leftBtn;
+        const rightDot = rightBtn.querySelector('.dot-anchor') || rightBtn;
+
+        const lRect = leftDot.getBoundingClientRect();
+        const rRect = rightDot.getBoundingClientRect();
+
+        const x1 = lRect.left - wrapRect.left + lRect.width / 2;
+        const y1 = lRect.top - wrapRect.top + lRect.height / 2;
+        const x2 = rRect.left - wrapRect.left + rRect.width / 2;
+        const y2 = rRect.top - wrapRect.top + rRect.height / 2;
+
+        const cx1 = x1 + (x2 - x1) * 0.45;
+        const cx2 = x2 - (x2 - x1) * 0.45;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#10B981');
+        path.setAttribute('stroke-width', '3.5');
+        path.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(path);
+      });
+    }
+
+    function resetMatchGame() {
+      solvedPairs.clear();
+      selectedLeftBtn = null;
+      document.getElementById('matchSvgOverlay').innerHTML = '';
+      document.getElementById('matchFeedbackMsg').textContent = '';
+      document.querySelectorAll('.match-left-btn, .match-right-btn').forEach(btn => {
+        btn.className = btn.className
+          .replace(/border-yc-emerald|bg-emerald-50|text-emerald-900|border-yc-royal|bg-blue-100|ring-2|ring-yc-royal/g, '')
+          .trim();
+        btn.classList.add('border-yc-lightblue', 'bg-white', 'text-yc-navy');
+      });
+    }
+
+    window.addEventListener('resize', redrawMatchLines);
+
+    // ---------- 7. QUICK SLEEP/AWAKE QUIZ ----------
+    function answerSleepQuiz(btn, isCorrect) {
+      const fb = document.getElementById('quizFeedback');
+      document.querySelectorAll('.quiz-opt').forEach(b => {
+        b.classList.remove('border-yc-emerald', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+      });
+
+      if (isCorrect) {
+        btn.classList.add('border-yc-emerald', 'bg-emerald-50');
+        fb.className = 'font-black text-sm text-emerald-700';
+        fb.textContent = currentLang === 'en'
+          ? '🎉 Spot on! Without say_hi(), the function stays fast asleep and prints NOTHING! +1 Star!'
+          : '🎉 إجابة عبقرية! من غير say_hi() الدالة بتفضل نايمة ومش بتطبع أي حاجة! كسبت نجمة ⭐';
+        awardStar('sleepQuiz');
+      } else {
+        btn.classList.add('border-rose-500', 'bg-rose-50');
+        fb.className = 'font-black text-sm text-rose-600';
+        fb.textContent = currentLang === 'en'
+          ? '😴 Look closely! Did we ever call say_hi() to wake it up?'
+          : '😴 ركّز كويس! هل عملنا استدعاء say_hi() عشان نصحّيها؟';
+      }
+    }
+
+    // ---------- 8. IN-SESSION TASK & HOMEWORK STUDIO ----------
+    function runTaskSimulator() {
+      const n1 = Number(document.getElementById('taskNum1').value) || 0;
+      const n2 = Number(document.getElementById('taskNum2').value) || 0;
+      const out = document.getElementById('taskConsole');
+
+      out.innerHTML = `
+        <div>Enter First Number: <span class="text-amber-300">${n1}</span></div>
+        <div>Enter Second Number: <span class="text-amber-300">${n2}</span></div>
+        <div class="font-bold text-white mt-1">&gt;&gt;&gt; ${n1 + n2}</div>
+      `;
+      document.getElementById('taskStar').classList.remove('opacity-40');
+      awardStar('sessionTask');
+    }
+
+    function toggleHwHint() {
+      document.getElementById('hwHintText').classList.toggle('hidden');
+    }
+
+    function checkHomework() {
+      const expr = document.getElementById('hwReturnInput').value.replace(/\s+/g, '');
+      const n1 = Number(document.getElementById('hwNum1').value) || 0;
+      const n2 = Number(document.getElementById('hwNum2').value) || 0;
+      const out = document.getElementById('hwConsole');
+
+      if (expr === 'num1*num2' || expr === 'num2*num1') {
+        out.innerHTML = `
+          <div class="text-emerald-300 font-bold">✅ Great job! Correct multiplication formula!</div>
+          <div>Enter First Number: <span class="text-amber-300">${n1}</span></div>
+          <div>Enter Second Number: <span class="text-amber-300">${n2}</span></div>
+          <div class="font-bold text-white">&gt;&gt;&gt; ${n1 * n2}</div>
+        `;
+        document.getElementById('hwStar').classList.remove('opacity-40');
+        awardStar('homework');
+      } else {
+        out.innerHTML = `
+          <div class="text-rose-400 font-bold">❌ Almost there! Type <span class="text-amber-300">num1 * num2</span> inside the return box.</div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

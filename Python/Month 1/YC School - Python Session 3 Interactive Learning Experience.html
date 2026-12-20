@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School — Python Session 3: input(), Type Casting & Arithmetic Operators</title>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['Consolas', 'Monaco', 'Courier New', 'monospace'],
+          },
+          colors: {
+            ycRoyal: '#0755E8',
+            ycSky: '#13A8E8',
+            ycNavy: '#142D60',
+            ycYellow: '#FFCC00',
+            ycOrange: '#FF9638',
+            ycLightBlue: '#DCEBFF',
+            ycIceBlue: '#F3F8FF',
+            ycCanvas: '#F7F9FC',
+            ycBorder: '#E5EAF2',
+            ycMuted: '#64748B',
+          },
+          boxShadow: {
+            'yc-card': '0 10px 30px -5px rgba(20, 45, 96, 0.08)',
+            'yc-glow': '0 0 25px rgba(19, 168, 232, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Unified Font & Smooth Scrolling */
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: #F7F9FC;
+      color: #142D60;
+      overflow-x: hidden;
+    }
+
+    /* Code blocks always remain LTR */
+    .code-ltr {
+      direction: ltr !important;
+      text-align: left !important;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    }
+
+    /* Floating Robot Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    /* 3D Memory Box Lid Animation */
+    .box-lid {
+      transform-origin: left bottom;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .box-lid.open {
+      transform: rotate(-115deg);
+    }
+
+    /* Value Badge Drop Animation */
+    @keyframes dropIntoBox {
+      0% { transform: translateY(-75px) scale(1.15); opacity: 0; }
+      60% { transform: translateY(6px) scale(0.95); opacity: 1; }
+      100% { transform: translateY(0px) scale(1); opacity: 1; }
+    }
+    .animate-drop {
+      animation: dropIntoBox 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Gear Spin Animation */
+    @keyframes spinGear {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .gear-spinning {
+      animation: spinGear 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Conveyor Pulse */
+    @keyframes slideRight {
+      0% { transform: translateX(-12px); opacity: 0.3; }
+      50% { transform: translateX(0px); opacity: 1; }
+      100% { transform: translateX(12px); opacity: 0.3; }
+    }
+    .animate-flow {
+      animation: slideRight 1.4s infinite ease-in-out;
+    }
+
+    /* Pop-in Badge */
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      80% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Blueprint Grid Pattern */
+    .blueprint-grid {
+      background-color: #142D60;
+      background-image:
+        linear-gradient(to right, rgba(19, 168, 232, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(19, 168, 232, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3F8FF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #13A8E8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-ycCanvas text-ycNavy antialiased selection:bg-ycYellow selection:text-ycNavy">
+
+  <!-- Confetti Canvas Overlay for Celebrations -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Toast Notification Banner (No alert() used!) -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div class="bg-ycNavy text-white px-5 py-3.5 rounded-2xl shadow-xl border-2 border-ycYellow flex items-center gap-3">
+      <span class="text-2xl">⭐</span>
+      <div>
+        <p id="toast-title" class="font-bold text-sm text-ycYellow"></p>
+        <p id="toast-msg" class="text-xs text-ycIceBlue"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. BRANDED STICKY HEADER                                              -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-ycBorder shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <!-- YC School Official Vector Brand Mark -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-12 h-12 rounded-2xl bg-ycIceBlue border border-ycLightBlue flex items-center justify-center p-1.5 shadow-sm group-hover:scale-105 transition-transform">
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+            <defs>
+              <linearGradient id="ycBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#13A8E8" />
+                <stop offset="100%" stop-color="#0755E8" />
+              </linearGradient>
+            </defs>
+            <!-- Sunny Yellow Sun Head -->
+            <circle cx="58" cy="28" r="14" fill="#FFCC00" />
+            <!-- Left Floating Bubbles -->
+            <circle cx="24" cy="34" r="4.5" fill="#13A8E8" />
+            <circle cx="17" cy="52" r="5" fill="#38BDF8" />
+            <circle cx="26" cy="67" r="3.5" fill="#0755E8" />
+            <circle cx="33" cy="79" r="2.2" fill="#13A8E8" />
+            <!-- Right Sparkle & Dots -->
+            <path d="M98 16 L101 25 L110 28 L101 31 L98 40 L95 31 L86 28 L95 25 Z" fill="#13A8E8" />
+            <circle cx="95" cy="55" r="6" fill="#0755E8" />
+            <circle cx="80" cy="73" r="3.5" fill="#13A8E8" />
+            <!-- Dynamic Y-C Ribbon Body -->
+            <path d="M30 44 C42 45, 50 55, 53 67 C57 52, 72 37, 87 33 C91 32, 92 36, 88 40 C73 54, 57 73, 57 90 C57 98, 69 96, 84 82 C88 78, 92 81, 89 87 C78 104, 58 108, 49 99 C41 91, 44 74, 47 64 C43 56, 36 50, 29 47 C27 46, 28 44, 30 44 Z" fill="url(#ycBlueGrad)" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-xl tracking-tight text-ycNavy">YC SCHOOL</span>
+            <span class="hidden sm:inline-block px-2.5 py-0.5 text-xs font-extrabold rounded-full bg-ycLightBlue text-ycRoyal" data-i18n="sessionBadge">SESSION 3</span>
+          </div>
+          <p class="text-xs font-semibold text-ycMuted hidden md:block" data-i18n="academyTagline">Young Coders Academy • Python Track</p>
+        </div>
+      </a>
+
+      <!-- Right Controls: Live Stars Counter + Language Switcher -->
+      <div class="flex items-center gap-2.5 sm:gap-4">
+        <!-- Live Stars Badge -->
+        <div class="flex items-center gap-2 bg-ycIceBlue border-2 border-ycYellow px-3.5 py-1.5 rounded-2xl shadow-sm">
+          <span class="text-lg sm:text-xl">⭐</span>
+          <div class="leading-tight">
+            <span id="stars-count" class="font-black text-base sm:text-lg text-ycNavy">0</span>
+            <span class="text-xs font-bold text-ycMuted" data-i18n="starsLabel">Stars</span>
+          </div>
+        </div>
+
+        <!-- Bilingual Toggle Pill -->
+        <div class="bg-ycCanvas p-1 rounded-2xl border border-ycBorder flex items-center shadow-inner" role="group" aria-label="Language Switcher">
+          <button id="btn-lang-en" onclick="setLanguage('en')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-ycRoyal text-white shadow-sm">
+            EN
+          </button>
+          <button id="btn-lang-ar" onclick="setLanguage('ar')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-ycMuted hover:text-ycNavy">
+            عربي + English
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. HERO SECTION                                                       -->
+  <!-- ===================================================================== -->
+  <section id="top" class="relative overflow-hidden bg-gradient-to-br from-ycNavy via-[#16397A] to-ycRoyal text-white py-14 sm:py-20">
+    <!-- Subtle Decorative Circles -->
+    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-ycSky/15 blur-2xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-ycYellow/10 blur-2xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Hero Text -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 px-4 py-1.5 rounded-full text-sm font-bold text-ycYellow">
+            <span>🚀</span>
+            <span data-i18n="heroBadge">Python Programming • Session 3</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-black leading-tight tracking-tight" data-i18n="heroTitle">
+            Interactive Programs: <span class="text-ycYellow">input()</span>, Type Casting & Arithmetic Operators
+          </h1>
+
+          <p class="text-base sm:text-lg text-ycLightBlue leading-relaxed max-w-2xl" data-i18n="heroSubtitle">
+            Make your Python programs talk back! Learn how to ask users questions, convert text into real numbers, and solve math problems like a pro coder.
+          </p>
+
+          <!-- Concept Pills -->
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <a href="#sec-revision" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-sm font-bold transition flex items-center gap-2">
+              <span>📦</span> <span data-i18n="pill1">Variables & print()</span>
+            </a>
+            <a href="#sec-input" class="px-4 py-2 rounded-xl bg-ycSky/30 hover:bg-ycSky/40 border border-ycSky/50 text-sm font-bold transition flex items-center gap-2">
+              <span>🤖</span> <span data-i18n="pill2">input() Function</span>
+            </a>
+            <a href="#sec-casting" class="px-4 py-2 rounded-xl bg-ycYellow/20 hover:bg-ycYellow/30 border border-ycYellow/50 text-ycYellow text-sm font-bold transition flex items-center gap-2">
+              <span>⚙️</span> <span data-i18n="pill3">int(), float(), str()</span>
+            </a>
+            <a href="#sec-math" class="px-4 py-2 rounded-xl bg-ycOrange/25 hover:bg-ycOrange/35 border border-ycOrange/50 text-white text-sm font-bold transition flex items-center gap-2">
+              <span>🍬</span> <span data-i18n="pill4">+ - * / Operators</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Floating Robot Mascot SVG -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
+            <div class="absolute inset-4 rounded-full bg-ycSky/20 border-2 border-dashed border-ycSky/50 animate-spin" style="animation-duration: 28s;"></div>
+            <svg viewBox="0 0 260 260" class="w-64 h-64 sm:w-72 sm:h-72 animate-float drop-shadow-2xl" xmlns="http://www.w3.org/2000/svg">
+              <!-- Antenna -->
+              <line x1="130" y1="22" x2="130" y2="52" stroke="#FFCC00" stroke-width="6" stroke-linecap="round" />
+              <circle cx="130" cy="18" r="10" fill="#FF9638" />
+              <!-- Ears -->
+              <rect x="44" y="84" width="16" height="36" rx="8" fill="#13A8E8" />
+              <rect x="200" y="84" width="16" height="36" rx="8" fill="#13A8E8" />
+              <!-- Head -->
+              <rect x="58" y="50" width="144" height="96" rx="28" fill="#FFFFFF" stroke="#DCEBFF" stroke-width="4" />
+              <!-- Visor Screen -->
+              <rect x="74" y="68" width="112" height="60" rx="18" fill="#142D60" />
+              <!-- Glowing Eyes -->
+              <circle cx="104" cy="96" r="11" fill="#13A8E8" />
+              <circle cx="107" cy="93" r="4" fill="#FFFFFF" />
+              <circle cx="156" cy="96" r="11" fill="#13A8E8" />
+              <circle cx="159" cy="93" r="4" fill="#FFFFFF" />
+              <!-- Happy Smile -->
+              <path d="M116 112 Q130 124 144 112" stroke="#FFCC00" stroke-width="4.5" fill="none" stroke-linecap="round" />
+              <!-- Neck -->
+              <rect x="112" y="146" width="36" height="14" rx="6" fill="#94A3B8" />
+              <!-- Body -->
+              <rect x="70" y="158" width="120" height="74" rx="24" fill="#FFFFFF" stroke="#DCEBFF" stroke-width="4" />
+              <!-- Chest Badge -->
+              <rect x="92" y="174" width="76" height="40" rx="12" fill="#F3F8FF" stroke="#13A8E8" stroke-width="2.5" />
+              <text x="130" y="199" text-anchor="middle" fill="#0755E8" font-family="Consolas, monospace" font-weight="bold" font-size="15">input()</text>
+              <!-- Arms -->
+              <path d="M68 175 Q36 185 42 214" stroke="#13A8E8" stroke-width="12" fill="none" stroke-linecap="round" />
+              <path d="M192 175 Q224 185 218 214" stroke="#13A8E8" stroke-width="12" fill="none" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MISSION OBJECTIVES GRID                                            -->
+  <!-- ===================================================================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+    <div class="bg-white rounded-3xl shadow-yc-card border border-ycBorder p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="w-10 h-10 rounded-2xl bg-ycYellow/25 text-ycNavy flex items-center justify-center text-xl">🎯</span>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-ycNavy" data-i18n="objHeading">Today's Coding Mission</h2>
+          <p class="text-sm text-ycMuted" data-i18n="objSub">Complete all interactive labs to collect stars and master Session 3!</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-2xl bg-ycIceBlue border border-ycLightBlue flex items-start gap-3">
+          <span class="w-8 h-8 rounded-xl bg-ycRoyal text-white font-black flex items-center justify-center shrink-0">1</span>
+          <div>
+            <h3 class="font-bold text-ycNavy text-sm sm:text-base" data-i18n="obj1Title">Memory Boxes</h3>
+            <p class="text-xs text-ycMuted mt-1" data-i18n="obj1Desc">Review how Variables store values and print them.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-ycIceBlue border border-ycLightBlue flex items-start gap-3">
+          <span class="w-8 h-8 rounded-xl bg-ycSky text-white font-black flex items-center justify-center shrink-0">2</span>
+          <div>
+            <h3 class="font-bold text-ycNavy text-sm sm:text-base" data-i18n="obj2Title">Talk with input()</h3>
+            <p class="text-xs text-ycMuted mt-1" data-i18n="obj2Desc">Ask users for their name and respond dynamically.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-ycIceBlue border border-ycLightBlue flex items-start gap-3">
+          <span class="w-8 h-8 rounded-xl bg-ycYellow text-ycNavy font-black flex items-center justify-center shrink-0">3</span>
+          <div>
+            <h3 class="font-bold text-ycNavy text-sm sm:text-base" data-i18n="obj3Title">Type Casting</h3>
+            <p class="text-xs text-ycMuted mt-1" data-i18n="obj3Desc">Convert strings into numbers with int() & float().</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-ycIceBlue border border-ycLightBlue flex items-start gap-3">
+          <span class="w-8 h-8 rounded-xl bg-ycOrange text-white font-black flex items-center justify-center shrink-0">4</span>
+          <div>
+            <h3 class="font-bold text-ycNavy text-sm sm:text-base" data-i18n="obj4Title">Python Math</h3>
+            <p class="text-xs text-ycMuted mt-1" data-i18n="obj4Desc">Use +, -, *, / to calculate sums and rectangle areas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+    <!-- =================================================================== -->
+    <!-- 4. SECTION 1: REVISION — ANIMATED MEMORY BOX LAB                    -->
+    <!-- =================================================================== -->
+    <section id="sec-revision" class="bg-white rounded-3xl shadow-yc-card border border-ycBorder p-6 sm:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-ycBorder pb-5 mb-8">
+        <div class="flex items-center gap-3">
+          <span class="px-3.5 py-1.5 rounded-xl bg-ycLightBlue text-ycRoyal font-black text-sm" data-i18n="sec1Tag">PART 1 • REVISION</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-ycNavy" data-i18n="sec1Title">Variables & <code class="text-ycRoyal font-mono">print()</code></h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-ycIceBlue text-ycMuted border border-ycBorder" data-i18n="sec1Hint">Interactive Memory Lab</span>
+      </div>
+
+      <p class="text-base sm:text-lg text-ycNavy/90 leading-relaxed mb-8" data-i18n="sec1Desc">
+        A <strong>Variable</strong> is like a labeled storage box inside the computer's memory. We give the box a name, put a value inside it, and use <code class="bg-ycIceBlue px-2 py-0.5 rounded text-ycRoyal font-mono font-bold">print()</code> to show what's inside!
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left: Controls & Python Code -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bg-ycNavy text-white rounded-2xl p-5 shadow-inner code-ltr">
+            <div class="flex items-center justify-between text-xs text-ycSky mb-3 border-b border-white/10 pb-2">
+              <span>revision_memory.py</span>
+              <span>Python 3</span>
+            </div>
+            <pre id="rev-code-display" class="text-sm sm:text-base leading-relaxed overflow-x-auto"><span class="text-ycYellow">Name</span> = <span class="text-emerald-300">"Mohamed"</span>
+<span class="text-ycSky">print</span>(<span class="text-emerald-300">"Welcome ,"</span> + <span class="text-ycYellow">Name</span>)</pre>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap gap-3">
+            <button onclick="storeInMemoryBox('Name', '&quot;Mohamed&quot;', 'Welcome ,Mohamed')" class="px-4 py-3 rounded-2xl bg-ycRoyal hover:bg-ycNavy text-white font-bold text-sm shadow-md transition active:scale-95 flex items-center gap-2">
+              <span>📦</span>
+              <span data-i18n="btnStoreName">Store Name = "Mohamed"</span>
+            </button>
+            <button onclick="storeInMemoryBox('Score', '100', 'Your Score is: 100')" class="px-4 py-3 rounded-2xl bg-ycSky hover:bg-ycRoyal text-white font-bold text-sm shadow-md transition active:scale-95 flex items-center gap-2">
+              <span>🏆</span>
+              <span data-i18n="btnStoreScore">Store Score = 100</span>
+            </button>
+          </div>
+
+          <!-- Console Output -->
+          <div class="bg-ycIceBlue border-2 border-ycLightBlue rounded-2xl p-4">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-ycMuted block mb-1" data-i18n="consoleLabel">Console Output:</span>
+            <div id="rev-console" class="code-ltr font-bold text-base sm:text-lg text-ycNavy">
+              &gt; Welcome ,Mohamed
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Animated 3D-Style Memory Box Stage -->
+        <div class="lg:col-span-6 bg-ycIceBlue rounded-3xl border-2 border-dashed border-ycSky/50 p-8 flex flex-col items-center justify-center min-h-[290px] relative overflow-hidden">
+          <span class="absolute top-3 left-4 text-xs font-extrabold text-ycRoyal uppercase tracking-wider" data-i18n="ramLabel">Computer Memory (RAM)</span>
+
+          <!-- Flying Value Badge -->
+          <div id="memory-flying-badge" class="mb-4 px-5 py-2 rounded-xl bg-ycYellow text-ycNavy font-mono font-black text-lg shadow-lg border-2 border-ycNavy">
+            "Mohamed"
+          </div>
+
+          <!-- Visual Storage Box -->
+          <div class="relative w-56 h-36 mt-2">
+            <!-- Box Lid -->
+            <div id="memory-box-lid" class="box-lid w-full h-5 bg-ycRoyal rounded-t-xl border-2 border-ycNavy shadow-md relative z-20">
+              <div class="w-12 h-1.5 bg-ycYellow rounded-full mx-auto mt-1.5"></div>
+            </div>
+            <!-- Box Body -->
+            <div class="w-full h-32 bg-gradient-to-b from-ycSky to-ycRoyal rounded-b-2xl border-2 border-ycNavy shadow-xl flex flex-col items-center justify-center p-3 relative z-10">
+              <span class="text-xs font-bold text-ycLightBlue uppercase tracking-widest mb-1" data-i18n="storedValueText">Stored Value:</span>
+              <div id="memory-stored-value" class="px-4 py-1.5 rounded-xl bg-white text-ycNavy font-mono font-black text-lg shadow-inner">
+                "Mohamed"
+              </div>
+              <!-- Front Label Tag -->
+              <div class="mt-2.5 px-3 py-0.5 rounded-md bg-ycYellow text-ycNavy font-mono font-extrabold text-xs shadow">
+                Label: <span id="memory-box-label">Name</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Warm-Up Check -->
+      <div class="mt-8 pt-6 border-t border-ycBorder">
+        <div class="bg-ycCanvas rounded-2xl p-5 border border-ycBorder">
+          <p class="font-extrabold text-ycNavy mb-3 flex items-center gap-2">
+            <span>⚡</span>
+            <span data-i18n="warmupQ">Quick Warm-Up: Look at the code above. What will Python print on screen?</span>
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="warmup-options">
+            <button onclick="checkQuizAnswer('warmup', 0, false, this)" class="p-3 rounded-xl bg-white border-2 border-ycBorder hover:border-ycSky font-mono text-sm font-bold text-left transition code-ltr">
+              Name
+            </button>
+            <button onclick="checkQuizAnswer('warmup', 1, true, this)" class="p-3 rounded-xl bg-white border-2 border-ycBorder hover:border-ycSky font-mono text-sm font-bold text-left transition code-ltr">
+              Welcome ,Mohamed
+            </button>
+            <button onclick="checkQuizAnswer('warmup', 2, false, this)" class="p-3 rounded-xl bg-white border-2 border-ycBorder hover:border-ycSky font-mono text-sm font-bold text-left transition code-ltr">
+              "Welcome ,Name"
+            </button>
+          </div>
+          <p id="warmup-feedback" class="mt-3 text-sm font-bold hidden"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. SECTION 2: INTERACTIVE PROGRAMS WITH input()                     -->
+    <!-- =================================================================== -->
+    <section id="sec-input" class="bg-white rounded-3xl shadow-yc-card border border-ycBorder p-6 sm:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-ycBorder pb-5 mb-8">
+        <div class="flex items-center gap-3">
+          <span class="px-3.5 py-1.5 rounded-xl bg-ycSky/20 text-ycRoyal font-black text-sm" data-i18n="sec2Tag">PART 2 • INTERACTION</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-ycNavy" data-i18n="sec2Title">Making Programs Interactive with <code class="text-ycRoyal font-mono">input()</code></h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-ycYellow/30 text-ycNavy" data-i18n="sec2Badge">ME vs. Computer</span>
+      </div>
+
+      <p class="text-base sm:text-lg text-ycNavy/90 leading-relaxed mb-8" data-i18n="sec2Desc">
+        The <code class="bg-ycIceBlue px-2 py-0.5 rounded text-ycRoyal font-mono font-bold">input()</code> function is the tool the computer uses to interact with us and ask for information. Whenever the computer asks you something, we use <code class="bg-ycIceBlue px-2 py-0.5 rounded text-ycRoyal font-mono font-bold">input()</code>!
+      </p>
+
+      <!-- Talking Robot Simulator ("ME vs. Computer") -->
+      <div class="bg-gradient-to-br from-ycIceBlue to-white rounded-3xl border-2 border-ycLightBlue p-6 sm:p-8 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Computer Side (Robot) -->
+          <div class="lg:col-span-5 flex flex-col items-center text-center bg-white p-5 rounded-2xl border border-ycBorder shadow-sm">
+            <span class="px-3 py-1 rounded-full bg-ycNavy text-white text-xs font-extrabold mb-3" data-i18n="computerLabel">💻 COMPUTER</span>
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-16 h-16 rounded-2xl bg-ycRoyal flex items-center justify-center text-3xl shadow-md">🤖</div>
+              <div class="bg-ycIceBlue border-2 border-ycSky rounded-2xl p-3 text-left relative">
+                <p class="text-xs font-bold text-ycMuted" data-i18n="robotAsks">Robot asks:</p>
+                <p id="robot-speech" class="font-mono font-extrabold text-ycNavy text-sm sm:text-base code-ltr">Enter your name:</p>
+              </div>
+            </div>
+            <div class="w-full bg-ycNavy text-white rounded-xl p-3.5 text-left code-ltr text-xs sm:text-sm">
+              <div><span class="text-ycYellow">name</span> = <span class="text-ycSky">input</span>(<span class="text-emerald-300">'Enter your name'</span>)</div>
+              <div><span class="text-ycSky">print</span>(<span class="text-ycYellow">name</span>)</div>
+            </div>
+          </div>
+
+          <!-- Middle Data Transfer Pipe -->
+          <div class="lg:col-span-2 flex flex-col items-center justify-center py-2">
+            <div class="px-3 py-1.5 rounded-xl bg-ycYellow text-ycNavy font-mono font-black text-xs shadow mb-2">
+              name = ?
+            </div>
+            <div class="text-2xl text-ycRoyal font-black animate-flow">⇄</div>
+            <span id="robot-var-pill" class="mt-2 px-3 py-1 rounded-lg bg-ycRoyal text-white font-mono text-xs font-bold">
+              name = "mohamed"
+            </span>
+          </div>
+
+          <!-- User Side ("ME") -->
+          <div class="lg:col-span-5 flex flex-col bg-white p-5 rounded-2xl border border-ycBorder shadow-sm">
+            <span class="self-start px-3 py-1 rounded-full bg-ycOrange text-white text-xs font-extrabold mb-3" data-i18n="meLabel">🧑 ME (USER)</span>
+            <label for="robot-user-input" class="text-sm font-bold text-ycNavy mb-2" data-i18n="typeReplyLabel">Type your name below and click Send:</label>
+            <div class="flex gap-2">
+              <input id="robot-user-input" type="text" value="mohamed" placeholder="mohamed" class="w-full px-4 py-2.5 rounded-xl border-2 border-ycBorder focus:border-ycRoyal focus:outline-none font-mono font-bold text-ycNavy code-ltr" />
+              <button onclick="runRobotInput()" class="px-5 py-2.5 rounded-xl bg-ycRoyal hover:bg-ycNavy text-white font-extrabold text-sm transition shrink-0 shadow">
+                <span data-i18n="sendBtn">Send ▶</span>
+              </button>
+            </div>
+            <!-- Live Output Box -->
+            <div class="mt-4 bg-ycNavy text-emerald-300 rounded-xl p-3.5 code-ltr text-sm">
+              <div class="text-xs text-ycLightBlue mb-1" data-i18n="programOutput">Program Output:</div>
+              <div id="robot-console-out" class="font-bold">mohamed<br/>Welcome, mohamed!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity 1: Complete the Code -->
+      <div class="bg-ycIceBlue rounded-2xl p-6 border-2 border-ycLightBlue">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="px-3 py-1 rounded-lg bg-ycOrange text-white text-xs font-black" data-i18n="act1Badge">ACTIVITY 1</span>
+          <h3 class="font-black text-lg text-ycNavy" data-i18n="act1Title">Ask the User for Their Favorite Color!</h3>
+        </div>
+        <p class="text-sm text-ycNavy/80 mb-4" data-i18n="act1Desc">Choose the missing Python keyword so the computer asks the user for their favorite color:</p>
+
+        <div class="bg-ycNavy text-white p-4 rounded-xl code-ltr text-sm sm:text-base mb-4">
+          color = <span id="act1-slot" class="px-2.5 py-0.5 rounded bg-ycYellow text-ycNavy font-black">_____</span>("What is your favorite color? ")<br/>
+          print("Cool! I like", color)
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button onclick="checkActivity1('print', this)" class="px-4 py-2.5 rounded-xl bg-white border-2 border-ycBorder hover:border-ycRoyal font-mono font-bold text-sm transition code-ltr">print</button>
+          <button onclick="checkActivity1('input', this)" class="px-4 py-2.5 rounded-xl bg-white border-2 border-ycBorder hover:border-ycRoyal font-mono font-bold text-sm transition code-ltr">input</button>
+          <button onclick="checkActivity1('str', this)" class="px-4 py-2.5 rounded-xl bg-white border-2 border-ycBorder hover:border-ycRoyal font-mono font-bold text-sm transition code-ltr">str</button>
+        </div>
+        <p id="act1-feedback" class="mt-3 text-sm font-bold hidden"></p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. SECTION 3: TYPE CASTING (int(), float(), str())                  -->
+    <!-- =================================================================== -->
+    <section id="sec-casting" class="bg-white rounded-3xl shadow-yc-card border border-ycBorder p-6 sm:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-ycBorder pb-5 mb-8">
+        <div class="flex items-center gap-3">
+          <span class="px-3.5 py-1.5 rounded-xl bg-ycYellow/30 text-ycNavy font-black text-sm" data-i18n="sec3Tag">PART 3 • TYPE CASTING</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-ycNavy" data-i18n="sec3Title">Type Casting: <code class="text-ycRoyal font-mono">int()</code>, <code class="text-ycRoyal font-mono">float()</code>, <code class="text-ycRoyal font-mono">str()</code></h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200" data-i18n="goldenRuleBadge">Golden Rule!</span>
+      </div>
+
+      <!-- Golden Rule Callout -->
+      <div class="bg-ycYellow/20 border-l-4 border-ycYellow rounded-2xl p-5 mb-8 flex items-start gap-4">
+        <span class="text-3xl">💡</span>
+        <div>
+          <h3 class="font-black text-ycNavy text-base sm:text-lg" data-i18n="goldenRuleTitle">Important Rule: input() ALWAYS saves text (String)!</h3>
+          <p class="text-sm sm:text-base text-ycNavy/90 mt-1" data-i18n="goldenRuleDesc">
+            By default, <code class="font-mono font-bold text-ycRoyal">input()</code> always saves user input as a <strong>String</strong> (text), even if the user types numbers! To do math, we use <strong>Type Casting</strong> functions to convert data from one type to another.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Casting Function Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+        <div class="p-5 rounded-2xl bg-ycIceBlue border border-ycLightBlue">
+          <div class="flex items-center justify-between mb-2">
+            <code class="text-xl font-black text-ycRoyal font-mono">int()</code>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Integer</span>
+          </div>
+          <p class="text-sm text-ycNavy/85" data-i18n="intCardDesc">Converts text or decimal into a whole number (e.g., <code class="font-mono font-bold">"25" ➔ 25</code>).</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-ycIceBlue border border-ycLightBlue">
+          <div class="flex items-center justify-between mb-2">
+            <code class="text-xl font-black text-ycRoyal font-mono">float()</code>
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold">Float</span>
+          </div>
+          <p class="text-sm text-ycNavy/85" data-i18n="floatCardDesc">Converts text or integer into a decimal number (e.g., <code class="font-mono font-bold">"9.5" ➔ 9.5</code>).</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-ycIceBlue border border-ycLightBlue">
+          <div class="flex items-center justify-between mb-2">
+            <code class="text-xl font-black text-ycRoyal font-mono">str()</code>
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">String</span>
+          </div>
+          <p class="text-sm text-ycNavy/85" data-i18n="strCardDesc">Converts any number into text/String (e.g., <code class="font-mono font-bold">100 ➔ "100"</code>).</p>
+        </div>
+      </div>
+
+      <!-- Animated Type-Converter Factory Pipeline -->
+      <div class="bg-ycNavy text-white rounded-3xl p-6 sm:p-8 shadow-xl mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <h3 class="text-lg sm:text-xl font-black text-ycYellow flex items-center gap-2">
+            <span>🏭</span>
+            <span data-i18n="factoryTitle">Interactive Type-Converter Factory</span>
+          </h3>
+          <span class="text-xs text-ycLightBlue" data-i18n="factorySub">Click a machine button below to transform the data type!</span>
+        </div>
+
+        <!-- 3-Stage Pipeline -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center bg-white/5 rounded-2xl p-5 border border-white/10">
+          <!-- Stage 1: Raw Value -->
+          <div class="bg-white/10 rounded-2xl p-4 text-center">
+            <span class="text-xs font-bold uppercase text-ycLightBlue block mb-2" data-i18n="stage1Label">1. Raw Input Value</span>
+            <div id="factory-in-val" class="font-mono font-black text-2xl text-white mb-2">"25"</div>
+            <span id="factory-in-badge" class="inline-block px-3 py-1 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/40 text-xs font-extrabold">
+              Type: String (Text)
+            </span>
+          </div>
+
+          <!-- Stage 2: Spinning Gear Machine -->
+          <div class="flex flex-col items-center justify-center py-2">
+            <div id="factory-gear" class="w-20 h-20 rounded-full bg-ycRoyal border-4 border-ycYellow flex items-center justify-center shadow-yc-glow">
+              <svg viewBox="0 0 24 24" class="w-11 h-11 text-ycYellow fill-current">
+                <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+              </svg>
+            </div>
+            <div id="factory-fn-label" class="mt-2 px-3 py-1 rounded-lg bg-ycYellow text-ycNavy font-mono font-black text-xs code-ltr">
+              int("25")
+            </div>
+          </div>
+
+          <!-- Stage 3: Converted Output -->
+          <div class="bg-white/10 rounded-2xl p-4 text-center">
+            <span class="text-xs font-bold uppercase text-ycLightBlue block mb-2" data-i18n="stage3Label">3. Converted Output</span>
+            <div id="factory-out-val" class="font-mono font-black text-2xl text-emerald-300 mb-2">25</div>
+            <span id="factory-out-badge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 text-xs font-extrabold">
+              Type: Integer (Whole Number)
+            </span>
+          </div>
+        </div>
+
+        <!-- Factory Preset Buttons -->
+        <div class="flex flex-wrap justify-center gap-3 mt-6 code-ltr">
+          <button onclick="runTypeFactory('int')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-ycNavy font-mono font-black text-sm shadow transition active:scale-95">
+            Run int("25")
+          </button>
+          <button onclick="runTypeFactory('float')" class="px-5 py-2.5 rounded-xl bg-ycSky hover:bg-sky-400 text-ycNavy font-mono font-black text-sm shadow transition active:scale-95">
+            Run float("9.5")
+          </button>
+          <button onclick="runTypeFactory('str')" class="px-5 py-2.5 rounded-xl bg-ycOrange hover:bg-orange-400 text-ycNavy font-mono font-black text-sm shadow transition active:scale-95">
+            Run str(100)
+          </button>
+        </div>
+      </div>
+
+      <!-- Activity 2: Type Casting Detective -->
+      <div class="bg-ycIceBlue rounded-2xl p-6 border-2 border-ycLightBlue">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="px-3 py-1 rounded-lg bg-ycOrange text-white text-xs font-black" data-i18n="act2Badge">ACTIVITY 2</span>
+          <h3 class="font-black text-lg text-ycNavy" data-i18n="act2Title">Type Casting Detective</h3>
+        </div>
+        <p class="text-sm text-ycNavy/85 mb-4" data-i18n="act2Desc">We asked the user for their age: <code class="font-mono font-bold text-ycRoyal">age = input("Enter age: ")</code>. Which function converts <code class="font-mono font-bold">age</code> into a whole number so we can add 1 to it?</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button onclick="checkQuizAnswer('act2', 0, true, this)" class="p-3 rounded-xl bg-white border-2 border-ycBorder hover:border-ycRoyal font-mono font-bold text-sm transition code-ltr">
+            int(age)
+          </button>
+          <button onclick="checkQuizAnswer('act2', 1, false, this)" class="p-3 rounded-xl bg-white border-2 border-ycBorder hover:border-ycRoyal font-mono font-bold text-sm transition code-ltr">
+            str(age)
+          </button>
+          <button onclick="checkQuizAnswer('act2', 2, false, this)" class="p-3 rounded-xl bg-white border-2 border-ycBorder hover:border-ycRoyal font-mono font-bold text-sm transition code-ltr">
+            print(age)
+          </button>
+        </div>
+        <p id="act2-feedback" class="mt-3 text-sm font-bold hidden"></p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 7. SECTION 4: ARITHMETIC OPERATORS (+, -, *, /)                     -->
+    <!-- =================================================================== -->
+    <section id="sec-math" class="bg-white rounded-3xl shadow-yc-card border border-ycBorder p-6 sm:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-ycBorder pb-5 mb-8">
+        <div class="flex items-center gap-3">
+          <span class="px-3.5 py-1.5 rounded-xl bg-ycOrange/20 text-ycOrange font-black text-sm" data-i18n="sec4Tag">PART 4 • ARITHMETIC</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-ycNavy" data-i18n="sec4Title">Arithmetic Operators (<code class="text-ycRoyal font-mono">+ - * /</code>)</h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-ycIceBlue text-ycRoyal border border-ycLightBlue" data-i18n="sec4Sub">Python Calculator</span>
+      </div>
+
+      <p class="text-base sm:text-lg text-ycNavy/90 leading-relaxed mb-6" data-i18n="sec4Desc">
+        Python can solve math problems super fast! We use arithmetic operators for everyday tasks like counting money, sharing sweets among friends, or tracking your game score.
+      </p>
+
+      <!-- Reference Table -->
+      <div class="overflow-x-auto rounded-2xl border border-ycBorder mb-8">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-ycNavy text-white text-sm">
+              <th class="p-4 font-extrabold" data-i18n="tblOp">Operator</th>
+              <th class="p-4 font-extrabold" data-i18n="tblName">Operation</th>
+              <th class="p-4 font-extrabold" data-i18n="tblEx">Example</th>
+              <th class="p-4 font-extrabold" data-i18n="tblRes">Result</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-ycBorder text-sm sm:text-base">
+            <tr class="hover:bg-ycIceBlue/60">
+              <td class="p-4 font-mono font-black text-xl text-ycRoyal code-ltr">+</td>
+              <td class="p-4 font-bold" data-i18n="opAdd">Addition</td>
+              <td class="p-4 font-mono code-ltr">3 + 5</td>
+              <td class="p-4 font-mono font-bold text-emerald-600 code-ltr">8</td>
+            </tr>
+            <tr class="hover:bg-ycIceBlue/60">
+              <td class="p-4 font-mono font-black text-xl text-ycRoyal code-ltr">-</td>
+              <td class="p-4 font-bold" data-i18n="opSub">Subtraction</td>
+              <td class="p-4 font-mono code-ltr">10 - 4</td>
+              <td class="p-4 font-mono font-bold text-emerald-600 code-ltr">6</td>
+            </tr>
+            <tr class="hover:bg-ycIceBlue/60">
+              <td class="p-4 font-mono font-black text-xl text-ycRoyal code-ltr">*</td>
+              <td class="p-4 font-bold" data-i18n="opMul">Multiplication</td>
+              <td class="p-4 font-mono code-ltr">2 * 4</td>
+              <td class="p-4 font-mono font-bold text-emerald-600 code-ltr">8</td>
+            </tr>
+            <tr class="hover:bg-ycIceBlue/60">
+              <td class="p-4 font-mono font-black text-xl text-ycRoyal code-ltr">/</td>
+              <td class="p-4 font-bold" data-i18n="opDiv">Division (Always float!)</td>
+              <td class="p-4 font-mono code-ltr">9 / 3</td>
+              <td class="p-4 font-mono font-bold text-ycSky code-ltr">3.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 4 Original Slide Code Examples -->
+      <h3 class="text-lg font-black text-ycNavy mb-4 flex items-center gap-2">
+        <span>💻</span>
+        <span data-i18n="slideExamplesHeading">Real Python Examples from Our Lesson:</span>
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        <!-- Example 1: Age -->
+        <div class="bg-ycNavy text-white rounded-2xl p-4 flex flex-col justify-between code-ltr">
+          <div>
+            <span class="text-xs text-ycYellow font-bold">1. Addition (+)</span>
+            <pre class="text-sm mt-2">Age = 10 + 2
+print(Age)</pre>
+          </div>
+          <div class="mt-3 pt-2 border-t border-white/15 text-emerald-300 font-bold text-sm">
+            Output: 12
+          </div>
+        </div>
+        <!-- Example 2: Money Subtraction -->
+        <div class="bg-ycNavy text-white rounded-2xl p-4 flex flex-col justify-between code-ltr">
+          <div>
+            <span class="text-xs text-ycYellow font-bold">2. Subtraction (-)</span>
+            <pre class="text-sm mt-2">money = 200 - 50
+print(money)</pre>
+          </div>
+          <div class="mt-3 pt-2 border-t border-white/15 text-emerald-300 font-bold text-sm">
+            Output: 150
+          </div>
+        </div>
+        <!-- Example 3: Apple Multiplication -->
+        <div class="bg-ycNavy text-white rounded-2xl p-4 flex flex-col justify-between code-ltr">
+          <div>
+            <span class="text-xs text-ycYellow font-bold">3. Multiplication (*)</span>
+            <pre class="text-sm mt-2">Apple = 10
+num = 3
+money = Apple * num
+print(money)</pre>
+          </div>
+          <div class="mt-3 pt-2 border-t border-white/15 text-emerald-300 font-bold text-sm">
+            Output: 30
+          </div>
+        </div>
+        <!-- Example 4: Oranges Division -->
+        <div class="bg-ycNavy text-white rounded-2xl p-4 flex flex-col justify-between code-ltr">
+          <div>
+            <span class="text-xs text-ycYellow font-bold">4. Division (/)</span>
+            <pre class="text-sm mt-2">Oranges = 12
+girls = 4
+print(Oranges / girls)</pre>
+          </div>
+          <div class="mt-3 pt-2 border-t border-white/15 text-ycSky font-bold text-sm">
+            Output: 3.0
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Visual Lab: Sweets & Oranges Splitter + Apple Multiplier -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <!-- Sweets & Oranges Division Simulator -->
+        <div class="lg:col-span-7 bg-ycIceBlue rounded-3xl border-2 border-ycLightBlue p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-lg font-black text-ycNavy flex items-center gap-2">
+              <span>🍬</span>
+              <span data-i18n="splitterTitle">Interactive Sweets & Oranges Splitter (/)</span>
+            </h3>
+            <span class="px-2.5 py-1 rounded-lg bg-ycRoyal text-white font-mono text-xs font-bold code-ltr">Division = Float</span>
+          </div>
+
+          <!-- Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <div>
+              <label class="block text-xs font-extrabold text-ycMuted mb-1.5" data-i18n="chooseItems">1. Choose Treat & Total:</label>
+              <div class="flex gap-2">
+                <button id="btn-treat-sweets" onclick="setSplitterMode('sweets', 15)" class="flex-1 py-2 px-3 rounded-xl bg-ycRoyal text-white font-bold text-xs shadow">
+                  🍬 15 Sweets
+                </button>
+                <button id="btn-treat-oranges" onclick="setSplitterMode('oranges', 12)" class="flex-1 py-2 px-3 rounded-xl bg-white text-ycNavy border border-ycBorder font-bold text-xs">
+                  🍊 12 Oranges
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-ycMuted mb-1.5" data-i18n="chooseFriends">2. Share Among Friends:</label>
+              <div class="flex gap-2">
+                <button onclick="setSplitterDivisor(3)" id="div-btn-3" class="flex-1 py-2 rounded-xl bg-ycYellow text-ycNavy font-black text-xs border-2 border-ycNavy">3</button>
+                <button onclick="setSplitterDivisor(4)" id="div-btn-4" class="flex-1 py-2 rounded-xl bg-white text-ycNavy font-black text-xs border border-ycBorder">4</button>
+                <button onclick="setSplitterDivisor(5)" id="div-btn-5" class="flex-1 py-2 rounded-xl bg-white text-ycNavy font-black text-xs border border-ycBorder">5</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Python Code for Splitter -->
+          <div class="bg-ycNavy text-white rounded-xl p-3.5 mb-4 code-ltr text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+            <span id="splitter-code">sweets = 15; friends = 3; print(sweets / friends)</span>
+            <span id="splitter-result" class="px-3 py-1 rounded-lg bg-ycSky/25 text-ycYellow font-black">➔ 5.0 each</span>
+          </div>
+
+          <!-- Visual Plates / Baskets -->
+          <div id="splitter-plates" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Dynamically rendered plates -->
+          </div>
+        </div>
+
+        <!-- Apple Multiplier & Money Counter -->
+        <div class="lg:col-span-5 bg-ycIceBlue rounded-3xl border-2 border-ycLightBlue p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-black text-ycNavy mb-3 flex items-center gap-2">
+              <span>🍎</span>
+              <span data-i18n="appleLabTitle">Apple Price Multiplier (*)</span>
+            </h3>
+            <p class="text-xs text-ycMuted mb-4" data-i18n="appleLabDesc">Each Apple costs 10 coins (<code class="font-mono font-bold text-ycRoyal">Apple = 10</code>). Change <code class="font-mono font-bold text-ycRoyal">num</code> to see total <code class="font-mono font-bold text-ycRoyal">money</code>!</p>
+
+            <div class="bg-white rounded-2xl p-4 border border-ycBorder mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-ycNavy">num = <span id="apple-num-val" class="text-ycRoyal text-base font-black">3</span></span>
+                <input id="apple-slider" type="range" min="1" max="6" value="3" oninput="updateAppleLab(this.value)" class="w-40 accent-ycRoyal cursor-pointer" />
+              </div>
+              <div id="apple-visual-row" class="flex flex-wrap gap-2 py-2 min-h-[48px]">
+                <!-- Dynamic apples -->
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-ycNavy text-white rounded-2xl p-4 code-ltr text-xs sm:text-sm">
+            <div>Apple = <span class="text-ycYellow">10</span></div>
+            <div>num = <span id="apple-code-num" class="text-ycSky">3</span></div>
+            <div>money = Apple * num</div>
+            <div class="mt-2 pt-2 border-t border-white/15 text-emerald-300 font-black text-base">
+              print(money) ➔ <span id="apple-total-out">30</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity 3: Operator Challenge -->
+      <div class="bg-ycIceBlue rounded-2xl p-6 border-2 border-ycLightBlue">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="px-3 py-1 rounded-lg bg-ycOrange text-white text-xs font-black" data-i18n="act3Badge">ACTIVITY 3</span>
+          <h3 class="font-black text-lg text-ycNavy" data-i18n="act3Title">Quick Math Prediction</h3>
+        </div>
+        <p class="text-sm text-ycNavy/85 mb-4" data-i18n="act3Desc">In Python, what is the output of <code class="font-mono font-bold text-ycRoyal bg-white px-2 py-0.5 rounded">print(12 / 4)</code>?</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button onclick="checkQuizAnswer('act3', 0, false, this)" class="p-3 rounded-xl bg-white border-2 border-ycBorder hover:border-ycRoyal font-mono font-bold text-sm transition code-ltr">
+            3
+          </button>
+          <button onclick="checkQuizAnswer('act3', 1, true, this)" class="p-3 rounded-xl bg-white border-2 border-ycBorder hover:border-ycRoyal font-mono font-bold text-sm transition code-ltr">
+            3.0
+          </button>
+          <button onclick="checkQuizAnswer('act3', 2, false, this)" class="p-3 rounded-xl bg-white border-2 border-ycBorder hover:border-ycRoyal font-mono font-bold text-sm transition code-ltr">
+            "12 / 4"
+          </button>
+        </div>
+        <p id="act3-feedback" class="mt-3 text-sm font-bold hidden"></p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 8. SECTION 5: PRACTICAL TASK — BUG VS. FIX SUM LAB                  -->
+    <!-- =================================================================== -->
+    <section id="sec-task" class="bg-white rounded-3xl shadow-yc-card border border-ycBorder p-6 sm:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-ycBorder pb-5 mb-8">
+        <div class="flex items-center gap-3">
+          <span class="px-3.5 py-1.5 rounded-xl bg-ycRoyal text-white font-black text-sm" data-i18n="sec5Tag">PART 5 • PRACTICAL TASK</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-ycNavy" data-i18n="sec5Title">Sum of Two User Numbers</h2>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-ycYellow text-ycNavy" data-i18n="sec5Badge">Bug vs. Fix Lab</span>
+      </div>
+
+      <p class="text-base sm:text-lg text-ycNavy/90 leading-relaxed mb-6" data-i18n="sec5Desc">
+        Let's build a program that asks the user for two numbers and prints their sum! Test what happens when we <strong>forget</strong> <code class="font-mono font-bold text-rose-600">int()</code> versus when we <strong>use</strong> <code class="font-mono font-bold text-emerald-600">int(input())</code>!
+      </p>
+
+      <!-- Interactive Comparator Controls -->
+      <div class="bg-ycIceBlue rounded-3xl border-2 border-ycLightBlue p-6 sm:p-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <div>
+            <label class="block text-xs font-extrabold text-ycNavy mb-1.5" data-i18n="enterNum1">Enter First Number (num1):</label>
+            <input id="task-num1" type="number" value="10" oninput="updateSumLab()" class="w-full px-4 py-3 rounded-xl bg-white border-2 border-ycBorder focus:border-ycRoyal font-mono font-black text-lg text-ycNavy code-ltr" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-ycNavy mb-1.5" data-i18n="enterNum2">Enter Second Number (num2):</label>
+            <input id="task-num2" type="number" value="2" oninput="updateSumLab()" class="w-full px-4 py-3 rounded-xl bg-white border-2 border-ycBorder focus:border-ycRoyal font-mono font-black text-lg text-ycNavy code-ltr" />
+          </div>
+        </div>
+
+        <!-- Mode Toggle Buttons -->
+        <div class="flex flex-wrap gap-3 mb-6">
+          <button id="btn-mode-fix" onclick="setSumLabMode('fix')" class="flex-1 min-w-[210px] py-3.5 px-5 rounded-2xl bg-emerald-600 text-white font-black text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+            <span>✅</span>
+            <span data-i18n="btnWithInt">Run WITH int() (Correct!)</span>
+          </button>
+          <button id="btn-mode-bug" onclick="setSumLabMode('bug')" class="flex-1 min-w-[210px] py-3.5 px-5 rounded-2xl bg-white text-rose-600 border-2 border-rose-300 hover:bg-rose-50 font-black text-sm sm:text-base transition flex items-center justify-center gap-2">
+            <span>⚠️</span>
+            <span data-i18n="btnWithoutInt">Run WITHOUT int() (String Glue Bug!)</span>
+          </button>
+        </div>
+
+        <!-- Split View: Code + Visual Explanation -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Code Display -->
+          <div class="lg:col-span-6 bg-ycNavy text-white rounded-2xl p-5 code-ltr text-xs sm:text-sm leading-relaxed shadow-inner">
+            <pre id="sum-lab-code">num1 = int(input("Enter the first number: "))
+num2 = int(input("Enter the second number: "))
+sum = num1 + num2
+print("The sum is:", sum)</pre>
+          </div>
+
+          <!-- Visual Result Box -->
+          <div id="sum-lab-visual" class="lg:col-span-6 bg-white rounded-2xl p-6 border-2 border-emerald-400 text-center shadow-sm">
+            <span id="sum-lab-status" class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black mb-3">
+              ✅ Real Math Addition!
+            </span>
+
+            <div id="sum-lab-equation" class="flex items-center justify-center gap-3 text-2xl sm:text-3xl font-mono font-black text-ycNavy my-3 code-ltr">
+              <span class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-300">10</span>
+              <span class="text-ycRoyal">+</span>
+              <span class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-300">2</span>
+              <span class="text-ycRoyal">=</span>
+              <span class="px-4 py-2 rounded-xl bg-ycYellow text-ycNavy shadow">12</span>
+            </div>
+
+            <div class="mt-3 bg-ycNavy text-emerald-300 rounded-xl p-3 font-mono font-bold text-sm code-ltr">
+              The sum is: <span id="sum-lab-console">12</span>
+            </div>
+            <p id="sum-lab-explain" class="text-xs sm:text-sm text-ycMuted font-semibold mt-3">
+              Because we used int(), Python treats 10 and 2 as real numbers and adds them!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 9. SECTION 6: FINAL CHALLENGE — YOUNG CODERS ARCADE                 -->
+    <!-- =================================================================== -->
+    <section id="sec-arcade" class="bg-gradient-to-br from-ycNavy to-[#1A3B7C] text-white rounded-3xl shadow-yc-card p-6 sm:p-10 relative overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5 mb-8">
+        <div class="flex items-center gap-3">
+          <span class="px-3.5 py-1.5 rounded-xl bg-ycOrange text-white font-black text-sm" data-i18n="sec6Tag">PART 6 • FINAL CHALLENGE</span>
+          <h2 class="text-2xl sm:text-3xl font-black" data-i18n="sec6Title">Young Coders Arcade Quiz 🎮</h2>
+        </div>
+        <div class="px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm font-bold text-ycYellow">
+          <span data-i18n="arcadeProgress">Score:</span> <span id="arcade-score">0</span> / 4
+        </div>
+      </div>
+
+      <div id="arcade-questions" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Q1 -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5">
+          <p class="font-bold text-base mb-3" data-i18n="arcQ1">1. What data type does <code class="text-ycYellow font-mono">input()</code> ALWAYS return by default?</p>
+          <div class="space-y-2">
+            <button onclick="answerArcade(0, 0, false, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">Integer (int)</button>
+            <button onclick="answerArcade(0, 1, true, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">String (str)</button>
+            <button onclick="answerArcade(0, 2, false, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">Float (float)</button>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5">
+          <p class="font-bold text-base mb-3" data-i18n="arcQ2">2. If a user types <code class="text-ycYellow font-mono">"5"</code> and <code class="text-ycYellow font-mono">"3"</code> without <code class="text-ycYellow font-mono">int()</code>, what is <code class="text-ycYellow font-mono">"5" + "3"</code>?</p>
+          <div class="space-y-2">
+            <button onclick="answerArcade(1, 0, false, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">8</button>
+            <button onclick="answerArcade(1, 1, false, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">15</button>
+            <button onclick="answerArcade(1, 2, true, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">"53"</button>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5">
+          <p class="font-bold text-base mb-3" data-i18n="arcQ3">3. Which operator is used for Multiplication in Python?</p>
+          <div class="space-y-2">
+            <button onclick="answerArcade(2, 0, false, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">x</button>
+            <button onclick="answerArcade(2, 1, true, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">*</button>
+            <button onclick="answerArcade(2, 2, false, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">/</button>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5">
+          <p class="font-bold text-base mb-3" data-i18n="arcQ4">4. Which code correctly reads a decimal price from the user?</p>
+          <div class="space-y-2">
+            <button onclick="answerArcade(3, 0, true, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">price = float(input("Price: "))</button>
+            <button onclick="answerArcade(3, 1, false, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">price = str(input("Price: "))</button>
+            <button onclick="answerArcade(3, 2, false, this)" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-mono text-sm transition code-ltr">price = print("Price: ")</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Celebration Banner (Revealed on 4/4) -->
+      <div id="arcade-victory" class="hidden mt-8 bg-ycYellow text-ycNavy rounded-2xl p-6 text-center animate-pop shadow-xl">
+        <div class="text-4xl mb-2">🏆🎉⭐</div>
+        <h3 class="text-2xl font-black" data-i18n="victoryTitle">Amazing Job, Young Coder!</h3>
+        <p class="font-bold text-sm sm:text-base mt-1" data-i18n="victoryDesc">You aced the Session 3 Challenge and earned bonus stars!</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 10. SECTION 7: RECAP CARDS                                          -->
+    <!-- =================================================================== -->
+    <section id="sec-recap" class="bg-white rounded-3xl shadow-yc-card border border-ycBorder p-6 sm:p-10">
+      <div class="flex items-center gap-3 mb-8">
+        <span class="w-10 h-10 rounded-2xl bg-ycLightBlue text-ycRoyal flex items-center justify-center text-xl">🧠</span>
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black text-ycNavy" data-i18n="sec7Title">Session 3 Golden Recap</h2>
+          <p class="text-sm text-ycMuted" data-i18n="sec7Sub">Keep these 4 superpowers in your coding backpack!</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="p-5 rounded-2xl bg-ycIceBlue border-2 border-ycLightBlue">
+          <div class="text-3xl mb-3">🗣️</div>
+          <h3 class="font-black text-ycNavy text-lg mb-1"><code class="font-mono text-ycRoyal">input()</code></h3>
+          <p class="text-sm text-ycNavy/85" data-i18n="recap1">Asks the user a question and waits for their answer.</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-ycIceBlue border-2 border-ycLightBlue">
+          <div class="text-3xl mb-3">🔤</div>
+          <h3 class="font-black text-ycNavy text-lg mb-1" data-i18n="recap2Title">Always String</h3>
+          <p class="text-sm text-ycNavy/85" data-i18n="recap2">Everything from <code class="font-mono text-ycRoyal">input()</code> starts as a <code class="font-mono font-bold">String</code>.</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-ycIceBlue border-2 border-ycLightBlue">
+          <div class="text-3xl mb-3">⚙️</div>
+          <h3 class="font-black text-ycNavy text-lg mb-1" data-i18n="recap3Title">Type Casting</h3>
+          <p class="text-sm text-ycNavy/85" data-i18n="recap3">Use <code class="font-mono font-bold text-ycRoyal">int()</code>, <code class="font-mono font-bold text-ycRoyal">float()</code>, or <code class="font-mono font-bold text-ycRoyal">str()</code> to convert types.</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-ycIceBlue border-2 border-ycLightBlue">
+          <div class="text-3xl mb-3">➕</div>
+          <h3 class="font-black text-ycNavy text-lg mb-1" data-i18n="recap4Title">Math Operators</h3>
+          <p class="text-sm text-ycNavy/85" data-i18n="recap4">Use <code class="font-mono font-bold text-ycRoyal">+ - * /</code> for math. Division <code class="font-mono font-bold">/</code> always gives a <code class="font-mono font-bold">float</code>!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 11. SECTION 8: HOMEWORK — RECTANGLE AREA ENGINEERING BLUEPRINT      -->
+    <!-- =================================================================== -->
+    <section id="sec-homework" class="bg-white rounded-3xl shadow-yc-card border-2 border-ycOrange/40 p-6 sm:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-ycBorder pb-5 mb-8">
+        <div class="flex items-center gap-3">
+          <span class="px-3.5 py-1.5 rounded-xl bg-ycOrange text-white font-black text-sm" data-i18n="sec8Tag">PART 8 • HOMEWORK MISSION</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-ycNavy" data-i18n="sec8Title">Calculate the Area of a Rectangle 📐</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-ycYellow/30 text-ycNavy text-xs font-extrabold" data-i18n="hwReward">+2 Bonus Stars</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Engineering Blueprint Diagram -->
+        <div class="lg:col-span-6 blueprint-grid rounded-3xl p-6 sm:p-8 text-white shadow-xl border-2 border-ycSky relative">
+          <div class="flex items-center justify-between text-xs font-mono text-ycSky mb-6">
+            <span>BLUEPRINT // RECTANGLE_AREA.PY</span>
+            <span>SCALE 1:1</span>
+          </div>
+
+          <!-- Labeled Rectangle SVG Diagram -->
+          <div class="flex flex-col items-center justify-center py-4">
+            <!-- Top Dimension: Length -->
+            <div class="text-ycYellow font-mono font-black text-sm sm:text-base mb-2 flex items-center gap-2">
+              <span>◀───</span>
+              <span data-i18n="bpLength">Length (الطول)</span>
+              <span>───▶</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <!-- Rectangle Box -->
+              <div class="w-52 sm:w-64 h-32 sm:h-36 border-4 border-ycYellow bg-ycSky/20 rounded-xl flex flex-col items-center justify-center p-4 shadow-yc-glow">
+                <span class="text-xs uppercase tracking-widest text-ycLightBlue font-bold mb-1" data-i18n="bpFormulaLabel">Formula</span>
+                <span class="font-mono font-black text-base sm:text-lg text-white text-center code-ltr">
+                  Area = Length * Width
+                </span>
+              </div>
+
+              <!-- Side Dimension: Width -->
+              <div class="text-ycSky font-mono font-black text-xs sm:text-sm flex flex-col items-center">
+                <span>▲</span>
+                <span class="my-1 text-center" data-i18n="bpWidth">Width<br/>(العرض)</span>
+                <span>▼</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Homework Instructions & Collapsible Hint -->
+        <div class="lg:col-span-6 space-y-5">
+          <h3 class="text-xl font-black text-ycNavy" data-i18n="hwMissionTitle">Your Mission:</h3>
+          <ol class="space-y-3 text-sm sm:text-base text-ycNavy/90 list-decimal list-inside font-semibold">
+            <li data-i18n="hwStep1">Ask the user to enter the <strong>Length</strong> of the rectangle using <code class="font-mono text-ycRoyal">input()</code> and convert it to a number.</li>
+            <li data-i18n="hwStep2">Ask the user to enter the <strong>Width</strong> of the rectangle and convert it to a number.</li>
+            <li data-i18n="hwStep3">Calculate <code class="font-mono text-ycRoyal font-bold">area = length * width</code>.</li>
+            <li data-i18n="hwStep4">Print the final area clearly on the screen!</li>
+          </ol>
+
+          <!-- Collapsible Step-by-Step Hint -->
+          <div class="pt-2">
+            <button onclick="toggleHomeworkHint()" class="px-5 py-3 rounded-2xl bg-ycIceBlue hover:bg-ycLightBlue border-2 border-ycSky text-ycRoyal font-extrabold text-sm transition flex items-center gap-2">
+              <span>💡</span>
+              <span data-i18n="toggleHintBtn">Show / Hide Step-by-Step Solution Hint</span>
+            </button>
+
+            <div id="hw-hint-box" class="hidden mt-4 bg-ycNavy text-white rounded-2xl p-5 code-ltr text-xs sm:text-sm leading-relaxed border-2 border-ycYellow animate-pop">
+              <div class="text-ycYellow font-bold mb-2"># Solution Structure:</div>
+              <pre>length = float(input("Enter rectangle length: "))
+width = float(input("Enter rectangle width: "))
+area = length * width
+print("The area of the rectangle is:", area)</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 12. BRANDED FOOTER                                                    -->
+  <!-- ===================================================================== -->
+  <footer class="bg-ycNavy text-white py-10 mt-12 border-t-4 border-ycYellow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center p-1">
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="58" cy="28" r="14" fill="#FFCC00" />
+            <path d="M30 44 C42 45, 50 55, 53 67 C57 52, 72 37, 87 33 C91 32, 92 36, 88 40 C73 54, 57 73, 57 90 C57 98, 69 96, 84 82 C88 78, 92 81, 89 87 C78 104, 58 108, 49 99 C41 91, 44 74, 47 64 C43 56, 36 50, 29 47 C27 46, 28 44, 30 44 Z" fill="#0755E8" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-black text-lg tracking-wide">YC SCHOOL</span>
+          <p class="text-xs text-ycLightBlue" data-i18n="footerSub">Young Coders Academy • Empowering Future Creators</p>
+        </div>
+      </div>
+      <p class="text-xs text-ycLightBlue" data-i18n="footerCopy">Python Session 3 • Interactive Learning Experience</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE ENGINE & BILINGUAL TRANSLATION LOGIC                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. STATE MANAGEMENT (Preserved across language switches)
+    // -----------------------------------------------------------------------
+    const appState = {
+      lang: 'en',
+      stars: 0,
+      completedTasks: new Set(),
+      arcadeAnswered: [false, false, false, false],
+      arcadeScore: 0,
+      splitter: { item: 'sweets', total: 15, friends: 3 },
+      sumLabMode: 'fix',
+      factoryType: 'int',
+      hintRevealed: false
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. COMPLETE BILINGUAL DICTIONARY (EN & Egyptian Arabic + English)
+    // -----------------------------------------------------------------------
+    const i18n = {
+      en: {
+        sessionBadge: 'SESSION 3',
+        academyTagline: 'Young Coders Academy • Python Track',
+        starsLabel: 'Stars',
+        heroBadge: 'Python Programming • Session 3',
+        heroTitle: 'Interactive Programs: <span class="text-ycYellow">input()</span>, Type Casting & Arithmetic Operators',
+        heroSubtitle: 'Make your Python programs talk back! Learn how to ask users questions, convert text into real numbers, and solve math problems like a pro coder.',
+        pill1: 'Variables & print()',
+        pill2: 'input() Function',
+        pill3: 'int(), float(), str()',
+        pill4: '+ - * / Operators',
+        objHeading: "Today's Coding Mission",
+        objSub: 'Complete all interactive labs to collect stars and master Session 3!',
+        obj1Title: 'Memory Boxes',
+        obj1Desc: 'Review how Variables store values and print them.',
+        obj2Title: 'Talk with input()',
+        obj2Desc: 'Ask users for their name and respond dynamically.',
+        obj3Title: 'Type Casting',
+        obj3Desc: 'Convert strings into numbers with int() & float().',
+        obj4Title: 'Python Math',
+        obj4Desc: 'Use +, -, *, / to calculate sums and rectangle areas.',
+        sec1Tag: 'PART 1 • REVISION',
+        sec1Title: 'Variables & <code class="text-ycRoyal font-mono">print()</code>',
+        sec1Hint: 'Interactive Memory Lab',
+        sec1Desc: 'A <strong>Variable</strong> is like a labeled storage box inside the computer\'s memory. We give the box a name, put a value inside it, and use <code class="bg-ycIceBlue px-2 py-0.5 rounded text-ycRoyal font-mono font-bold">print()</code> to show what\'s inside!',
+        btnStoreName: 'Store Name = "Mohamed"',
+        btnStoreScore: 'Store Score = 100',
+        consoleLabel: 'Console Output:',
+        ramLabel: 'Computer Memory (RAM)',
+        storedValueText: 'Stored Value:',
+        warmupQ: 'Quick Warm-Up: Look at the code above. What will Python print on screen?',
+        sec2Tag: 'PART 2 • INTERACTION',
+        sec2Title: 'Making Programs Interactive with <code class="text-ycRoyal font-mono">input()</code>',
+        sec2Badge: 'ME vs. Computer',
+        sec2Desc: 'The <code class="bg-ycIceBlue px-2 py-0.5 rounded text-ycRoyal font-mono font-bold">input()</code> function is the tool the computer uses to interact with us and ask for information. Whenever the computer asks you something, we use <code class="bg-ycIceBlue px-2 py-0.5 rounded text-ycRoyal font-mono font-bold">input()</code>!',
+        computerLabel: '💻 COMPUTER',
+        robotAsks: 'Robot asks:',
+        meLabel: '🧑 ME (USER)',
+        typeReplyLabel: 'Type your name below and click Send:',
+        sendBtn: 'Send ▶',
+        programOutput: 'Program Output:',
+        act1Badge: 'ACTIVITY 1',
+        act1Title: 'Ask the User for Their Favorite Color!',
+        act1Desc: 'Choose the missing Python keyword so the computer asks the user for their favorite color:',
+        sec3Tag: 'PART 3 • TYPE CASTING',
+        sec3Title: 'Type Casting: <code class="text-ycRoyal font-mono">int()</code>, <code class="text-ycRoyal font-mono">float()</code>, <code class="text-ycRoyal font-mono">str()</code>',
+        goldenRuleBadge: 'Golden Rule!',
+        goldenRuleTitle: 'Important Rule: input() ALWAYS saves text (String)!',
+        goldenRuleDesc: 'By default, <code class="font-mono font-bold text-ycRoyal">input()</code> always saves user input as a <strong>String</strong> (text), even if the user types numbers! To do math, we use <strong>Type Casting</strong> functions to convert data from one type to another.',
+        intCardDesc: 'Converts text or decimal into a whole number (e.g., <code class="font-mono font-bold">"25" ➔ 25</code>).',
+        floatCardDesc: 'Converts text or integer into a decimal number (e.g., <code class="font-mono font-bold">"9.5" ➔ 9.5</code>).',
+        strCardDesc: 'Converts any number into text/String (e.g., <code class="font-mono font-bold">100 ➔ "100"</code>).',
+        factoryTitle: 'Interactive Type-Converter Factory',
+        factorySub: 'Click a machine button below to transform the data type!',
+        stage1Label: '1. Raw Input Value',
+        stage3Label: '3. Converted Output',
+        act2Badge: 'ACTIVITY 2',
+        act2Title: 'Type Casting Detective',
+        act2Desc: 'We asked the user for their age: <code class="font-mono font-bold text-ycRoyal">age = input("Enter age: ")</code>. Which function converts <code class="font-mono font-bold">age</code> into a whole number so we can add 1 to it?',
+        sec4Tag: 'PART 4 • ARITHMETIC',
+        sec4Title: 'Arithmetic Operators (<code class="text-ycRoyal font-mono">+ - * /</code>)',
+        sec4Sub: 'Python Calculator',
+        sec4Desc: 'Python can solve math problems super fast! We use arithmetic operators for everyday tasks like counting money, sharing sweets among friends, or tracking your game score.',
+        tblOp: 'Operator',
+        tblName: 'Operation',
+        tblEx: 'Example',
+        tblRes: 'Result',
+        opAdd: 'Addition',
+        opSub: 'Subtraction',
+        opMul: 'Multiplication',
+        opDiv: 'Division (Always float!)',
+        slideExamplesHeading: 'Real Python Examples from Our Lesson:',
+        splitterTitle: 'Interactive Sweets & Oranges Splitter (/)',
+        chooseItems: '1. Choose Treat & Total:',
+        chooseFriends: '2. Share Among Friends:',
+        appleLabTitle: 'Apple Price Multiplier (*)',
+        appleLabDesc: 'Each Apple costs 10 coins (<code class="font-mono font-bold text-ycRoyal">Apple = 10</code>). Change <code class="font-mono font-bold text-ycRoyal">num</code> to see total <code class="font-mono font-bold text-ycRoyal">money</code>!',
+        act3Badge: 'ACTIVITY 3',
+        act3Title: 'Quick Math Prediction',
+        act3Desc: 'In Python, what is the output of <code class="font-mono font-bold text-ycRoyal bg-white px-2 py-0.5 rounded">print(12 / 4)</code>?',
+        sec5Tag: 'PART 5 • PRACTICAL TASK',
+        sec5Title: 'Sum of Two User Numbers',
+        sec5Badge: 'Bug vs. Fix Lab',
+        sec5Desc: 'Let\'s build a program that asks the user for two numbers and prints their sum! Test what happens when we <strong>forget</strong> <code class="font-mono font-bold text-rose-600">int()</code> versus when we <strong>use</strong> <code class="font-mono font-bold text-emerald-600">int(input())</code>!',
+        enterNum1: 'Enter First Number (num1):',
+        enterNum2: 'Enter Second Number (num2):',
+        btnWithInt: 'Run WITH int() (Correct!)',
+        btnWithoutInt: 'Run WITHOUT int() (String Glue Bug!)',
+        sec6Tag: 'PART 6 • FINAL CHALLENGE',
+        sec6Title: 'Young Coders Arcade Quiz 🎮',
+        arcadeProgress: 'Score:',
+        arcQ1: '1. What data type does <code class="text-ycYellow font-mono">input()</code> ALWAYS return by default?',
+        arcQ2: '2. If a user types <code class="text-ycYellow font-mono">"5"</code> and <code class="text-ycYellow font-mono">"3"</code> without <code class="text-ycYellow font-mono">int()</code>, what is <code class="text-ycYellow font-mono">"5" + "3"</code>?',
+        arcQ3: '3. Which operator is used for Multiplication in Python?',
+        arcQ4: '4. Which code correctly reads a decimal price from the user?',
+        victoryTitle: 'Amazing Job, Young Coder!',
+        victoryDesc: 'You aced the Session 3 Challenge and earned bonus stars!',
+        sec7Title: 'Session 3 Golden Recap',
+        sec7Sub: 'Keep these 4 superpowers in your coding backpack!',
+        recap1: 'Asks the user a question and waits for their answer.',
+        recap2Title: 'Always String',
+        recap2: 'Everything from <code class="font-mono text-ycRoyal">input()</code> starts as a <code class="font-mono font-bold">String</code>.',
+        recap3Title: 'Type Casting',
+        recap3: 'Use <code class="font-mono font-bold text-ycRoyal">int()</code>, <code class="font-mono font-bold text-ycRoyal">float()</code>, or <code class="font-mono font-bold text-ycRoyal">str()</code> to convert types.',
+        recap4Title: 'Math Operators',
+        recap4: 'Use <code class="font-mono font-bold text-ycRoyal">+ - * /</code> for math. Division <code class="font-mono font-bold">/</code> always gives a <code class="font-mono font-bold">float</code>!',
+        sec8Tag: 'PART 8 • HOMEWORK MISSION',
+        sec8Title: 'Calculate the Area of a Rectangle 📐',
+        hwReward: '+2 Bonus Stars',
+        bpLength: 'Length (الطول)',
+        bpFormulaLabel: 'Formula',
+        bpWidth: 'Width<br/>(العرض)',
+        hwMissionTitle: 'Your Mission:',
+        hwStep1: 'Ask the user to enter the <strong>Length</strong> of the rectangle using <code class="font-mono text-ycRoyal">input()</code> and convert it to a number.',
+        hwStep2: 'Ask the user to enter the <strong>Width</strong> of the rectangle and convert it to a number.',
+        hwStep3: 'Calculate <code class="font-mono text-ycRoyal font-bold">area = length * width</code>.',
+        hwStep4: 'Print the final area clearly on the screen!',
+        toggleHintBtn: 'Show / Hide Step-by-Step Solution Hint',
+        footerSub: 'Young Coders Academy • Empowering Future Creators',
+        footerCopy: 'Python Session 3 • Interactive Learning Experience'
+      },
+      ar: {
+        sessionBadge: 'السيشن 3',
+        academyTagline: 'أكاديمية المبرمجين الصغار • مسار Python',
+        starsLabel: 'نجوم',
+        heroBadge: 'برمجة بايثون • Session 3',
+        heroTitle: 'البرامج التفاعلية: <span class="text-ycYellow">input()</span>، وتحويل الأنواع Type Casting والعمليات الحسابية',
+        heroSubtitle: 'خلي برامج البايثون بتاعتك تتكلم وتتفاعل معاك! اتعلم إزاي تسأل المستخدم، تحول النصوص لأرقام حقيقية، وتحل مسائل حسابية زي المبرمجين المحترفين.',
+        pill1: 'Variables & print()',
+        pill2: 'دالة input()',
+        pill3: 'int(), float(), str()',
+        pill4: 'العمليات الحسابية + - * /',
+        objHeading: 'مهمة البرمجة النهاردة',
+        objSub: 'كمّل كل المعامل التفاعلية عشان تجمع النجوم وتتقن Session 3!',
+        obj1Title: 'صناديق الذاكرة',
+        obj1Desc: 'مراجعة إزاي الـ Variables بتخزن القيم ونطبعها بـ print().',
+        obj2Title: 'اتكلم مع input()',
+        obj2Desc: 'اسأل المستخدم عن اسمه وخلي البرنامج يرد عليه.',
+        obj3Title: 'تحويل الأنواع Type Casting',
+        obj3Desc: 'حول النصوص لأرقام باستخدام int() و float().',
+        obj4Title: 'حسابات بايثون',
+        obj4Desc: 'استخدم + و - و * و / لحساب المجموع ومساحة المستطيل.',
+        sec1Tag: 'الجزء 1 • مراجعة سريعة',
+        sec1Title: 'الـ Variables ودالة <code class="text-ycRoyal font-mono">print()</code>',
+        sec1Hint: 'معمل الذاكرة التفاعلي',
+        sec1Desc: 'الـ <strong>Variable</strong> عامل زي صندوق متسمي جوه ذاكرة الكمبيوتر، بنحط جواه القيمة اللي عايزين نحفظها، وبنستخدم <code class="bg-ycIceBlue px-2 py-0.5 rounded text-ycRoyal font-mono font-bold">print()</code> عشان نعرض اللي جواه على الشاشة!',
+        btnStoreName: 'احفظ Name = "Mohamed"',
+        btnStoreScore: 'احفظ Score = 100',
+        consoleLabel: 'نتيجة التشغيل (Console Output):',
+        ramLabel: 'ذاكرة الكمبيوتر (RAM)',
+        storedValueText: 'القيمة المحفوظة جوه الصندوق:',
+        warmupQ: 'سؤال تنشيط سريع: بص على الكود اللي فوق، بايثون هيطبع إيه على الشاشة؟',
+        sec2Tag: 'الجزء 2 • التفاعل مع المستخدم',
+        sec2Title: 'خلي برنامجك تفاعلي باستخدام <code class="text-ycRoyal font-mono">input()</code>',
+        sec2Badge: 'أنا vs الكمبيوتر (ME vs. Computer)',
+        sec2Desc: 'الـ <code class="bg-ycIceBlue px-2 py-0.5 rounded text-ycRoyal font-mono font-bold">input()</code> هي الأداة اللي الكمبيوتر بيستخدمها عشان يتفاعل معانا ويسألنا! أي حاجة الكمبيوتر يطلبها مننا بنستخدم لها <code class="bg-ycIceBlue px-2 py-0.5 rounded text-ycRoyal font-mono font-bold">input()</code>.',
+        computerLabel: '💻 الكمبيوتر (COMPUTER)',
+        robotAsks: 'الروبوت بيسأل:',
+        meLabel: '🧑 أنا المستخدم (ME)',
+        typeReplyLabel: 'اكتب اسمك هنا واضغط Send:',
+        sendBtn: 'إرسال Send ▶',
+        programOutput: 'مخرجات البرنامج (Output):',
+        act1Badge: 'نشاط 1',
+        act1Title: 'اسأل المستخدم عن لونه المفضل!',
+        act1Desc: 'اختار الكلمة الناقصة في الكود عشان الكمبيوتر يسأل المستخدم عن لونه المفضل:',
+        sec3Tag: 'الجزء 3 • تحويل الأنواع',
+        sec3Title: 'تحويل الأنواع (Type Casting): <code class="text-ycRoyal font-mono">int()</code>, <code class="text-ycRoyal font-mono">float()</code>, <code class="text-ycRoyal font-mono">str()</code>',
+        goldenRuleBadge: 'قاعدة ذهبية!',
+        goldenRuleTitle: 'قاعدة ذهبية: دالة input() دايمًا بتحفظ الكلام كـ String!',
+        goldenRuleDesc: 'دالة <code class="font-mono font-bold text-ycRoyal">input()</code> دايمًا بتحول أي حاجة المستخدم بيكتبها لـ <strong>String</strong> (نص)، حتى لو كتب أرقام! عشان نعمل عمليات حسابية، بنستخدم دوال <strong>Type Casting</strong> لتحويل البيانات لنوع تاني.',
+        intCardDesc: 'بتحول النص أو الرقم العشري لرقم صحيح Integer (زي: <code class="font-mono font-bold">"25" ➔ 25</code>).',
+        floatCardDesc: 'بتحول النص أو الرقم الصحيح لرقم عشري Float (زي: <code class="font-mono font-bold">"9.5" ➔ 9.5</code>).',
+        strCardDesc: 'بتحول أي رقم لنص String (زي: <code class="font-mono font-bold">100 ➔ "100"</code>).',
+        factoryTitle: 'مصنع تحويل الأنواع التفاعلي (Type-Converter Factory)',
+        factorySub: 'اضغط على أي زرار تحت عشان تشوف الماكينة وهي بتحول نوع البيانات!',
+        stage1Label: '1. القيمة الخام من input()',
+        stage3Label: '3. النتيجة بعد التحويل',
+        act2Badge: 'نشاط 2',
+        act2Title: 'مكتشف تحويل الأنواع',
+        act2Desc: 'سألنا المستخدم عن عمره: <code class="font-mono font-bold text-ycRoyal">age = input("Enter age: ")</code>. أي دالة بتحول <code class="font-mono font-bold">age</code> لرقم صحيح عشان نقدر نجمع عليه 1؟',
+        sec4Tag: 'الجزء 4 • العمليات الحسابية',
+        sec4Title: 'العمليات الحسابية (<code class="text-ycRoyal font-mono">+ - * /</code>)',
+        sec4Sub: 'آلة حاسبة بايثون',
+        sec4Desc: 'بايثون بيحل المسائل الحسابية بسرعة البرق! بنستخدم العمليات الحسابية في حياتنا اليومية زي حساب الفلوس، تقسيم الحلويات على صحابنا، أو حساب الـ Score في الألعاب.',
+        tblOp: 'الرمز (Operator)',
+        tblName: 'العملية الحسابية',
+        tblEx: 'مثال',
+        tblRes: 'النتيجة',
+        opAdd: 'الجمع (Addition)',
+        opSub: 'الطرح (Subtraction)',
+        opMul: 'الضرب (Multiplication)',
+        opDiv: 'القسمة (Division - دايمًا float!)',
+        slideExamplesHeading: 'أمثلة بايثون الحقيقية من درسنا:',
+        splitterTitle: 'موزع الحلويات والبرتقال التفاعلي (/)',
+        chooseItems: '1. اختار النوع والعدد الكلي:',
+        chooseFriends: '2. هنقسمهم على كام صاحب؟',
+        appleLabTitle: 'حاسبة سعر التفاح (*)',
+        appleLabDesc: 'التفاحة الواحدة بـ 10 عملات (<code class="font-mono font-bold text-ycRoyal">Apple = 10</code>). غيّر عدد التفاح <code class="font-mono font-bold text-ycRoyal">num</code> وشوف إجمالي الفلوس <code class="font-mono font-bold text-ycRoyal">money</code>!',
+        act3Badge: 'نشاط 3',
+        act3Title: 'توقع نتيجة العملية الحسابية',
+        act3Desc: 'في بايثون، إيه ناتج الكود ده: <code class="font-mono font-bold text-ycRoyal bg-white px-2 py-0.5 rounded">print(12 / 4)</code>؟',
+        sec5Tag: 'الجزء 5 • التاسك العملي',
+        sec5Title: 'جمع رقمين من المستخدم (Sum of Two Numbers)',
+        sec5Badge: 'معمل الخطأ vs الحل',
+        sec5Desc: 'يلا نعمل برنامج يطلب رقمين من المستخدم ويجمعهم! جرب بنفسك إيه اللي بيحصل لو <strong>نسينا</strong> <code class="font-mono font-bold text-rose-600">int()</code> وإيه اللي بيحصل لما <strong>نستخدم</strong> <code class="font-mono font-bold text-emerald-600">int(input())</code>!',
+        enterNum1: 'اكتب الرقم الأول (num1):',
+        enterNum2: 'اكتب الرقم الثاني (num2):',
+        btnWithInt: 'تشغيل مع int() (الحل الصح ✅)',
+        btnWithoutInt: 'تشغيل بدون int() (مشكلة لزق النصوص ⚠️)',
+        sec6Tag: 'الجزء 6 • التحدي النهائي',
+        sec6Title: 'تحدي أركيد المبرمجين الصغار 🎮',
+        arcadeProgress: 'النتيجة:',
+        arcQ1: '1. دالة <code class="text-ycYellow font-mono">input()</code> بترجع البيانات من نوع إيه دايمًا؟',
+        arcQ2: '2. لو المستخدم كتب <code class="text-ycYellow font-mono">"5"</code> و <code class="text-ycYellow font-mono">"3"</code> بدون <code class="text-ycYellow font-mono">int()</code>، ناتج <code class="text-ycYellow font-mono">"5" + "3"</code> هيكون إيه؟',
+        arcQ3: '3. أي رمز بنستخدمه لعملية الضرب (Multiplication) في بايثون؟',
+        arcQ4: '4. أي سطر كود بيقرأ سعر عشري (decimal) من المستخدم بشكل صحيح؟',
+        victoryTitle: 'برافو عليك يا بطل البرمجة!',
+        victoryDesc: 'قفّلت تحدي Session 3 وكسبت نجوم إضافية!',
+        sec7Title: 'ملخص Session 3 الذهبي',
+        sec7Sub: 'احفظ الـ 4 قواعد السوبر دول في شنطة البرمجة بتاعتك!',
+        recap1: 'بتسأل المستخدم سؤال وتستنى إجابته.',
+        recap2Title: 'دايمًا String',
+        recap2: 'أي حاجة جاية من <code class="font-mono text-ycRoyal">input()</code> بتكون في الأول نص <code class="font-mono font-bold">String</code>.',
+        recap3Title: 'تحويل الأنواع',
+        recap3: 'استخدم <code class="font-mono font-bold text-ycRoyal">int()</code> أو <code class="font-mono font-bold text-ycRoyal">float()</code> أو <code class="font-mono font-bold text-ycRoyal">str()</code> لتحويل النوع.',
+        recap4Title: 'العمليات الحسابية',
+        recap4: 'استخدم <code class="font-mono font-bold text-ycRoyal">+ - * /</code> للحساب. والقسمة <code class="font-mono font-bold">/</code> دايمًا بتطلع <code class="font-mono font-bold">float</code>!',
+        sec8Tag: 'الجزء 8 • مهمة الواجب (HOMEWORK)',
+        sec8Title: 'احسب مساحة المستطيل (Area of a Rectangle) 📐',
+        hwReward: '+2 نجوم إضافية',
+        bpLength: 'الطول (Length)',
+        bpFormulaLabel: 'القانون (Formula)',
+        bpWidth: 'العرض<br/>(Width)',
+        hwMissionTitle: 'مهمتك في الواجب:',
+        hwStep1: 'اطلب من المستخدم يدخل <strong>الطول (Length)</strong> باستخدام <code class="font-mono text-ycRoyal">input()</code> وحوّله لرقم.',
+        hwStep2: 'اطلب من المستخدم يدخل <strong>العرض (Width)</strong> وحوّله لرقم.',
+        hwStep3: 'احسب المساحة: <code class="font-mono text-ycRoyal font-bold">area = length * width</code>.',
+        hwStep4: 'اطبع المساحة النهائية بشكل واضح على الشاشة!',
+        toggleHintBtn: 'إظهار / إخفاء تلميح خطوات الحل',
+        footerSub: 'أكاديمية المبرمجين الصغار • نُعدّ مبدعي المستقبل',
+        footerCopy: 'Python Session 3 • تجربة تعليمية تفاعلية متكاملة'
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // 3. LANGUAGE SWITCHING ENGINE (Instant, preserves state & scroll)
+    // -----------------------------------------------------------------------
+    function setLanguage(lang) {
+      appState.lang = lang;
+      const htmlEl = document.documentElement;
+      htmlEl.lang = lang;
+      htmlEl.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      // Update Toggle Buttons UI
+      const btnEn = document.getElementById('btn-lang-en');
+      const btnAr = document.getElementById('btn-lang-ar');
+      if (lang === 'en') {
+        btnEn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-ycRoyal text-white shadow-sm';
+        btnAr.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-ycMuted hover:text-ycNavy';
+      } else {
+        btnAr.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-ycRoyal text-white shadow-sm';
+        btnEn.className = 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-ycMuted hover:text-ycNavy';
+      }
+
+      // Apply translations to all [data-i18n] nodes
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang] && i18n[lang][key]) {
+          el.innerHTML = i18n[lang][key];
+        }
+      });
+
+      // Refresh dynamic interactive labs so their labels match current language
+      renderSplitter();
+      updateSumLab();
+      refreshFactoryLabels();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. STARS & TOAST NOTIFICATION SYSTEM
+    // -----------------------------------------------------------------------
+    function awardStars(taskId, amount, titleEn, titleAr) {
+      if (appState.completedTasks.has(taskId)) return;
+      appState.completedTasks.add(taskId);
+      appState.stars += amount;
+      document.getElementById('stars-count').textContent = appState.stars;
+
+      const banner = document.getElementById('toast-banner');
+      const titleEl = document.getElementById('toast-title');
+      const msgEl = document.getElementById('toast-msg');
+
+      titleEl.textContent = appState.lang === 'ar' ? `+${amount} نجوم جديدة!` : `+${amount} Star${amount > 1 ? 's' : ''} Earned!`;
+      msgEl.textContent = appState.lang === 'ar' ? titleAr : titleEn;
+
+      banner.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        banner.classList.remove('translate-y-4', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        banner.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => banner.classList.add('hidden'), 300);
+      }, 2800);
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. SECTION 1: ANIMATED MEMORY BOX LAB
+    // -----------------------------------------------------------------------
+    function storeInMemoryBox(varName, valDisplay, consoleText) {
+      const lid = document.getElementById('memory-box-lid');
+      const flyingBadge = document.getElementById('memory-flying-badge');
+      const storedVal = document.getElementById('memory-stored-value');
+      const boxLabel = document.getElementById('memory-box-label');
+      const codeDisplay = document.getElementById('rev-code-display');
+      const consoleOut = document.getElementById('rev-console');
+
+      // Update code snippet
+      if (varName === 'Name') {
+        codeDisplay.innerHTML = `<span class="text-ycYellow">Name</span> = <span class="text-emerald-300">"Mohamed"</span>\n<span class="text-ycSky">print</span>(<span class="text-emerald-300">"Welcome ,"</span> + <span class="text-ycYellow">Name</span>)`;
+      } else {
+        codeDisplay.innerHTML = `<span class="text-ycYellow">Score</span> = <span class="text-emerald-300">100</span>\n<span class="text-ycSky">print</span>(<span class="text-emerald-300">"Your Score is:"</span>, <span class="text-ycYellow">Score</span>)`;
+      }
+
+      // Open lid
+      lid.classList.add('open');
+      flyingBadge.textContent = valDisplay;
+      flyingBadge.classList.remove('animate-drop');
+      void flyingBadge.offsetWidth; // trigger reflow
+      flyingBadge.classList.add('animate-drop');
+
+      setTimeout(() => {
+        storedVal.textContent = valDisplay;
+        boxLabel.textContent = varName;
+        consoleOut.textContent = `> ${consoleText}`;
+        lid.classList.remove('open');
+        awardStars('mem-box', 1, 'Memory Box explored!', 'استكشفت صندوق الذاكرة بنجاح!');
+      }, 550);
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. SECTION 2: TALKING ROBOT SIMULATOR & ACTIVITY 1
+    // -----------------------------------------------------------------------
+    function runRobotInput() {
+      const inputEl = document.getElementById('robot-user-input');
+      const rawVal = inputEl.value.trim() || 'mohamed';
+      document.getElementById('robot-var-pill').textContent = `name = "${rawVal}"`;
+      document.getElementById('robot-console-out').innerHTML = `${escapeHtml(rawVal)}<br/>Welcome, ${escapeHtml(rawVal)}!`;
+      awardStars('robot-sim', 1, 'Interacted with input() Robot!', 'تفاعلت مع روبوت input() بنجاح!');
+    }
+
+    function checkActivity1(choice, btnEl) {
+      const slot = document.getElementById('act1-slot');
+      const fb = document.getElementById('act1-feedback');
+      fb.classList.remove('hidden');
+
+      if (choice === 'input') {
+        slot.textContent = 'input';
+        slot.className = 'px-2.5 py-0.5 rounded bg-emerald-400 text-ycNavy font-black';
+        fb.className = 'mt-3 text-sm font-bold text-emerald-700';
+        fb.textContent = appState.lang === 'ar'
+          ? '✅ ممتاز! دالة input() هي اللي بتخلي الكمبيوتر يسأل المستخدم ويستنى إجابته.'
+          : '✅ Awesome! input() asks the user a question and waits for their answer.';
+        awardStars('act1', 1, 'Activity 1 Solved!', 'حلّيت النشاط الأول بنجاح!');
+      } else {
+        slot.textContent = choice;
+        slot.className = 'px-2.5 py-0.5 rounded bg-rose-400 text-white font-black';
+        fb.className = 'mt-3 text-sm font-bold text-rose-600';
+        fb.textContent = appState.lang === 'ar'
+          ? '❌ جرب تاني! إحنا عايزين الكمبيوتر يسأل المستخدم، مش يطبع.'
+          : '❌ Try again! We want the computer to ask the user for input.';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. SECTION 3: TYPE-CONVERTER FACTORY PIPELINE
+    // -----------------------------------------------------------------------
+    function runTypeFactory(mode) {
+      appState.factoryType = mode;
+      const gear = document.getElementById('factory-gear');
+      gear.classList.remove('gear-spinning');
+      void gear.offsetWidth;
+      gear.classList.add('gear-spinning');
+
+      const inVal = document.getElementById('factory-in-val');
+      const fnLabel = document.getElementById('factory-fn-label');
+      const outVal = document.getElementById('factory-out-val');
+
+      if (mode === 'int') {
+        inVal.textContent = '"25"';
+        fnLabel.textContent = 'int("25")';
+        outVal.textContent = '25';
+      } else if (mode === 'float') {
+        inVal.textContent = '"9.5"';
+        fnLabel.textContent = 'float("9.5")';
+        outVal.textContent = '9.5';
+      } else {
+        inVal.textContent = '100';
+        fnLabel.textContent = 'str(100)';
+        outVal.textContent = '"100"';
+      }
+
+      refreshFactoryLabels();
+      awardStars('type-factory', 1, 'Type-Converter Factory tested!', 'جرّبت مصنع تحويل الأنواع!');
+    }
+
+    function refreshFactoryLabels() {
+      const inBadge = document.getElementById('factory-in-badge');
+      const outBadge = document.getElementById('factory-out-badge');
+      const mode = appState.factoryType;
+
+      if (mode === 'int') {
+        inBadge.textContent = appState.lang === 'ar' ? 'النوع: String (نص)' : 'Type: String (Text)';
+        inBadge.className = 'inline-block px-3 py-1 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/40 text-xs font-extrabold';
+        outBadge.textContent = appState.lang === 'ar' ? 'النوع: Integer (رقم صحيح)' : 'Type: Integer (Whole Number)';
+        outBadge.className = 'inline-block px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 text-xs font-extrabold';
+      } else if (mode === 'float') {
+        inBadge.textContent = appState.lang === 'ar' ? 'النوع: String (نص)' : 'Type: String (Text)';
+        inBadge.className = 'inline-block px-3 py-1 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/40 text-xs font-extrabold';
+        outBadge.textContent = appState.lang === 'ar' ? 'النوع: Float (رقم عشري)' : 'Type: Float (Decimal Number)';
+        outBadge.className = 'inline-block px-3 py-1 rounded-full bg-sky-500/25 text-sky-200 border border-sky-400/40 text-xs font-extrabold';
+      } else {
+        inBadge.textContent = appState.lang === 'ar' ? 'النوع: Integer (رقم صحيح)' : 'Type: Integer (Whole Number)';
+        inBadge.className = 'inline-block px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 text-xs font-extrabold';
+        outBadge.textContent = appState.lang === 'ar' ? 'النوع: String (نص)' : 'Type: String (Text)';
+        outBadge.className = 'inline-block px-3 py-1 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/40 text-xs font-extrabold';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. SECTION 4: SWEETS & ORANGES SPLITTER + APPLE MULTIPLIER
+    // -----------------------------------------------------------------------
+    function setSplitterMode(item, total) {
+      appState.splitter.item = item;
+      appState.splitter.total = total;
+
+      const btnSweets = document.getElementById('btn-treat-sweets');
+      const btnOranges = document.getElementById('btn-treat-oranges');
+      if (item === 'sweets') {
+        btnSweets.className = 'flex-1 py-2 px-3 rounded-xl bg-ycRoyal text-white font-bold text-xs shadow';
+        btnOranges.className = 'flex-1 py-2 px-3 rounded-xl bg-white text-ycNavy border border-ycBorder font-bold text-xs';
+      } else {
+        btnOranges.className = 'flex-1 py-2 px-3 rounded-xl bg-ycRoyal text-white font-bold text-xs shadow';
+        btnSweets.className = 'flex-1 py-2 px-3 rounded-xl bg-white text-ycNavy border border-ycBorder font-bold text-xs';
+      }
+
+      renderSplitter();
+      awardStars('splitter-lab', 1, 'Used the Division Splitter!', 'استخدمت موزع القسمة التفاعلي!');
+    }
+
+    function setSplitterDivisor(friends) {
+      appState.splitter.friends = friends;
+      [3, 4, 5].forEach(n => {
+        const b = document.getElementById(`div-btn-${n}`);
+        if (n === friends) {
+          b.className = 'flex-1 py-2 rounded-xl bg-ycYellow text-ycNavy font-black text-xs border-2 border-ycNavy';
+        } else {
+          b.className = 'flex-1 py-2 rounded-xl bg-white text-ycNavy font-black text-xs border border-ycBorder';
+        }
+      });
+      renderSplitter();
+    }
+
+    function renderSplitter() {
+      const { item, total, friends } = appState.splitter;
+      const emoji = item === 'sweets' ? '🍬' : '🍊';
+      const varName = item === 'sweets' ? 'sweets' : 'Oranges';
+      const groupName = item === 'sweets' ? 'friends' : 'girls';
+      const quotient = (total / friends);
+      const formattedQuotient = Number.isInteger(quotient) ? quotient.toFixed(1) : quotient.toFixed(2);
+
+      document.getElementById('splitter-code').textContent = `${varName} = ${total}; ${groupName} = ${friends}; print(${varName} / ${groupName})`;
+      document.getElementById('splitter-result').textContent = `➔ ${formattedQuotient}`;
+
+      const platesContainer = document.getElementById('splitter-plates');
+      platesContainer.innerHTML = '';
+
+      const wholePerFriend = Math.floor(total / friends);
+      const remainder = total % friends;
+
+      for (let i = 1; i <= friends; i++) {
+        const plate = document.createElement('div');
+        plate.className = 'bg-white rounded-2xl p-3 border border-ycBorder shadow-sm text-center animate-pop';
+        const label = appState.lang === 'ar'
+          ? (item === 'sweets' ? `صديق #${i}` : `بنت #${i}`)
+          : (item === 'sweets' ? `Friend #${i}` : `Girl #${i}`);
+
+        let icons = emoji.repeat(wholePerFriend);
+        if (remainder > 0 && i <= remainder) {
+          icons += `<span class="opacity-50 text-xs">(${emoji})</span>`;
+        }
+
+        plate.innerHTML = `
+          <div class="text-xs font-extrabold text-ycMuted mb-1">${label}</div>
+          <div class="text-lg tracking-wider min-h-[28px]">${icons}</div>
+          <div class="text-xs font-mono font-bold text-ycRoyal mt-1">${formattedQuotient}</div>
+        `;
+        platesContainer.appendChild(plate);
+      }
+    }
+
+    function updateAppleLab(val) {
+      const num = parseInt(val, 10);
+      document.getElementById('apple-num-val').textContent = num;
+      document.getElementById('apple-code-num').textContent = num;
+      document.getElementById('apple-total-out').textContent = 10 * num;
+
+      const row = document.getElementById('apple-visual-row');
+      row.innerHTML = '';
+      for (let i = 0; i < num; i++) {
+        const badge = document.createElement('span');
+        badge.className = 'px-2.5 py-1 rounded-xl bg-ycIceBlue border border-ycLightBlue font-mono font-bold text-xs text-ycNavy animate-pop';
+        badge.textContent = '🍎 10';
+        row.appendChild(badge);
+      }
+      awardStars('apple-lab', 1, 'Tested Apple Multiplier!', 'جرّبت حاسبة ضرب التفاح!');
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. SECTION 5: BUG VS. FIX SUM LAB
+    // -----------------------------------------------------------------------
+    function setSumLabMode(mode) {
+      appState.sumLabMode = mode;
+      const btnFix = document.getElementById('btn-mode-fix');
+      const btnBug = document.getElementById('btn-mode-bug');
+
+      if (mode === 'fix') {
+        btnFix.className = 'flex-1 min-w-[210px] py-3.5 px-5 rounded-2xl bg-emerald-600 text-white font-black text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2';
+        btnBug.className = 'flex-1 min-w-[210px] py-3.5 px-5 rounded-2xl bg-white text-rose-600 border-2 border-rose-300 hover:bg-rose-50 font-black text-sm sm:text-base transition flex items-center justify-center gap-2';
+      } else {
+        btnBug.className = 'flex-1 min-w-[210px] py-3.5 px-5 rounded-2xl bg-rose-600 text-white font-black text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2';
+        btnFix.className = 'flex-1 min-w-[210px] py-3.5 px-5 rounded-2xl bg-white text-emerald-700 border-2 border-emerald-300 hover:bg-emerald-50 font-black text-sm sm:text-base transition flex items-center justify-center gap-2';
+      }
+      updateSumLab();
+      awardStars('sum-lab', 1, 'Compared int(input()) vs input()!', 'قارنت بين int(input()) و input()!');
+    }
+
+    function updateSumLab() {
+      const n1Raw = document.getElementById('task-num1').value || '10';
+      const n2Raw = document.getElementById('task-num2').value || '2';
+      const codeEl = document.getElementById('sum-lab-code');
+      const visualCard = document.getElementById('sum-lab-visual');
+      const statusEl = document.getElementById('sum-lab-status');
+      const eqEl = document.getElementById('sum-lab-equation');
+      const consoleEl = document.getElementById('sum-lab-console');
+      const explainEl = document.getElementById('sum-lab-explain');
+
+      if (appState.sumLabMode === 'fix') {
+        const sumVal = Number(n1Raw) + Number(n2Raw);
+        codeEl.innerHTML = `<span class="text-ycYellow">num1</span> = <span class="text-emerald-300">int</span>(<span class="text-ycSky">input</span>("Enter the first number: "))\n<span class="text-ycYellow">num2</span> = <span class="text-emerald-300">int</span>(<span class="text-ycSky">input</span>("Enter the second number: "))\n<span class="text-ycYellow">sum</span> = num1 + num2\n<span class="text-ycSky">print</span>("The sum is:", sum)`;
+        visualCard.className = 'lg:col-span-6 bg-white rounded-2xl p-6 border-2 border-emerald-400 text-center shadow-sm';
+        statusEl.className = 'inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black mb-3';
+        statusEl.textContent = appState.lang === 'ar' ? '✅ جمع حسابي حقيقي!' : '✅ Real Math Addition!';
+        eqEl.innerHTML = `
+          <span class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-300">${escapeHtml(n1Raw)}</span>
+          <span class="text-ycRoyal">+</span>
+          <span class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-300">${escapeHtml(n2Raw)}</span>
+          <span class="text-ycRoyal">=</span>
+          <span class="px-4 py-2 rounded-xl bg-ycYellow text-ycNavy shadow">${sumVal}</span>
+        `;
+        consoleEl.textContent = sumVal;
+        explainEl.textContent = appState.lang === 'ar'
+          ? `عشان استخدمنا int()، بايثون فهم إن ${n1Raw} و ${n2Raw} أرقام حقيقية وجمعهم صح!`
+          : `Because we used int(), Python treats ${n1Raw} and ${n2Raw} as real numbers and adds them!`;
+      } else {
+        const gluedVal = `${n1Raw}${n2Raw}`;
+        codeEl.innerHTML = `<span class="text-ycYellow">num1</span> = <span class="text-ycSky">input</span>("Enter the first number: ") <span class="text-rose-400"># String!</span>\n<span class="text-ycYellow">num2</span> = <span class="text-ycSky">input</span>("Enter the second number: ") <span class="text-rose-400"># String!</span>\n<span class="text-ycYellow">sum</span> = num1 + num2\n<span class="text-ycSky">print</span>("The sum is:", sum)`;
+        visualCard.className = 'lg:col-span-6 bg-white rounded-2xl p-6 border-2 border-rose-400 text-center shadow-sm';
+        statusEl.className = 'inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-black mb-3';
+        statusEl.textContent = appState.lang === 'ar' ? '⚠️ خطأ: لزق النصوص زي الصمغ!' : '⚠️ Bug: Strings Glued Together!';
+        eqEl.innerHTML = `
+          <span class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700">"${escapeHtml(n1Raw)}"</span>
+          <span class="text-rose-500 text-xl">🧲</span>
+          <span class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700">"${escapeHtml(n2Raw)}"</span>
+          <span class="text-rose-500">=</span>
+          <span class="px-4 py-2 rounded-xl bg-rose-600 text-white shadow">"${escapeHtml(gluedVal)}"</span>
+        `;
+        consoleEl.textContent = gluedVal;
+        explainEl.textContent = appState.lang === 'ar'
+          ? `من غير int()، بايثون افتكرهم نصوص ولزقهم جنب بعض فطلعوا "${gluedVal}" بدل ما يجمعهم!`
+          : `Without int(), Python treated them as text strings and glued them into "${gluedVal}"!`;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. INLINE MINI-QUIZZES & ARCADE CHALLENGE + CONFETTI
+    // -----------------------------------------------------------------------
+    function checkQuizAnswer(quizId, idx, isCorrect, btnEl) {
+      const fb = document.getElementById(`${quizId}-feedback`);
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        btnEl.classList.remove('border-ycBorder', 'bg-white');
+        btnEl.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+        fb.className = 'mt-3 text-sm font-bold text-emerald-700';
+        fb.textContent = appState.lang === 'ar'
+          ? '🎉 إجابة صحيحة! أحسنت يا مبرمج.'
+          : '🎉 Correct! Great job, coder.';
+        awardStars(quizId, 1, 'Quiz Question Solved!', 'إجابة صحيحة في الاختبار!');
+      } else {
+        btnEl.classList.remove('border-ycBorder', 'bg-white');
+        btnEl.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-700');
+        fb.className = 'mt-3 text-sm font-bold text-rose-600';
+        fb.textContent = appState.lang === 'ar'
+          ? '🤔 مش دي، ركز في الكود وجرب اختيار تاني!'
+          : '🤔 Not quite! Look closely at the code and try another option.';
+      }
+    }
+
+    function answerArcade(qIdx, optIdx, isCorrect, btnEl) {
+      if (isCorrect) {
+        btnEl.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-emerald-500 text-ycNavy font-black font-mono text-sm transition code-ltr shadow';
+        if (!appState.arcadeAnswered[qIdx]) {
+          appState.arcadeAnswered[qIdx] = true;
+          appState.arcadeScore += 1;
+          document.getElementById('arcade-score').textContent = appState.arcadeScore;
+          awardStars(`arcade-q${qIdx}`, 1, 'Arcade Question Mastered!', 'حليت سؤال في تحدي الأركيد!');
+
+          if (appState.arcadeScore === 4) {
+            document.getElementById('arcade-victory').classList.remove('hidden');
+            awardStars('arcade-champion', 2, 'Session 3 Arcade Champion!', 'بطل تحدي أركيد Session 3!');
+            launchConfetti();
+          }
+        }
+      } else {
+        btnEl.className = 'w-full text-left px-4 py-2.5 rounded-xl bg-rose-500/80 text-white font-mono text-sm transition code-ltr';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. HOMEWORK HINT TOGGLE
+    // -----------------------------------------------------------------------
+    function toggleHomeworkHint() {
+      const box = document.getElementById('hw-hint-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        awardStars('hw-hint', 2, 'Homework Blueprint Unlocked!', 'فتحت مخطط الواجب وكسبت نجوم!');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. CONFETTI CELEBRATION ENGINE (Pure Canvas)
+    // -----------------------------------------------------------------------
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#0755E8', '#13A8E8', '#FFCC00', '#FF9638', '#10B981'];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 4 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r * 1.4, p.r);
+          p.y += p.d;
+          p.x += Math.sin(frames * 0.05) * 1.5;
+        });
+        frames++;
+        if (frames < 160) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initialize Interactive Labs on Page Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSplitter();
+      updateAppleLab(3);
+      updateSumLab();
+    });
+  </script>
+</body>
+</html>

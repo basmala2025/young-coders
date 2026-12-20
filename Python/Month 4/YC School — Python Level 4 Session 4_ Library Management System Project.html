@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Level 4 — Session 4: Library Management System</title>
+  <!-- Unified Font Family: Cairo (with clean system fallback for offline use) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       YC SCHOOL OFFICIAL MASTER DESIGN SYSTEM (MODERN PLAYFUL)
+       ===================================================================== */
+    :root {
+      --yc-royal: #0755E8;
+      --yc-sky: #13A8E8;
+      --yc-navy: #142D60;
+      --yc-yellow: #FFCC00;
+      --yc-orange: #FF9638;
+      --yc-light-blue: #DCEBFF;
+      --yc-ice-blue: #F3F8FF;
+      --yc-white: #FFFFFF;
+      --yc-canvas: #F7F9FC;
+      --yc-border: #E5EAF2;
+      --yc-muted: #64748B;
+      --yc-green: #16A34A;
+      --yc-green-bg: #DCFCE7;
+      --yc-red: #DC2626;
+      --yc-red-bg: #FEE2E2;
+      --font-ui: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      --font-code: 'Consolas', 'Courier New', Courier, monospace;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 8px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 8px 24px rgba(20, 45, 96, 0.09);
+      --shadow-lg: 0 14px 36px rgba(7, 85, 232, 0.14);
+      --transition: all 0.25s ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--yc-canvas);
+      color: var(--yc-navy);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Code Blocks & Inline Code — ALWAYS LTR */
+    code, pre, .code-ltr {
+      font-family: var(--font-code);
+      direction: ltr !important;
+      unicode-bidi: isolate;
+      text-align: left !important;
+    }
+
+    .inline-code {
+      background: var(--yc-light-blue);
+      color: var(--yc-royal);
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.92em;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .code-box {
+      background: #0F1E3D;
+      color: #F8FAFC;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid var(--yc-navy);
+      box-shadow: var(--shadow-sm);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .code-header {
+      background: #142D60;
+      padding: 0.55rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.82rem;
+      color: #CBD5E1;
+    }
+
+    .code-dots { display: flex; gap: 6px; }
+    .code-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot-r { background: #FF5F56; }
+    .dot-y { background: #FFBD2E; }
+    .dot-g { background: #27C93F; }
+
+    .code-box pre {
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .kw { color: #FFCC00; font-weight: bold; }
+    .cls { color: #38BDF8; font-weight: bold; }
+    .fn { color: #60A5FA; }
+    .str { color: #4ADE80; }
+    .num { color: #FB923C; }
+    .cmt { color: #94A3B8; font-style: italic; }
+    .slf { color: #F472B6; font-weight: bold; }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* =====================================================================
+       1. BRANDED STICKY HEADER
+       ===================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--yc-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.65rem 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--yc-navy);
+    }
+
+    .yc-logo-svg { width: 46px; height: 46px; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-title { font-size: 1.18rem; font-weight: 900; color: var(--yc-navy); }
+    .brand-sub { font-size: 0.78rem; font-weight: 700; color: var(--yc-royal); }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--yc-navy);
+    }
+
+    .star-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--yc-yellow);
+      color: var(--yc-navy);
+      padding: 0.12rem 0.55rem;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .mini-progress-track {
+      width: 72px;
+      height: 8px;
+      background: var(--yc-light-blue);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yc-royal), var(--yc-sky));
+      border-radius: var(--radius-pill);
+      transition: width 0.4s ease;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--yc-light-blue);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--yc-border);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--yc-navy);
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 0.32rem 0.85rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .lang-btn.active {
+      background: var(--yc-royal);
+      color: var(--yc-white);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =====================================================================
+       SECTION BASE & GRIDS
+       ===================================================================== */
+    .section { padding: 2.2rem 0; }
+    .section-card {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-header { margin-bottom: 1.4rem; }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--yc-light-blue);
+      color: var(--yc-royal);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.25rem 0.85rem;
+      border-radius: var(--radius-pill);
+      margin-bottom: 0.6rem;
+      text-transform: uppercase;
+    }
+    .section-tag.orange { background: #FFF0E0; color: #C25E00; }
+    .section-tag.yellow { background: #FFF8CC; color: #8A6B00; }
+    .section-tag.green { background: #DCFCE7; color: #166534; }
+
+    .section-title {
+      font-size: clamp(1.4rem, 2.8vw, 1.95rem);
+      font-weight: 900;
+      color: var(--yc-navy);
+      line-height: 1.25;
+      margin-bottom: 0.4rem;
+    }
+    .section-desc { color: var(--yc-muted); font-size: 1rem; max-width: 780px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+
+    @media (max-width: 900px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .section-card { padding: 1.35rem; }
+      .section { padding: 1.5rem 0; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 0.56rem 1.1rem;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--yc-royal); color: var(--yc-white); }
+    .btn-primary:hover { background: #0544BC; }
+    .btn-sky { background: var(--yc-sky); color: var(--yc-white); }
+    .btn-sky:hover { background: #0E93CC; }
+    .btn-yellow { background: var(--yc-yellow); color: var(--yc-navy); }
+    .btn-orange { background: var(--yc-orange); color: var(--yc-white); }
+    .btn-outline { background: var(--yc-white); color: var(--yc-navy); border-color: var(--yc-border); }
+    .btn-outline:hover { border-color: var(--yc-sky); background: var(--yc-ice-blue); }
+
+    /* =====================================================================
+       2. HERO SECTION
+       ===================================================================== */
+    .hero-card {
+      background: linear-gradient(135deg, var(--yc-navy) 0%, var(--yc-royal) 55%, var(--yc-sky) 100%);
+      color: var(--yc-white);
+      border-radius: var(--radius-lg);
+      padding: 2.4rem 2.2rem;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .hero-card { grid-template-columns: 1fr; text-align: center; padding: 2rem 1.4rem; }
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 0.3rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+    .hero-title { font-size: clamp(1.8rem, 3.6vw, 2.55rem); font-weight: 900; line-height: 1.2; margin-bottom: 0.85rem; }
+    .hero-subtitle { font-size: 1.04rem; opacity: 0.95; margin-bottom: 1.25rem; }
+    .hero-objectives { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-top: 1.15rem; }
+    @media (max-width: 560px) { .hero-objectives { grid-template-columns: 1fr; } }
+    .obj-pill {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: var(--radius-sm);
+      padding: 0.48rem 0.75rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .hero-visual {
+      background: rgba(255,255,255,0.14);
+      border: 2px dashed rgba(255,255,255,0.45);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      text-align: center;
+    }
+
+    /* Info & Blueprint Cards */
+    .info-card {
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+    }
+    .parent-box {
+      background: #EFF6FF;
+      border: 3px solid var(--yc-royal);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+    .child-box {
+      background: #FFF7ED;
+      border: 3px solid var(--yc-orange);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+    .tree-arrow {
+      text-align: center;
+      font-size: 1.6rem;
+      color: var(--yc-royal);
+      font-weight: 900;
+      margin: 0.45rem 0;
+    }
+
+    /* Book Shelf Cards */
+    .book-card {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .book-card.fiction {
+      border-color: var(--yc-orange);
+      background: #FFFDF8;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-pill);
+    }
+    .status-available { background: var(--yc-green-bg); color: #166534; }
+    .status-borrowed { background: #FEF3C7; color: #92400E; }
+    .status-returned { background: var(--yc-light-blue); color: var(--yc-royal); }
+    .genre-pill {
+      display: inline-flex;
+      background: #FFF0E0;
+      color: #C25E00;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.18rem 0.58rem;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Mismatch Audit Callout */
+    .audit-callout {
+      background: #FFFBEB;
+      border: 3px solid var(--yc-yellow);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Console */
+    .status-console {
+      background: #0F1E3D;
+      color: #4ADE80;
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      direction: ltr;
+      margin-top: 0.85rem;
+      min-height: 76px;
+      border: 1px solid #334155;
+      white-space: pre-wrap;
+    }
+    .sim-disclaimer {
+      font-size: 0.78rem;
+      color: var(--yc-muted);
+      margin-top: 0.5rem;
+      font-style: italic;
+    }
+
+    /* Quizzes */
+    .quiz-item {
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .quiz-choices { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .choice-btn {
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 0.42rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--yc-border);
+      background: var(--yc-white);
+      color: var(--yc-navy);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .choice-btn:hover { border-color: var(--yc-sky); background: var(--yc-light-blue); }
+    .choice-btn.correct { background: var(--yc-green-bg); border-color: var(--yc-green); color: #166534; }
+    .choice-btn.wrong { background: var(--yc-red-bg); border-color: var(--yc-red); color: #991B1B; }
+
+    .feedback-msg {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback-msg.show { display: block; }
+    .feedback-msg.ok { background: var(--yc-green-bg); color: #166534; border: 1px solid var(--yc-green); }
+    .feedback-msg.err { background: var(--yc-red-bg); color: #991B1B; border: 1px solid var(--yc-red); }
+
+    /* Badges */
+    .badge-shelf { display: flex; gap: 0.85rem; flex-wrap: wrap; margin-top: 1rem; }
+    .achievement-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 0.58rem 1rem;
+      font-weight: 800;
+      font-size: 0.9rem;
+      opacity: 0.48;
+      filter: grayscale(0.8);
+      transition: var(--transition);
+    }
+    .achievement-badge.unlocked {
+      opacity: 1;
+      filter: none;
+      border-color: var(--yc-yellow);
+      background: #FFFDF0;
+      box-shadow: 0 4px 14px rgba(255, 204, 0, 0.28);
+    }
+
+    /* Homework Banner */
+    .homework-banner {
+      background: linear-gradient(135deg, #142D60 0%, #0755E8 100%);
+      color: var(--yc-white);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .site-footer {
+      background: var(--yc-navy);
+      color: #CBD5E1;
+      padding: 1.8rem 0;
+      margin-top: 2.2rem;
+      text-align: center;
+      border-top: 4px solid var(--yc-yellow);
+    }
+    .site-footer strong { color: var(--yc-white); }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =====================================================================
+       1. BRANDED HEADER
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-group">
+        <svg class="yc-logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+          <defs>
+            <linearGradient id="ycBlueGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13A8E8" />
+              <stop offset="100%" stop-color="#0755E8" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="28" r="14" fill="#FFCC00" />
+          <circle cx="28" cy="36" r="5" fill="#13A8E8" />
+          <circle cx="20" cy="52" r="4" fill="#38BDF8" />
+          <circle cx="27" cy="68" r="3.2" fill="#0755E8" />
+          <path d="M95 20 L98 28 L106 31 L98 34 L95 42 L92 34 L84 31 L92 28 Z" fill="#13A8E8" />
+          <circle cx="98" cy="54" r="5.5" fill="#0755E8" />
+          <circle cx="88" cy="70" r="3.5" fill="#13A8E8" />
+          <path d="M36 46 C46 50, 54 60, 58 72 C64 56, 76 42, 88 38 C82 54, 72 68, 66 84 C74 82, 84 78, 92 70 C88 86, 76 96, 62 96 C48 96, 44 82, 48 68 C44 58, 39 51, 36 46 Z" fill="url(#ycBlueGrad4)" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="headerSub">Python Level 4 • Session 4</span>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <div class="progress-pill">
+          <span class="star-badge">⭐ <span id="star-count">0</span> / 6</span>
+          <div class="mini-progress-track">
+            <div class="mini-progress-fill" id="mini-progress-fill"></div>
+          </div>
+          <span id="progress-pct">0%</span>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btn-lang-en" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn" id="btn-lang-ar" onclick="setLanguage('ar')">عربي + English</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- =====================================================================
+         2. HERO SECTION & LEARNING OBJECTIVES
+         ===================================================================== -->
+    <section class="section">
+      <div class="hero-card">
+        <div>
+          <div class="hero-badge">📚 <span data-i18n="heroBadge">Smart Library Desk • OOP Capstone Project</span></div>
+          <h1 class="hero-title" data-i18n="heroTitle">Library Management System</h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">
+            Become a Junior Librarian Engineer! Combine Classes, Methods, and Inheritance to build a real digital shelf with Book and Fiction cards, live borrow tracking, and console auditing.
+          </p>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:inherit;">
+            <a href="#desk" class="btn btn-yellow">📚 <span data-i18n="heroCta">Open Library Desk</span></a>
+            <a href="#audit" class="btn btn-outline" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4);">🔍 <span data-i18n="heroCta2">Console Audit</span></a>
+          </div>
+          <div class="hero-objectives">
+            <div class="obj-pill">📘 <span data-i18n="obj1">Design Book base class</span></div>
+            <div class="obj-pill">🧬 <span data-i18n="obj2">Extend with Fiction(Book)</span></div>
+            <div class="obj-pill">🔄 <span data-i18n="obj3">Track borrow &amp; return</span></div>
+            <div class="obj-pill">🕵️ <span data-i18n="obj4">Audit code vs. output</span></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <svg width="175" height="125" viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg" aria-label="Library Books Illustration">
+            <rect x="26" y="24" width="38" height="82" rx="6" fill="#FFCC00" stroke="#142D60" stroke-width="3" />
+            <rect x="70" y="14" width="40" height="92" rx="6" fill="#FF9638" stroke="#142D60" stroke-width="3" />
+            <rect x="116" y="32" width="38" height="74" rx="6" fill="#13A8E8" stroke="#142D60" stroke-width="3" />
+            <line x1="14" y1="108" x2="166" y2="108" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" />
+          </svg>
+          <p style="font-size:0.86rem; font-weight:700; margin-top:0.5rem;" data-i18n="heroVisualCap">Book → Fiction + Borrow Logs!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. QUICK REVISION MISSION
+         ===================================================================== -->
+    <section class="section" id="revision">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">🔁 <span data-i18n="revTag">Quick Revision</span></span>
+          <h2 class="section-title" data-i18n="revTitle">Capstone Toolkit Warm-Up</h2>
+        </div>
+        <div class="grid-4">
+          <div class="info-card"><h4>📐 class</h4><p style="font-size:0.88rem; color:var(--yc-muted);" data-i18n="r1">Blueprint for books.</p></div>
+          <div class="info-card"><h4>⚙️ __init__</h4><p style="font-size:0.88rem; color:var(--yc-muted);" data-i18n="r2">Sets title, author &amp; genre.</p></div>
+          <div class="info-card"><h4>🏷️ self</h4><p style="font-size:0.88rem; color:var(--yc-muted);" data-i18n="r3">Points to the current book.</p></div>
+          <div class="info-card"><h4>🧬 super()</h4><p style="font-size:0.88rem; color:var(--yc-muted);" data-i18n="r4">Calls Parent Book setup.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. ARCHITECTURE BLUEPRINT: Book -> Fiction
+         ===================================================================== -->
+    <section class="section" id="blueprint">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag green">🏗️ <span data-i18n="bpTag">Architecture Blueprint</span></span>
+          <h2 class="section-title" data-i18n="bpTitle">Parent <code class="inline-code">Book</code> → Child <code class="inline-code">Fiction</code></h2>
+        </div>
+        <div class="parent-box">
+          <h3 style="color:var(--yc-royal);">📘 Parent Class: <code class="inline-code">Book</code></h3>
+          <p style="font-size:0.9rem; margin-top:0.35rem;">Attributes: <code class="inline-code">title</code>, <code class="inline-code">author</code></p>
+          <p style="font-size:0.9rem;">Methods: <code class="inline-code">show_info()</code>, <code class="inline-code">borrow()</code>, <code class="inline-code">return_book()</code></p>
+        </div>
+        <div class="tree-arrow">↓ <span style="font-size:0.9rem;">super().__init__(title, author)</span></div>
+        <div class="child-box">
+          <h3 style="color:#C25E00;">✨ Child Class: <code class="inline-code">Fiction(Book)</code></h3>
+          <p style="font-size:0.9rem; margin-top:0.35rem;">Extra Attribute: <code class="inline-code">genre</code></p>
+          <p style="font-size:0.9rem;">Override Method: <code class="inline-code">show_info()</code> (+ genre)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. STEP-BY-STEP CODE WALKTHROUGH
+         ===================================================================== -->
+    <section class="section" id="code">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">💻 <span data-i18n="codeTag">Code Walkthrough</span></span>
+          <h2 class="section-title" data-i18n="codeTitle">Complete Library System Code</h2>
+        </div>
+        <div class="code-box">
+          <div class="code-header">
+            <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+            <span>library_system.py</span>
+          </div>
+          <pre><code><span class="kw">class</span> <span class="cls">Book</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="slf">self</span>, title, author):
+        <span class="slf">self</span>.title = title
+        <span class="slf">self</span>.author = author
+
+    <span class="kw">def</span> <span class="fn">show_info</span>(<span class="slf">self</span>):
+        <span class="fn">print</span>(<span class="str">f"Book: {self.title} by {self.author}"</span>)
+
+    <span class="kw">def</span> <span class="fn">borrow</span>(<span class="slf">self</span>):
+        <span class="fn">print</span>(<span class="str">f"Borrowed: {self.title}"</span>)
+
+    <span class="kw">def</span> <span class="fn">return_book</span>(<span class="slf">self</span>):
+        <span class="fn">print</span>(<span class="str">f"Returned: {self.title}"</span>)
+
+<span class="kw">class</span> <span class="cls">Fiction</span>(<span class="cls">Book</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="slf">self</span>, title, author, genre):
+        <span class="fn">super</span>().__init__(title, author)
+        <span class="slf">self</span>.genre = genre
+
+    <span class="kw">def</span> <span class="fn">show_info</span>(<span class="slf">self</span>):
+        <span class="fn">print</span>(<span class="str">f"Fiction: {self.title} by {self.author} | Genre: {self.genre}"</span>)
+
+book1 = <span class="cls">Book</span>(<span class="str">"Harry Potter"</span>, <span class="str">"J.K. Rowling"</span>)
+book2 = <span class="cls">Book</span>(<span class="str">"The Hobbit"</span>, <span class="str">"J.R.R. Tolkien"</span>)
+fiction1 = <span class="cls">Fiction</span>(<span class="str">"The Maze Runner"</span>, <span class="str">"James Dashner"</span>, <span class="str">"History"</span>)</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. INTERACTIVE LIBRARY DESK SIMULATOR
+         ===================================================================== -->
+    <section class="section" id="desk">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag orange">📚 <span data-i18n="deskTag">Interactive Simulator</span></span>
+          <h2 class="section-title" data-i18n="deskTitle">Smart Library Desk</h2>
+          <p class="section-desc" data-i18n="deskDesc">Click actions on any book card to run Python methods and watch the status pill and console log update live!</p>
+        </div>
+
+        <div class="grid-3">
+          <!-- book1 -->
+          <div class="book-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                <span style="font-size:0.78rem; font-weight:800; color:var(--yc-royal);">Book</span>
+                <span class="status-pill status-available" id="status-b1">Available</span>
+              </div>
+              <h3 style="font-size:1.1rem;">Harry Potter</h3>
+              <p style="font-size:0.86rem; color:var(--yc-muted);">J.K. Rowling</p>
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" style="font-size:0.78rem; padding:0.35rem 0.65rem;" onclick="bookAction('b1', 'show', 'book1', 'Harry Potter', 'J.K. Rowling')">show_info()</button>
+              <button type="button" class="btn btn-orange" style="font-size:0.78rem; padding:0.35rem 0.65rem;" onclick="bookAction('b1', 'borrow', 'book1', 'Harry Potter', 'J.K. Rowling')">borrow()</button>
+              <button type="button" class="btn btn-sky" style="font-size:0.78rem; padding:0.35rem 0.65rem;" onclick="bookAction('b1', 'return', 'book1', 'Harry Potter', 'J.K. Rowling')">return_book()</button>
+            </div>
+          </div>
+
+          <!-- book2 -->
+          <div class="book-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                <span style="font-size:0.78rem; font-weight:800; color:var(--yc-royal);">Book</span>
+                <span class="status-pill status-available" id="status-b2">Available</span>
+              </div>
+              <h3 style="font-size:1.1rem;">The Hobbit</h3>
+              <p style="font-size:0.86rem; color:var(--yc-muted);">J.R.R. Tolkien</p>
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" style="font-size:0.78rem; padding:0.35rem 0.65rem;" onclick="bookAction('b2', 'show', 'book2', 'The Hobbit', 'J.R.R. Tolkien')">show_info()</button>
+              <button type="button" class="btn btn-orange" style="font-size:0.78rem; padding:0.35rem 0.65rem;" onclick="bookAction('b2', 'borrow', 'book2', 'The Hobbit', 'J.R.R. Tolkien')">borrow()</button>
+              <button type="button" class="btn btn-sky" style="font-size:0.78rem; padding:0.35rem 0.65rem;" onclick="bookAction('b2', 'return', 'book2', 'The Hobbit', 'J.R.R. Tolkien')">return_book()</button>
+            </div>
+          </div>
+
+          <!-- fiction1 -->
+          <div class="book-card fiction">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                <span class="genre-pill">Fiction • History</span>
+                <span class="status-pill status-available" id="status-f1">Available</span>
+              </div>
+              <h3 style="font-size:1.1rem;">The Maze Runner</h3>
+              <p style="font-size:0.86rem; color:var(--yc-muted);">James Dashner</p>
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" style="font-size:0.78rem; padding:0.35rem 0.65rem;" onclick="bookAction('f1', 'show', 'fiction1', 'The Maze Runner', 'James Dashner', 'History')">show_info()</button>
+              <button type="button" class="btn btn-orange" style="font-size:0.78rem; padding:0.35rem 0.65rem;" onclick="bookAction('f1', 'borrow', 'fiction1', 'The Maze Runner', 'James Dashner', 'History')">borrow()</button>
+              <button type="button" class="btn btn-sky" style="font-size:0.78rem; padding:0.35rem 0.65rem;" onclick="bookAction('f1', 'return', 'fiction1', 'The Maze Runner', 'James Dashner', 'History')">return_book()</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-console" id="desk-console">&gt;&gt;&gt; Smart Library Desk ready! Click any action button above.</div>
+        <p class="sim-disclaimer" data-i18n="simNote">Browser-side JavaScript simulation mirroring Python OOP behavior.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         7. CONSOLE AUDIT & MISMATCH CALLOUT
+         ===================================================================== -->
+    <section class="section" id="audit">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag yellow">🕵️ <span data-i18n="auditTag">Console Audit</span></span>
+          <h2 class="section-title" data-i18n="auditTitle">Spotting Output vs. Code Mismatches</h2>
+        </div>
+        <div class="audit-callout">
+          <h3 style="color:#92400E; margin-bottom:0.4rem;">⚠️ <span data-i18n="auditNoteTitle">Good Engineers Always Check Their Output!</span></h3>
+          <p style="font-size:0.93rem; color:#78350F;" data-i18n="auditNoteDesc">
+            In the original <code class="inline-code">4_4python.pptx</code> slides, <code class="inline-code">fiction1</code> is created with genre <code class="inline-code">"History"</code> in the code, while the screenshot output showed <code class="inline-code">Sci-Fi</code> — and an extra <code class="inline-code">show_info()</code> after <code class="inline-code">borrow()</code> didn't appear in the captured console. Always re-run your code after editing!
+          </p>
+        </div>
+
+        <!-- DISTRIBUTED ACTIVITIES -->
+        <div class="quiz-item">
+          <span data-i18n="q1">1. Which class is the Parent (base) class?</span>
+          <div class="quiz-choices">
+            <button type="button" class="choice-btn" onclick="checkQuiz('q1', this, true)">Book</button>
+            <button type="button" class="choice-btn" onclick="checkQuiz('q1', this, false)">Fiction</button>
+          </div>
+        </div>
+        <div class="quiz-item">
+          <span data-i18n="q2">2. Which method prints the book's title and author?</span>
+          <div class="quiz-choices">
+            <button type="button" class="choice-btn" onclick="checkQuiz('q2', this, true)">show_info()</button>
+            <button type="button" class="choice-btn" onclick="checkQuiz('q2', this, false)">borrow()</button>
+          </div>
+        </div>
+        <div class="quiz-item">
+          <span data-i18n="q3">3. What genre is actually written in the code for <code class="inline-code">fiction1</code>?</span>
+          <div class="quiz-choices">
+            <button type="button" class="choice-btn" onclick="checkQuiz('q3', this, true)">"History"</button>
+            <button type="button" class="choice-btn" onclick="checkQuiz('q3', this, false)">"Sci-Fi"</button>
+          </div>
+        </div>
+        <div id="final-fb" class="feedback-msg"></div>
+
+        <div class="badge-shelf">
+          <div class="achievement-badge" id="badge-shelf">📚 Shelf Architect</div>
+          <div class="achievement-badge" id="badge-borrow">🔄 Borrow Tracker</div>
+          <div class="achievement-badge" id="badge-audit">🕵️ Code Auditor</div>
+        </div>
+        <div style="margin-top:1rem;">
+          <button type="button" class="btn btn-outline" onclick="resetAll()">🔄 <span data-i18n="retryBtn">Reset Progress</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         8. VISUAL RECAP NOTEBOOK
+         ===================================================================== -->
+    <section class="section" id="recap">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">📓 <span data-i18n="recapTag">Summary</span></span>
+          <h2 class="section-title" data-i18n="recapTitle">Visual Recap Notebook</h2>
+        </div>
+        <div class="grid-4">
+          <div class="info-card"><h4>📘 Book</h4><p style="font-size:0.88rem;" data-i18n="rc1">Parent class with core attributes &amp; actions.</p></div>
+          <div class="info-card"><h4>✨ Fiction</h4><p style="font-size:0.88rem;" data-i18n="rc2">Child class adding <code class="inline-code">genre</code>.</p></div>
+          <div class="info-card"><h4>🔄 Lifecycle</h4><p style="font-size:0.88rem;" data-i18n="rc3">Create → Show → Borrow → Return.</p></div>
+          <div class="info-card"><h4>🕵️ Audit</h4><p style="font-size:0.88rem;" data-i18n="rc4">Always verify output matches code!</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         9. HOMEWORK LAB
+         ===================================================================== -->
+    <section class="section" id="homework">
+      <div class="homework-banner">
+        <span class="section-tag yellow" style="margin-bottom:0.75rem;">🏡 <span data-i18n="hwTag">Homework Lab</span></span>
+        <h2 style="font-size:1.65rem; font-weight:900; margin-bottom:0.5rem;" data-i18n="hwTitle">Rebuild &amp; Upgrade the Library System!</h2>
+        <p style="opacity:0.95; margin-bottom:1rem;" data-i18n="hwDesc">
+          Rebuild <code class="inline-code">Book</code> and <code class="inline-code">Fiction</code> cleanly, then add one extension: track <code class="inline-code">self.is_available = True/False</code> OR create a <code class="inline-code">NonFiction(Book)</code> child class!
+        </p>
+        <div class="code-box"><pre><code><span class="kw">class</span> <span class="cls">NonFiction</span>(<span class="cls">Book</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="slf">self</span>, title, author, topic):
+        <span class="fn">super</span>().__init__(title, author)
+        <span class="slf">self</span>.topic = topic
+
+    <span class="kw">def</span> <span class="fn">show_info</span>(<span class="slf">self</span>):
+        <span class="fn">print</span>(<span class="str">f"Non-Fiction: {self.title} ({self.topic})"</span>)</code></pre></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       10. BRANDED FOOTER
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>YC SCHOOL</strong> — Young Coders Academy • Python Level 4, Session 4 (Library Management System)</p>
+    </div>
+  </footer>
+
+  <script>
+    const state = {
+      lang: 'en',
+      answered: {},
+      stars: 0
+    };
+
+    const i18n = {
+      en: {
+        headerSub: 'Python Level 4 • Session 4',
+        heroBadge: 'Smart Library Desk • OOP Capstone Project',
+        heroTitle: 'Library Management System',
+        heroSubtitle: 'Become a Junior Librarian Engineer! Combine Classes, Methods, and Inheritance to build a real digital shelf with Book and Fiction cards, live borrow tracking, and console auditing.',
+        heroCta: 'Open Library Desk',
+        heroCta2: 'Console Audit',
+        obj1: 'Design Book base class',
+        obj2: 'Extend with Fiction(Book)',
+        obj3: 'Track borrow & return',
+        obj4: 'Audit code vs. output',
+        heroVisualCap: 'Book → Fiction + Borrow Logs!',
+        revTag: 'Quick Revision',
+        revTitle: 'Capstone Toolkit Warm-Up',
+        r1: 'Blueprint for books.',
+        r2: 'Sets title, author & genre.',
+        r3: 'Points to the current book.',
+        r4: 'Calls Parent Book setup.',
+        bpTag: 'Architecture Blueprint',
+        bpTitle: 'Parent Book → Child Fiction',
+        codeTag: 'Code Walkthrough',
+        codeTitle: 'Complete Library System Code',
+        deskTag: 'Interactive Simulator',
+        deskTitle: 'Smart Library Desk',
+        deskDesc: 'Click actions on any book card to run Python methods and watch the status pill and console log update live!',
+        simNote: 'Browser-side JavaScript simulation mirroring Python OOP behavior.',
+        auditTag: 'Console Audit',
+        auditTitle: 'Spotting Output vs. Code Mismatches',
+        auditNoteTitle: 'Good Engineers Always Check Their Output!',
+        auditNoteDesc: 'In the original 4_4python.pptx slides, fiction1 is created with genre "History" in the code, while the screenshot output showed Sci-Fi — and an extra show_info() after borrow() didn\'t appear in the captured console. Always re-run your code after editing!',
+        q1: '1. Which class is the Parent (base) class?',
+        q2: "2. Which method prints the book's title and author?",
+        q3: '3. What genre is actually written in the code for fiction1?',
+        retryBtn: 'Reset Progress',
+        recapTag: 'Summary',
+        recapTitle: 'Visual Recap Notebook',
+        rc1: 'Parent class with core attributes & actions.',
+        rc2: 'Child class adding genre.',
+        rc3: 'Create → Show → Borrow → Return.',
+        rc4: 'Always verify output matches code!',
+        hwTag: 'Homework Lab',
+        hwTitle: 'Rebuild & Upgrade the Library System!',
+        hwDesc: 'Rebuild Book and Fiction cleanly, then add one extension: track self.is_available = True/False OR create a NonFiction(Book) child class!'
+      },
+      ar: {
+        headerSub: 'Python المستوى 4 • السيشن 4',
+        heroBadge: 'مكتب المكتبة الذكية • مشروع التخرج OOP',
+        heroTitle: 'نظام إدارة المكتبة (Library System)',
+        heroSubtitle: 'خليك مهندس المكتبة! هنجمع كل اللي اتعلمناه (Classes, Methods, Inheritance) عشان نبني رف كتب تفاعلي فيه Book و Fiction ومتابعة الاستعارة والإرجاع.',
+        heroCta: 'افتح مكتب المكتبة',
+        heroCta2: 'مراجعة الـ Console',
+        obj1: 'تصميم Class الأب Book',
+        obj2: 'وراثة Fiction(Book)',
+        obj3: 'متابعة الاستعارة والإرجاع',
+        obj4: 'مراجعة الكود مقابل النتيجة',
+        heroVisualCap: 'Book ← Fiction + سجل الاستعارة!',
+        revTag: 'مراجعة سريعة',
+        revTitle: 'تسخين أدوات المشروع',
+        r1: 'المخطط الأساسي للكتب.',
+        r2: 'تجهيز العنوان والمؤلف والنوع.',
+        r3: 'بتشاور على الكتاب الحالي.',
+        r4: 'بتنادي تجهيز الأب Book.',
+        bpTag: 'مخطط المشروع',
+        bpTitle: 'الأب Book ← الابن Fiction',
+        codeTag: 'شرح الكود',
+        codeTitle: 'كود نظام المكتبة الكامل',
+        deskTag: 'المحاكي التفاعلي',
+        deskTitle: 'مكتب المكتبة الذكية',
+        deskDesc: 'اضغط على أي زرار على كروت الكتب عشان تشغّل الـ Methods وتشوف حالة الكتاب والـ Console بتتحدث فوراً!',
+        simNote: 'محاكاة تفاعلية بـ JavaScript بتوضح سلوك Python OOP.',
+        auditTag: 'مراجعة الـ Console',
+        auditTitle: 'اكتشاف اختلاف النتيجة عن الكود',
+        auditNoteTitle: 'المهندس الشاطر دايماً بيراجع ناتج الكود!',
+        auditNoteDesc: 'في السلايدز الأصلية (4_4python.pptx)، المتغير fiction1 مكتوب بنوع "History" في الكود، بينما صورة الناتج كانت بتظهر Sci-Fi — وكمان show_info() بعد borrow() مظهرتش في لقطة الشاشة. دايماً شغّل الكود تاني بعد أي تعديل!',
+        q1: '1. أنهي Class هو الأب (Parent)؟',
+        q2: '2. أنهي Method بتطبع عنوان الكتاب والمؤلف؟',
+        q3: '3. إيه النوع المكتوب فعلاً في الكود لـ fiction1؟',
+        retryBtn: 'إعادة المحاولة',
+        recapTag: 'ملخص',
+        recapTitle: 'دفتر الملخص السريع',
+        rc1: 'الـ Class الأب بالصفات الأساسية.',
+        rc2: 'الـ Class الابن وبيضيف genre.',
+        rc3: 'إنشاء ← عرض ← استعارة ← إرجاع.',
+        rc4: 'دايماً اتأكد إن الناتج مطابق للكود!',
+        hwTag: 'معمل الواجب',
+        hwTitle: 'أعد بناء وطوّر نظام المكتبة!',
+        hwDesc: 'اكتب Book و Fiction بنفسك، وبعدين ضيف فكرة جديدة: متابعة self.is_available = True/False أو اعمل Class ابن اسمه NonFiction(Book)!'
+      }
+    };
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      const html = document.documentElement;
+      html.lang = lang === 'ar' ? 'ar' : 'en';
+      html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-lang-ar').classList.toggle('active', lang === 'ar');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+    }
+
+    function bookAction(id, action, varName, title, author, genre) {
+      const pill = document.getElementById(`status-${id}`);
+      const consoleEl = document.getElementById('desk-console');
+      document.getElementById('badge-shelf').classList.add('unlocked');
+
+      if (action === 'show') {
+        const line = genre
+          ? `Fiction: ${title} by ${author} | Genre: ${genre}`
+          : `Book: ${title} by ${author}`;
+        consoleEl.textContent = `>>> ${varName}.show_info()\n${line}`;
+      } else if (action === 'borrow') {
+        pill.className = 'status-pill status-borrowed';
+        pill.textContent = state.lang === 'ar' ? 'مستعار' : 'Borrowed';
+        consoleEl.textContent = `>>> ${varName}.borrow()\nBorrowed: ${title}`;
+        document.getElementById('badge-borrow').classList.add('unlocked');
+      } else if (action === 'return') {
+        pill.className = 'status-pill status-returned';
+        pill.textContent = state.lang === 'ar' ? 'مُرجع' : 'Returned';
+        consoleEl.textContent = `>>> ${varName}.return_book()\nReturned: ${title}`;
+        document.getElementById('badge-borrow').classList.add('unlocked');
+      }
+    }
+
+    function updateScoreUI() {
+      const pct = Math.min(100, Math.round((state.stars / 6) * 100));
+      document.getElementById('star-count').textContent = state.stars;
+      document.getElementById('progress-pct').textContent = `${pct}%`;
+      document.getElementById('mini-progress-fill').style.width = `${pct}%`;
+    }
+
+    function checkQuiz(qId, btn, isCorrect) {
+      btn.parentElement.querySelectorAll('.choice-btn').forEach(s => s.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('final-fb');
+      if (isCorrect) {
+        btn.classList.add('correct');
+        if (!state.answered[qId]) {
+          state.answered[qId] = true;
+          state.stars = Math.min(6, state.stars + 2);
+          updateScoreUI();
+        }
+        fb.className = 'feedback-msg show ok';
+        fb.textContent = state.lang === 'ar' ? '🎉 برافو! إجابة صحيحة!' : '🎉 Awesome! Correct answer!';
+        if (state.answered.q1 && state.answered.q2 && state.answered.q3) {
+          document.getElementById('badge-audit').classList.add('unlocked');
+          launchConfetti();
+        }
+      } else {
+        btn.classList.add('wrong');
+        fb.className = 'feedback-msg show err';
+        fb.textContent = state.lang === 'ar' ? '😅 جرّب تاني!' : '😅 Nice try! Give it another shot!';
+      }
+    }
+
+    function resetAll() {
+      state.answered = {};
+      state.stars = 0;
+      updateScoreUI();
+      document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      document.querySelectorAll('.feedback-msg').forEach(f => { f.className = 'feedback-msg'; f.textContent = ''; });
+      document.querySelectorAll('.achievement-badge').forEach(b => b.classList.remove('unlocked'));
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#0755E8', '#13A8E8', '#FFCC00', '#FF9638', '#4ADE80'];
+      const pieces = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        r: 4 + Math.random() * 6,
+        dy: 3 + Math.random() * 4,
+        dx: (Math.random() - 0.5) * 3,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.dx; p.y += p.dy;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r);
+        });
+        frames++;
+        if (frames < 140) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>

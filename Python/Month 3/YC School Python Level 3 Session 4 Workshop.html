@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School — Python Level 3 • Session 4: Space Gatekeeper Practical Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       YC SCHOOL OFFICIAL MASTER DESIGN SYSTEM VARIABLES & RESET
+       ========================================================================== */
+    :root {
+      --royal-blue: #0755E8;
+      --royal-blue-dark: #0542B8;
+      --sky-blue: #13A8E8;
+      --deep-navy: #142D60;
+      --sunny-yellow: #FFCC00;
+      --warm-orange: #FF9638;
+      --light-blue: #DCEBFF;
+      --ice-blue: #F3F8FF;
+      --white: #FFFFFF;
+      --main-canvas: #F7F9FC;
+      --border-color: #E5EAF2;
+      --muted-text: #64748B;
+      --success-green: #10B981;
+      --success-bg: #ECFDF5;
+      --danger-red: #EF4444;
+      --danger-bg: #FEF2F2;
+      --shadow-sm: 0 2px 8px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 8px 24px rgba(20, 45, 96, 0.08);
+      --shadow-lg: 0 16px 36px rgba(7, 85, 232, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --font-main: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-code: 'Consolas', 'Monaco', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--main-canvas);
+      color: var(--deep-navy);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       STICKY HEADER & NAVIGATION
+       ========================================================================== */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .yc-logo-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .yc-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .yc-brand-name {
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: var(--deep-navy);
+      letter-spacing: 0.5px;
+    }
+
+    .yc-brand-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--royal-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .session-badge {
+      background: var(--ice-blue);
+      border: 1.5px solid var(--light-blue);
+      color: var(--royal-blue);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stars-pill {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 2px solid var(--sunny-yellow);
+      color: var(--deep-navy);
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(255, 204, 0, 0.25);
+      transition: transform 0.25s ease;
+    }
+
+    .stars-pill.pop {
+      transform: scale(1.15);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--ice-blue);
+      border: 1.5px solid var(--light-blue);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      font-family: var(--font-main);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      color: var(--muted-text);
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--royal-blue);
+      color: var(--white);
+      box-shadow: 0 3px 10px rgba(7, 85, 232, 0.28);
+    }
+
+    /* ==========================================================================
+       LAYOUT CONTAINERS & SECTION CARDS
+       ========================================================================== */
+    .main-wrapper {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .section-card {
+      background: var(--white);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--light-blue);
+      color: var(--royal-blue);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .section-tag.orange {
+      background: #FFF1E5;
+      color: #D96B0B;
+    }
+
+    .section-tag.yellow {
+      background: #FEF9C3;
+      color: #9A7400;
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      line-height: 1.25;
+    }
+
+    .section-subtitle {
+      color: var(--muted-text);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       HERO SECTION
+       ========================================================================== */
+    .hero-card {
+      background: linear-gradient(135deg, var(--deep-navy) 0%, #0A3899 55%, var(--royal-blue) 100%);
+      color: var(--white);
+      border: none;
+      padding: 36px 32px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(19, 168, 232, 0.28) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 204, 0, 0.18);
+      border: 1.5px solid var(--sunny-yellow);
+      color: var(--sunny-yellow);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: 2.15rem;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .hero-title span {
+      color: var(--sunny-yellow);
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: #E2ECFF;
+      margin-bottom: 20px;
+      max-width: 620px;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .float-anim {
+      animation: floatRobot 3.6s ease-in-out infinite;
+    }
+
+    @keyframes floatRobot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ==========================================================================
+       BUTTONS
+       ========================================================================== */
+    .btn {
+      font-family: var(--font-main);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--royal-blue);
+      color: var(--white);
+      box-shadow: 0 4px 14px rgba(7, 85, 232, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--royal-blue-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-yellow {
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      box-shadow: 0 4px 14px rgba(255, 204, 0, 0.35);
+    }
+
+    .btn-yellow:hover {
+      background: #F5C400;
+      transform: translateY(-1px);
+    }
+
+    .btn-orange {
+      background: var(--warm-orange);
+      color: var(--white);
+      box-shadow: 0 4px 14px rgba(255, 150, 56, 0.32);
+    }
+
+    .btn-orange:hover {
+      background: #F08222;
+      transform: translateY(-1px);
+    }
+
+    .btn-sky {
+      background: var(--sky-blue);
+      color: var(--white);
+    }
+
+    .btn-sky:hover {
+      background: #0E93CC;
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--deep-navy);
+      border: 1.5px solid var(--border-color);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--royal-blue);
+      background: var(--ice-blue);
+    }
+
+    .btn-ghost-white {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--white);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-ghost-white:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* ==========================================================================
+       WORKSHOP ROADMAP & 30-MINUTE COUNTDOWN TIMER
+       ========================================================================== */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .phases-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .phase-step {
+      background: var(--ice-blue);
+      border: 1.5px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .phase-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--royal-blue);
+      color: var(--white);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .phase-step:nth-child(2) .phase-num {
+      background: var(--warm-orange);
+    }
+
+    .phase-step:nth-child(3) .phase-num {
+      background: var(--sky-blue);
+    }
+
+    .phase-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--deep-navy);
+    }
+
+    .phase-desc {
+      font-size: 0.86rem;
+      color: var(--muted-text);
+      font-weight: 600;
+    }
+
+    .timer-box {
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+      border: 2px solid var(--warm-orange);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .timer-label {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #B45309;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .timer-display {
+      font-family: var(--font-code);
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      background: var(--white);
+      padding: 6px 24px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #FDBA74;
+      letter-spacing: 2px;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       SECTION 1: REVISION TOOLKIT & DICT SNEAK PEEK
+       ========================================================================== */
+    .toolkit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .tool-card {
+      background: var(--ice-blue);
+      border: 1.5px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-sm);
+      border-color: var(--sky-blue);
+    }
+
+    .tool-code-badge {
+      display: inline-block;
+      font-family: var(--font-code);
+      direction: ltr;
+      background: var(--deep-navy);
+      color: var(--sunny-yellow);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tool-card h4 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--deep-navy);
+      margin-bottom: 6px;
+    }
+
+    .tool-card p {
+      font-size: 0.9rem;
+      color: var(--muted-text);
+      font-weight: 600;
+    }
+
+    /* Next Session Sneak Peek Box (Dict & Access_Dict) */
+    .sneak-peek-box {
+      background: linear-gradient(135deg, #F3F8FF 0%, #DCEBFF 100%);
+      border: 2px dashed var(--royal-blue);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .locker-visual {
+      background: var(--deep-navy);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      color: var(--white);
+      font-family: var(--font-code);
+      direction: ltr;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .locker-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 7px 12px;
+      border-radius: 6px;
+      margin-top: 8px;
+      border-left: 3px solid var(--sunny-yellow);
+    }
+
+    .locker-key {
+      color: var(--sky-blue);
+      font-weight: 700;
+    }
+
+    .locker-val {
+      color: var(--sunny-yellow);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       MISSION CHECKLIST & CODE / CONSOLE BLOCKS
+       ========================================================================== */
+    .mission-box {
+      background: var(--ice-blue);
+      border-left: 5px solid var(--royal-blue);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      margin-bottom: 22px;
+    }
+
+    html[dir="rtl"] .mission-box {
+      border-left: none;
+      border-right: 5px solid var(--royal-blue);
+    }
+
+    .mission-box h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--deep-navy);
+    }
+
+    .mission-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mission-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--deep-navy);
+    }
+
+    .step-check {
+      background: var(--royal-blue);
+      color: var(--white);
+      font-size: 0.75rem;
+      font-weight: 900;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    /* Code & Console Presentation */
+    .code-wrapper {
+      background: #0F172A;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1.5px solid #1E293B;
+      direction: ltr;
+      text-align: left;
+      margin-top: 14px;
+    }
+
+    .code-topbar {
+      background: #1E293B;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-code);
+      font-size: 0.8rem;
+      color: #94A3B8;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot.red { background: #EF4444; }
+    .dot.yellow { background: #F59E0B; }
+    .dot.green { background: #10B981; }
+
+    pre.code-body {
+      padding: 16px 20px;
+      font-family: var(--font-code);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #F8FAFC;
+      overflow-x: auto;
+      direction: ltr;
+    }
+
+    .kw { color: #38BDF8; font-weight: 700; }
+    .fn { color: #FACC15; }
+    .str { color: #4ADE80; }
+    .num { color: #FB923C; }
+    .cmt { color: #94A3B8; font-style: italic; }
+
+    .console-box {
+      background: #090D16;
+      border-top: 1px solid #1E293B;
+      padding: 12px 20px;
+      font-family: var(--font-code);
+      font-size: 0.88rem;
+      color: #34D399;
+      direction: ltr;
+    }
+
+    .console-label {
+      color: #64748B;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* ==========================================================================
+       VISUAL LAB 1: STRING CLEANER & ASTRONAUT ID GENERATOR
+       ========================================================================== */
+    .lab-container {
+      background: var(--main-canvas);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .lab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .lab-badge {
+      background: var(--royal-blue);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .id-lab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--deep-navy);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .lab-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-code);
+      font-size: 1rem;
+      color: var(--deep-navy);
+      background: var(--white);
+      direction: ltr;
+    }
+
+    .lab-input:focus {
+      outline: none;
+      border-color: var(--royal-blue);
+    }
+
+    .pipeline-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .pipe-stage {
+      background: var(--white);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .pipe-stage.active-stage {
+      border-color: var(--sky-blue);
+      background: var(--ice-blue);
+      box-shadow: 0 4px 12px rgba(19, 168, 232, 0.15);
+    }
+
+    .pipe-code {
+      font-family: var(--font-code);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--royal-blue);
+      direction: ltr;
+    }
+
+    .pipe-val {
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+      font-weight: 700;
+      direction: ltr;
+      background: #F1F5F9;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .space-char {
+      background: #FEE2E2;
+      color: #DC2626;
+      border: 1px dashed #EF4444;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    /* Astronaut ID Card Preview */
+    .astro-card {
+      background: linear-gradient(135deg, var(--deep-navy) 0%, #0B45B8 100%);
+      color: var(--white);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      border: 3px solid var(--sunny-yellow);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .astro-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .astro-pass-title {
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      color: var(--sunny-yellow);
+    }
+
+    .astro-body {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .astro-avatar {
+      width: 68px;
+      height: 68px;
+      background: var(--ice-blue);
+      border-radius: 16px;
+      border: 2px solid var(--sky-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .astro-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .astro-field-lbl {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: #93C5FD;
+      font-weight: 700;
+    }
+
+    .astro-field-val {
+      font-family: var(--font-code);
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--white);
+      direction: ltr;
+    }
+
+    .astro-greeting {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-code);
+      font-size: 0.88rem;
+      color: var(--sunny-yellow);
+      direction: ltr;
+    }
+
+    /* ==========================================================================
+       VISUAL LAB 2: CONVEYOR BELT NUMBER & PLANET SORTER
+       ========================================================================== */
+    .mode-switch-bar {
+      display: inline-flex;
+      background: var(--white);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-pill {
+      border: none;
+      background: transparent;
+      font-family: var(--font-main);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      color: var(--muted-text);
+      transition: 0.2s;
+    }
+
+    .mode-pill.active {
+      background: var(--sky-blue);
+      color: var(--white);
+    }
+
+    .conveyor-track {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      background: var(--deep-navy);
+      padding: 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      direction: ltr;
+    }
+
+    .num-token {
+      min-width: 66px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #1E3A8A;
+      color: var(--white);
+      font-family: var(--font-code);
+      font-weight: 800;
+      font-size: 1rem;
+      text-align: center;
+      border: 2px solid #3B82F6;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .num-token small {
+      font-size: 0.68rem;
+      color: #93C5FD;
+      font-family: var(--font-main);
+    }
+
+    .num-token.scanning {
+      transform: scale(1.14) translateY(-4px);
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      border-color: var(--white);
+      box-shadow: 0 0 20px rgba(255, 204, 0, 0.7);
+    }
+
+    .num-token.scanning small {
+      color: var(--deep-navy);
+    }
+
+    .num-token.done-pos {
+      background: #065F46;
+      border-color: #10B981;
+      opacity: 0.85;
+    }
+
+    .num-token.done-neg {
+      background: #9A3412;
+      border-color: var(--warm-orange);
+      opacity: 0.85;
+    }
+
+    .num-token.done-zero {
+      background: #075985;
+      border-color: var(--sky-blue);
+      opacity: 0.85;
+    }
+
+    .gate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .gate-box {
+      background: var(--white);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+
+    .gate-box code {
+      font-family: var(--font-code);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 4px;
+      direction: ltr;
+    }
+
+    .gate-box.lit-pos {
+      border-color: var(--success-green);
+      background: var(--success-bg);
+      transform: scale(1.03);
+    }
+
+    .gate-box.lit-neg {
+      border-color: var(--warm-orange);
+      background: #FFF7ED;
+      transform: scale(1.03);
+    }
+
+    .gate-box.lit-zero {
+      border-color: var(--sky-blue);
+      background: var(--ice-blue);
+      transform: scale(1.03);
+    }
+
+    .bins-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .counter-bin {
+      background: var(--white);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .counter-bin.pos-bin {
+      border-color: #6EE7B7;
+      background: #F0FDF4;
+    }
+
+    .counter-bin.neg-bin {
+      border-color: #FDBA74;
+      background: #FFF7ED;
+    }
+
+    .bin-count {
+      font-family: var(--font-code);
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--deep-navy);
+      background: var(--white);
+      padding: 4px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-color);
+    }
+
+    .lab-log-strip {
+      background: var(--deep-navy);
+      color: var(--sunny-yellow);
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      margin-bottom: 14px;
+      direction: ltr;
+    }
+
+    /* ==========================================================================
+       MINI INTERACTIVE ACTIVITIES & COLLAPSIBLE SOLUTIONS
+       ========================================================================== */
+    .activity-box {
+      background: #FFFBEB;
+      border: 2px solid var(--sunny-yellow);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .activity-title {
+      font-weight: 900;
+      font-size: 1.02rem;
+      color: var(--deep-navy);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .opt-btn {
+      background: var(--white);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 9px 16px;
+      font-family: var(--font-main);
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--deep-navy);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--royal-blue);
+      background: var(--ice-blue);
+    }
+
+    .opt-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success-green);
+      color: #065F46;
+    }
+
+    .opt-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-red);
+      color: #991B1B;
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .feedback-msg.show {
+      display: block;
+    }
+
+    .feedback-msg.ok {
+      background: var(--success-bg);
+      color: #065F46;
+      border: 1px solid #6EE7B7;
+    }
+
+    .feedback-msg.err {
+      background: var(--danger-bg);
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+    }
+
+    .solution-drawer {
+      margin-top: 12px;
+    }
+
+    .solution-panel {
+      display: none;
+      margin-top: 12px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .solution-panel.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       SECTION 4: COMMON BUGS CLINIC
+       ========================================================================== */
+    .bugs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .bug-card {
+      background: var(--main-canvas);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.25s ease;
+    }
+
+    .bug-card.fixed {
+      border-color: var(--success-green);
+      background: #F0FDF4;
+    }
+
+    .bug-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--danger-bg);
+      color: var(--danger-red);
+      width: fit-content;
+    }
+
+    .bug-card.fixed .bug-status-pill {
+      background: var(--success-bg);
+      color: #065F46;
+    }
+
+    .bug-snippet {
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: var(--font-code);
+      font-size: 0.84rem;
+      padding: 12px;
+      border-radius: 10px;
+      direction: ltr;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    /* ==========================================================================
+       SECTION 5: FINAL WORKSHOP CHALLENGE QUIZ
+       ========================================================================== */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .quiz-item {
+      background: var(--ice-blue);
+      border: 1.5px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .quiz-q {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--deep-navy);
+      margin-bottom: 10px;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       SECTION 6: HOMEWORK WHILE LOOP VISUAL TRACK (0 TO 30)
+       ========================================================================== */
+    .track-wrap {
+      background: var(--ice-blue);
+      border: 2px solid var(--light-blue);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin: 18px 0;
+    }
+
+    .number-track {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 16px 0;
+      direction: ltr;
+    }
+
+    .track-node {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--white);
+      border: 2px solid var(--border-color);
+      font-family: var(--font-code);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted-text);
+      transition: all 0.25s ease;
+    }
+
+    .track-node.visited {
+      background: var(--royal-blue);
+      color: var(--white);
+      border-color: var(--deep-navy);
+    }
+
+    .track-node.current {
+      background: var(--sunny-yellow);
+      color: var(--deep-navy);
+      border-color: var(--warm-orange);
+      transform: scale(1.18);
+      box-shadow: 0 4px 12px rgba(255, 150, 56, 0.4);
+    }
+
+    /* ==========================================================================
+       FOOTER & CONFETTI CANVAS
+       ========================================================================== */
+    .yc-footer {
+      background: var(--deep-navy);
+      color: var(--white);
+      text-align: center;
+      padding: 28px 20px;
+      margin-top: 24px;
+    }
+
+    .yc-footer p {
+      font-size: 0.92rem;
+      color: #CBD5E1;
+      margin-top: 6px;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 920px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-pills, .hero-cta-row {
+        justify-content: center;
+      }
+      .roadmap-grid, .sneak-peek-box, .id-lab-grid {
+        grid-template-columns: 1fr;
+      }
+      .phases-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .section-card {
+        padding: 20px 16px;
+      }
+      .hero-title {
+        font-size: 1.7rem;
+      }
+      .gate-grid, .bins-row {
+        grid-template-columns: 1fr;
+      }
+      .header-inner {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ========================================================================
+       1. BRANDED STICKY HEADER
+       ======================================================================== -->
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="#top" class="yc-logo-box" aria-label="YC School Home">
+          <!-- Official YC School Inspired Emblem SVG -->
+          <svg width="42" height="42" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="48" cy="24" r="13" fill="#FFCC00" />
+            <circle cx="22" cy="30" r="4.5" fill="#13A8E8" />
+            <circle cx="17" cy="43" r="5" fill="#13A8E8" />
+            <circle cx="24" cy="55" r="3.8" fill="#0755E8" />
+            <circle cx="30" cy="65" r="2.6" fill="#13A8E8" />
+            <circle cx="76" cy="44" r="6" fill="#0755E8" />
+            <circle cx="67" cy="58" r="3.5" fill="#13A8E8" />
+            <path d="M77 16L80 23L87 26L80 29L77 36L74 29L67 26L74 23L77 16Z" fill="#13A8E8" />
+            <path d="M28 36C37 37 46 43 50 51C45 58 41 66 41 73C41 59 35 45 28 36Z" fill="#13A8E8" />
+            <path d="M71 31C57 38 42 54 41 72C40 83 48 89 58 86C68 83 75 73 76 64C76 61 73 60 71 63C67 69 61 74 55 74C50 74 49 67 53 59C58 49 66 40 73 34C75 32 73 30 71 31Z" fill="#0755E8" />
+          </svg>
+          <div class="yc-brand-text">
+            <span class="yc-brand-name">YC SCHOOL</span>
+            <span class="yc-brand-sub" data-i18n="academySub">Young Coders Academy</span>
+          </div>
+        </a>
+        <span class="session-badge" data-i18n="sessionBadge">Python • Level 3 • Session 4</span>
+      </div>
+
+      <div class="header-controls">
+        <div class="stars-pill" id="starsPill" title="Mission Stars">
+          <span>⭐</span>
+          <span id="starCount">0</span>
+          <span data-i18n="starsLabel">Stars</span>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btnEn" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn" id="btnAr" onclick="setLanguage('ar')">عربي + English</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrapper" id="top">
+    <!-- ======================================================================
+         2. HERO SECTION
+         ====================================================================== -->
+    <section class="section-card hero-card">
+      <div>
+        <div class="hero-badge" data-i18n="heroBadge">🚀 HANDS-ON CODING WORKSHOP</div>
+        <h1 class="hero-title" data-i18n="heroTitle">
+          Space Gatekeeper & <span>Smart Coder</span> Workshop
+        </h1>
+        <p class="hero-desc" data-i18n="heroDesc">
+          Welcome, Junior Python Engineers! Today we combine everything you mastered in Level 3—text cleaning, math, loops, and counters—to build two real space-station programs.
+        </p>
+        <div class="hero-pills">
+          <span class="hero-pill">🪪 .strip() & .upper()</span>
+          <span class="hero-pill">🔢 age * 12</span>
+          <span class="hero-pill">🔁 for & while Loops</span>
+          <span class="hero-pill">📊 Counters</span>
+        </div>
+        <div class="hero-cta-row">
+          <a href="#practical1" class="btn btn-yellow" data-i18n="ctaStart">Start Practical 1 🚀</a>
+          <a href="#practical2" class="btn btn-ghost-white" data-i18n="ctaJump2">Jump to Practical 2 🛸</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <!-- Friendly Space Gatekeeper Bot SVG -->
+        <svg class="float-anim" width="230" height="220" viewBox="0 0 240 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="120" cy="118" r="92" fill="rgba(19, 168, 232, 0.16)" stroke="#13A8E8" stroke-width="2" stroke-dasharray="6 6" />
+          <!-- Antenna -->
+          <line x1="120" y1="22" x2="120" y2="46" stroke="#FFCC00" stroke-width="5" stroke-linecap="round" />
+          <circle cx="120" cy="18" r="8" fill="#FF9638" />
+          <!-- Helmet / Head -->
+          <rect x="64" y="46" width="112" height="82" rx="28" fill="#FFFFFF" stroke="#13A8E8" stroke-width="4" />
+          <!-- Visor -->
+          <rect x="78" y="62" width="84" height="46" rx="16" fill="#142D60" />
+          <!-- Happy Robot Eyes -->
+          <circle cx="102" cy="84" r="8" fill="#13A8E8" />
+          <circle cx="104" cy="81" r="3" fill="#FFFFFF" />
+          <circle cx="138" cy="84" r="8" fill="#13A8E8" />
+          <circle cx="140" cy="81" r="3" fill="#FFFFFF" />
+          <!-- Smile -->
+          <path d="M112 96Q120 103 128 96" stroke="#FFCC00" stroke-width="3.5" stroke-linecap="round" />
+          <!-- Body -->
+          <rect x="74" y="134" width="92" height="58" rx="20" fill="#0755E8" stroke="#FFFFFF" stroke-width="3" />
+          <!-- Chest Screen -->
+          <rect x="92" y="148" width="56" height="28" rx="8" fill="#142D60" />
+          <text x="120" y="166" fill="#FFCC00" font-family="Consolas, monospace" font-size="13" font-weight="bold" text-anchor="middle">&gt;_ PY3</text>
+          <!-- Arms -->
+          <rect x="44" y="140" width="22" height="40" rx="11" fill="#13A8E8" />
+          <rect x="174" y="140" width="22" height="40" rx="11" fill="#13A8E8" />
+          <!-- Floating Stars -->
+          <path d="M36 62L39 69L46 72L39 75L36 82L33 75L26 72L33 69L36 62Z" fill="#FFCC00" />
+          <path d="M204 52L206 57L211 59L206 61L204 66L202 61L197 59L202 57L204 52Z" fill="#FF9638" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. WORKSHOP ROADMAP & 30-MINUTE CHALLENGE TIMER
+         ====================================================================== -->
+    <section class="section-card">
+      <div class="section-header">
+        <div>
+          <span class="section-tag orange" data-i18n="flowTag">⏱️ WORKSHOP WORKFLOW</span>
+          <h2 class="section-title" data-i18n="flowTitle">How Today's Coding Challenge Works</h2>
+          <p class="section-subtitle" data-i18n="flowSub">Follow the 3-step YC School engineering cycle for every task.</p>
+        </div>
+      </div>
+
+      <div class="roadmap-grid">
+        <div class="phases-list">
+          <div class="phase-step">
+            <div class="phase-num">1</div>
+            <div class="phase-title" data-i18n="phase1Title">Understand the Mission</div>
+            <div class="phase-desc" data-i18n="phase1Desc">Read the inputs, logic steps, and expected output using our visual labs.</div>
+          </div>
+          <div class="phase-step">
+            <div class="phase-num">2</div>
+            <div class="phase-title" data-i18n="phase2Title">30-Minute Solo Try</div>
+            <div class="phase-desc" data-i18n="phase2Desc">Open Python and build it yourself before peeking at the instructor solution!</div>
+          </div>
+          <div class="phase-step">
+            <div class="phase-num">3</div>
+            <div class="phase-title" data-i18n="phase3Title">Fix Bugs & Upgrade</div>
+            <div class="phase-desc" data-i18n="phase3Desc">Test your code, fix common mistakes in our Bug Clinic, and earn stars.</div>
+          </div>
+        </div>
+
+        <div class="timer-box">
+          <div class="timer-label" data-i18n="timerLabel">⏳ 30-Minute Coding Sprint Timer</div>
+          <div class="timer-display" id="timerDisplay" dir="ltr">30:00</div>
+          <div class="timer-controls">
+            <button type="button" class="btn btn-orange" id="timerStartBtn" onclick="toggleTimer()" data-i18n="btnStartTimer">▶ Start</button>
+            <button type="button" class="btn btn-outline" onclick="resetTimer()" data-i18n="btnResetTimer">↺ Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. SECTION 1 — REVISION & NEXT-SESSION SNEAK PEEK
+         ====================================================================== -->
+    <section class="section-card" id="revision">
+      <div class="section-header">
+        <div>
+          <span class="section-tag" data-i18n="revTag">🧰 TOOLKIT WARM-UP</span>
+          <h2 class="section-title" data-i18n="revTitle">Quick Revision: Your Python Tools</h2>
+          <p class="section-subtitle" data-i18n="revSub">Let's warm up the 4 building blocks we need for today's workshop.</p>
+        </div>
+      </div>
+
+      <div class="toolkit-grid">
+        <div class="tool-card">
+          <span class="tool-code-badge">.strip() & .upper()</span>
+          <h4 data-i18n="tool1Title">Text Vacuum & Stamper</h4>
+          <p data-i18n="tool1Desc">Removes extra spaces from the start & end of text, then converts all letters to CAPITAL letters.</p>
+        </div>
+
+        <div class="tool-card">
+          <span class="tool-code-badge">int(input())</span>
+          <h4 data-i18n="tool2Title">Number Reader</h4>
+          <p data-i18n="tool2Desc">Converts user typing from text (String) into a real number (Integer) so we can multiply or compare it.</p>
+        </div>
+
+        <div class="tool-card">
+          <span class="tool-code-badge">for & if/elif/else</span>
+          <h4 data-i18n="tool3Title">Smart Scanner Loop</h4>
+          <p data-i18n="tool3Desc">Checks every item in a list one by one and decides which condition branch it belongs to.</p>
+        </div>
+
+        <div class="tool-card">
+          <span class="tool-code-badge">count += 1</span>
+          <h4 data-i18n="tool4Title">Counter Variables</h4>
+          <p data-i18n="tool4Desc">Starts at 0 before the loop and adds +1 each time a matching item is found.</p>
+        </div>
+      </div>
+
+      <!-- Sneak Peek Teaser for Next Session: Dict & Access_Dict -->
+      <div class="sneak-peek-box">
+        <div>
+          <span class="section-tag yellow" data-i18n="peekTag">🔮 NEXT SESSION SNEAK PEEK</span>
+          <h3 style="font-size: 1.2rem; font-weight: 900; margin-bottom: 6px;" data-i18n="peekTitle">
+            Coming Next: Dictionaries (Dict) & Access_Dict!
+          </h3>
+          <p style="font-size: 0.94rem; color: var(--deep-navy); font-weight: 600;" data-i18n="peekDesc">
+            Today we store the astronaut's name and age in separate variables. Next session, you will learn how to pack them inside a super-organized labeled locker called a <strong>Dictionary (Dict)</strong> and read values using <strong>Access_Dict</strong>!
+          </p>
+        </div>
+
+        <div class="locker-visual">
+          <div style="color: #94A3B8; font-size: 0.78rem;"># Preview of Session 5: Dict</div>
+          <div>astronaut = {</div>
+          <div class="locker-row">
+            <span class="locker-key">"name":</span>
+            <span class="locker-val">"ALI AHMED",</span>
+          </div>
+          <div class="locker-row">
+            <span class="locker-key">"months":</span>
+            <span class="locker-val">120</span>
+          </div>
+          <div style="margin-top: 6px;">}</div>
+          <div style="color: #4ADE80; margin-top: 6px; font-size: 0.82rem;">print(astronaut["name"]) # Access_Dict ➔ ALI AHMED</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. SECTION 2 — PRACTICAL 1: SMART ASTRONAUT ID CARD
+         ====================================================================== -->
+    <section class="section-card" id="practical1">
+      <div class="section-header">
+        <div>
+          <span class="section-tag" data-i18n="p1Tag">🪪 PRACTICAL PROJECT 1</span>
+          <h2 class="section-title" data-i18n="p1Title">Smart Astronaut ID Card Generator</h2>
+          <p class="section-subtitle" data-i18n="p1Sub">Clean messy user input, calculate age in months, and print an official welcome pass.</p>
+        </div>
+      </div>
+
+      <!-- Mission Requirements Checklist -->
+      <div class="mission-box">
+        <h3 data-i18n="p1ReqHeader">📋 Mission Requirements (From Session 4):</h3>
+        <ul class="mission-steps">
+          <li><span class="step-check">1</span><span data-i18n="p1Step1">Ask the user for their name and their age in years.</span></li>
+          <li><span class="step-check">2</span><span data-i18n="p1Step2">Remove extra spaces from the name using .strip() and convert it to uppercase using .upper().</span></li>
+          <li><span class="step-check">3</span><span data-i18n="p1Step3">Calculate the user's age in months (age * 12).</span></li>
+          <li><span class="step-check">4</span><span data-i18n="p1Step4">Print a clear, friendly greeting message showing their clean uppercase name and age in months.</span></li>
+        </ul>
+      </div>
+
+      <!-- Interactive Visual Lab 1: String Cleaner & ID Card Printer -->
+      <div class="lab-container">
+        <div class="lab-header">
+          <span class="lab-badge" data-i18n="lab1Badge">🔬 INTERACTIVE VISUAL LAB 1</span>
+          <span style="font-size: 0.86rem; font-weight: 700; color: var(--muted-text);" data-i18n="lab1Hint">Type a messy name with spaces or click "Run ID Machine"!</span>
+        </div>
+
+        <div class="id-lab-grid">
+          <div class="input-group">
+            <div>
+              <label class="field-label" for="rawNameInput" data-i18n="lblRawName">1. Raw Name Input (try spaces around it):</label>
+              <input type="text" id="rawNameInput" class="lab-input" value="   ali ahmed   " oninput="updateIdLab()" />
+            </div>
+            <div>
+              <label class="field-label" for="rawAgeInput" data-i18n="lblRawAge">2. Age in Years (int):</label>
+              <input type="number" id="rawAgeInput" class="lab-input" value="10" min="1" max="120" oninput="updateIdLab()" />
+            </div>
+
+            <div class="pipeline-steps">
+              <div class="pipe-stage" id="pipeStrip">
+                <span class="pipe-code">clean = raw.strip()</span>
+                <span class="pipe-val" id="outStrip">"ali ahmed"</span>
+              </div>
+              <div class="pipe-stage" id="pipeUpper">
+                <span class="pipe-code">final = clean.upper()</span>
+                <span class="pipe-val" id="outUpper">"ALI AHMED"</span>
+              </div>
+              <div class="pipe-stage" id="pipeMonths">
+                <span class="pipe-code">months = age * 12</span>
+                <span class="pipe-val" id="outMonths">120</span>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary" onclick="animateIdMachine()" data-i18n="btnAnimateId">✨ Animate Text Vacuum & Print Card</button>
+          </div>
+
+          <!-- Live Astronaut ID Card -->
+          <div class="astro-card" id="astroCard">
+            <div class="astro-card-top">
+              <span class="astro-pass-title">YC SPACE STATION • ID PASS</span>
+              <span style="background: #10B981; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;">VERIFIED</span>
+            </div>
+            <div class="astro-body">
+              <div class="astro-avatar">
+                <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="26" r="14" fill="#142D60" stroke="#13A8E8" stroke-width="3" />
+                  <circle cx="27" cy="24" r="2.5" fill="#FFCC00" />
+                  <circle cx="37" cy="24" r="2.5" fill="#FFCC00" />
+                  <path d="M28 30Q32 33 36 30" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+                  <path d="M14 54C14 44 22 40 32 40C42 40 50 44 50 54" fill="#0755E8" />
+                </svg>
+              </div>
+              <div class="astro-details">
+                <span class="astro-field-lbl">CADET NAME (.strip().upper())</span>
+                <span class="astro-field-val" id="cardNameVal">ALI AHMED</span>
+                <span class="astro-field-lbl" style="margin-top: 6px;">AGE IN MONTHS (age * 12)</span>
+                <span class="astro-field-val" id="cardMonthsVal">120 MONTHS</span>
+              </div>
+            </div>
+            <div class="astro-greeting" id="cardGreetingVal">
+              Welcome ALI AHMED! You are 120 months old!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Activity 1 -->
+      <div class="activity-box">
+        <div class="activity-title" data-i18n="act1Title">⚡ Quick Check 1: Predict the Output!</div>
+        <p style="font-weight: 700; font-size: 0.95rem;" data-i18n="act1Q">
+          If <code dir="ltr">name = "  sara  "</code>, what will <code dir="ltr">print(name.strip().upper())</code> display?
+        </p>
+        <div class="options-row" id="act1Options">
+          <button type="button" class="opt-btn" dir="ltr" onclick="checkMiniActivity(1, false, this)">"  SARA  "</button>
+          <button type="button" class="opt-btn" dir="ltr" onclick="checkMiniActivity(1, true, this)">"SARA"</button>
+          <button type="button" class="opt-btn" dir="ltr" onclick="checkMiniActivity(1, false, this)">"sara"</button>
+        </div>
+        <div class="feedback-msg" id="act1Feedback"></div>
+      </div>
+
+      <!-- Collapsible Instructor Solution 1 -->
+      <div class="solution-drawer">
+        <button type="button" class="btn btn-outline" onclick="toggleSolution('sol1')" data-i18n="btnToggleSol1">
+          👀 Reveal Practical 1 Solution (Try 30 mins first!)
+        </button>
+        <div class="solution-panel" id="sol1">
+          <div class="code-wrapper">
+            <div class="code-topbar">
+              <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+              <span>practical_1_id_card.py</span>
+            </div>
+            <pre class="code-body"><span class="cmt"># 1. Ask the user for their name and age in years</span>
+name = <span class="fn">input</span>(<span class="str">"Enter your name: "</span>)
+age = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Enter your age in years: "</span>))
+
+<span class="cmt"># 2. Remove extra spaces and convert to uppercase</span>
+clean_name = name.<span class="fn">strip</span>().<span class="fn">upper</span>()
+
+<span class="cmt"># 3. Calculate age in months</span>
+age_months = age * <span class="num">12</span>
+
+<span class="cmt"># 4. Print personalized greeting message</span>
+<span class="fn">print</span>(<span class="str">"Welcome"</span>, clean_name + <span class="str">"! Your age in months is:"</span>, age_months)</pre>
+            <div class="console-box">
+              <span class="console-label">Sample Output</span>
+              Enter your name:    ali ahmed   <br />
+              Enter your age in years: 10<br />
+              Welcome ALI AHMED! Your age in months is: 120
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. SECTION 3 — PRACTICAL 2: PLANET & NUMBER SORTER
+         ====================================================================== -->
+    <section class="section-card" id="practical2">
+      <div class="section-header">
+        <div>
+          <span class="section-tag orange" data-i18n="p2Tag">🛸 PRACTICAL PROJECT 2</span>
+          <h2 class="section-title" data-i18n="p2Title">Space Gatekeeper: Number & Planet Temperature Sorter</h2>
+          <p class="section-subtitle" data-i18n="p2Sub">Scan a list of numbers using a for loop, classify each number, and count Positive vs. Negative values.</p>
+        </div>
+      </div>
+
+      <!-- Mission Checklist 2 -->
+      <div class="mission-box">
+        <h3 data-i18n="p2ReqHeader">📋 Mission Requirements (From Session 4):</h3>
+        <ul class="mission-steps">
+          <li><span class="step-check">1</span><span data-i18n="p2Step1">Start with a list of numbers (e.g., [12, -5, 0, 8, -14, 3, -2]) and two counters: pos_count = 0 and neg_count = 0.</span></li>
+          <li><span class="step-check">2</span><span data-i18n="p2Step2">Use a for loop to check each number and print whether it is Positive, Negative, or Zero.</span></li>
+          <li><span class="step-check">3</span><span data-i18n="p2Step3">Add +1 to pos_count when num > 0, and +1 to neg_count when num < 0.</span></li>
+          <li><span class="step-check">4</span><span data-i18n="p2Step4">After the loop finishes, print the total count of Positive numbers and Negative numbers.</span></li>
+        </ul>
+      </div>
+
+      <!-- Interactive Visual Lab 2: Conveyor Belt Scanner -->
+      <div class="lab-container">
+        <div class="lab-header">
+          <span class="lab-badge" data-i18n="lab2Badge">🔬 INTERACTIVE VISUAL LAB 2</span>
+          <div class="mode-switch-bar">
+            <button type="button" class="mode-pill active" id="modeClassicBtn" onclick="setSorterMode('classic')" data-i18n="modeClassic">🔢 Classic Numbers</button>
+            <button type="button" class="mode-pill" id="modeSpaceBtn" onclick="setSorterMode('space')" data-i18n="modeSpace">🪐 Planet Temps (°C)</button>
+          </div>
+        </div>
+
+        <!-- Conveyor Belt Tokens -->
+        <div class="conveyor-track" id="conveyorTrack"></div>
+
+        <!-- 3 Logic Gates -->
+        <div class="gate-grid">
+          <div class="gate-box" id="gatePos">
+            <code>if num &gt; 0:</code>
+            <span style="font-weight: 800; color: #059669;" data-i18n="gatePosLabel">Positive (+1 pos_count)</span>
+          </div>
+          <div class="gate-box" id="gateNeg">
+            <code>elif num &lt; 0:</code>
+            <span style="font-weight: 800; color: #D97706;" data-i18n="gateNegLabel">Negative (+1 neg_count)</span>
+          </div>
+          <div class="gate-box" id="gateZero">
+            <code>else: # num == 0</code>
+            <span style="font-weight: 800; color: var(--royal-blue);" data-i18n="gateZeroLabel">Zero (No counter +1)</span>
+          </div>
+        </div>
+
+        <!-- Counter Bins -->
+        <div class="bins-row">
+          <div class="counter-bin pos-bin">
+            <div>
+              <div style="font-weight: 900; color: #065F46;" data-i18n="binPosTitle">Positive Counter</div>
+              <code dir="ltr" style="font-family: var(--font-code); font-size: 0.85rem; color: #047857;">pos_count</code>
+            </div>
+            <div class="bin-count" id="posBinCount">0</div>
+          </div>
+
+          <div class="counter-bin neg-bin">
+            <div>
+              <div style="font-weight: 900; color: #9A3412;" data-i18n="binNegTitle">Negative Counter</div>
+              <code dir="ltr" style="font-family: var(--font-code); font-size: 0.85rem; color: #C2410C;">neg_count</code>
+            </div>
+            <div class="bin-count" id="negBinCount">0</div>
+          </div>
+        </div>
+
+        <div class="lab-log-strip" id="scannerLog">
+          Ready to scan: [12, -5, 0, 8, -14, 3, -2]
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+          <button type="button" class="btn btn-primary" onclick="stepScanner()" data-i18n="btnStepScan">▶ Step Next Number</button>
+          <button type="button" class="btn btn-sky" id="autoScanBtn" onclick="toggleAutoScan()" data-i18n="btnAutoScan">⚡ Auto Scan All</button>
+          <button type="button" class="btn btn-outline" onclick="resetScanner()" data-i18n="btnResetScan">↺ Reset Belt</button>
+        </div>
+      </div>
+
+      <!-- Mini Activity 2 -->
+      <div class="activity-box">
+        <div class="activity-title" data-i18n="act2Title">⚡ Quick Check 2: Where Should Final Totals Be Printed?</div>
+        <p style="font-weight: 700; font-size: 0.95rem;" data-i18n="act2Q">
+          Where should we write <code dir="ltr">print("Positive count:", pos_count)</code> so it prints only ONCE at the end?
+        </p>
+        <div class="options-row" id="act2Options">
+          <button type="button" class="opt-btn" onclick="checkMiniActivity(2, false, this)" data-i18n="act2Opt1">Inside the for loop (indented)</button>
+          <button type="button" class="opt-btn" onclick="checkMiniActivity(2, true, this)" data-i18n="act2Opt2">Outside after the for loop (not indented)</button>
+          <button type="button" class="opt-btn" onclick="checkMiniActivity(2, false, this)" data-i18n="act2Opt3">Before the for loop starts</button>
+        </div>
+        <div class="feedback-msg" id="act2Feedback"></div>
+      </div>
+
+      <!-- Collapsible Instructor Solution 2 -->
+      <div class="solution-drawer">
+        <button type="button" class="btn btn-outline" onclick="toggleSolution('sol2')" data-i18n="btnToggleSol2">
+          👀 Reveal Practical 2 Solution (Try 30 mins first!)
+        </button>
+        <div class="solution-panel" id="sol2">
+          <div class="code-wrapper">
+            <div class="code-topbar">
+              <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+              <span>practical_2_number_sorter.py</span>
+            </div>
+            <pre class="code-body">numbers = [<span class="num">12</span>, <span class="num">-5</span>, <span class="num">0</span>, <span class="num">8</span>, <span class="num">-14</span>, <span class="num">3</span>, <span class="num">-2</span>]
+
+pos_count = <span class="num">0</span>
+neg_count = <span class="num">0</span>
+
+<span class="kw">for</span> num <span class="kw">in</span> numbers:
+    <span class="kw">if</span> num &gt; <span class="num">0</span>:
+        <span class="fn">print</span>(num, <span class="str">"is Positive"</span>)
+        pos_count += <span class="num">1</span>
+    <span class="kw">elif</span> num &lt; <span class="num">0</span>:
+        <span class="fn">print</span>(num, <span class="str">"is Negative"</span>)
+        neg_count += <span class="num">1</span>
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(num, <span class="str">"is Zero"</span>)
+
+<span class="fn">print</span>(<span class="str">"Total Positive numbers:"</span>, pos_count)
+<span class="fn">print</span>(<span class="str">"Total Negative numbers:"</span>, neg_count)</pre>
+            <div class="console-box">
+              <span class="console-label">Console Output</span>
+              12 is Positive<br />
+              -5 is Negative<br />
+              0 is Zero<br />
+              8 is Positive<br />
+              -14 is Negative<br />
+              3 is Positive<br />
+              -2 is Negative<br />
+              Total Positive numbers: 3<br />
+              Total Negative numbers: 3
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         7. SECTION 4 — COMMON BUGS CLINIC (تصحيح الأخطاء)
+         ====================================================================== -->
+    <section class="section-card" id="bug-clinic">
+      <div class="section-header">
+        <div>
+          <span class="section-tag orange" data-i18n="bugTag">🩺 DEBUGGING CLINIC</span>
+          <h2 class="section-title" data-i18n="bugTitle">Common Bugs Clinic: Spot & Fix Student Mistakes!</h2>
+          <p class="section-subtitle" data-i18n="bugSub">Click "Fix Bug 🔧" on each card to see why the code failed and how to repair it.</p>
+        </div>
+      </div>
+
+      <div class="bugs-grid">
+        <!-- Bug 1 -->
+        <div class="bug-card" id="bugCard1">
+          <div>
+            <span class="bug-status-pill" id="bugStatus1" data-i18n="bugBroken">🐞 Bug Detected</span>
+            <h4 style="margin-top: 8px; font-weight: 800;" data-i18n="bug1Title">Bug #1: Multiplying Text Age!</h4>
+            <p style="font-size: 0.88rem; color: var(--muted-text); font-weight: 600; margin-top: 4px;" data-i18n="bug1Desc">
+              Forgetting int() makes Python repeat the string "10" twelve times ("101010...") instead of 120!
+            </p>
+          </div>
+          <pre class="bug-snippet" id="bugCode1">age = input("Age: ")
+print(age * 12)  # Outputs "101010..."!</pre>
+          <button type="button" class="btn btn-orange" id="bugBtn1" onclick="fixBug(1)" data-i18n="btnFixBug">Fix Bug 🔧</button>
+        </div>
+
+        <!-- Bug 2 -->
+        <div class="bug-card" id="bugCard2">
+          <div>
+            <span class="bug-status-pill" id="bugStatus2" data-i18n="bugBroken">🐞 Bug Detected</span>
+            <h4 style="margin-top: 8px; font-weight: 800;" data-i18n="bug2Title">Bug #2: Printing Total Inside Loop!</h4>
+            <p style="font-size: 0.88rem; color: var(--muted-text); font-weight: 600; margin-top: 4px;" data-i18n="bug2Desc">
+              Indenting the final print() puts it inside the for loop, repeating the total on every single step.
+            </p>
+          </div>
+          <pre class="bug-snippet" id="bugCode2">for num in numbers:
+    if num > 0:
+        pos += 1
+    print("Total:", pos)  # Too early!</pre>
+          <button type="button" class="btn btn-orange" id="bugBtn2" onclick="fixBug(2)" data-i18n="btnFixBug">Fix Bug 🔧</button>
+        </div>
+
+        <!-- Bug 3 -->
+        <div class="bug-card" id="bugCard3">
+          <div>
+            <span class="bug-status-pill" id="bugStatus3" data-i18n="bugBroken">🐞 Bug Detected</span>
+            <h4 style="margin-top: 8px; font-weight: 800;" data-i18n="bug3Title">Bug #3: Infinite while Loop!</h4>
+            <p style="font-size: 0.88rem; color: var(--muted-text); font-weight: 600; margin-top: 4px;" data-i18n="bug3Desc">
+              Forgetting num += 2 inside the while loop keeps num at 0 forever!
+            </p>
+          </div>
+          <pre class="bug-snippet" id="bugCode3">num = 0
+while num <= 30:
+    print(num)
+    # Missing step update!</pre>
+          <button type="button" class="btn btn-orange" id="bugBtn3" onclick="fixBug(3)" data-i18n="btnFixBug">Fix Bug 🔧</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         8. SECTION 5 — FINAL WORKSHOP CHALLENGE QUIZ
+         ====================================================================== -->
+    <section class="section-card" id="final-challenge">
+      <div class="section-header">
+        <div>
+          <span class="section-tag yellow" data-i18n="quizTag">🏆 FINAL MISSION CHALLENGE</span>
+          <h2 class="section-title" data-i18n="quizTitle">Prove Your Space Gatekeeper Skills!</h2>
+          <p class="section-subtitle" data-i18n="quizSub">Answer all 4 questions to earn bonus stars and unlock your graduation confetti!</p>
+        </div>
+      </div>
+
+      <div class="quiz-list">
+        <!-- Q1 -->
+        <div class="quiz-item">
+          <div class="quiz-q" data-i18n="q1Text">1. Which string method removes extra spaces from the beginning and end of a name?</div>
+          <div class="quiz-opts">
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(1, true, this)">.strip()</button>
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(1, false, this)">.upper()</button>
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(1, false, this)">.split()</button>
+          </div>
+          <div class="feedback-msg" id="q1Fb"></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-item">
+          <div class="quiz-q" data-i18n="q2Text">2. If a cadet is 9 years old, which formula calculates their age in months?</div>
+          <div class="quiz-opts">
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(2, false, this)">age + 12</button>
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(2, true, this)">age * 12</button>
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(2, false, this)">age / 12</button>
+          </div>
+          <div class="feedback-msg" id="q2Fb"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-item">
+          <div class="quiz-q" data-i18n="q3Text">3. In [5, 0, -3, 0, 7], what are the final values of pos_count and neg_count?</div>
+          <div class="quiz-opts">
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(3, true, this)">pos_count = 2, neg_count = 1</button>
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(3, false, this)">pos_count = 4, neg_count = 1</button>
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(3, false, this)">pos_count = 2, neg_count = 3</button>
+          </div>
+          <div class="feedback-msg" id="q3Fb"></div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-item">
+          <div class="quiz-q" data-i18n="q4Text">4. In our homework while loop (even numbers 0 to 30), how much do we add to num each step?</div>
+          <div class="quiz-opts">
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(4, false, this)">num += 1</button>
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(4, true, this)">num += 2</button>
+            <button type="button" class="opt-btn" dir="ltr" onclick="answerQuiz(4, false, this)">num += 5</button>
+          </div>
+          <div class="feedback-msg" id="q4Fb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         9. SECTION 6 — HOMEWORK: WHILE LOOP EVEN NUMBERS (0 TO 30)
+         ====================================================================== -->
+    <section class="section-card" id="homework">
+      <div class="section-header">
+        <div>
+          <span class="section-tag" data-i18n="hwTag">🏠 SESSION 4 HOMEWORK</span>
+          <h2 class="section-title" data-i18n="hwTitle">Mission Homework: Print Even Numbers from 0 to 30</h2>
+          <p class="section-subtitle" data-i18n="hwSub">Using a while loop, print all even numbers starting at 0 up to 30 (inclusive).</p>
+        </div>
+      </div>
+
+      <!-- Visual while-loop stepper track -->
+      <div class="track-wrap">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <strong style="color: var(--deep-navy);" data-i18n="hwTrackTitle">🤖 Animated while Loop Stepper (num = 0; while num &lt;= 30; num += 2)</strong>
+          <span class="tool-code-badge" id="hwCurrentVal" style="margin: 0;">num = 0</span>
+        </div>
+
+        <div class="number-track" id="evenTrack"></div>
+
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" onclick="stepEvenTrack()" data-i18n="btnHopNext">🦘 Hop +2 Step</button>
+          <button type="button" class="btn btn-outline" onclick="resetEvenTrack()" data-i18n="btnResetTrack">↺ Reset to 0</button>
+        </div>
+      </div>
+
+      <!-- Collapsible Homework Hint -->
+      <div class="solution-drawer">
+        <button type="button" class="btn btn-yellow" onclick="toggleSolution('hwHintBox')" data-i18n="btnHwHint">
+          💡 Show Step-by-Step Homework Hint
+        </button>
+        <div class="solution-panel" id="hwHintBox">
+          <div class="code-wrapper">
+            <div class="code-topbar">
+              <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+              <span>homework_even_while.py</span>
+            </div>
+            <pre class="code-body"><span class="cmt"># Homework: Print all even numbers from 0 to 30 using while</span>
+num = <span class="num">0</span>
+
+<span class="kw">while</span> num &lt;= <span class="num">30</span>:
+    <span class="fn">print</span>(num)
+    num += <span class="num">2</span></pre>
+            <div class="console-box">
+              <span class="console-label">Expected Output</span>
+              0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       10. BRANDED FOOTER
+       ======================================================================== -->
+  <footer class="yc-footer">
+    <strong style="font-size: 1.1rem; color: var(--sunny-yellow);">YC SCHOOL — Young Coders Academy</strong>
+    <p data-i18n="footerTagline">Python Programming • Level 3, Session 4 • Learn, Create, Explore.</p>
+  </footer>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT: BILINGUAL ENGINE, VISUAL LABS, TIMER, GAMIFICATION
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. BILINGUAL DICTIONARY (EN & ARABIC + ENGLISH)
+       ------------------------------------------------------------------------ */
+    const i18n = {
+      en: {
+        academySub: "Young Coders Academy",
+        sessionBadge: "Python • Level 3 • Session 4",
+        starsLabel: "Stars",
+        heroBadge: "🚀 HANDS-ON CODING WORKSHOP",
+        heroTitle: 'Space Gatekeeper & <span>Smart Coder</span> Workshop',
+        heroDesc: "Welcome, Junior Python Engineers! Today we combine everything you mastered in Level 3—text cleaning, math, loops, and counters—to build two real space-station programs.",
+        ctaStart: "Start Practical 1 🚀",
+        ctaJump2: "Jump to Practical 2 🛸",
+        flowTag: "⏱️ WORKSHOP WORKFLOW",
+        flowTitle: "How Today's Coding Challenge Works",
+        flowSub: "Follow the 3-step YC School engineering cycle for every task.",
+        phase1Title: "Understand the Mission",
+        phase1Desc: "Read the inputs, logic steps, and expected output using our visual labs.",
+        phase2Title: "30-Minute Solo Try",
+        phase2Desc: "Open Python and build it yourself before peeking at the instructor solution!",
+        phase3Title: "Fix Bugs & Upgrade",
+        phase3Desc: "Test your code, fix common mistakes in our Bug Clinic, and earn stars.",
+        timerLabel: "⏳ 30-Minute Coding Sprint Timer",
+        btnStartTimer: "▶ Start",
+        btnPauseTimer: "⏸ Pause",
+        btnResetTimer: "↺ Reset",
+        revTag: "🧰 TOOLKIT WARM-UP",
+        revTitle: "Quick Revision: Your Python Tools",
+        revSub: "Let's warm up the 4 building blocks we need for today's workshop.",
+        tool1Title: "Text Vacuum & Stamper",
+        tool1Desc: "Use .strip() to remove extra spaces from the start and end of the name, and .upper() to make all letters capital.",
+        tool2Title: "Number Reader",
+        tool2Desc: "Converts user typing from text (String) into a real number (Integer) so we can multiply or compare it.",
+        tool3Title: "Smart Scanner Loop",
+        tool3Desc: "Checks every item in a list one by one and decides which condition branch it belongs to.",
+        tool4Title: "Counter Variables",
+        tool4Desc: "To count how many positive and negative numbers we have, we create two counter variables starting at 0 before the loop.",
+        peekTag: "🔮 NEXT SESSION SNEAK PEEK",
+        peekTitle: "Coming Next: Dictionaries (Dict) & Access_Dict!",
+        peekDesc: "Today we store the astronaut's name and age in separate variables. Next session, you will learn how to pack them inside a super-organized labeled locker called a Dictionary (Dict) and read values using Access_Dict!",
+        p1Tag: "🪪 PRACTICAL PROJECT 1",
+        p1Title: "Smart Astronaut ID Card Generator",
+        p1Sub: "Clean messy user input, calculate age in months, and print an official welcome pass.",
+        p1ReqHeader: "📋 Mission Requirements (From Session 4):",
+        p1Step1: "Ask the user for their name and their age in years.",
+        p1Step2: "Remove extra spaces from the name using .strip() and convert it to uppercase using .upper().",
+        p1Step3: "Calculate the user's age in months (age * 12).",
+        p1Step4: "Print a clear, friendly greeting message showing their clean uppercase name and age in months.",
+        lab1Badge: "🔬 INTERACTIVE VISUAL LAB 1",
+        lab1Hint: "Type a messy name with spaces or click 'Animate Text Vacuum'!",
+        lblRawName: "1. Raw Name Input (try spaces around it):",
+        lblRawAge: "2. Age in Years (int):",
+        btnAnimateId: "✨ Animate Text Vacuum & Print Card",
+        act1Title: "⚡ Quick Check 1: Predict the Output!",
+        act1Q: 'If name = "  sara  ", what will print(name.strip().upper()) display?',
+        btnToggleSol1: "👀 Reveal Practical 1 Solution (Try 30 mins first!)",
+        p2Tag: "🛸 PRACTICAL PROJECT 2",
+        p2Title: "Space Gatekeeper: Number & Planet Temperature Sorter",
+        p2Sub: "Scan a list of numbers using a for loop, classify each number, and count Positive vs. Negative values.",
+        p2ReqHeader: "📋 Mission Requirements (From Session 4):",
+        p2Step1: "Start with a list of numbers (e.g., [12, -5, 0, 8, -14, 3, -2]) and two counters: pos_count = 0 and neg_count = 0.",
+        p2Step2: "Use a for loop to check each number and print whether it is Positive, Negative, or Zero.",
+        p2Step3: "Add +1 to pos_count when num > 0, and +1 to neg_count when num < 0.",
+        p2Step4: "After the loop finishes, print the total count of Positive numbers and Negative numbers.",
+        lab2Badge: "🔬 INTERACTIVE VISUAL LAB 2",
+        modeClassic: "🔢 Classic Numbers",
+        modeSpace: "🪐 Planet Temps (°C)",
+        gatePosLabel: "Positive (+1 pos_count)",
+        gateNegLabel: "Negative (+1 neg_count)",
+        gateZeroLabel: "Zero (No counter +1)",
+        binPosTitle: "Positive Counter",
+        binNegTitle: "Negative Counter",
+        btnStepScan: "▶ Step Next Number",
+        btnAutoScan: "⚡ Auto Scan All",
+        btnResetScan: "↺ Reset Belt",
+        act2Title: "⚡ Quick Check 2: Where Should Final Totals Be Printed?",
+        act2Q: 'Where should we write print("Positive count:", pos_count) so it prints only ONCE at the end?',
+        act2Opt1: "Inside the for loop (indented)",
+        act2Opt2: "Outside after the for loop (not indented)",
+        act2Opt3: "Before the for loop starts",
+        btnToggleSol2: "👀 Reveal Practical 2 Solution (Try 30 mins first!)",
+        bugTag: "🩺 DEBUGGING CLINIC",
+        bugTitle: "Common Bugs Clinic: Spot & Fix Student Mistakes!",
+        bugSub: 'Click "Fix Bug 🔧" on each card to see why the code failed and how to repair it.',
+        bugBroken: "🐞 Bug Detected",
+        bugFixed: "✅ Bug Fixed!",
+        bug1Title: "Bug #1: Multiplying Text Age!",
+        bug1Desc: 'Forgetting int() makes Python repeat the string "10" twelve times ("101010...") instead of 120!',
+        bug2Title: "Bug #2: Printing Total Inside Loop!",
+        bug2Desc: "Indenting the final print() puts it inside the for loop, repeating the total on every single step.",
+        bug3Title: "Bug #3: Infinite while Loop!",
+        bug3Desc: "Forgetting num += 2 inside the while loop keeps num at 0 forever!",
+        btnFixBug: "Fix Bug 🔧",
+        quizTag: "🏆 FINAL MISSION CHALLENGE",
+        quizTitle: "Prove Your Space Gatekeeper Skills!",
+        quizSub: "Answer all 4 questions to earn bonus stars and unlock your graduation confetti!",
+        q1Text: "1. Which string method removes extra spaces from the beginning and end of a name?",
+        q2Text: "2. If a cadet is 9 years old, which formula calculates their age in months?",
+        q3Text: "3. In [5, 0, -3, 0, 7], what are the final values of pos_count and neg_count?",
+        q4Text: "4. In our homework while loop (even numbers 0 to 30), how much do we add to num each step?",
+        hwTag: "🏠 SESSION 4 HOMEWORK",
+        hwTitle: "Mission Homework: Print Even Numbers from 0 to 30",
+        hwSub: "Using a while loop, start at 0 and add 2 each step until 30 to print all even numbers.",
+        hwTrackTitle: "🤖 Animated while Loop Stepper (num = 0; while num <= 30; num += 2)",
+        btnHopNext: "🦘 Hop +2 Step",
+        btnResetTrack: "↺ Reset to 0",
+        btnHwHint: "💡 Show Step-by-Step Homework Hint",
+        footerTagline: "Python Programming • Level 3, Session 4 • Learn, Create, Explore.",
+        fbCorrect: "🌟 Awesome! You earned +10 Stars!",
+        fbWrong: "❌ Not quite! Look closely at the code and try again."
+      },
+      ar: {
+        academySub: "أكاديمية المبرمجين الصغار",
+        sessionBadge: "Python • Level 3 • Session 4",
+        starsLabel: "نجمة",
+        heroBadge: "🚀 ورشة البرمجة العملية التفاعلية",
+        heroTitle: 'ورشة حارس الفضاء <span>والمبرمج الذكي</span>',
+        heroDesc: "أهلاً بأبطال Python! النهارده هنجمع كل اللي اتعلمناه في Level 3 — تنظيف النصوص، العمليات الحسابية، الـ Loops، والعدّادات (Counters) — عشان نبني مشروعين حقيقيين لمحطة الفضاء.",
+        ctaStart: "ابدأ المشروع الأول 🚀",
+        ctaJump2: "اذهب للمشروع الثاني 🛸",
+        flowTag: "⏱️ خطة العمل في الورشة",
+        flowTitle: "إزاي هنشتغل في تحدي النهارده؟",
+        flowSub: "اتبع خطوات المهندسين الـ 3 في YC School لكل مشروع عملي.",
+        phase1Title: "1. افهم فكرة المشروع",
+        phase1Desc: "افهم المدخلات والخطوات والنتيجة المطلوبة باستخدام المختبر التفاعلي.",
+        phase2Title: "2. حاول بنفسك 30 دقيقة",
+        phase2Desc: "افتح Python واكتب الكود بإيدك لمدة 30 دقيقة قبل ما تشوف الحل!",
+        phase3Title: "3. صحّح الأخطاء (Debug)",
+        phase3Desc: "جرّب برنامجك وصلّح الأخطاء الشائعة في عيادة الكود واجمع النجوم.",
+        timerLabel: "⏳ مؤقت تحدي الـ 30 دقيقة",
+        btnStartTimer: "▶ ابدأ",
+        btnPauseTimer: "⏸ إيقاف مؤقت",
+        btnResetTimer: "↺ إعادة",
+        revTag: "🧰 مراجعة سريعة للأدوات",
+        revTitle: "مراجعة سريعة: أدواتك في Python",
+        revSub: "يلا نراجع الـ 4 أدوات الأساسية اللي هنستخدمهم في مشاريع النهارده.",
+        tool1Title: "مكنسة النصوص والختّامة",
+        tool1Desc: "بنستخدم .strip() عشان نشيل أي مسافات زيادة في أول الاسم أو آخره، و .upper() عشان نخلي كل الحروف Capital.",
+        tool2Title: "قارئ الأرقام الصحيح",
+        tool2Desc: "بيحوّل الكلام اللي بيكتبه المستخدم (String) لرقم صحيح (Integer) عشان نقدر نضربه أو نقارنه.",
+        tool3Title: "حلقة الفحص الذكية",
+        tool3Desc: "بتلف على كل عنصر جوه الـ List واحد ورا التاني وتقرر هو تبع أي شرط.",
+        tool4Title: "متغيرات العدّ (Counters)",
+        tool4Desc: "عشان نعدّ كام رقم موجب وكام رقم سالب، بنعمل متغيرين عدّاد (Counters) يبدأوا من 0 قبل ما ندخل الـ for loop.",
+        peekTag: "🔮 تشويقة السيشن الجاية",
+        peekTitle: "قريباً في Session 5: القواميس (Dict) و Access_Dict!",
+        peekDesc: "النهارده بنخزن اسم رائد الفضاء وعمره في متغيرات منفصلة. السيشن الجاية هنتعلم نحطهم جوه دولاب منظم بعناوين اسمه Dictionary (Dict) ونقرأ بياناته بـ Access_Dict!",
+        p1Tag: "🪪 المشروع العملي الأول (Practical 1)",
+        p1Title: "صانع بطاقة رائد الفضاء الذكية",
+        p1Sub: "نظّف الاسم من المسافات الزيادة، احسب العمر بالشهور، واطبع رسالة ترحيب مميزة.",
+        p1ReqHeader: "📋 خطوات المشروع المطلوبة:",
+        p1Step1: "اسأل المستخدم عن اسمه وعمره بالسنين (input).",
+        p1Step2: "شيل المسافات الزيادة من الاسم بـ .strip() وحوّل الحروف كلها لـ Capital بـ .upper().",
+        p1Step3: "احسب عمر المستخدم بالشهور عن طريق ضرب العمر في 12 (age * 12).",
+        p1Step4: "اطبع رسالة ترحيب جميلة فيها الاسم بعد التنظيف والعمر بالشهور.",
+        lab1Badge: "🔬 المختبر التفاعلي للمشروع الأول",
+        lab1Hint: "اكتب اسم فيه مسافات في الأول والآخر واضغط على زرار التشغيل!",
+        lblRawName: "1. الاسم الخام (جرّب تكتب مسافات قبله وبعده):",
+        lblRawAge: "2. العمر بالسنين (int):",
+        btnAnimateId: "✨ شغّل مكنسة النصوص واطبع البطاقة",
+        act1Title: "⚡ اختبار سريع 1: توقّع النتيجة!",
+        act1Q: 'لو المتغير name = "  sara  "، إيه اللي هيطبعه الكود print(name.strip().upper())؟',
+        btnToggleSol1: "👀 إظهار حل المشروع الأول (حاول 30 دقيقة الأول!)",
+        p2Tag: "🛸 المشروع العملي الثاني (Practical 2)",
+        p2Title: "حارس الفضاء: فرز الأرقام ودرجات حرارة الكواكب",
+        p2Sub: "لف على مجموعة أرقام باستخدام for loop، اطبع نوع كل رقم (موجب / سالب / صفر)، وعدّ الموجب والسالب.",
+        p2ReqHeader: "📋 خطوات المشروع المطلوبة:",
+        p2Step1: "ابدأ بقائمة أرقام (List) ومتغيرين عدّاد: pos_count = 0 و neg_count = 0.",
+        p2Step2: "استخدم for loop عشان تفحص كل رقم وتطبع هل هو Positive (موجب) أو Negative (سالب) أو Zero (صفر).",
+        p2Step3: "زوّد +1 على pos_count لو الرقم أكبر من 0، وزوّد +1 على neg_count لو الرقم أصغر من 0.",
+        p2Step4: "بعد ما الـ loop تخلص، اطبع إجمالي عدد الأرقام الموجبة وإجمالي عدد الأرقام السالبة.",
+        lab2Badge: "🔬 المختبر التفاعلي للمشروع الثاني",
+        modeClassic: "🔢 أرقام عادية (Classic)",
+        modeSpace: "🪐 حرارة الكواكب (°C)",
+        gatePosLabel: "موجب Positive (+1 pos_count)",
+        gateNegLabel: "سالب Negative (+1 neg_count)",
+        gateZeroLabel: "صفر Zero (بدون زيادة)",
+        binPosTitle: "عدّاد الموجب (Positive)",
+        binNegTitle: "عدّاد السالب (Negative)",
+        btnStepScan: "▶ افحص الرقم التالي",
+        btnAutoScan: "⚡ فحص تلقائي للكل",
+        btnResetScan: "↺ إعادة السير",
+        act2Title: "⚡ اختبار سريع 2: فين نطبع الإجمالي النهائي؟",
+        act2Q: 'فين المفروض نكتب print("Positive count:", pos_count) عشان يتطبع مرة واحدة بس في الآخر؟',
+        act2Opt1: "جوه الـ for loop (بمسافة بادئة Indented)",
+        act2Opt2: "بره بعد ما الـ for loop تخلص (بدون مسافة بادئة)",
+        act2Opt3: "قبل ما الـ for loop تبدأ أصلاً",
+        btnToggleSol2: "👀 إظهار حل المشروع الثاني (حاول 30 دقيقة الأول!)",
+        bugTag: "🩺 عيادة تصحيح الأخطاء (Debugging)",
+        bugTitle: "عيادة الأخطاء الشائعة: اكتشف وصلّح الغلطة!",
+        bugSub: 'اضغط على "صلّح الخطأ 🔧" في كل كارت عشان تشوف سبب المشكلة والحل الصحيح.',
+        bugBroken: "🐞 يوجد خطأ في الكود",
+        bugFixed: "✅ تم تصحيح الكود!",
+        bug1Title: "الخطأ #1: ضرب العمر وهو نص (String)!",
+        bug1Desc: 'نسيان دالة int() بيخلي Python يكرر النص "10" اتناشر مرة ("101010...") بدل ما يحسب 120!',
+        bug2Title: "الخطأ #2: طباعة المجموع جوه الـ Loop!",
+        bug2Desc: "كتابة print() بمسافة بادئة جوه الـ for loop بيخليها تطبع العداد مع كل رقم بدل النهاية فقط.",
+        bug3Title: "الخطأ #3: حلقة while لا نهائية!",
+        bug3Desc: "نسيان خطوة الزيادة num += 2 جوه الـ while loop بيخلي العداد واقف عند 0 للأبد!",
+        btnFixBug: "صلّح الخطأ 🔧",
+        quizTag: "🏆 تحدي التخرج من الورشة",
+        quizTitle: "أثبت مهاراتك كحارس للفضاء!",
+        quizSub: "جاوب على الـ 4 أسئلة عشان تجمع النجوم وتحتفل بنهاية الورشة!",
+        q1Text: "1. أي دالة (Method) بتشيل المسافات الزيادة من أول وآخر الاسم؟",
+        q2Text: "2. لو عمر رائد الفضاء 9 سنين، أي معادلة بتحسب عمره بالشهور؟",
+        q3Text: "3. في القائمة [5, 0, -3, 0, 7]، كام هتكون قيمة pos_count و neg_count في الآخر؟",
+        q4Text: "4. في الواجب باستخدام while loop (الأرقام الزوجية من 0 لـ 30)، بنزود كام على num كل خطوة؟",
+        hwTag: "🏠 واجب السيشن (Homework)",
+        hwTitle: "واجب البيت: طباعة الأرقام الزوجية من 0 إلى 30",
+        hwSub: "باستخدام الـ while loop، هنبدأ من 0 وكل مرة نزود 2 لحد ما نوصل لـ 30 عشان نطبع كل الأرقام الزوجية.",
+        hwTrackTitle: "🤖 خطوات الـ while loop المتحركة (num = 0; while num <= 30; num += 2)",
+        btnHopNext: "🦘 اقفز +2 للخطوة الجاية",
+        btnResetTrack: "↺ ارجع للصفر",
+        btnHwHint: "💡 إظهار تلميح خطوات الواجب",
+        footerTagline: "Python Programming • Level 3, Session 4 • تعلّم، ابتكر، استكشف.",
+        fbCorrect: "🌟 ممتاز يا بطل! كسبت +10 نجوم!",
+        fbWrong: "❌ مش دقيقة! ركّز في الكود وجرّب تاني."
+      }
+    };
+
+    let currentLang = "en";
+    let stars = 0;
+    const completedRewards = new Set();
+
+    function addStars(key, amount = 10) {
+      if (completedRewards.has(key)) return;
+      completedRewards.add(key);
+      stars += amount;
+      document.getElementById("starCount").textContent = stars;
+      const pill = document.getElementById("starsPill");
+      pill.classList.add("pop");
+      setTimeout(() => pill.classList.remove("pop"), 300);
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+      document.getElementById("btnEn").classList.toggle("active", lang === "en");
+      document.getElementById("btnAr").classList.toggle("active", lang === "ar");
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (i18n[lang][key]) {
+          el.innerHTML = i18n[lang][key];
+        }
+      });
+
+      // Update dynamic timer button text
+      const startBtn = document.getElementById("timerStartBtn");
+      startBtn.textContent = timerRunning ? i18n[lang].btnPauseTimer : i18n[lang].btnStartTimer;
+
+      // Re-render conveyor labels if in space mode
+      renderConveyor();
+    }
+
+    /* ------------------------------------------------------------------------
+       2. 30-MINUTE CODING SPRINT TIMER
+       ------------------------------------------------------------------------ */
+    let timerSeconds = 30 * 60;
+    let timerRunning = false;
+    let timerInterval = null;
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      document.getElementById("timerDisplay").textContent =
+        String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerStartBtn");
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = i18n[currentLang].btnStartTimer;
+      } else {
+        timerRunning = true;
+        btn.textContent = i18n[currentLang].btnPauseTimer;
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btn.textContent = i18n[currentLang].btnStartTimer;
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 30 * 60;
+      updateTimerDisplay();
+      document.getElementById("timerStartBtn").textContent = i18n[currentLang].btnStartTimer;
+    }
+
+    /* ------------------------------------------------------------------------
+       3. VISUAL LAB 1: STRING CLEANER & ASTRONAUT ID GENERATOR
+       ------------------------------------------------------------------------ */
+    function updateIdLab() {
+      const rawName = document.getElementById("rawNameInput").value;
+      const ageVal = parseInt(document.getElementById("rawAgeInput").value, 10) || 0;
+
+      const trimmed = rawName.trim();
+      const upperName = trimmed.toUpperCase() || "CADET";
+      const months = ageVal * 12;
+
+      document.getElementById("outStrip").textContent = `"${trimmed}"`;
+      document.getElementById("outUpper").textContent = `"${upperName}"`;
+      document.getElementById("outMonths").textContent = months;
+
+      document.getElementById("cardNameVal").textContent = upperName;
+      document.getElementById("cardMonthsVal").textContent = `${months} MONTHS`;
+      document.getElementById("cardGreetingVal").textContent =
+        `Welcome ${upperName}! You are ${months} months old!`;
+    }
+
+    function animateIdMachine() {
+      updateIdLab();
+      const stages = ["pipeStrip", "pipeUpper", "pipeMonths"];
+      stages.forEach((id) => document.getElementById(id).classList.remove("active-stage"));
+
+      stages.forEach((id, idx) => {
+        setTimeout(() => {
+          document.getElementById(id).classList.add("active-stage");
+        }, idx * 280);
+      });
+
+      addStars("lab1_used", 5);
+    }
+
+    /* ------------------------------------------------------------------------
+       4. VISUAL LAB 2: CONVEYOR BELT NUMBER & PLANET SORTER
+       ------------------------------------------------------------------------ */
+    const sampleNumbers = [12, -5, 0, 8, -14, 3, -2];
+    const planetNames = ["Mercury", "Mars", "Station", "Venus", "Neptune", "Earth", "Uranus"];
+    let sorterMode = "classic";
+    let scanIndex = -1;
+    let posCount = 0;
+    let negCount = 0;
+    let autoScanTimer = null;
+
+    function setSorterMode(mode) {
+      sorterMode = mode;
+      document.getElementById("modeClassicBtn").classList.toggle("active", mode === "classic");
+      document.getElementById("modeSpaceBtn").classList.toggle("active", mode === "space");
+      resetScanner();
+    }
+
+    function renderConveyor() {
+      const track = document.getElementById("conveyorTrack");
+      track.innerHTML = "";
+      sampleNumbers.forEach((num, idx) => {
+        const div = document.createElement("div");
+        div.className = "num-token";
+        div.id = `tok_${idx}`;
+
+        if (idx < scanIndex) {
+          if (num > 0) div.classList.add("done-pos");
+          else if (num < 0) div.classList.add("done-neg");
+          else div.classList.add("done-zero");
+        } else if (idx === scanIndex) {
+          div.classList.add("scanning");
+        }
+
+        const labelText = sorterMode === "space" ? `${num}°C` : `${num}`;
+        const subText = sorterMode === "space" ? planetNames[idx] : `idx[${idx}]`;
+        div.innerHTML = `<span>${labelText}</span><small>${subText}</small>`;
+        track.appendChild(div);
+      });
+    }
+
+    function clearGateLights() {
+      document.getElementById("gatePos").classList.remove("lit-pos");
+      document.getElementById("gateNeg").classList.remove("lit-neg");
+      document.getElementById("gateZero").classList.remove("lit-zero");
+    }
+
+    function stepScanner() {
+      if (scanIndex >= sampleNumbers.length - 1) {
+        clearInterval(autoScanTimer);
+        autoScanTimer = null;
+        document.getElementById("scannerLog").textContent =
+          `DONE! Total Positive = ${posCount} | Total Negative = ${negCount}`;
+        addStars("lab2_completed", 10);
+        return;
+      }
+
+      scanIndex++;
+      const num = sampleNumbers[scanIndex];
+      renderConveyor();
+      clearGateLights();
+
+      if (num > 0) {
+        posCount++;
+        document.getElementById("gatePos").classList.add("lit-pos");
+        document.getElementById("scannerLog").textContent =
+          `num = ${num} (> 0) ➔ Positive! pos_count becomes ${posCount}`;
+      } else if (num < 0) {
+        negCount++;
+        document.getElementById("gateNeg").classList.add("lit-neg");
+        document.getElementById("scannerLog").textContent =
+          `num = ${num} (< 0) ➔ Negative! neg_count becomes ${negCount}`;
+      } else {
+        document.getElementById("gateZero").classList.add("lit-zero");
+        document.getElementById("scannerLog").textContent =
+          `num = 0 (== 0) ➔ Zero! Counters stay pos=${posCount}, neg=${negCount}`;
+      }
+
+      document.getElementById("posBinCount").textContent = posCount;
+      document.getElementById("negBinCount").textContent = negCount;
+
+      if (scanIndex === sampleNumbers.length - 1) {
+        addStars("lab2_completed", 10);
+      }
+    }
+
+    function toggleAutoScan() {
+      if (autoScanTimer) {
+        clearInterval(autoScanTimer);
+        autoScanTimer = null;
+        return;
+      }
+      if (scanIndex >= sampleNumbers.length - 1) {
+        resetScanner();
+      }
+      stepScanner();
+      autoScanTimer = setInterval(() => {
+        if (scanIndex >= sampleNumbers.length - 1) {
+          clearInterval(autoScanTimer);
+          autoScanTimer = null;
+          document.getElementById("scannerLog").textContent =
+            `DONE! Total Positive = ${posCount} | Total Negative = ${negCount}`;
+        } else {
+          stepScanner();
+        }
+      }, 850);
+    }
+
+    function resetScanner() {
+      clearInterval(autoScanTimer);
+      autoScanTimer = null;
+      scanIndex = -1;
+      posCount = 0;
+      negCount = 0;
+      document.getElementById("posBinCount").textContent = "0";
+      document.getElementById("negBinCount").textContent = "0";
+      clearGateLights();
+      renderConveyor();
+      document.getElementById("scannerLog").textContent =
+        `Ready to scan: [${sampleNumbers.join(", ")}]`;
+    }
+
+    /* ------------------------------------------------------------------------
+       5. MINI ACTIVITIES, COLLAPSIBLE SOLUTIONS & BUG CLINIC
+       ------------------------------------------------------------------------ */
+    function checkMiniActivity(actNum, isCorrect, btnEl) {
+      const container = document.getElementById(`act${actNum}Options`);
+      const fb = document.getElementById(`act${actNum}Feedback`);
+      container.querySelectorAll(".opt-btn").forEach((b) => b.classList.remove("correct", "wrong"));
+
+      fb.classList.add("show");
+      if (isCorrect) {
+        btnEl.classList.add("correct");
+        fb.className = "feedback-msg show ok";
+        fb.textContent = i18n[currentLang].fbCorrect;
+        addStars(`mini_act_${actNum}`, 10);
+      } else {
+        btnEl.classList.add("wrong");
+        fb.className = "feedback-msg show err";
+        fb.textContent = i18n[currentLang].fbWrong;
+      }
+    }
+
+    function toggleSolution(id) {
+      const panel = document.getElementById(id);
+      panel.classList.toggle("open");
+    }
+
+    const fixedCodeMap = {
+      1: `age = int(input("Age: "))\nprint(age * 12)  # Fixed! Outputs 120`,
+      2: `for num in numbers:\n    if num > 0:\n        pos += 1\nprint("Total:", pos)  # Outside loop!`,
+      3: `num = 0\nwhile num <= 30:\n    print(num)\n    num += 2  # Fixed! Stops at 30`
+    };
+
+    function fixBug(bugNum) {
+      const card = document.getElementById(`bugCard${bugNum}`);
+      const status = document.getElementById(`bugStatus${bugNum}`);
+      const code = document.getElementById(`bugCode${bugNum}`);
+      const btn = document.getElementById(`bugBtn${bugNum}`);
+
+      card.classList.add("fixed");
+      status.textContent = i18n[currentLang].bugFixed;
+      code.textContent = fixedCodeMap[bugNum];
+      btn.disabled = true;
+      btn.style.opacity = "0.7";
+      addStars(`bug_fix_${bugNum}`, 5);
+    }
+
+    /* ------------------------------------------------------------------------
+       6. FINAL QUIZ & CONFETTI CELEBRATION
+       ------------------------------------------------------------------------ */
+    const solvedQuizSet = new Set();
+
+    function answerQuiz(qNum, isCorrect, btnEl) {
+      const parent = btnEl.parentElement;
+      const fb = document.getElementById(`q${qNum}Fb`);
+      parent.querySelectorAll(".opt-btn").forEach((b) => b.classList.remove("correct", "wrong"));
+
+      fb.classList.add("show");
+      if (isCorrect) {
+        btnEl.classList.add("correct");
+        fb.className = "feedback-msg show ok";
+        fb.textContent = i18n[currentLang].fbCorrect;
+        addStars(`quiz_q_${qNum}`, 15);
+        solvedQuizSet.add(qNum);
+        if (solvedQuizSet.size === 4) {
+          launchConfetti();
+        }
+      } else {
+        btnEl.classList.add("wrong");
+        fb.className = "feedback-msg show err";
+        fb.textContent = i18n[currentLang].fbWrong;
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#0755E8", "#13A8E8", "#FFCC00", "#FF9638", "#10B981"];
+      const pieces = Array.from({ length: 95 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 8 + Math.random() * 8,
+        h: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.5 + Math.random() * 3.5,
+        vx: (Math.random() - 0.5) * 2
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.y += p.vy;
+          p.x += p.vx;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+        });
+        frames++;
+        if (frames < 180) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    /* ------------------------------------------------------------------------
+       7. HOMEWORK WHILE LOOP STEPPER (0 TO 30 EVEN NUMBERS)
+       ------------------------------------------------------------------------ */
+    let currentEvenVal = 0;
+
+    function renderEvenTrack() {
+      const track = document.getElementById("evenTrack");
+      track.innerHTML = "";
+      for (let n = 0; n <= 30; n += 2) {
+        const node = document.createElement("div");
+        node.className = "track-node";
+        if (n < currentEvenVal) node.classList.add("visited");
+        if (n === currentEvenVal) node.classList.add("current");
+        node.textContent = n;
+        track.appendChild(node);
+      }
+      document.getElementById("hwCurrentVal").textContent =
+        currentEvenVal <= 30 ? `num = ${currentEvenVal}` : `Loop Finished! (num = 32 > 30)`;
+    }
+
+    function stepEvenTrack() {
+      if (currentEvenVal <= 30) {
+        currentEvenVal += 2;
+        renderEvenTrack();
+        if (currentEvenVal > 30) {
+          addStars("hw_stepper", 10);
+        }
+      }
+    }
+
+    function resetEvenTrack() {
+      currentEvenVal = 0;
+      renderEvenTrack();
+    }
+
+    /* ------------------------------------------------------------------------
+       INITIALIZE ALL INTERACTIVE LABS ON LOAD
+       ------------------------------------------------------------------------ */
+    window.addEventListener("DOMContentLoaded", () => {
+      updateIdLab();
+      resetScanner();
+      renderEvenTrack();
+    });
+  </script>
+</body>
+</html>

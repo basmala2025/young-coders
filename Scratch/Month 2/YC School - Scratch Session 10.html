@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Scratch Session 10 — Functions (My Blocks)</title>
+  <style>
+    /* ============================================================
+       YC SCHOOL MASTER DESIGN SYSTEM (OFFLINE-FRIENDLY, NO CDN)
+       ============================================================ */
+    :root {
+      --primary: #0755E8;
+      --primary-dark: #0542B8;
+      --sky: #13A8E8;
+      --navy: #142D60;
+      --yellow: #FFCC00;
+      --orange: #FF9638;
+      --bg-light: #DCEBFF;
+      --bg-ice: #F3F8FF;
+      --bg-canvas: #F7F9FC;
+      --white: #FFFFFF;
+      --border: #E5EAF2;
+      --muted: #64748B;
+      --text: #1E293B;
+      --green: #16A34A;
+      --green-soft: #DCFCE7;
+      --red: #EF4444;
+      --red-soft: #FEE2E2;
+      --event: #FFBF00;
+      --motion: #4C97FF;
+      --looks: #9966FF;
+      --control: #FFAB19;
+      --myblock: #FF6680;
+      --myblock-dark: #E04B66;
+      --shadow-sm: 0 4px 14px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 10px 28px rgba(20, 45, 96, 0.10);
+      --shadow-lg: 0 16px 40px rgba(7, 85, 232, 0.16);
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --font-sans: 'Cairo', 'Segoe UI', system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    [dir="rtl"] body { text-align: right; }
+
+    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 18px; }
+
+    /* Sticky Branded Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+      box-shadow: 0 4px 18px rgba(20, 45, 96, 0.05);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }
+    .brand-logo { width: 44px; height: 44px; flex-shrink: 0; }
+    .brand-text strong { display: block; font-size: 1.05rem; font-weight: 800; line-height: 1.1; }
+    .brand-text span { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .stars-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF8D6;
+      border: 2px solid var(--yellow);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-ice);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--primary); color: var(--white); }
+    .progress-bar-wrap { width: 100%; height: 5px; background: var(--border); overflow: hidden; }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--myblock), var(--yellow));
+      transition: width 0.4s ease;
+    }
+
+    /* Sections */
+    section { padding: 38px 0; }
+    .section-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      box-shadow: var(--shadow-md);
+    }
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.83rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .badge-pink { background: #FFE4EA; color: #BE123C; }
+    .section-title { font-size: clamp(1.4rem, 3vw, 2rem); color: var(--navy); font-weight: 800; margin-bottom: 8px; }
+    .section-subtitle { color: var(--muted); font-size: 1rem; margin-bottom: 22px; max-width: 780px; }
+
+    /* Hero */
+    .hero { padding: 28px 0 20px; }
+    .hero-box {
+      background: linear-gradient(135deg, #142D60 0%, #0755E8 52%, #FF6680 100%);
+      border-radius: var(--radius-lg);
+      color: var(--white);
+      padding: 38px 30px;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 204, 0, 0.22);
+      border: 1.5px solid var(--yellow);
+      color: #FFF4B8;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    .hero h1 { font-size: clamp(1.75rem, 4vw, 2.6rem); font-weight: 900; line-height: 1.2; margin-bottom: 12px; }
+    .hero p { font-size: 1.03rem; color: rgba(255, 255, 255, 0.94); margin-bottom: 20px; }
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--yellow);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 12px 24px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 6px 0 #D9AD00;
+    }
+    .hero-logo-card { background: var(--white); border-radius: var(--radius-md); padding: 20px; text-align: center; box-shadow: 0 14px 30px rgba(0,0,0,0.2); }
+    .objectives-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 20px; }
+    .obj-pill { background: var(--bg-ice); border: 2px solid var(--bg-light); border-radius: var(--radius-sm); padding: 12px 15px; display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--navy); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(20, 45, 96, 0.14);
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-primary { background: var(--primary); color: var(--white); }
+    .btn-pink { background: var(--myblock); color: var(--white); box-shadow: 0 4px 0 var(--myblock-dark); }
+    .btn-green { background: var(--green); color: var(--white); }
+    .btn-yellow { background: var(--yellow); color: var(--navy); }
+    .btn-orange { background: var(--orange); color: var(--white); }
+    .btn-light { background: var(--bg-ice); color: var(--navy); border: 2px solid var(--border); box-shadow: none; }
+
+    /* Scratch Block Visuals */
+    .scratch-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      direction: ltr;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      user-select: none;
+    }
+    .s-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      color: #FFFFFF;
+      border-radius: 7px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+    }
+    .s-event { background: var(--event); color: #1E293B; border-radius: 16px 16px 7px 7px; padding-top: 8px; }
+    .s-motion { background: var(--motion); }
+    .s-looks { background: var(--looks); }
+    .s-control { background: var(--control); color: #1E293B; }
+    .s-myblock { background: var(--myblock); }
+    .s-define { background: var(--myblock); border-radius: 18px 18px 7px 7px; padding: 9px 14px; }
+    .s-input { background: #FFFFFF; color: #1E293B; border-radius: 999px; padding: 1px 8px; font-size: 0.78rem; }
+    .s-param { background: #FF8CA0; color: #FFFFFF; border-radius: 999px; padding: 1px 8px; border: 1.5px solid #FFFFFF; font-size: 0.78rem; }
+    .s-loop-wrap {
+      border-left: 8px solid var(--control);
+      border-bottom: 8px solid var(--control);
+      padding: 6px 8px 8px 8px;
+      border-radius: 0 0 8px 8px;
+      background: rgba(255, 171, 25, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* Interactive Stages */
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; }
+    .jump-stage {
+      background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 68%, #4ADE80 68%, #16A34A 100%);
+      border: 4px solid var(--navy);
+      border-radius: var(--radius-md);
+      height: 240px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 34px;
+    }
+    #jump-sprite {
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .stage-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(20, 45, 96, 0.86);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      direction: ltr;
+    }
+
+    /* Step Cards */
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 16px; }
+    .step-card {
+      background: var(--bg-ice);
+      border: 2px solid var(--bg-light);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+    .step-num {
+      display: inline-flex;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--myblock);
+      color: var(--white);
+      font-weight: 900;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    /* Ballerina Dance Stage */
+    .dance-stage {
+      background: linear-gradient(180deg, #FDF2F8 0%, #FCE7F3 68%, #F9A8D4 68%, #EC4899 100%);
+      border: 4px solid var(--navy);
+      border-radius: var(--radius-md);
+      height: 260px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .costume-badge {
+      background: var(--looks);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+    .speed-control {
+      background: var(--bg-ice);
+      border: 2px solid var(--bg-light);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .speed-control input[type="range"] { width: 100%; accent-color: var(--myblock); cursor: pointer; margin-top: 6px; }
+
+    /* Activities & Quiz */
+    .activity-box {
+      margin-top: 20px;
+      background: linear-gradient(180deg, #F3F8FF 0%, #FFFFFF 100%);
+      border: 2px solid var(--sky);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+    .activity-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .opt-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .opt-btn {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #166534; }
+    .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #991B1B; }
+    .feedback { margin-top: 8px; font-weight: 800; min-height: 22px; }
+
+    .quiz-q { background: var(--bg-ice); border: 2px solid var(--border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 12px; }
+    .quiz-result { text-align: center; padding: 18px; border-radius: var(--radius-md); background: #FFF9DB; border: 2px solid var(--yellow); margin-top: 14px; display: none; }
+
+    /* Recap & Homework */
+    .recap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .recap-item { background: var(--bg-ice); border: 2px solid var(--bg-light); border-radius: var(--radius-sm); padding: 14px; }
+    .recap-item strong { color: var(--primary); display: block; margin-bottom: 4px; }
+    .hw-card {
+      background: linear-gradient(135deg, #FFF8D6 0%, #FFE8B3 100%);
+      border: 3px solid var(--orange);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      color: var(--navy);
+    }
+
+    footer { background: var(--navy); color: var(--white); text-align: center; padding: 24px; margin-top: 32px; }
+    footer strong { color: var(--yellow); }
+    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+
+    @media (max-width: 820px) {
+      .hero-box, .split-grid { grid-template-columns: 1fr; }
+      .section-card { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Branded Sticky Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="#top" class="brand">
+          <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+            <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+            <path d="M24 44 C42 46, 56 58, 60 76 C50 66, 36 58, 24 44 Z" fill="#13A8E8"/>
+            <path d="M92 34 C66 44, 48 64, 44 88 C42 104, 62 110, 76 96 C86 86, 92 72, 92 66 C80 78, 66 86, 58 84 C62 66, 76 48, 92 34 Z" fill="#0755E8"/>
+            <path d="M98 16 L101 25 L110 28 L101 31 L98 40 L95 31 L86 28 L95 25 Z" fill="#13A8E8"/>
+          </svg>
+          <div class="brand-text">
+            <strong>YC SCHOOL</strong>
+            <span data-en="Scratch Session 10 • Functions" data-ar="سكراتش — الحصة 10 • Functions">Scratch Session 10 • Functions</span>
+          </div>
+        </a>
+
+        <div class="header-controls">
+          <div class="stars-pill"><span>⭐</span><span id="stars-count">0</span><span>/ 8</span></div>
+          <div class="lang-toggle">
+            <button type="button" class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+            <button type="button" class="lang-btn" id="btn-ar" onclick="setLang('ar')">عربي + English</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-box">
+        <div>
+          <span class="hero-chip" data-en="🧩 MY BLOCKS FACTORY — SCRATCH SESSION 10" data-ar="🧩 مصنع البلوكات الخاصة — الحصة 10">🧩 MY BLOCKS FACTORY — SCRATCH SESSION 10</span>
+          <h1 data-en="Functions: Make Your Custom Block!" data-ar="الـ Functions: اعمل البلوك الخاص بيك!">Functions: Make Your Custom Block!</h1>
+          <p data-en="Today you will invent your own pink Scratch blocks! First build a custom [Jump] block, then make the Ballerina dance — and even control her dance speed using an input!"
+             data-ar="النهاردة هتخترع بلوكات Scratch وردية خاصة بيك! هنبدأ ببلوك [Jump]، وبعدين نخلي الـ Ballerina ترقص، وكمان نتحكم في سرعتها باستخدام input!">
+            Today you will invent your own pink Scratch blocks! First build a custom <strong>Jump</strong> block, then make the <strong>Ballerina</strong> dance — and even control her dance speed using an <strong>input</strong>!
+          </p>
+          <a href="#act1" class="hero-btn" data-en="Start Building Blocks ▶" data-ar="ابدأ تصنيع البلوكات ▶">Start Building Blocks ▶</a>
+        </div>
+
+        <div class="hero-logo-card">
+          <svg viewBox="0 0 180 110" width="100%" height="110" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="88" cy="28" r="15" fill="#FFCC00"/>
+            <path d="M48 46 C68 48, 84 62, 88 82 C76 70, 60 60, 48 46 Z" fill="#13A8E8"/>
+            <path d="M126 34 C96 46, 76 68, 72 94 C70 110, 92 114, 108 98 C118 88, 126 72, 126 66 C112 80, 96 88, 86 86 C92 66, 108 48, 126 34 Z" fill="#0755E8"/>
+            <path d="M134 12 L138 23 L149 27 L138 31 L134 42 L130 31 L119 27 L130 23 Z" fill="#13A8E8"/>
+          </svg>
+          <div style="color:#142D60;font-weight:900;font-size:1.25rem;">YC SCHOOL</div>
+          <div style="color:#64748B;font-weight:700;font-size:0.84rem;" data-en="Learn, Create, Explore." data-ar="تعلّم، ابتكر، استكشف.">Learn, Create, Explore.</div>
+        </div>
+      </div>
+
+      <div class="objectives-grid">
+        <div class="obj-pill"><span>🦘</span> <span data-en="Build a Jump block" data-ar="نبني بلوك Jump">Build a Jump block</span></div>
+        <div class="obj-pill"><span>🩷</span> <span data-en="Use define & Calling" data-ar="نفهم define والـ Calling">Use define & Calling</span></div>
+        <div class="obj-pill"><span>🩰</span> <span data-en="Ballerina dance block" data-ar="بلوك رقصة Ballerina">Ballerina dance block</span></div>
+        <div class="obj-pill"><span>⚡</span> <span data-en="Add an input (speed)" data-ar="نضيف input للسرعة">Add an input (speed)</span></div>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 1: JUMP BLOCK -->
+    <section id="act1">
+      <div class="section-card">
+        <span class="section-badge badge-pink" data-en="ACTIVITY 1 • JUMP BLOCK" data-ar="النشاط 1 • بلوك Jump">ACTIVITY 1 • JUMP BLOCK</span>
+        <h2 class="section-title" data-en="Make a Sprite Jump! (define vs Calling)" data-ar="خلي الشخصية تنط! (define و Calling)">Make a Sprite Jump! (define vs Calling)</h2>
+        <p class="section-subtitle"
+           data-en="There is NO built-in Jump block in Scratch! Jumping means going UP (change y by +10), waiting 1 second, then coming back DOWN (change y by -10)."
+           data-ar="مفيش بلوك Jump جاهز في Scratch! النط يعني تطلع لفوق (change y by 10)، تستنى ثانية، وترجع تنزل لتحت (change y by -10).">
+          There is NO built-in <strong>Jump</strong> block in Scratch! Jumping means going <strong>UP</strong> (<code>change y by 10</code>), waiting 1 second, then coming back <strong>DOWN</strong> (<code>change y by -10</code>).
+        </p>
+
+        <div class="split-grid">
+          <div class="jump-stage">
+            <div class="stage-pill" id="jump-status">y: 0 (Press Space or Tap Jump!)</div>
+            <div id="jump-sprite">
+              <div style="font-size:4rem;line-height:1;">🐵</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
+              <div>
+                <div style="font-size:0.8rem;font-weight:800;color:var(--muted);margin-bottom:4px;">1. Define Jump:</div>
+                <div class="scratch-stack">
+                  <div class="s-block s-define">define <span class="s-param">Jump</span></div>
+                  <div class="s-block s-motion">change y by <span class="s-input">10</span></div>
+                  <div class="s-block s-control">wait <span class="s-input">1</span> seconds</div>
+                  <div class="s-block s-motion">change y by <span class="s-input">-10</span></div>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:0.8rem;font-weight:800;color:var(--muted);margin-bottom:4px;">2. Calling Jump:</div>
+                <div class="scratch-stack">
+                  <div class="s-block s-event">when <span class="s-input">space ▾</span> key pressed</div>
+                  <div class="s-block s-myblock">Jump</div>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-pink" onclick="doJump()" data-en="🦘 Call [Jump] Block! (or Press Space)" data-ar="🦘 شغّل بلوك [Jump]! (أو دوس Space)">🦘 Call [Jump] Block! (or Press Space)</button>
+          </div>
+        </div>
+
+        <!-- How to create My Block -->
+        <div class="steps-grid">
+          <div class="step-card"><div class="step-num">1</div><strong data-en="Go to My Blocks" data-ar="روح لقائمة My Blocks">Go to My Blocks</strong><p style="font-size:0.88rem;color:var(--muted);" data-en="Click the pink My Blocks circle, then click Make a Block." data-ar="اضغط على الدائرة الوردية My Blocks وبعدين Make a Block.">Click the pink <code>My Blocks</code> circle, then click <code>Make a Block</code>.</p></div>
+          <div class="step-card"><div class="step-num">2</div><strong data-en="Name it Jump" data-ar="سمّيه Jump">Name it Jump</strong><p style="font-size:0.88rem;color:var(--muted);" data-en="Change block name to Jump and click OK." data-ar="اكتب اسم البلوك Jump واضغط OK.">Change block name to <code>Jump</code> and click <code>OK</code>.</p></div>
+          <div class="step-card"><div class="step-num">3</div><strong data-en="Explain it with define" data-ar="اشرحه جوه define">Explain it with define</strong><p style="font-size:0.88rem;color:var(--muted);" data-en="Attach the 3 jump steps under the pink define Jump block." data-ar="ركّب الـ 3 خطوات تحت بلوك define Jump الوردي.">Attach the 3 jump steps under the pink <code>define Jump</code> block.</p></div>
+          <div class="step-card"><div class="step-num">4</div><strong data-en="Use it (Calling)" data-ar="استخدمه (Calling)">Use it (Calling)</strong><p style="font-size:0.88rem;color:var(--muted);" data-en="Using the new Jump block in your code is called Calling!" data-ar="لما تستخدم البلوك في الكود ده اسمه Calling!">Using the new <code>Jump</code> block in your code is called <strong>Calling</strong>!</p></div>
+        </div>
+
+        <div class="activity-box">
+          <div class="activity-title">🕵️ <span data-en="Quick Check — define vs Calling" data-ar="سؤال سريع — define ولا Calling؟">Quick Check — define vs Calling</span></div>
+          <p data-en="What is it called when we use the [Jump] block inside our main script?" data-ar="بنسمّي إيه لما نستخدم بلوك [Jump] جوه الكود بتاعنا؟">What is it called when we use the <code>Jump</code> block inside our main script?</p>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="checkSingle(this, true, 'chk1-fb', 'chk1', 'Spot on! Using your custom block is called Calling! ⭐', 'برافو! استخدام البلوك الجديد اسمه Calling! ⭐')">Calling</button>
+            <button type="button" class="opt-btn" onclick="checkSingle(this, false, 'chk1-fb', 'chk1', 'Not quite! Deleting removes the block.', 'لأ! المسح مش ده.')">Deleting</button>
+          </div>
+          <div class="feedback" id="chk1-fb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 2 & 3: BALLERINA DANCE + SPEED INPUT -->
+    <section id="act2">
+      <div class="section-card">
+        <span class="section-badge badge-pink" data-en="ACTIVITIES 2 & 3 • DANCE WITH INPUT" data-ar="النشاطين 2 و 3 • الرقص مع input للسرعة">ACTIVITIES 2 & 3 • DANCE WITH INPUT</span>
+        <h2 class="section-title" data-en="Ballerina Dance Block + Custom Speed Input!" data-ar="بلوك رقصة Ballerina + التحكم في السرعة (input)">Ballerina Dance Block + Custom Speed Input!</h2>
+        <p class="section-subtitle"
+           data-en="First create a [dance] block that cycles through ballerina-a → d → b → c → a. Then Right-click → Edit → Add an input (number or text) named [speed] to control the wait time!"
+           data-ar="الأول بنعمل بلوك [dance] بيبدّل بين ballerina-a ← d ← b ← c ← a. وبعدين كليك يمين ← Edit ← Add an input ونسميه [speed] عشان نتحكم في وقت الانتظار!">
+          First create a <code>dance</code> block that cycles through <code>ballerina-a → d → b → c → a</code>. Then <strong>Right-click → Edit → Add an input</strong> named <code>speed</code> to control the wait time!
+        </p>
+
+        <div class="split-grid">
+          <div>
+            <div class="dance-stage">
+              <div id="ballerina-emoji" style="font-size:4.6rem;transition:transform 0.2s ease;">🩰</div>
+              <div class="costume-badge" id="costume-label">ballerina-a</div>
+            </div>
+            <div class="speed-control">
+              <label for="speed-slider" style="font-weight:800;color:var(--navy);">
+                <span data-en="Input [speed] (wait seconds):" data-ar="قيمة [speed] (ثواني الانتظار):">Input [speed] (wait seconds):</span>
+                <span id="speed-val" style="color:var(--myblock-dark);font-family:var(--font-mono);">0.5s</span>
+              </label>
+              <input type="range" id="speed-slider" min="0.15" max="1.2" step="0.05" value="0.5" oninput="updateSpeed(this.value)" />
+              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-green" onclick="startDance()" data-en="🚩 Start Dance" data-ar="🚩 ابدأ الرقص">🚩 Start Dance</button>
+                <button type="button" class="btn btn-light" onclick="stopDance()" data-en="⏹ Stop" data-ar="⏹ إيقاف">⏹ Stop</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;">
+            <div class="scratch-stack">
+              <div class="s-block s-define">define <span class="s-param">dance</span> <span class="s-param">speed</span></div>
+              <div class="s-block s-looks">switch costume to <span class="s-input">ballerina-a ▾</span></div>
+              <div class="s-block s-control">wait <span class="s-param">speed</span> seconds</div>
+              <div class="s-block s-looks">switch costume to <span class="s-input">ballerina-d ▾</span></div>
+              <div class="s-block s-control">wait <span class="s-param">speed</span> seconds</div>
+              <div class="s-block s-looks">switch costume to <span class="s-input">ballerina-b ▾</span></div>
+              <div class="s-block s-control">wait <span class="s-param">speed</span> seconds</div>
+              <div class="s-block s-looks">switch costume to <span class="s-input">ballerina-c ▾</span></div>
+              <div class="s-block s-control">wait <span class="s-param">speed</span> seconds</div>
+              <div class="s-block s-looks">switch costume to <span class="s-input">ballerina-a ▾</span></div>
+            </div>
+
+            <div class="scratch-stack">
+              <div class="s-block s-event">when 🚩 clicked</div>
+              <div class="s-block s-control">repeat <span class="s-input">10</span></div>
+              <div class="s-loop-wrap">
+                <div class="s-block s-myblock">dance <span class="s-input" id="call-speed-chip">0.5</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="activity-box">
+          <div class="activity-title">⚡ <span data-en="Quick Check — Input Magic" data-ar="سؤال سريع — سر الـ Input">Quick Check — Input Magic</span></div>
+          <p data-en="What happens if we give the [dance] block a SMALLER speed number (like 0.2 instead of 1)?" data-ar="إيه اللي بيحصل لو حطينا رقم speed أصغر (زي 0.2 بدل 1)؟">What happens if we give the <code>dance</code> block a <strong>SMALLER</strong> speed number (like <code>0.2</code> instead of <code>1</code>)?</p>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="checkSingle(this, true, 'chk2-fb', 'chk2', 'Yes! Smaller wait time = FASTER dance! ⭐', 'صح! وقت انتظار أقل يعني رقصة أسرع! ⭐')">She dances FASTER</button>
+            <button type="button" class="opt-btn" onclick="checkSingle(this, false, 'chk2-fb', 'chk2', 'Try moving the slider left to 0.15 to see!', 'جرّب تحرك السلايدر ناحية 0.15 وهتشوف!')">She dances SLOWER</button>
+          </div>
+          <div class="feedback" id="chk2-fb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL QUIZ -->
+    <section id="quiz">
+      <div class="section-card">
+        <span class="section-badge" data-en="🏆 FINAL MISSION" data-ar="🏆 المهمة النهائية">🏆 FINAL MISSION</span>
+        <h2 class="section-title" data-en="Final Mission Quiz (5 Questions)" data-ar="اختبار المهمة النهائية (5 أسئلة)">Final Mission Quiz (5 Questions)</h2>
+
+        <div class="quiz-q">
+          <h4>1. Which Scratch category lets you create your own custom block?</h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(0, true, this)">My Blocks (Pink)</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(0, false, this)">Sound</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>2. To jump UP in Scratch, we use:</h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(1, true, this)">change y by 10</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(1, false, this)">change y by -10</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>3. Which block explains the steps inside a custom block?</h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(2, true, this)">define [block name]</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(2, false, this)">hide</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>4. Using your custom block inside your script is called:</h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(3, true, this)">Calling</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(3, false, this)">Saving</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>5. How do you add an input like [speed] to an existing custom block?</h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(4, true, this)">Right-click define → Edit → Add an input</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(4, false, this)">Delete the Sprite</button>
+          </div>
+        </div>
+
+        <div class="quiz-result" id="quiz-result">
+          <h3 id="quiz-score-text" style="font-size:1.5rem;color:var(--navy);">🎉 5 / 5</h3>
+          <p id="quiz-msg" style="font-weight:700;margin-top:6px;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECAP NOTEBOOK -->
+    <section id="recap">
+      <div class="section-card">
+        <span class="section-badge" data-en="📒 RECAP NOTEBOOK" data-ar="📒 كراسة المراجعة">📒 RECAP NOTEBOOK</span>
+        <h2 class="section-title" data-en="Quick Summary" data-ar="ملخص سريع للحصة">Quick Summary</h2>
+        <div class="recap-grid">
+          <div class="recap-item"><strong>Functions (My Blocks)</strong><span>Custom pink blocks you invent yourself.</span></div>
+          <div class="recap-item"><strong>Jump Block</strong><span>change y by +10 → wait 1s → change y by -10.</span></div>
+          <div class="recap-item"><strong>define</strong><span>Explains the steps inside your block.</span></div>
+          <div class="recap-item"><strong>Calling</strong><span>Using your block anywhere in your script.</span></div>
+          <div class="recap-item"><strong>Input (speed)</strong><span>A value passed into the block to customize it.</span></div>
+          <div class="recap-item"><strong>Edit Block</strong><span>Right-click define → Edit → Add an input.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOMEWORK CARD -->
+    <section id="homework">
+      <div class="hw-card">
+        <h2 style="font-size:1.5rem;margin-bottom:6px;">📝 <span data-en="Home Work" data-ar="الواجب المنزلي">Home Work</span></h2>
+        <p style="font-size:1.08rem;font-weight:800;"
+           data-en="Ask your teacher about home work from the worksheet."
+           data-ar="اسأل المدرس بتاعك عن واجب الـ worksheet.">
+          Ask your teacher about home work from the worksheet.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer><strong>YC School</strong> — Learn, Create, Explore.</footer>
+
+  <script>
+    // ============================================================
+    // CORE STATE, BILINGUAL & AUDIO
+    // ============================================================
+    let currentLang = 'en';
+    const earnedKeys = new Set();
+    const quizAnswered = {};
+    let audioCtx = null;
+
+    function addStar(key) {
+      if (earnedKeys.has(key)) return;
+      earnedKeys.add(key);
+      const stars = Math.min(8, earnedKeys.size);
+      document.getElementById('stars-count').textContent = stars;
+      document.getElementById('progress-fill').style.width = ((stars / 8) * 100) + '%';
+    }
+
+    function playTone(freq = 440, dur = 0.12) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === 'ar' ? 'ar' : 'en';
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+      document.querySelectorAll('[data-en][data-ar]').forEach(el => {
+        el.textContent = el.getAttribute(lang === 'ar' ? 'data-ar' : 'data-en');
+      });
+    }
+
+    // ============================================================
+    // ACTIVITY 1: JUMP BLOCK SIMULATOR
+    // ============================================================
+    let isJumping = false;
+    function doJump() {
+      if (isJumping) return;
+      isJumping = true;
+      const sp = document.getElementById('jump-sprite');
+      const st = document.getElementById('jump-status');
+      sp.style.transform = 'translateY(-78px)';
+      st.textContent = 'y: +10 (Jumping UP! wait 1s...)';
+      playTone(580, 0.12);
+      addStar('jump');
+      setTimeout(() => {
+        sp.style.transform = 'translateY(0)';
+        st.textContent = 'y: 0 (Back DOWN!)';
+        playTone(340, 0.12);
+        isJumping = false;
+      }, 950);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        doJump();
+      }
+    });
+
+    // ============================================================
+    // ACTIVITIES 2 & 3: BALLERINA DANCE + SPEED INPUT
+    // ============================================================
+    const dancePoses = [
+      { label: 'ballerina-a', emoji: '🩰', scale: 'scale(1) rotate(0deg)' },
+      { label: 'ballerina-d', emoji: '💃', scale: 'scale(1.08) rotate(-10deg)' },
+      { label: 'ballerina-b', emoji: '🤸‍♀️', scale: 'scale(1.05) rotate(8deg)' },
+      { label: 'ballerina-c', emoji: '🕺', scale: 'scale(1.08) rotate(-6deg)' },
+      { label: 'ballerina-a', emoji: '🩰', scale: 'scale(1) rotate(0deg)' }
+    ];
+    let danceIdx = 0;
+    let danceSpeed = 0.5;
+    let danceTimer = null;
+
+    function updateSpeed(val) {
+      danceSpeed = parseFloat(val);
+      document.getElementById('speed-val').textContent = danceSpeed.toFixed(2) + 's';
+      document.getElementById('call-speed-chip').textContent = danceSpeed.toFixed(2);
+      if (danceTimer) { stopDance(); startDance(); }
+    }
+
+    function stepDance() {
+      const p = dancePoses[danceIdx];
+      const em = document.getElementById('ballerina-emoji');
+      em.textContent = p.emoji;
+      em.style.transform = p.scale;
+      document.getElementById('costume-label').textContent = p.label;
+      danceIdx = (danceIdx + 1) % dancePoses.length;
+    }
+
+    function startDance() {
+      if (danceTimer) return;
+      addStar('dance');
+      stepDance();
+      danceTimer = setInterval(stepDance, danceSpeed * 1000);
+    }
+
+    function stopDance() {
+      clearInterval(danceTimer);
+      danceTimer = null;
+    }
+
+    // ============================================================
+    // CHECKS, QUIZ & CONFETTI
+    // ============================================================
+    function checkSingle(btn, isCorrect, fbId, starKey, msgEn, msgAr) {
+      const fb = document.getElementById(fbId);
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      fb.style.color = isCorrect ? 'var(--green)' : 'var(--red)';
+      fb.textContent = currentLang === 'ar' ? msgAr : msgEn;
+      if (isCorrect) { addStar(starKey); playTone(660, 0.14); }
+    }
+
+    function answerQuiz(qIdx, isCorrect, btn) {
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      quizAnswered[qIdx] = isCorrect;
+      if (isCorrect) addStar('q' + qIdx);
+      if (Object.keys(quizAnswered).length === 5) {
+        const sc = Object.values(quizAnswered).filter(Boolean).length;
+        document.getElementById('quiz-result').style.display = 'block';
+        document.getElementById('quiz-score-text').textContent = `🎉 ${sc} / 5`;
+        document.getElementById('quiz-msg').textContent = currentLang === 'ar'
+          ? 'عاش يا بطل! خلصت الحصة 10 بنجاح!'
+          : 'Bravo! You mastered Scratch Functions!';
+        if (sc >= 4) launchConfetti();
+      }
+    }
+
+    function launchConfetti() {
+      const c = document.getElementById('confetti-canvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const cols = ['#0755E8','#FF6680','#FFCC00','#FF9638','#16A34A'];
+      const pts = Array.from({length:80}, () => ({ x:Math.random()*c.width, y:-20-Math.random()*180, r:5+Math.random()*5, c:cols[Math.floor(Math.random()*cols.length)], vy:3+Math.random()*4 }));
+      let f = 0;
+      function tick() {
+        ctx.clearRect(0,0,c.width,c.height);
+        pts.forEach(p => { p.y += p.vy; ctx.fillStyle = p.c; ctx.fillRect(p.x,p.y,p.r,p.r*0.6); });
+        if (++f < 120) requestAnimationFrame(tick); else ctx.clearRect(0,0,c.width,c.height);
+      }
+      tick();
+    }
+  </script>
+</body>
+</html>

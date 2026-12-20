@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School — Python Level 3 • Session 7 (Part 2 of 3)</title>
+
+  <!-- Google Fonts: Cairo + Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['"Fira Code"', 'Consolas', 'monospace'],
+          },
+          colors: {
+            yc: {
+              royal: '#0755E8',
+              sky: '#13A8E8',
+              navy: '#142D60',
+              yellow: '#FFCC00',
+              orange: '#FF9638',
+              mint: '#10B981',
+              ruby: '#EF4444',
+              light: '#DCEBFF',
+              ice: '#F3F8FF',
+              canvas: '#F7F9FC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #F7F9FC;
+      color: #142D60;
+      overflow-x: hidden;
+    }
+
+    /* Strictly LTR for all Python code and terminal outputs */
+    .code-ltr {
+      direction: ltr !important;
+      text-align: left !important;
+      unicode-bidi: isolate;
+      font-family: 'Fira Code', Consolas, monospace;
+    }
+
+    /* Bilingual toggle rules */
+    body.mode-en .ar-text {
+      display: none !important;
+    }
+    body.mode-bi .ar-text {
+      display: block;
+    }
+    body.mode-bi span.ar-text {
+      display: inline-block;
+    }
+
+    /* Custom Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(19, 168, 232, 0.35)); }
+      50% { filter: drop-shadow(0 0 14px rgba(255, 204, 0, 0.7)); }
+    }
+    @keyframes coinFlow {
+      0% { stroke-dashoffset: 48; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes radarSweep {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes popStar {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.35) rotate(10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .anim-float { animation: floatSlow 3.5s ease-in-out infinite; }
+    .anim-glow { animation: pulseGlow 2.6s ease-in-out infinite; }
+    .anim-flow {
+      stroke-dasharray: 8 8;
+      animation: coinFlow 1.2s linear infinite;
+    }
+    .anim-radar {
+      transform-origin: 70px 75px;
+      animation: radarSweep 4s linear infinite;
+    }
+    .star-pop {
+      animation: popStar 0.5s ease-out;
+    }
+
+    /* Syntax Highlighting */
+    .py-kw { color: #60A5FA; font-weight: 700; }
+    .py-fn { color: #FBBF24; font-weight: 600; }
+    .py-str { color: #34D399; }
+    .py-num { color: #F472B6; }
+    .py-cm { color: #94A3B8; font-style: italic; }
+    .py-op { color: #E2E8F0; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3F8FF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #93C5FD;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0755E8;
+    }
+  </style>
+</head>
+<body class="mode-bi min-h-screen flex flex-col">
+
+  <!-- Toast / Message Box (Replaces alert) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toast-inner" class="bg-yc-navy text-white px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-yc-yellow flex items-center gap-3 max-w-sm">
+      <span id="toast-icon" class="text-2xl">⭐</span>
+      <div>
+        <p id="toast-msg-en" class="font-bold text-sm leading-snug"></p>
+        <p id="toast-msg-ar" class="ar-text text-xs text-yc-yellow font-semibold mt-0.5" dir="rtl"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKY HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-yc-light shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- YC School Custom SVG Logo & Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-yc-ice border border-yc-light flex items-center justify-center shadow-inner shrink-0">
+          <!-- Custom YC School Logo SVG inspired by official emblem -->
+          <svg viewBox="0 0 100 100" class="w-10 h-10" aria-label="YC School Logo">
+            <defs>
+              <linearGradient id="ycBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#13A8E8" />
+                <stop offset="100%" stop-color="#0755E8" />
+              </linearGradient>
+            </defs>
+            <!-- Sun Circle -->
+            <circle cx="48" cy="24" r="12" fill="#FFCC00" />
+            <!-- Left Bubbles -->
+            <circle cx="20" cy="30" r="3.8" fill="#13A8E8" />
+            <circle cx="15" cy="43" r="3.6" fill="#38BDF8" />
+            <circle cx="23" cy="56" r="2.8" fill="#0755E8" />
+            <circle cx="29" cy="64" r="1.8" fill="#13A8E8" />
+            <!-- Right Sparkle & Dots -->
+            <path d="M82 14 Q82 22 90 22 Q82 22 82 30 Q82 22 74 22 Q82 22 82 14 Z" fill="#13A8E8" />
+            <circle cx="80" cy="45" r="4.8" fill="#1D4ED8" />
+            <circle cx="69" cy="60" r="2.8" fill="#3B82F6" />
+            <!-- Dynamic Y Ribbon -->
+            <path d="M27 39 C38 41, 45 48, 49 56 C55 44, 65 34, 74 30 C77 29, 78 32, 75 35 C63 47, 52 63, 52 75 C52 84, 61 84, 71 72 C74 68, 78 70, 76 75 C70 88, 56 94, 45 92 C34 90, 32 76, 38 62 C36 53, 31 46, 25 41 C24 40, 25 39, 27 39 Z" fill="url(#ycBlueGrad)" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-black text-lg sm:text-xl tracking-tight text-yc-navy">YC SCHOOL</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-yc-royal text-white shadow-sm">
+              Level 3 • Session 7 (Part 2/3)
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 font-semibold">
+            Capstone Project Upgrade • <span class="ar-text text-yc-royal font-bold" dir="rtl">تطوير المشروع النهائي (الجزء ٢ من ٣)</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Stars Counter + Language Toggle -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Live Stars Counter -->
+        <div id="star-badge" class="flex items-center gap-2 bg-amber-50 border-2 border-yc-yellow px-3.5 py-1.5 rounded-2xl shadow-sm">
+          <span id="star-icon" class="text-xl">⭐</span>
+          <div class="leading-tight">
+            <span id="star-count" class="font-black text-yc-navy text-sm sm:text-base">0 / 8</span>
+            <span class="block text-[10px] font-bold text-amber-700 uppercase tracking-wider">Stars</span>
+          </div>
+        </div>
+
+        <!-- Instant Language Toggle -->
+        <button id="lang-toggle" onclick="toggleLanguage()" class="px-3.5 py-2 rounded-2xl bg-yc-ice hover:bg-yc-light border-2 border-yc-sky/40 text-yc-navy font-extrabold text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-sm active:scale-95">
+          <span>🌐</span>
+          <span id="lang-label">EN | عربي + English</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
+
+    <!-- HERO & SHARED OPENING BANNER -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-yc-navy via-[#0D3B8E] to-yc-royal text-white p-6 sm:p-8 shadow-xl border-2 border-yc-sky/30">
+      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-yc-sky/15 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-12 -bottom-12 w-56 h-56 rounded-full bg-yc-yellow/15 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-yc-yellow text-xs font-extrabold">
+            <span>🚀 PYTHON LEVEL 3 — CAPSTONE PART 2 OF 3</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-black leading-tight">
+            Project Upgrade (Part 2): Checking & Managing Data!
+          </h1>
+          <p class="ar-text text-lg sm:text-xl font-bold text-yc-yellow" dir="rtl">
+            تطوير المشروع (الجزء الثاني): فحص البيانات وإدارتها بذكاء!
+          </p>
+
+          <!-- IDE File Checkpoint Banner (From Slide) -->
+          <div class="mt-4 bg-white/10 backdrop-blur-sm border-2 border-yc-yellow/70 rounded-2xl p-4 flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-yc-yellow text-yc-navy flex items-center justify-center text-2xl shrink-0 font-black shadow">
+              💾
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-black uppercase tracking-wider bg-yc-yellow text-yc-navy px-2 py-0.5 rounded-md">
+                  IDE File Checkpoint
+                </span>
+                <span class="text-xs text-sky-200 font-semibold">Session 6 ➔ Session 7 ➔ Session 8</span>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-white">
+                "Open your saved <code class="code-ltr bg-yc-navy/80 text-yc-yellow px-1.5 py-0.5 rounded">.py</code> file from Session 6! Today we add 2 new functions to upgrade our project, then save again for the Finale in Session 8."
+              </p>
+              <p class="ar-text text-xs sm:text-sm text-sky-100 font-semibold" dir="rtl">
+                "افتح ملف <span class="code-ltr bg-yc-navy/80 text-yc-yellow px-1.5 py-0.5 rounded">.py</span> المحفوظ من الحصة 6! اليوم سنضيف دالتين (2 Functions) لتطوير مشروعنا، ثم نحفظه مرة أخرى للحلقة الأخيرة في الحصة 8."
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Recap Strip of Session 6 -->
+        <div class="lg:col-span-4 bg-yc-navy/70 border border-white/20 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky">⏪ Session 6 Quick Recap</span>
+            <span class="text-xs bg-yc-mint/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full font-bold">Already Saved!</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-white/10 border border-white/10">
+              <div class="font-extrabold text-yc-yellow">🏧 Track A (ATM System)</div>
+              <p class="text-slate-200 mt-0.5">Dictionary <code class="code-ltr text-sky-300">accounts</code> + <code class="code-ltr text-emerald-300">withdrawal(user)</code> + <code class="code-ltr text-emerald-300">deposit(user)</code></p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white/10 border border-white/10">
+              <div class="font-extrabold text-yc-orange">🏆 Track B (Mini Quiz)</div>
+              <p class="text-slate-200 mt-0.5">Dictionary <code class="code-ltr text-sky-300">quiz</code> + <code class="code-ltr text-emerald-300">add_q()</code> + <code class="code-ltr text-emerald-300">play()</code></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTANT DUAL-PROJECT CHOICE SWITCHER -->
+    <section aria-label="Project Choice Switcher" class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-yc-light">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-yc-navy flex items-center gap-2">
+            <span>🧭 Choose Your Continuing Project Track (Part 2 of 3):</span>
+          </h2>
+          <p class="ar-text text-xs sm:text-sm text-slate-600 font-semibold" dir="rtl">
+            اختر مسار المشروع الذي بدأته في الحصة 6 لإضافة دوال الحصة 7 (الجزء ٢ من ٣):
+          </p>
+        </div>
+
+        <!-- Switcher Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full md:w-auto">
+          <button id="btn-track-a" onclick="switchTrack('A')" class="track-btn px-4 py-3 rounded-2xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 border-2 bg-yc-royal text-white border-yc-royal shadow-md">
+            <span class="text-lg">🏧</span>
+            <div class="text-left">
+              <div>Track A: ATM Project</div>
+              <div class="text-[11px] font-semibold opacity-90">Balance & Transfer</div>
+            </div>
+          </button>
+
+          <button id="btn-track-b" onclick="switchTrack('B')" class="track-btn px-4 py-3 rounded-2xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 border-2 bg-yc-ice text-yc-navy border-yc-light hover:border-yc-orange">
+            <span class="text-lg">🏆</span>
+            <div class="text-left">
+              <div>Track B: Mini Quiz</div>
+              <div class="text-[11px] font-semibold opacity-75">Show & Safe Delete</div>
+            </div>
+          </button>
+
+          <button id="btn-track-both" onclick="switchTrack('BOTH')" class="track-btn px-4 py-3 rounded-2xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 border-2 bg-yc-ice text-yc-navy border-yc-light hover:border-yc-sky">
+            <span class="text-lg">👀</span>
+            <div class="text-left">
+              <div>Side-by-Side</div>
+              <div class="text-[11px] font-semibold opacity-75">Instructor View</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN TRACKS CONTAINER (Switches between single column and 2-column Side-by-Side) -->
+    <div id="tracks-wrapper" class="grid grid-cols-1 gap-8">
+
+      <!-- ===================================================================== -->
+      <!-- TRACK A: OFFICIAL SLIDES PROJECT — ATM PART 2 (BALANCE & TRANSFER)    -->
+      <!-- ===================================================================== -->
+      <section id="track-a-section" class="space-y-6">
+        
+        <!-- Track A Header Card -->
+        <div class="bg-gradient-to-r from-yc-royal to-yc-sky text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-white text-yc-royal flex items-center justify-center text-3xl shadow-md shrink-0">
+              🏧
+            </div>
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider bg-yc-navy/40 px-2.5 py-0.5 rounded-full">Track A • Official Slides Project</span>
+              <h2 class="text-xl sm:text-2xl font-black mt-1">ATM Project — Part 2: Balance Info & Transfer</h2>
+              <p class="ar-text text-sm text-sky-100 font-bold" dir="rtl">مشروع ماكينة الصراف الآلي (الجزء ٢): الاستعلام عن الرصيد وتحويل الأموال</p>
+            </div>
+          </div>
+          <div class="bg-white/15 border border-white/25 rounded-2xl px-4 py-2 text-xs font-bold">
+            New Functions Today: <code class="code-ltr text-yc-yellow font-bold">balanceInformation()</code> & <code class="code-ltr text-yc-yellow font-bold">transfer()</code>
+          </div>
+        </div>
+
+        <!-- TRACK A — STEP 1: balanceInformation(user) -->
+        <article class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-yc-light space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-yc-light text-yc-royal text-xs font-black">Step 1 • Function #3</span>
+              <h3 class="text-lg sm:text-xl font-black text-yc-navy mt-1">1. Balance Information (<code class="code-ltr text-yc-royal">balanceInformation(user)</code>)</h3>
+              <p class="ar-text text-sm text-slate-600 font-bold" dir="rtl">دالة عرض الرصيد الحالي للمستخدم من القاموس <span class="code-ltr text-yc-royal">accounts[user]</span></p>
+            </div>
+            <button onclick="awardStar('a-step1', 'Explored balanceInformation(user)!', 'أحسنت! فهمت دالة عرض الرصيد!')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-yc-yellow text-yc-navy font-extrabold text-xs transition active:scale-95">
+              ⭐ Mark Understood (+1 Star)
+            </button>
+          </div>
+
+          <!-- Visual + Live Code Pair -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+            
+            <!-- Left: Custom Animated SVG Visual Metaphor -->
+            <div class="xl:col-span-6 bg-yc-ice rounded-2xl p-4 border-2 border-yc-light flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-yc-royal uppercase tracking-wider">🔍 Visual Metaphor: Digital ATM Screen</span>
+                <select id="svg-atm-user" onchange="updateAtmBalanceSvg()" class="code-ltr text-xs font-bold bg-white border border-yc-sky rounded-lg px-2.5 py-1 text-yc-navy shadow-sm">
+                  <option value="sama">user = "sama"</option>
+                  <option value="saif">user = "saif"</option>
+                  <option value="joiria">user = "joiria"</option>
+                </select>
+              </div>
+
+              <!-- Custom Inline SVG -->
+              <svg viewBox="0 0 360 190" class="w-full h-auto rounded-xl bg-white border border-yc-light shadow-inner">
+                <!-- ATM Machine Frame -->
+                <rect x="20" y="14" width="210" height="162" rx="18" fill="#142D60" />
+                <rect x="34" y="28" width="182" height="106" rx="12" fill="#0F172A" stroke="#13A8E8" stroke-width="2.5" />
+                <!-- Screen Header -->
+                <text x="46" y="48" fill="#38BDF8" font-family="Fira Code, monospace" font-size="11" font-weight="bold">YC BANK ATM • SCREEN</text>
+                <line x1="44" y1="55" x2="206" y2="55" stroke="#1E293B" stroke-width="2" />
+                <!-- Dictionary Lookup Display -->
+                <text id="svg-bal-key" x="46" y="78" fill="#94A3B8" font-family="Fira Code, monospace" font-size="12">accounts["sama"]</text>
+                <text id="svg-bal-val" x="46" y="110" fill="#10B981" font-family="Fira Code, monospace" font-size="24" font-weight="bold">$1500.0</text>
+                <!-- Card Slot -->
+                <rect x="44" y="148" width="75" height="8" rx="4" fill="#334155" />
+                <rect x="135" y="145" width="70" height="14" rx="4" fill="#FFCC00" />
+                <text x="170" y="155" text-anchor="middle" fill="#142D60" font-family="Cairo, sans-serif" font-size="9" font-weight="bold">READ ONLY</text>
+
+                <!-- Animated Magnifying Glass Reading Dictionary -->
+                <g class="anim-float">
+                  <circle cx="268" cy="86" r="42" fill="#DCEBFF" fill-opacity="0.65" stroke="#0755E8" stroke-width="6" />
+                  <circle cx="268" cy="86" r="32" fill="none" stroke="#13A8E8" stroke-width="2" stroke-dasharray="4 4" />
+                  <text x="268" y="82" text-anchor="middle" fill="#142D60" font-family="Fira Code, monospace" font-size="11" font-weight="bold">Lookup</text>
+                  <text id="svg-lens-user" x="268" y="99" text-anchor="middle" fill="#0755E8" font-family="Fira Code, monospace" font-size="12" font-weight="bold">[sama]</text>
+                  <line x1="298" y1="116" x2="332" y2="150" stroke="#FF9638" stroke-width="10" stroke-linecap="round" />
+                </g>
+              </svg>
+
+              <p class="text-xs text-slate-600 font-semibold mt-2.5">
+                💡 Notice: Checking balance only <strong>reads</strong> <code class="code-ltr text-yc-royal">accounts[user]</code> — it does NOT change the money!
+                <span class="ar-text text-yc-navy mt-0.5" dir="rtl">لاحظ: الاستعلام عن الرصيد يقرأ القيمة فقط ولا يغير الرصيد!</span>
+              </p>
+            </div>
+
+            <!-- Right: Exact Slide Code & Live Preview -->
+            <div class="xl:col-span-6 flex flex-col justify-between bg-[#0F172A] text-slate-100 rounded-2xl p-4 border-2 border-yc-navy shadow-inner">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-yc-yellow uppercase tracking-wider">🐍 Exact Slide Python Code</span>
+                  <button onclick="copyCodeBlock('code-a-1')" class="text-xs bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-lg font-bold transition">
+                    📋 Copy
+                  </button>
+                </div>
+                <pre id="code-a-1" class="code-ltr text-xs sm:text-sm leading-relaxed overflow-x-auto p-3 rounded-xl bg-slate-950/80 border border-slate-800"><span class="py-kw">def</span> <span class="py-fn">balanceInformation</span>(user):
+    <span class="py-fn">print</span>(<span class="py-str">"Your current balance is:"</span>, accounts[user])</pre>
+              </div>
+
+              <!-- Mini Live Console Output -->
+              <div class="mt-3 pt-3 border-t border-slate-800">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-bold text-emerald-400">▶ Live Console Output</span>
+                  <button onclick="runAtmBalanceDemo()" class="text-xs bg-yc-mint hover:bg-emerald-600 text-white px-3 py-1 rounded-lg font-extrabold transition shadow">
+                    ▶ Run Function
+                  </button>
+                </div>
+                <div id="console-a-1" class="code-ltr text-xs bg-black/70 text-emerald-300 p-3 rounded-xl border border-slate-800 min-h-[54px]">
+>>> balanceInformation("sama")
+Your current balance is: 1500.0</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TRACK A — STEP 2: transfer(sender) -->
+        <article class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-yc-light space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">Step 2 • Function #4 (2 Security Checks!)</span>
+              <h3 class="text-lg sm:text-xl font-black text-yc-navy mt-1">2. Money Transfer (<code class="code-ltr text-yc-royal">transfer(sender)</code>)</h3>
+              <p class="ar-text text-sm text-slate-600 font-bold" dir="rtl">دالة تحويل الأموال مع شرطين للأمان: (١) وجود حساب المستلم (٢) كفاية رصيد المرسل</p>
+            </div>
+            <button onclick="awardStar('a-step2', 'Mastered transfer(sender) logic!', 'رائع! أتقنت شروط تحويل الأموال!')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-yc-yellow text-yc-navy font-extrabold text-xs transition active:scale-95">
+              ⭐ Mark Understood (+1 Star)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+            
+            <!-- Left: Custom Animated SVG Golden Pipeline -->
+            <div class="xl:col-span-6 bg-yc-ice rounded-2xl p-4 border-2 border-yc-light flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-yc-royal uppercase tracking-wider">⚡ Visual Metaphor: Golden Transfer Pipeline</span>
+                <span class="text-[11px] font-bold bg-yc-yellow/40 text-yc-navy px-2 py-0.5 rounded-full">2 Nested Checks</span>
+              </div>
+
+              <svg viewBox="0 0 380 205" class="w-full h-auto rounded-xl bg-white border border-yc-light shadow-inner">
+                <!-- Sender Box -->
+                <rect x="14" y="34" width="104" height="84" rx="14" fill="#DCEBFF" stroke="#0755E8" stroke-width="2.5" />
+                <text x="66" y="56" text-anchor="middle" fill="#142D60" font-family="Cairo, sans-serif" font-size="11" font-weight="bold">SENDER</text>
+                <text x="66" y="76" text-anchor="middle" fill="#0755E8" font-family="Fira Code, monospace" font-size="13" font-weight="bold">sama</text>
+                <text x="66" y="98" text-anchor="middle" fill="#EF4444" font-family="Fira Code, monospace" font-size="12" font-weight="bold">-= amount</text>
+
+                <!-- Receiver Box -->
+                <rect x="262" y="34" width="104" height="84" rx="14" fill="#D1FAE5" stroke="#10B981" stroke-width="2.5" />
+                <text x="314" y="56" text-anchor="middle" fill="#142D60" font-family="Cairo, sans-serif" font-size="11" font-weight="bold">RECEIVER</text>
+                <text x="314" y="76" text-anchor="middle" fill="#047857" font-family="Fira Code, monospace" font-size="13" font-weight="bold">saif</text>
+                <text x="314" y="98" text-anchor="middle" fill="#10B981" font-family="Fira Code, monospace" font-size="12" font-weight="bold">+= amount</text>
+
+                <!-- Golden Pipeline -->
+                <line x1="118" y1="76" x2="262" y2="76" stroke="#FDE68A" stroke-width="12" stroke-linecap="round" />
+                <line x1="118" y1="76" x2="262" y2="76" stroke="#FF9638" stroke-width="4" class="anim-flow" />
+
+                <!-- Check Gate 1 & 2 Badges -->
+                <rect x="130" y="16" width="120" height="26" rx="8" fill="#142D60" />
+                <text x="190" y="33" text-anchor="middle" fill="#FFCC00" font-family="Fira Code, monospace" font-size="9.5" font-weight="bold">1. receiver in accounts</text>
+
+                <rect x="122" y="106" width="136" height="26" rx="8" fill="#0755E8" />
+                <text x="190" y="123" text-anchor="middle" fill="#FFFFFF" font-family="Fira Code, monospace" font-size="9.5" font-weight="bold">2. sender &gt;= amount</text>
+
+                <!-- Bottom Flow Summary -->
+                <rect x="20" y="148" width="340" height="44" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+                <text x="190" y="166" text-anchor="middle" fill="#142D60" font-family="Cairo, sans-serif" font-size="11" font-weight="bold">
+                  Both True? Subtract from sender &amp; Add to receiver!
+                </text>
+                <text x="190" y="182" text-anchor="middle" fill="#EF4444" font-family="Cairo, sans-serif" font-size="10.5" font-weight="bold">
+                  False? Print clear warning message without crashing!
+                </text>
+              </svg>
+
+              <div class="mt-2.5 grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-white p-2 rounded-xl border border-yc-light">
+                  <span class="font-black text-yc-royal">Check 1:</span> <code class="code-ltr">if receiver in accounts:</code>
+                </div>
+                <div class="bg-white p-2 rounded-xl border border-yc-light">
+                  <span class="font-black text-yc-orange">Check 2:</span> <code class="code-ltr">if accounts[sender] >= amount:</code>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Exact Slide Code -->
+            <div class="xl:col-span-6 flex flex-col justify-between bg-[#0F172A] text-slate-100 rounded-2xl p-4 border-2 border-yc-navy shadow-inner">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-yc-yellow uppercase tracking-wider">🐍 Exact Slide Python Code</span>
+                  <button onclick="copyCodeBlock('code-a-2')" class="text-xs bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-lg font-bold transition">
+                    📋 Copy
+                  </button>
+                </div>
+                <pre id="code-a-2" class="code-ltr text-xs leading-relaxed overflow-x-auto p-3 rounded-xl bg-slate-950/80 border border-slate-800"><span class="py-kw">def</span> <span class="py-fn">transfer</span>(sender):
+    receiver = <span class="py-fn">input</span>(<span class="py-str">"Enter account name to transfer: "</span>)
+    <span class="py-kw">if</span> receiver <span class="py-kw">in</span> accounts:
+        amount = <span class="py-fn">float</span>(<span class="py-fn">input</span>(<span class="py-str">"Enter amount to transfer: "</span>))
+        <span class="py-kw">if</span> accounts[sender] >= amount:
+            accounts[sender] -= amount
+            accounts[receiver] += amount
+            <span class="py-fn">print</span>(<span class="py-str">"Transfer done successfully! Your balance now is:"</span>, accounts[sender])
+        <span class="py-kw">else</span>:
+            <span class="py-fn">print</span>(<span class="py-str">"Your balance not enough!! Try again"</span>)
+    <span class="py-kw">else</span>:
+        <span class="py-fn">print</span>(<span class="py-str">"There is no account with this name!! Try again"</span>)</pre>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TRACK A — STEP 3: INTERACTIVE ATM PART-2 SIMULATOR -->
+        <article class="bg-gradient-to-br from-white to-yc-ice rounded-3xl p-5 sm:p-6 shadow-md border-2 border-yc-sky/50 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-yc-mint/20 text-emerald-800 text-xs font-black">Interactive Lab • Live Python Simulator</span>
+              <h3 class="text-lg sm:text-xl font-black text-yc-navy mt-1">3. Interactive ATM Part-2 Simulator</h3>
+              <p class="ar-text text-sm text-slate-600 font-bold" dir="rtl">جرب الاستعلام عن الرصيد والتحويل بين الحسابات (وجرب إدخال اسم خاطئ أو رصيد غير كافٍ!)</p>
+            </div>
+            <button onclick="resetAtmAccounts()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-yc-navy font-extrabold text-xs shadow-sm transition">
+              🔄 Reset Balances
+            </button>
+          </div>
+
+          <!-- Live Dictionary Accounts Cards -->
+          <div class="bg-yc-navy text-white rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="code-ltr text-xs font-bold text-yc-yellow">accounts = &#123; "sama": ..., "saif": ..., "joiria": ... &#125;</span>
+              <span class="text-[11px] text-sky-200 font-semibold">Live Dictionary Memory</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-white/10 border border-white/15 rounded-xl p-3 flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-sky-200 block">Account Key</span>
+                  <span class="code-ltr font-black text-base text-yc-yellow">"sama"</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs text-sky-200 block">Balance</span>
+                  <span id="atm-bal-sama" class="code-ltr font-black text-lg text-emerald-300">1500.0</span>
+                </div>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-xl p-3 flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-sky-200 block">Account Key</span>
+                  <span class="code-ltr font-black text-base text-yc-yellow">"saif"</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs text-sky-200 block">Balance</span>
+                  <span id="atm-bal-saif" class="code-ltr font-black text-lg text-emerald-300">800.0</span>
+                </div>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-xl p-3 flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-sky-200 block">Account Key</span>
+                  <span class="code-ltr font-black text-base text-yc-yellow">"joiria"</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs text-sky-200 block">Balance</span>
+                  <span id="atm-bal-joiria" class="code-ltr font-black text-lg text-emerald-300">2200.0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls & Console -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Controls -->
+            <div class="lg:col-span-6 bg-white rounded-2xl p-4 border-2 border-yc-light space-y-4">
+              <div>
+                <label class="block text-xs font-extrabold text-yc-navy mb-1">Active Logged-In User (<code class="code-ltr text-yc-royal">user / sender</code>):</label>
+                <select id="sim-atm-sender" class="code-ltr w-full p-2.5 rounded-xl border-2 border-yc-light bg-yc-ice font-bold text-sm text-yc-navy focus:border-yc-royal outline-none">
+                  <option value="sama">sama</option>
+                  <option value="saif">saif</option>
+                  <option value="joiria">joiria</option>
+                </select>
+              </div>
+
+              <!-- Action 1: Balance Info -->
+              <div class="pt-2 border-t border-slate-100">
+                <button onclick="simAtmBalance()" class="w-full py-2.5 px-4 rounded-xl bg-yc-sky hover:bg-yc-royal text-white font-extrabold text-sm transition shadow flex items-center justify-center gap-2">
+                  <span>🔍</span>
+                  <span>Run <code class="code-ltr">balanceInformation(user)</code></span>
+                </button>
+              </div>
+
+              <!-- Action 2: Transfer -->
+              <div class="pt-3 border-t border-slate-100 space-y-3">
+                <div class="text-xs font-black text-yc-navy uppercase tracking-wider">💸 Test <code class="code-ltr text-yc-royal">transfer(sender)</code>:</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Receiver Name (try "ali" to test error!):</label>
+                    <input id="sim-atm-receiver" type="text" value="saif" placeholder="e.g. saif or ali" class="code-ltr w-full p-2.5 rounded-xl border-2 border-yc-light focus:border-yc-royal outline-none text-sm font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Amount (try 9999 to test limit!):</label>
+                    <input id="sim-atm-amount" type="number" value="200" min="1" class="code-ltr w-full p-2.5 rounded-xl border-2 border-yc-light focus:border-yc-royal outline-none text-sm font-bold" />
+                  </div>
+                </div>
+                <button onclick="simAtmTransfer()" class="w-full py-2.5 px-4 rounded-xl bg-yc-royal hover:bg-yc-navy text-white font-extrabold text-sm transition shadow flex items-center justify-center gap-2">
+                  <span>⚡</span>
+                  <span>Execute <code class="code-ltr">transfer(sender)</code></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Terminal -->
+            <div class="lg:col-span-6 bg-[#0F172A] rounded-2xl p-4 border-2 border-yc-navy flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-yc-yellow">🖥️ ATM Python Console</span>
+                  <button onclick="clearConsole('sim-atm-console')" class="text-[11px] text-slate-400 hover:text-white font-bold">Clear</button>
+                </div>
+                <div id="sim-atm-console" class="code-ltr text-xs sm:text-sm text-emerald-300 bg-black/75 p-3.5 rounded-xl border border-slate-800 h-56 overflow-y-auto whitespace-pre-wrap leading-relaxed">Ready! Select a user and click Balance Info or Transfer.</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TRACK A — STEP 4: CHECKPOINT & HOMEWORK -->
+        <article class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-yc-yellow space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-yc-yellow text-yc-navy text-xs font-black">Checkpoint & Homework • Track A</span>
+              <h3 class="text-lg sm:text-xl font-black text-yc-navy mt-1">4. Full Combined Code (Sessions 6 + 7)</h3>
+              <p class="ar-text text-sm text-slate-600 font-bold" dir="rtl">الكود الكامل المدمج للحصتين 6 و 7 — احفظه في ملفك استعداداً لقائمة الاختيارات في الحصة 8!</p>
+            </div>
+            <button onclick="copyCodeBlock('full-code-a', true)" class="px-4 py-2 rounded-xl bg-yc-royal hover:bg-yc-navy text-white font-extrabold text-xs sm:text-sm transition shadow">
+              📋 Copy Full ATM Code
+            </button>
+          </div>
+
+          <pre id="full-code-a" class="code-ltr text-xs sm:text-sm leading-relaxed overflow-x-auto p-4 rounded-2xl bg-[#0F172A] text-slate-100 border-2 border-yc-navy"><span class="py-cm"># YC School — Python Level 3 | ATM Capstone Project (Sessions 6 + 7)</span>
+accounts = {
+    <span class="py-str">"sama"</span>: <span class="py-num">1500.0</span>,
+    <span class="py-str">"saif"</span>: <span class="py-num">800.0</span>,
+    <span class="py-str">"joiria"</span>: <span class="py-num">2200.0</span>
+}
+
+<span class="py-cm"># --- Session 6 Functions ---</span>
+<span class="py-kw">def</span> <span class="py-fn">withdrawal</span>(user):
+    amount = <span class="py-fn">float</span>(<span class="py-fn">input</span>(<span class="py-str">"Enter amount to withdraw: "</span>))
+    <span class="py-kw">if</span> accounts[user] >= amount:
+        accounts[user] -= amount
+        <span class="py-fn">print</span>(<span class="py-str">"Withdrawal done! New balance:"</span>, accounts[user])
+    <span class="py-kw">else</span>:
+        <span class="py-fn">print</span>(<span class="py-str">"Your balance not enough!! Try again"</span>)
+
+<span class="py-kw">def</span> <span class="py-fn">deposit</span>(user):
+    amount = <span class="py-fn">float</span>(<span class="py-fn">input</span>(<span class="py-str">"Enter amount to deposit: "</span>))
+    accounts[user] += amount
+    <span class="py-fn">print</span>(<span class="py-str">"Deposit done! New balance:"</span>, accounts[user])
+
+<span class="py-cm"># --- Session 7 Functions (New!) ---</span>
+<span class="py-kw">def</span> <span class="py-fn">balanceInformation</span>(user):
+    <span class="py-fn">print</span>(<span class="py-str">"Your current balance is:"</span>, accounts[user])
+
+<span class="py-kw">def</span> <span class="py-fn">transfer</span>(sender):
+    receiver = <span class="py-fn">input</span>(<span class="py-str">"Enter account name to transfer: "</span>)
+    <span class="py-kw">if</span> receiver <span class="py-kw">in</span> accounts:
+        amount = <span class="py-fn">float</span>(<span class="py-fn">input</span>(<span class="py-str">"Enter amount to transfer: "</span>))
+        <span class="py-kw">if</span> accounts[sender] >= amount:
+            accounts[sender] -= amount
+            accounts[receiver] += amount
+            <span class="py-fn">print</span>(<span class="py-str">"Transfer done successfully! Your balance now is:"</span>, accounts[sender])
+        <span class="py-kw">else</span>:
+            <span class="py-fn">print</span>(<span class="py-str">"Your balance not enough!! Try again"</span>)
+    <span class="py-kw">else</span>:
+        <span class="py-fn">print</span>(<span class="py-str">"There is no account with this name!! Try again"</span>)</pre>
+
+          <div class="bg-amber-50 border-2 border-yc-yellow rounded-2xl p-4 flex items-center gap-3">
+            <span class="text-2xl">📝</span>
+            <div>
+              <p class="font-black text-yc-navy text-sm">Homework (Track A): "Save your file and prepare to build the operation choice menu next session!"</p>
+              <p class="ar-text text-xs text-slate-700 font-bold mt-0.5" dir="rtl">الواجب: احفظ ملفك في البرنامج واستعد لبناء قائمة اختيارات العمليات في الحصة القادمة!</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TRACK B: KID-FRIENDLY PARALLEL PROJECT — MINI QUIZ PART 2 (~6 LINES)  -->
+      <!-- ===================================================================== -->
+      <section id="track-b-section" class="hidden space-y-6">
+
+        <!-- Track B Header Card -->
+        <div class="bg-gradient-to-r from-yc-orange to-yc-yellow text-yc-navy rounded-3xl p-5 sm:p-6 shadow-lg flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-yc-navy text-yc-yellow flex items-center justify-center text-3xl shadow-md shrink-0">
+              🏆
+            </div>
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider bg-yc-navy text-white px-2.5 py-0.5 rounded-full">Track B • Kid-Friendly Parallel Project</span>
+              <h2 class="text-xl sm:text-2xl font-black mt-1">Mini Quiz Game — Part 2: Show & Safe Delete (~6 Lines!)</h2>
+              <p class="ar-text text-sm text-yc-navy/90 font-bold" dir="rtl">لعبة المسابقة المصغرة (الجزء ٢): عرض الأسئلة وحذفها بأمان في ٦ أسطر فقط!</p>
+            </div>
+          </div>
+          <div class="bg-yc-navy text-white rounded-2xl px-4 py-2 text-xs font-bold">
+            New Functions Today: <code class="code-ltr text-yc-yellow font-bold">show_q()</code> & <code class="code-ltr text-yc-yellow font-bold">delete_q()</code>
+          </div>
+        </div>
+
+        <!-- TRACK B — STEP 1: show_q() -->
+        <article class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-yc-light space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-black">Step 1 • Function #3 (3 Lines)</span>
+              <h3 class="text-lg sm:text-xl font-black text-yc-navy mt-1">1. View All Questions (<code class="code-ltr text-yc-orange">show_q()</code>)</h3>
+              <p class="ar-text text-sm text-slate-600 font-bold" dir="rtl">دالة كاشف الأسئلة: تمر على كل سؤال في القاموس وتطبعه بدون كشف الإجابة!</p>
+            </div>
+            <button onclick="awardStar('b-step1', 'Explored show_q() Quiz Radar!', 'ممتاز! فهمت دالة كاشف الأسئلة!')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-yc-yellow text-yc-navy font-extrabold text-xs transition active:scale-95">
+              ⭐ Mark Understood (+1 Star)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+            
+            <!-- Left: Custom Animated SVG "Quiz Radar Scanner" -->
+            <div class="xl:col-span-6 bg-yc-ice rounded-2xl p-4 border-2 border-yc-light flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-yc-orange uppercase tracking-wider">📡 Visual Metaphor: Quiz Radar Scanner (كاشف الأسئلة)</span>
+                <span class="text-[11px] font-bold bg-yc-navy text-white px-2 py-0.5 rounded-full">Keys Only!</span>
+              </div>
+
+              <svg viewBox="0 0 380 190" class="w-full h-auto rounded-xl bg-white border border-yc-light shadow-inner">
+                <!-- Radar Dish on Left -->
+                <circle cx="70" cy="75" r="52" fill="#0F172A" stroke="#13A8E8" stroke-width="3" />
+                <circle cx="70" cy="75" r="34" fill="none" stroke="#1E293B" stroke-width="1.5" />
+                <circle cx="70" cy="75" r="16" fill="none" stroke="#1E293B" stroke-width="1.5" />
+                <!-- Rotating Radar Beam -->
+                <g class="anim-radar">
+                  <path d="M70 75 L70 23 A52 52 0 0 1 115 49 Z" fill="#10B981" fill-opacity="0.45" />
+                  <line x1="70" y1="75" x2="70" y2="23" stroke="#34D399" stroke-width="2.5" />
+                </g>
+                <circle cx="70" cy="75" r="5" fill="#FFCC00" />
+                <text x="70" y="148" text-anchor="middle" fill="#142D60" font-family="Cairo, sans-serif" font-size="11" font-weight="bold">for q in quiz:</text>
+                <text x="70" y="164" text-anchor="middle" fill="#0755E8" font-family="Cairo, sans-serif" font-size="10" font-weight="bold">كاشف الأسئلة</text>
+
+                <!-- Detected Question Cards (Answers Hidden!) -->
+                <rect x="145" y="20" width="218" height="42" rx="10" fill="#F3F8FF" stroke="#0755E8" stroke-width="2" />
+                <text x="158" y="45" fill="#142D60" font-family="Fira Code, monospace" font-size="11" font-weight="bold">- Capital of Egypt?</text>
+                <rect x="305" y="29" width="48" height="22" rx="6" fill="#142D60" />
+                <text x="329" y="43" text-anchor="middle" fill="#FFCC00" font-family="Cairo, sans-serif" font-size="9" font-weight="bold">HIDDEN</text>
+
+                <rect x="145" y="74" width="218" height="42" rx="10" fill="#F3F8FF" stroke="#0755E8" stroke-width="2" />
+                <text x="158" y="99" fill="#142D60" font-family="Fira Code, monospace" font-size="11" font-weight="bold">- 5 * 6 = ?</text>
+                <rect x="305" y="83" width="48" height="22" rx="6" fill="#142D60" />
+                <text x="329" y="97" text-anchor="middle" fill="#FFCC00" font-family="Cairo, sans-serif" font-size="9" font-weight="bold">HIDDEN</text>
+
+                <rect x="145" y="128" width="218" height="42" rx="10" fill="#F3F8FF" stroke="#0755E8" stroke-width="2" />
+                <text x="158" y="153" fill="#142D60" font-family="Fira Code, monospace" font-size="11" font-weight="bold">- Planet near Sun?</text>
+                <rect x="305" y="137" width="48" height="22" rx="6" fill="#142D60" />
+                <text x="329" y="151" text-anchor="middle" fill="#FFCC00" font-family="Cairo, sans-serif" font-size="9" font-weight="bold">HIDDEN</text>
+              </svg>
+
+              <p class="text-xs text-slate-600 font-semibold mt-2.5">
+                💡 Looping with <code class="code-ltr text-yc-royal">for q in quiz:</code> gives us ONLY the <strong>keys</strong> (questions) so players don't see the answers!
+                <span class="ar-text text-yc-navy mt-0.5" dir="rtl">التكرار على القاموس يعطينا المفاتيح (الأسئلة) فقط دون كشف الإجابات!</span>
+              </p>
+            </div>
+
+            <!-- Right: Code & Mini Live Console -->
+            <div class="xl:col-span-6 flex flex-col justify-between bg-[#0F172A] text-slate-100 rounded-2xl p-4 border-2 border-yc-navy shadow-inner">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-yc-yellow uppercase tracking-wider">🐍 Python Code (3 Lines)</span>
+                  <button onclick="copyCodeBlock('code-b-1')" class="text-xs bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-lg font-bold transition">
+                    📋 Copy
+                  </button>
+                </div>
+                <pre id="code-b-1" class="code-ltr text-xs sm:text-sm leading-relaxed overflow-x-auto p-3 rounded-xl bg-slate-950/80 border border-slate-800"><span class="py-kw">def</span> <span class="py-fn">show_q</span>():
+    <span class="py-kw">for</span> q <span class="py-kw">in</span> quiz:
+        <span class="py-fn">print</span>(<span class="py-str">"-"</span>, q)</pre>
+              </div>
+
+              <div class="mt-3 pt-3 border-t border-slate-800">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-bold text-emerald-400">▶ Live Console Output</span>
+                  <button onclick="runQuizShowDemo()" class="text-xs bg-yc-orange hover:bg-amber-600 text-white px-3 py-1 rounded-lg font-extrabold transition shadow">
+                    ▶ Run show_q()
+                  </button>
+                </div>
+                <div id="console-b-1" class="code-ltr text-xs bg-black/70 text-emerald-300 p-3 rounded-xl border border-slate-800 min-h-[70px]">
+>>> show_q()
+- Capital of Egypt?
+- 5 * 6 = ?
+- Planet closest to the Sun?</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TRACK B — STEP 2: delete_q() -->
+        <article class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-yc-light space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">Step 2 • Function #4 (Crash-Proof Guard!)</span>
+              <h3 class="text-lg sm:text-xl font-black text-yc-navy mt-1">2. Safely Delete a Question (<code class="code-ltr text-yc-orange">delete_q()</code>)</h3>
+              <p class="ar-text text-sm text-slate-600 font-bold" dir="rtl">درع الحذف الآمن: نتأكد أولاً بـ <span class="code-ltr text-yc-royal">if q in quiz:</span> قبل الحذف حتى لا يتوقف البرنامج بخطأ KeyError!</p>
+            </div>
+            <button onclick="awardStar('b-step2', 'Mastered Safe Delete Shield!', 'بطل! فهمت درع الحذف الآمن!')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-yc-yellow text-yc-navy font-extrabold text-xs transition active:scale-95">
+              ⭐ Mark Understood (+1 Star)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+            
+            <!-- Left: Custom Animated SVG "Safety Guard Shield" -->
+            <div class="xl:col-span-6 bg-yc-ice rounded-2xl p-4 border-2 border-yc-light flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-emerald-700 uppercase tracking-wider">🛡️ Visual Metaphor: Safety Guard Shield (درع الحذف الآمن)</span>
+                <span class="text-[11px] font-bold bg-yc-mint text-white px-2 py-0.5 rounded-full">Zero KeyError!</span>
+              </div>
+
+              <svg viewBox="0 0 380 195" class="w-full h-auto rounded-xl bg-white border border-yc-light shadow-inner">
+                <!-- Input Question -->
+                <rect x="14" y="64" width="96" height="58" rx="12" fill="#DCEBFF" stroke="#0755E8" stroke-width="2" />
+                <text x="62" y="88" text-anchor="middle" fill="#142D60" font-family="Cairo, sans-serif" font-size="11" font-weight="bold">Input q</text>
+                <text x="62" y="106" text-anchor="middle" fill="#0755E8" font-family="Fira Code, monospace" font-size="10" font-weight="bold">to delete</text>
+
+                <!-- Arrow to Shield -->
+                <line x1="110" y1="93" x2="144" y2="93" stroke="#0755E8" stroke-width="3" />
+                <polygon points="144,87 154,93 144,99" fill="#0755E8" />
+
+                <!-- Center Safety Guard Shield -->
+                <g class="anim-glow">
+                  <path d="M198 30 L244 48 L244 96 C244 128 224 148 198 160 C172 148 152 128 152 96 L152 48 Z" fill="#142D60" stroke="#FFCC00" stroke-width="3.5" />
+                  <text x="198" y="84" text-anchor="middle" fill="#FFCC00" font-family="Fira Code, monospace" font-size="11" font-weight="bold">if q in</text>
+                  <text x="198" y="101" text-anchor="middle" fill="#FFFFFF" font-family="Fira Code, monospace" font-size="11" font-weight="bold">quiz:</text>
+                  <text x="198" y="122" text-anchor="middle" fill="#38BDF8" font-family="Cairo, sans-serif" font-size="9.5" font-weight="bold">درع الحماية</text>
+                </g>
+
+                <!-- True Branch (Top Right) -->
+                <path d="M244 72 L272 46" stroke="#10B981" stroke-width="3" />
+                <rect x="272" y="20" width="96" height="54" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="2" />
+                <text x="320" y="42" text-anchor="middle" fill="#065F46" font-family="Fira Code, monospace" font-size="10.5" font-weight="bold">quiz.pop(q)</text>
+                <text x="320" y="60" text-anchor="middle" fill="#047857" font-family="Cairo, sans-serif" font-size="10" font-weight="bold">✅ "Deleted!"</text>
+
+                <!-- False Branch (Bottom Right) -->
+                <path d="M244 114 L272 140" stroke="#EF4444" stroke-width="3" />
+                <rect x="272" y="116" width="96" height="58" rx="10" fill="#FEE2E2" stroke="#EF4444" stroke-width="2" />
+                <text x="320" y="138" text-anchor="middle" fill="#991B1B" font-family="Cairo, sans-serif" font-size="9.5" font-weight="bold">else (Blocked!)</text>
+                <text x="320" y="156" text-anchor="middle" fill="#B91C1C" font-family="Cairo, sans-serif" font-size="9.5" font-weight="bold">🛡️ "Not found!"</text>
+              </svg>
+
+              <p class="text-xs text-slate-600 font-semibold mt-2.5">
+                🛡️ Without <code class="code-ltr text-yc-royal">if q in quiz:</code>, calling <code class="code-ltr text-yc-ruby">quiz.pop(q)</code> on a missing question crashes Python with <code class="code-ltr text-yc-ruby">KeyError</code>!
+                <span class="ar-text text-yc-navy mt-0.5" dir="rtl">بدون شرط التحقق، سيحدث خطأ KeyError ويتوقف البرنامج إذا لم يكن السؤال موجوداً!</span>
+              </p>
+            </div>
+
+            <!-- Right: Python Code -->
+            <div class="xl:col-span-6 flex flex-col justify-between bg-[#0F172A] text-slate-100 rounded-2xl p-4 border-2 border-yc-navy shadow-inner">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-yc-yellow uppercase tracking-wider">🐍 Python Code (7 Lines)</span>
+                  <button onclick="copyCodeBlock('code-b-2')" class="text-xs bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-lg font-bold transition">
+                    📋 Copy
+                  </button>
+                </div>
+                <pre id="code-b-2" class="code-ltr text-xs sm:text-sm leading-relaxed overflow-x-auto p-3 rounded-xl bg-slate-950/80 border border-slate-800"><span class="py-kw">def</span> <span class="py-fn">delete_q</span>():
+    q = <span class="py-fn">input</span>(<span class="py-str">"Question to delete: "</span>)
+    <span class="py-kw">if</span> q <span class="py-kw">in</span> quiz:
+        quiz.<span class="py-fn">pop</span>(q)
+        <span class="py-fn">print</span>(<span class="py-str">"Deleted!"</span>)
+    <span class="py-kw">else</span>:
+        <span class="py-fn">print</span>(<span class="py-str">"Question not found!"</span>)</pre>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TRACK B — STEP 3: INTERACTIVE MINI QUIZ PART-2 CONTROL BOARD -->
+        <article class="bg-gradient-to-br from-white to-amber-50/60 rounded-3xl p-5 sm:p-6 shadow-md border-2 border-yc-orange/50 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-yc-orange/20 text-orange-900 text-xs font-black">Interactive Lab • Live Quiz Board</span>
+              <h3 class="text-lg sm:text-xl font-black text-yc-navy mt-1">3. Interactive Mini Quiz Part-2 Control Board</h3>
+              <p class="ar-text text-sm text-slate-600 font-bold" dir="rtl">اضغط لعرض الأسئلة أو جرب حذف سؤال موجود أو غير موجود لتشاهد درع الحماية يعمل!</p>
+            </div>
+            <button onclick="resetQuizBank()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-yc-navy font-extrabold text-xs shadow-sm transition">
+              🔄 Reset Quiz Questions
+            </button>
+          </div>
+
+          <!-- Live Quiz Dictionary State -->
+          <div class="bg-yc-navy text-white rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="code-ltr text-xs font-bold text-yc-yellow">quiz = &#123; ... &#125; (Stored Questions Bank)</span>
+              <span id="quiz-count-badge" class="text-xs bg-yc-mint/20 text-emerald-300 px-2.5 py-0.5 rounded-full font-bold">3 Questions</span>
+            </div>
+            <div id="quiz-live-pills" class="flex flex-wrap gap-2 mt-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Controls -->
+            <div class="lg:col-span-6 bg-white rounded-2xl p-4 border-2 border-yc-light space-y-4">
+              <div>
+                <button onclick="simQuizShow()" class="w-full py-3 px-4 rounded-xl bg-yc-orange hover:bg-amber-600 text-white font-extrabold text-sm transition shadow flex items-center justify-center gap-2">
+                  <span>🔍</span>
+                  <span>Run <code class="code-ltr">show_q()</code></span>
+                </button>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                <label class="block text-xs font-black text-yc-navy uppercase tracking-wider">🗑️ Test <code class="code-ltr text-yc-ruby">delete_q()</code> Safety Guard:</label>
+                <p class="text-[11px] text-slate-500 font-semibold">Tip: Type an exact question like <code class="code-ltr text-yc-royal">5 * 6 = ?</code> OR a fake one like <code class="code-ltr text-yc-ruby">2 + 2 = ?</code></p>
+                <input id="sim-quiz-del-input" type="text" value="5 * 6 = ?" placeholder="Enter question to delete..." class="code-ltr w-full p-2.5 rounded-xl border-2 border-yc-light focus:border-yc-orange outline-none text-sm font-bold" />
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="simQuizDelete()" class="flex-1 py-2.5 px-4 rounded-xl bg-yc-ruby hover:bg-red-600 text-white font-extrabold text-sm transition shadow">
+                    🛡️ Execute <code class="code-ltr">delete_q()</code>
+                  </button>
+                  <button onclick="document.getElementById('sim-quiz-del-input').value='2 + 2 = ?'; simQuizDelete();" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-yc-navy font-extrabold text-xs transition border border-slate-300">
+                    Test Missing Key
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Console -->
+            <div class="lg:col-span-6 bg-[#0F172A] rounded-2xl p-4 border-2 border-yc-navy flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-yc-yellow">🖥️ Mini Quiz Python Console</span>
+                  <button onclick="clearConsole('sim-quiz-console')" class="text-[11px] text-slate-400 hover:text-white font-bold">Clear</button>
+                </div>
+                <div id="sim-quiz-console" class="code-ltr text-xs sm:text-sm text-emerald-300 bg-black/75 p-3.5 rounded-xl border border-slate-800 h-52 overflow-y-auto whitespace-pre-wrap leading-relaxed">Ready! Click "Run show_q()" or test "delete_q()".</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TRACK B — STEP 4: CHECKPOINT & HOMEWORK (~18 LINES TOTAL) -->
+        <article class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-yc-yellow space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-yc-yellow text-yc-navy text-xs font-black">Checkpoint & Homework • Track B</span>
+              <h3 class="text-lg sm:text-xl font-black text-yc-navy mt-1">4. Full Combined Code (Sessions 6 + 7 — ~18 Lines Total!)</h3>
+              <p class="ar-text text-sm text-slate-600 font-bold" dir="rtl">الكود الكامل المدمج للحصتين 6 و 7 — احفظه في ملفك استعداداً لقائمة اللعبة في الحصة 8!</p>
+            </div>
+            <button onclick="copyCodeBlock('full-code-b', true)" class="px-4 py-2 rounded-xl bg-yc-orange hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm transition shadow">
+              📋 Copy Full Quiz Code
+            </button>
+          </div>
+
+          <pre id="full-code-b" class="code-ltr text-xs sm:text-sm leading-relaxed overflow-x-auto p-4 rounded-2xl bg-[#0F172A] text-slate-100 border-2 border-yc-navy"><span class="py-cm"># YC School — Python Level 3 | Mini Quiz Game (Sessions 6 + 7)</span>
+quiz = {
+    <span class="py-str">"Capital of Egypt?"</span>: <span class="py-str">"Cairo"</span>,
+    <span class="py-str">"5 * 6 = ?"</span>: <span class="py-str">"30"</span>,
+    <span class="py-str">"Planet closest to the Sun?"</span>: <span class="py-str">"Mercury"</span>
+}
+
+<span class="py-cm"># --- Session 6 Functions ---</span>
+<span class="py-kw">def</span> <span class="py-fn">add_q</span>():
+    q = <span class="py-fn">input</span>(<span class="py-str">"New question: "</span>)
+    a = <span class="py-fn">input</span>(<span class="py-str">"Answer: "</span>)
+    quiz[q] = a
+
+<span class="py-kw">def</span> <span class="py-fn">play</span>():
+    <span class="py-kw">for</span> q <span class="py-kw">in</span> quiz:
+        ans = <span class="py-fn">input</span>(q + <span class="py-str">" "</span>)
+        <span class="py-kw">if</span> ans == quiz[q]:
+            <span class="py-fn">print</span>(<span class="py-str">"Correct!"</span>)
+
+<span class="py-cm"># --- Session 7 Functions (New!) ---</span>
+<span class="py-kw">def</span> <span class="py-fn">show_q</span>():
+    <span class="py-kw">for</span> q <span class="py-kw">in</span> quiz:
+        <span class="py-fn">print</span>(<span class="py-str">"-"</span>, q)
+
+<span class="py-kw">def</span> <span class="py-fn">delete_q</span>():
+    q = <span class="py-fn">input</span>(<span class="py-str">"Question to delete: "</span>)
+    <span class="py-kw">if</span> q <span class="py-kw">in</span> quiz:
+        quiz.<span class="py-fn">pop</span>(q)
+        <span class="py-fn">print</span>(<span class="py-str">"Deleted!"</span>)
+    <span class="py-kw">else</span>:
+        <span class="py-fn">print</span>(<span class="py-str">"Question not found!"</span>)</pre>
+
+          <div class="bg-amber-50 border-2 border-yc-yellow rounded-2xl p-4 flex items-center gap-3">
+            <span class="text-2xl">📝</span>
+            <div>
+              <p class="font-black text-yc-navy text-sm">Homework (Track B): "Save your <code class="code-ltr">.py</code> file in your IDE! Next session we add the Game Menu!"</p>
+              <p class="ar-text text-xs text-slate-700 font-bold mt-0.5" dir="rtl">الواجب: احفظ ملف <span class="code-ltr">.py</span> في برنامج البرمجة! الحصة القادمة سنضيف قائمة اللعبة الرئيسية!</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SHARED BOTTOM SECTION: INTERACTIVE SVG LINE-DRAWING MATCHING GAME     -->
+    <!-- ===================================================================== -->
+    <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-yc-light space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-yc-royal text-white text-xs font-black">🎮 Interactive Challenge • Earn up to +4 Stars!</span>
+          <h2 class="text-xl sm:text-2xl font-black text-yc-navy mt-1">SVG Line-Drawing Matching Game: Code ➔ Purpose</h2>
+          <p class="text-xs sm:text-sm text-slate-600 font-bold">
+            Click a Python snippet on the <strong>Left</strong>, then click its matching job on the <strong>Right</strong> to draw a glowing connection line!
+          </p>
+          <p class="ar-text text-xs sm:text-sm text-yc-royal font-bold mt-0.5" dir="rtl">
+            اضغط على الكود في اليسار ثم اضغط على وظيفته الصحيحة في اليمين لرسم خط التوصيل!
+          </p>
+        </div>
+
+        <button onclick="resetMatchingGame()" class="px-4 py-2 rounded-xl bg-yc-ice hover:bg-yc-light border border-yc-sky text-yc-navy font-extrabold text-xs transition">
+          🔄 Reset Lines
+        </button>
+      </div>
+
+      <!-- Matching Board Container -->
+      <div id="match-board" class="relative grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center py-2">
+        
+        <!-- SVG Overlay for Drawing Lines (Desktop/Tablet) -->
+        <svg id="match-svg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+        <!-- Left Column: Python Code Snippets -->
+        <div class="md:col-span-5 space-y-3 z-20">
+          <button data-left="1" onclick="selectMatchLeft(1)" class="match-left-btn w-full text-left p-3.5 rounded-2xl bg-yc-ice hover:bg-yc-light border-2 border-yc-light transition flex items-center justify-between gap-2 shadow-sm">
+            <code class="code-ltr text-xs sm:text-sm font-bold text-yc-navy">accounts[user]</code>
+            <span class="w-4 h-4 rounded-full bg-yc-royal border-2 border-white shadow shrink-0"></span>
+          </button>
+
+          <button data-left="2" onclick="selectMatchLeft(2)" class="match-left-btn w-full text-left p-3.5 rounded-2xl bg-yc-ice hover:bg-yc-light border-2 border-yc-light transition flex items-center justify-between gap-2 shadow-sm">
+            <code class="code-ltr text-xs sm:text-sm font-bold text-yc-navy">if receiver in accounts:</code>
+            <span class="w-4 h-4 rounded-full bg-yc-royal border-2 border-white shadow shrink-0"></span>
+          </button>
+
+          <button data-left="3" onclick="selectMatchLeft(3)" class="match-left-btn w-full text-left p-3.5 rounded-2xl bg-yc-ice hover:bg-yc-light border-2 border-yc-light transition flex items-center justify-between gap-2 shadow-sm">
+            <code class="code-ltr text-xs sm:text-sm font-bold text-yc-navy">for q in quiz: print("-", q)</code>
+            <span class="w-4 h-4 rounded-full bg-yc-royal border-2 border-white shadow shrink-0"></span>
+          </button>
+
+          <button data-left="4" onclick="selectMatchLeft(4)" class="match-left-btn w-full text-left p-3.5 rounded-2xl bg-yc-ice hover:bg-yc-light border-2 border-yc-light transition flex items-center justify-between gap-2 shadow-sm">
+            <code class="code-ltr text-xs sm:text-sm font-bold text-yc-navy">if q in quiz: quiz.pop(q)</code>
+            <span class="w-4 h-4 rounded-full bg-yc-royal border-2 border-white shadow shrink-0"></span>
+          </button>
+        </div>
+
+        <!-- Middle Spacer for SVG Lines -->
+        <div class="hidden md:block md:col-span-2"></div>
+
+        <!-- Right Column: Descriptions (Shuffled Order) -->
+        <div class="md:col-span-5 space-y-3 z-20">
+          <button data-right="3" onclick="selectMatchRight(3)" class="match-right-btn w-full text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 transition flex items-center gap-3 shadow-sm">
+            <span class="w-4 h-4 rounded-full bg-yc-orange border-2 border-white shadow shrink-0"></span>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-yc-navy">Lists all stored quiz questions without showing answers</div>
+              <div class="ar-text text-[11px] text-slate-600 font-bold" dir="rtl">يعرض جميع الأسئلة المخزنة دون كشف الإجابات</div>
+            </div>
+          </button>
+
+          <button data-right="1" onclick="selectMatchRight(1)" class="match-right-btn w-full text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 transition flex items-center gap-3 shadow-sm">
+            <span class="w-4 h-4 rounded-full bg-yc-orange border-2 border-white shadow shrink-0"></span>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-yc-navy">Reads the user's current ATM balance from the dictionary</div>
+              <div class="ar-text text-[11px] text-slate-600 font-bold" dir="rtl">يقرأ رصيد المستخدم الحالي من القاموس</div>
+            </div>
+          </button>
+
+          <button data-right="4" onclick="selectMatchRight(4)" class="match-right-btn w-full text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 transition flex items-center gap-3 shadow-sm">
+            <span class="w-4 h-4 rounded-full bg-yc-orange border-2 border-white shadow shrink-0"></span>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-yc-navy">Safely removes a question and prevents a KeyError crash</div>
+              <div class="ar-text text-[11px] text-slate-600 font-bold" dir="rtl">يحذف السؤال بأمان ويمنع توقف البرنامج بخطأ KeyError</div>
+            </div>
+          </button>
+
+          <button data-right="2" onclick="selectMatchRight(2)" class="match-right-btn w-full text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 transition flex items-center gap-3 shadow-sm">
+            <span class="w-4 h-4 rounded-full bg-yc-orange border-2 border-white shadow shrink-0"></span>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-yc-navy">Verifies the destination bank account exists before transferring</div>
+              <div class="ar-text text-[11px] text-slate-600 font-bold" dir="rtl">يتحقق من وجود حساب المستلم قبل تحويل الأموال</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BRANDED YC SCHOOL FOOTER -->
+  <footer class="bg-yc-navy text-white mt-12 border-t-4 border-yc-yellow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow">
+          <svg viewBox="0 0 100 100" class="w-8 h-8">
+            <circle cx="48" cy="24" r="12" fill="#FFCC00" />
+            <path d="M27 39 C38 41, 45 48, 49 56 C55 44, 65 34, 74 30 C77 29, 78 32, 75 35 C63 47, 52 63, 52 75 C52 84, 61 84, 71 72 C74 68, 78 70, 76 75 C70 88, 56 94, 45 92 C34 90, 32 76, 38 62 C36 53, 31 46, 25 41 C24 40, 25 39, 27 39 Z" fill="#0755E8" />
+          </svg>
+        </div>
+        <div>
+          <p class="font-black text-base tracking-wide">YC School — Learn, Create, Explore.</p>
+          <p class="text-xs text-sky-200">Young Coders Academy • Python Level 3 • Session 7 (Part 2 of 3)</p>
+        </div>
+      </div>
+      <div class="text-xs text-slate-300 font-semibold text-center sm:text-right">
+        Next Up: <span class="text-yc-yellow font-extrabold">Session 8 — Capstone Finale & Interactive Menu!</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE JAVASCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. STATE & GAMIFICATION (STARS + TOAST)
+    // =========================================================================
+    const earnedStars = new Set();
+    const MAX_STARS = 8;
+
+    function showToast(icon, msgEn, msgAr) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-msg-en').textContent = msgEn;
+      document.getElementById('toast-msg-ar').textContent = msgAr || '';
+
+      box.classList.remove('opacity-0', 'translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-4');
+      }, 3000);
+    }
+
+    function awardStar(key, msgEn, msgAr) {
+      if (earnedStars.has(key)) {
+        showToast('✨', 'Star already earned for this step!', 'لقد حصلت على هذه النجمة بالفعل!');
+        return;
+      }
+      if (earnedStars.size < MAX_STARS) {
+        earnedStars.add(key);
+        const countEl = document.getElementById('star-count');
+        const iconEl = document.getElementById('star-icon');
+        countEl.textContent = `${earnedStars.size} / ${MAX_STARS}`;
+        iconEl.classList.remove('star-pop');
+        void iconEl.offsetWidth;
+        iconEl.classList.add('star-pop');
+        showToast('⭐', `+1 Star! ${msgEn}`, msgAr);
+      }
+    }
+
+    // =========================================================================
+    // 2. LANGUAGE TOGGLE (EN | عربي + English)
+    // =========================================================================
+    let isBilingual = true;
+    function toggleLanguage() {
+      isBilingual = !isBilingual;
+      const body = document.body;
+      const label = document.getElementById('lang-label');
+      if (isBilingual) {
+        body.classList.remove('mode-en');
+        body.classList.add('mode-bi');
+        label.textContent = 'EN | عربي + English';
+      } else {
+        body.classList.remove('mode-bi');
+        body.classList.add('mode-en');
+        label.textContent = 'EN Only | إنجليزي فقط';
+      }
+      setTimeout(redrawMatchLines, 60);
+    }
+
+    // =========================================================================
+    // 3. DUAL-PROJECT CHOICE SWITCHER (TRACK A / TRACK B / SIDE-BY-SIDE)
+    // =========================================================================
+    function switchTrack(track) {
+      const secA = document.getElementById('track-a-section');
+      const secB = document.getElementById('track-b-section');
+      const wrapper = document.getElementById('tracks-wrapper');
+
+      const btnA = document.getElementById('btn-track-a');
+      const btnB = document.getElementById('btn-track-b');
+      const btnBoth = document.getElementById('btn-track-both');
+
+      // Reset all buttons
+      [btnA, btnB, btnBoth].forEach(btn => {
+        btn.className = 'track-btn px-4 py-3 rounded-2xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 border-2 bg-yc-ice text-yc-navy border-yc-light hover:border-yc-sky';
+      });
+
+      if (track === 'A') {
+        secA.classList.remove('hidden');
+        secB.classList.add('hidden');
+        wrapper.className = 'grid grid-cols-1 gap-8';
+        btnA.className = 'track-btn px-4 py-3 rounded-2xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 border-2 bg-yc-royal text-white border-yc-royal shadow-md';
+      } else if (track === 'B') {
+        secA.classList.add('hidden');
+        secB.classList.remove('hidden');
+        wrapper.className = 'grid grid-cols-1 gap-8';
+        btnB.className = 'track-btn px-4 py-3 rounded-2xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 border-2 bg-yc-orange text-white border-yc-orange shadow-md';
+      } else {
+        secA.classList.remove('hidden');
+        secB.classList.remove('hidden');
+        wrapper.className = 'grid grid-cols-1 lg:grid-cols-2 gap-6 items-start';
+        btnBoth.className = 'track-btn px-4 py-3 rounded-2xl font-extrabold text-sm transition-all flex items-center justify-center gap-2 border-2 bg-yc-navy text-white border-yc-navy shadow-md';
+      }
+      setTimeout(redrawMatchLines, 60);
+    }
+
+    // =========================================================================
+    // 4. CLIPBOARD COPY HELPER (Uses document.execCommand('copy'))
+    // =========================================================================
+    function copyCodeBlock(elementId, isCheckpoint = false) {
+      const pre = document.getElementById(elementId);
+      if (!pre) return;
+      const text = pre.innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋', 'Python code copied to clipboard!', 'تم نسخ كود بايثون بنجاح!');
+        if (isCheckpoint) {
+          awardStar('checkpoint-copy', 'Saved Session 6+7 Checkpoint Code!', 'رائع! نسخت كود الحصة الكامل لحفظه!');
+        }
+      } catch (err) {
+        showToast('⚠️', 'Select and copy the code manually.', 'حدد الكود وانسخه يدوياً.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function clearConsole(id) {
+      document.getElementById(id).textContent = '';
+    }
+
+    // =========================================================================
+    // 5. TRACK A SIMULATOR & SVG LOGIC (ATM BALANCE & TRANSFER)
+    // =========================================================================
+    let atmAccounts = {
+      sama: 1500.0,
+      saif: 800.0,
+      joiria: 2200.0
+    };
+
+    function updateAtmBalanceSvg() {
+      const user = document.getElementById('svg-atm-user').value;
+      const bal = atmAccounts[user];
+      document.getElementById('svg-bal-key').textContent = `accounts["${user}"]`;
+      document.getElementById('svg-bal-val').textContent = `$${bal.toFixed(1)}`;
+      document.getElementById('svg-lens-user').textContent = `[${user}]`;
+    }
+
+    function runAtmBalanceDemo() {
+      const user = document.getElementById('svg-atm-user').value;
+      const out = document.getElementById('console-a-1');
+      out.textContent = `>>> balanceInformation("${user}")\nYour current balance is: ${atmAccounts[user].toFixed(1)}`;
+    }
+
+    function refreshAtmCards() {
+      document.getElementById('atm-bal-sama').textContent = atmAccounts.sama.toFixed(1);
+      document.getElementById('atm-bal-saif').textContent = atmAccounts.saif.toFixed(1);
+      document.getElementById('atm-bal-joiria').textContent = atmAccounts.joiria.toFixed(1);
+      updateAtmBalanceSvg();
+    }
+
+    function resetAtmAccounts() {
+      atmAccounts = { sama: 1500.0, saif: 800.0, joiria: 2200.0 };
+      refreshAtmCards();
+      document.getElementById('sim-atm-console').textContent = 'Accounts reset to initial balances.';
+      showToast('🔄', 'ATM balances reset!', 'تمت إعادة ضبط أرصدة الحسابات!');
+    }
+
+    function appendTerminal(id, line) {
+      const el = document.getElementById(id);
+      if (el.textContent.startsWith('Ready!') || el.textContent.startsWith('Accounts reset') || el.textContent.startsWith('Quiz bank reset')) {
+        el.textContent = line;
+      } else {
+        el.textContent += '\n\n' + line;
+      }
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function simAtmBalance() {
+      const user = document.getElementById('sim-atm-sender').value;
+      const output = `>>> balanceInformation("${user}")\nYour current balance is: ${atmAccounts[user].toFixed(1)}`;
+      appendTerminal('sim-atm-console', output);
+      awardStar('sim-used', 'Tested Live Python Simulator!', 'أحسنت! جربت المحاكي التفاعلي بنجاح!');
+    }
+
+    function simAtmTransfer() {
+      const sender = document.getElementById('sim-atm-sender').value;
+      const receiver = document.getElementById('sim-atm-receiver').value.trim();
+      const amount = parseFloat(document.getElementById('sim-atm-amount').value);
+
+      let log = `>>> transfer("${sender}")\nEnter account name to transfer: ${receiver}\n`;
+
+      if (Object.prototype.hasOwnProperty.call(atmAccounts, receiver)) {
+        if (isNaN(amount) || amount <= 0) {
+          log += `Please enter a positive transfer amount.`;
+        } else {
+          log += `Enter amount to transfer: ${amount}\n`;
+          if (atmAccounts[sender] >= amount) {
+            atmAccounts[sender] -= amount;
+            atmAccounts[receiver] += amount;
+            refreshAtmCards();
+            log += `Transfer done successfully! Your balance now is: ${atmAccounts[sender].toFixed(1)}`;
+            awardStar('sim-used', 'Completed an ATM Transfer!', 'رائع! أتممت عملية تحويل بنجاح!');
+          } else {
+            log += `Your balance not enough!! Try again`;
+          }
+        }
+      } else {
+        log += `There is no account with this name!! Try again`;
+      }
+
+      appendTerminal('sim-atm-console', log);
+    }
+
+    // =========================================================================
+    // 6. TRACK B SIMULATOR & LOGIC (MINI QUIZ SHOW & SAFE DELETE)
+    // =========================================================================
+    const initialQuizData = {
+      "Capital of Egypt?": "Cairo",
+      "5 * 6 = ?": "30",
+      "Planet closest to the Sun?": "Mercury"
+    };
+    let quizBank = { ...initialQuizData };
+
+    function renderQuizPills() {
+      const container = document.getElementById('quiz-live-pills');
+      const badge = document.getElementById('quiz-count-badge');
+      const keys = Object.keys(quizBank);
+      badge.textContent = `${keys.length} Question${keys.length === 1 ? '' : 's'}`;
+
+      if (keys.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-300 italic">Dictionary is empty! Click "Reset Quiz Questions" to restore.</span>`;
+        return;
+      }
+
+      container.innerHTML = keys.map(q => `
+        <button onclick="document.getElementById('sim-quiz-del-input').value='${q.replace(/'/g, "\\'")}';"
+                title="Click to copy question into delete box"
+                class="code-ltr text-xs bg-white/10 hover:bg-white/20 border border-white/20 text-sky-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+          <span>❓</span>
+          <span>"${q}"</span>
+        </button>
+      `).join('');
+    }
+
+    function runQuizShowDemo() {
+      const keys = Object.keys(quizBank);
+      const list = keys.length ? keys.map(q => `- ${q}`).join('\n') : '(No questions in quiz)';
+      document.getElementById('console-b-1').textContent = `>>> show_q()\n${list}`;
+    }
+
+    function simQuizShow() {
+      const keys = Object.keys(quizBank);
+      const list = keys.length ? keys.map(q => `- ${q}`).join('\n') : '(Quiz dictionary is empty)';
+      appendTerminal('sim-quiz-console', `>>> show_q()\n${list}`);
+      awardStar('sim-used', 'Ran show_q() Radar!', 'أحسنت! شغّلت كاشف الأسئلة!');
+    }
+
+    function simQuizDelete() {
+      const q = document.getElementById('sim-quiz-del-input').value.trim();
+      let log = `>>> delete_q()\nQuestion to delete: ${q}\n`;
+
+      if (Object.prototype.hasOwnProperty.call(quizBank, q)) {
+        delete quizBank[q];
+        renderQuizPills();
+        log += `Deleted!`;
+        awardStar('sim-used', 'Safely deleted a question with quiz.pop(q)!', 'ممتاز! حذفت السؤال بأمان!');
+      } else {
+        log += `Question not found! (Safety Shield prevented KeyError!)`;
+      }
+
+      appendTerminal('sim-quiz-console', log);
+    }
+
+    function resetQuizBank() {
+      quizBank = { ...initialQuizData };
+      renderQuizPills();
+      document.getElementById('sim-quiz-console').textContent = 'Quiz bank reset to 3 default questions.';
+      showToast('🔄', 'Quiz questions restored!', 'تمت استعادة أسئلة المسابقة!');
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE SVG LINE-DRAWING MATCHING GAME
+    // =========================================================================
+    let selectedLeft = null;
+    const matchedPairs = new Map(); // leftId -> rightId
+
+    function selectMatchLeft(id) {
+      if (matchedPairs.has(id)) return;
+      selectedLeft = id;
+      document.querySelectorAll('.match-left-btn').forEach(btn => {
+        const bId = Number(btn.dataset.left);
+        if (matchedPairs.has(bId)) return;
+        if (bId === id) {
+          btn.classList.add('ring-4', 'ring-yc-yellow', 'border-yc-royal', 'bg-yc-light');
+        } else {
+          btn.classList.remove('ring-4', 'ring-yc-yellow', 'border-yc-royal', 'bg-yc-light');
+        }
+      });
+    }
+
+    function selectMatchRight(rightId) {
+      if (selectedLeft === null) {
+        showToast('👈', 'Click a Python snippet on the LEFT first!', 'اضغط على الكود في اليسار أولاً!');
+        return;
+      }
+      // Check if rightId is already matched
+      for (const r of matchedPairs.values()) {
+        if (r === rightId) return;
+      }
+
+      const leftBtn = document.querySelector(`.match-left-btn[data-left="${selectedLeft}"]`);
+      const rightBtn = document.querySelector(`.match-right-btn[data-right="${rightId}"]`);
+
+      if (selectedLeft === rightId) {
+        // Correct Match!
+        matchedPairs.set(selectedLeft, rightId);
+        leftBtn.classList.remove('ring-4', 'ring-yc-yellow', 'bg-yc-ice', 'bg-yc-light');
+        leftBtn.classList.add('bg-emerald-50', 'border-yc-mint', 'text-emerald-900');
+        rightBtn.classList.remove('bg-slate-50', 'border-slate-200');
+        rightBtn.classList.add('bg-emerald-50', 'border-yc-mint');
+
+        awardStar(`match-${selectedLeft}`, 'Great match! Line connected!', 'توصيل صحيح! أحسنت يا بطل!');
+        selectedLeft = null;
+        redrawMatchLines();
+      } else {
+        // Wrong Match feedback
+        rightBtn.classList.add('border-yc-ruby', 'bg-red-50');
+        showToast('❌', 'Not quite! Try matching that code to another job.', 'حاول مرة أخرى! هذه الوظيفة لكود مختلف.');
+        setTimeout(() => {
+          rightBtn.classList.remove('border-yc-ruby', 'bg-red-50');
+        }, 700);
+      }
+    }
+
+    function redrawMatchLines() {
+      const svg = document.getElementById('match-svg');
+      const board = document.getElementById('match-board');
+      if (!svg || !board) return;
+
+      svg.innerHTML = '';
+      const boardRect = board.getBoundingClientRect();
+      if (boardRect.width === 0) return;
+
+      matchedPairs.forEach((rightId, leftId) => {
+        const leftBtn = document.querySelector(`.match-left-btn[data-left="${leftId}"]`);
+        const rightBtn = document.querySelector(`.match-right-btn[data-right="${rightId}"]`);
+        if (!leftBtn || !rightBtn) return;
+
+        const lRect = leftBtn.getBoundingClientRect();
+        const rRect = rightBtn.getBoundingClientRect();
+
+        const x1 = lRect.right - boardRect.left - 8;
+        const y1 = lRect.top + lRect.height / 2 - boardRect.top;
+        const x2 = rRect.left - boardRect.left + 8;
+        const y2 = rRect.top + rRect.height / 2 - boardRect.top;
+
+        const midX = (x1 + x2) / 2;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('stroke', '#10B981');
+        path.setAttribute('stroke-width', '4');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(path);
+      });
+    }
+
+    function resetMatchingGame() {
+      matchedPairs.clear();
+      selectedLeft = null;
+      document.getElementById('match-svg').innerHTML = '';
+      document.querySelectorAll('.match-left-btn').forEach(btn => {
+        btn.className = 'match-left-btn w-full text-left p-3.5 rounded-2xl bg-yc-ice hover:bg-yc-light border-2 border-yc-light transition flex items-center justify-between gap-2 shadow-sm';
+      });
+      document.querySelectorAll('.match-right-btn').forEach(btn => {
+        btn.className = 'match-right-btn w-full text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 transition flex items-center gap-3 shadow-sm';
+      });
+    }
+
+    // Initialize on load & resize
+    window.addEventListener('resize', redrawMatchLines);
+    window.onload = function () {
+      renderQuizPills();
+      refreshAtmCards();
+    };
+  </script>
+</body>
+</html>

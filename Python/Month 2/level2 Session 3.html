@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Level 2 • Session 3: while Loop Mission Control</title>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            yc: {
+              royal: '#0755E8',
+              sky: '#13A8E8',
+              navy: '#142D60',
+              yellow: '#FFCC00',
+              orange: '#FF9638',
+              light: '#DCEBFF',
+              ice: '#F3F8FF',
+              canvas: '#F7F9FC',
+              border: '#E5EAF2',
+              muted: '#64748B',
+            }
+          },
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['Consolas', 'Monaco', 'Courier New', 'monospace'],
+          },
+          boxShadow: {
+            'yc-card': '0 10px 30px -5px rgba(20, 45, 96, 0.08)',
+            'yc-glow': '0 0 25px rgba(19, 168, 232, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+    }
+    code, pre, .font-mono, .code-font {
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+      direction: ltr !important;
+      unicode-bidi: isolate;
+    }
+    svg text {
+      direction: ltr !important;
+      unicode-bidi: plaintext;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #F7F9FC;
+      color: #142D60;
+      overflow-x: hidden;
+    }
+
+    /* Custom Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes rocketShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-2px, 1px) rotate(-1deg); }
+      50% { transform: translate(2px, -1px) rotate(1deg); }
+      75% { transform: translate(-1px, -1px) rotate(-0.5deg); }
+    }
+    .rocket-shaking {
+      animation: rocketShake 0.22s infinite;
+    }
+
+    @keyframes flamePulse {
+      0%, 100% { transform: scaleY(1); opacity: 0.95; }
+      50% { transform: scaleY(1.25); opacity: 1; }
+    }
+    .flame-active {
+      transform-origin: top center;
+      animation: flamePulse 0.18s infinite;
+    }
+
+    @keyframes spinInfinite {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-fast {
+      animation: spinInfinite 0.7s linear infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Code line highlight transitions */
+    .code-line {
+      transition: all 0.22s ease;
+      border-left: 4px solid transparent;
+      padding: 4px 10px;
+      border-radius: 6px;
+      direction: ltr !important;
+      text-align: left !important;
+    }
+    .code-line.active-line {
+      background-color: rgba(255, 204, 0, 0.22);
+      border-left-color: #FFCC00;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .code-line.error-line {
+      background-color: rgba(239, 68, 68, 0.28);
+      border-left-color: #EF4444;
+      color: #FECACA;
+      font-weight: 700;
+    }
+    .code-line.success-line {
+      background-color: rgba(34, 197, 94, 0.25);
+      border-left-color: #22C55E;
+      color: #BBF7D0;
+      font-weight: 700;
+    }
+
+    /* Custom scrollbar for terminals */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F172A;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #13A8E8;
+    }
+  </style>
+</head>
+<body class="bg-yc-canvas text-yc-navy antialiased selection:bg-yc-yellow selection:text-yc-navy">
+
+  <!-- ========================================================= -->
+  <!-- 1. STICKY HEADER                                          -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-yc-border shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo + Session Badge -->
+      <div class="flex items-center gap-3">
+        <!-- Custom YC School SVG Logo -->
+        <div class="flex items-center gap-2.5 bg-yc-ice px-3 py-1.5 rounded-2xl border border-yc-light">
+          <svg width="38" height="38" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+            <defs>
+              <linearGradient id="ycBlueGrad" x1="20" y1="30" x2="75" y2="85" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#13A8E8"/>
+                <stop offset="60%" stop-color="#0755E8"/>
+                <stop offset="100%" stop-color="#142D60"/>
+              </linearGradient>
+              <linearGradient id="ycSkyGrad" x1="15" y1="30" x2="55" y2="65" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#13A8E8"/>
+                <stop offset="100%" stop-color="#0755E8"/>
+              </linearGradient>
+            </defs>
+            <!-- Sun / Head -->
+            <circle cx="48" cy="24" r="11" fill="#FFCC00"/>
+            <!-- Left Arm -->
+            <path d="M24 36C35 37 44 43 49 51L41 62C37 50 30 42 23 38C22 37 23 36 24 36Z" fill="url(#ycSkyGrad)"/>
+            <!-- Main Dynamic Swoosh -->
+            <path d="M74 29C60 35 42 50 38 68C35 81 44 89 56 87C68 85 77 74 80 63C81 59 77 58 75 61C71 69 63 75 55 75C48 75 46 68 49 60C53 49 65 38 76 32C78 31 76 28 74 29Z" fill="url(#ycBlueGrad)"/>
+            <!-- Sparkle Star -->
+            <path d="M84 15L86 21L92 23L86 25L84 31L82 25L76 23L82 21L84 15Z" fill="#13A8E8"/>
+            <!-- Floating Bubbles -->
+            <circle cx="19" cy="28" r="3.5" fill="#13A8E8"/>
+            <circle cx="14" cy="40" r="3.8" fill="#13A8E8" opacity="0.85"/>
+            <circle cx="21" cy="51" r="2.8" fill="#0755E8"/>
+            <circle cx="81" cy="42" r="4.5" fill="#0755E8"/>
+            <circle cx="71" cy="56" r="2.7" fill="#13A8E8"/>
+          </svg>
+          <div>
+            <div class="font-black text-yc-navy text-base sm:text-lg leading-none tracking-tight">YC SCHOOL</div>
+            <div class="text-[11px] font-bold text-yc-sky tracking-wide" data-i18n="academy_sub">Young Coders Academy</div>
+          </div>
+        </div>
+
+        <span class="hidden md:inline-flex items-center gap-1.5 bg-yc-navy text-white text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-yc-yellow animate-ping"></span>
+          <span data-i18n="session_badge">Python Level 2 • Session 3</span>
+        </span>
+      </div>
+
+      <!-- Right Controls: Live Stars Counter & Bilingual Switcher -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Stars Counter Pill -->
+        <div id="star-pill" class="flex items-center gap-2 bg-amber-50 border-2 border-yc-yellow px-3.5 py-1.5 rounded-full shadow-sm transition-transform">
+          <span class="text-lg leading-none">⭐</span>
+          <span class="font-black text-yc-navy text-sm sm:text-base">
+            <span id="star-count">0</span> / 8
+          </span>
+          <span class="hidden sm:inline text-xs font-bold text-amber-700" data-i18n="stars_label">Stars</span>
+        </div>
+
+        <!-- Bilingual Switcher -->
+        <button id="lang-toggle" onclick="toggleLanguage()" class="flex items-center gap-2 bg-yc-royal hover:bg-yc-navy text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow-md transition-all active:scale-95 cursor-pointer">
+          <span>🌐</span>
+          <span id="lang-btn-text">عربي + English</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 2. HERO BANNER + SESSION ROADMAP                          -->
+  <!-- ========================================================= -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-yc-navy via-[#0D3B8E] to-yc-royal text-white py-10 sm:py-14 px-4 sm:px-6">
+    <!-- Subtle Background Decorative Grid -->
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#13A8E8 1.5px, transparent 1.5px); background-size: 24px 24px;"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Hero Copy -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-yc-yellow">
+          <span>🚀</span>
+          <span data-i18n="hero_tag">LEVEL 2 • SESSION 3 — INTERACTIVE MISSION CONTROL</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight" data-i18n="hero_title">
+          Master <span class="text-yc-yellow font-mono">while</span> Loops & The Scratch-to-Python Bridge!
+        </h1>
+
+        <p class="text-blue-100 text-base sm:text-lg leading-relaxed max-w-2xl" data-i18n="hero_desc">
+          Turn familiar Scratch loop blocks into real Python power! Launch rockets, crack secret vault passwords, feed the Cookie Monster, and build multiplication machines step-by-step.
+        </p>
+
+        <!-- Quick Navigation Pills -->
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <a href="#sec-revision" class="bg-white/15 hover:bg-white/25 border border-white/20 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>🧠</span> <span data-i18n="nav_rev">1. Warm-Up</span>
+          </a>
+          <a href="#sec-bridge" class="bg-white/15 hover:bg-white/25 border border-white/20 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>🧩</span> <span data-i18n="nav_bridge">2. Scratch Bridge</span>
+          </a>
+          <a href="#sec-rocket" class="bg-yc-yellow text-yc-navy hover:bg-amber-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold shadow-md transition flex items-center gap-1.5">
+            <span>🚀</span> <span data-i18n="nav_labs">3. Interactive Labs</span>
+          </a>
+          <a href="#sec-match" class="bg-white/15 hover:bg-white/25 border border-white/20 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>🎯</span> <span data-i18n="nav_match">4. Matching Puzzle</span>
+          </a>
+          <a href="#sec-homework" class="bg-white/15 hover:bg-white/25 border border-white/20 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>🏆</span> <span data-i18n="nav_hw">5. Task & Homework</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Hero Animated Mission Graphic -->
+      <div class="lg:col-span-5">
+        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-5 shadow-2xl animate-float">
+          <svg viewBox="0 0 420 230" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+            <!-- Scratch Side Card -->
+            <rect x="10" y="15" width="175" height="200" rx="18" fill="#142D60" stroke="#13A8E8" stroke-width="2"/>
+            <text x="97" y="40" text-anchor="middle" fill="#FFCC00" font-size="13" font-weight="800">SCRATCH BLOCKS</text>
+
+            <!-- Scratch Repeat Until Block -->
+            <path d="M24 55 H60 L66 61 H82 L88 55 H170 V83 H88 L82 89 H66 L60 83 H44 V135 H170 V158 H24 Z" fill="#FFAB19" stroke="#CF8B17" stroke-width="2"/>
+            <text x="32" y="73" fill="#FFFFFF" font-size="11" font-weight="800">repeat until</text>
+            <polygon points="106,62 158,62 164,69 158,76 106,76 100,69" fill="#59C059"/>
+            <text x="132" y="73" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="700">count = 0</text>
+            <!-- Inner Blue Move Block -->
+            <rect x="48" y="92" width="115" height="28" rx="6" fill="#4C97FF" stroke="#3373CC" stroke-width="1.5"/>
+            <text x="58" y="110" fill="#FFFFFF" font-size="10.5" font-weight="700">change count by -1</text>
+
+            <!-- Bridge Arrow -->
+            <g transform="translate(192, 92)">
+              <rect x="0" y="14" width="22" height="14" rx="4" fill="#FFCC00"/>
+              <polygon points="18,4 36,21 18,38" fill="#FFCC00"/>
+            </g>
+
+            <!-- Python Side Card -->
+            <rect x="235" y="15" width="175" height="200" rx="18" fill="#0F172A" stroke="#FFCC00" stroke-width="2"/>
+            <text x="322" y="40" text-anchor="middle" fill="#13A8E8" font-size="13" font-weight="800">PYTHON CODE</text>
+            <text x="250" y="72" fill="#38BDF8" font-family="Consolas, monospace" font-size="12" font-weight="700">count = 5</text>
+            <text x="250" y="96" fill="#FACC15" font-family="Consolas, monospace" font-size="12" font-weight="700">while count &gt; 0:</text>
+            <text x="262" y="120" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">print(count)</text>
+            <text x="262" y="144" fill="#4ADE80" font-family="Consolas, monospace" font-size="11.5" font-weight="700">count -= 1</text>
+            <rect x="248" y="162" width="148" height="34" rx="8" fill="#1E293B"/>
+            <text x="322" y="183" text-anchor="middle" fill="#FF9638" font-family="Consolas, monospace" font-size="12" font-weight="800">BoooooooM ! 🚀</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-14">
+
+    <!-- ========================================================= -->
+    <!-- 3. SECTION 1: COMPREHENSIVE REVISION & WARM-UP CHECK      -->
+    <!-- ========================================================= -->
+    <section id="sec-revision" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-yc-light text-yc-royal flex items-center justify-center text-2xl font-black">🧠</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="sec1_tag">STEP 1 • MEMORY RECALL</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="sec1_title">Quick Revision: DataTypes, Casting & <code class="text-yc-royal">for</code> Loop</h2>
+          </div>
+        </div>
+        <span class="bg-yc-ice text-yc-royal font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-light" data-i18n="sec1_stars">Earn up to 2 ⭐</span>
+      </div>
+
+      <!-- 3 Concept Recap Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+        <!-- Card A: DataTypes -->
+        <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-black text-yc-navy text-lg" data-i18n="rev_dt_title">1. DataTypes & Numbers</span>
+            <span class="text-xl">📦</span>
+          </div>
+          <p class="text-sm text-yc-muted mb-3" data-i18n="rev_dt_desc">Python stores different kinds of values in variables:</p>
+          <div class="bg-slate-900 text-slate-100 rounded-xl p-3 text-xs font-mono space-y-1">
+            <div><span class="text-sky-400">age</span> = <span class="text-amber-300">12</span> <span class="text-slate-400"># int (whole number)</span></div>
+            <div><span class="text-sky-400">price</span> = <span class="text-amber-300">9.5</span> <span class="text-slate-400"># float (decimal)</span></div>
+            <div><span class="text-sky-400">pw</span> = <span class="text-emerald-400">"2004"</span> <span class="text-slate-400"># str (text)</span></div>
+          </div>
+        </div>
+
+        <!-- Card B: Casting -->
+        <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-black text-yc-navy text-lg" data-i18n="rev_cast_title">2. Type Casting</span>
+            <span class="text-xl">🪄</span>
+          </div>
+          <p class="text-sm text-yc-muted mb-3" data-i18n="rev_cast_desc"><code>input()</code> always returns text (<code>str</code>). Use <code>int()</code> for math!</p>
+          <div class="bg-slate-900 text-slate-100 rounded-xl p-3 text-xs font-mono space-y-1">
+            <div><span class="text-sky-400">x</span> = <span class="text-yellow-300">int</span>(<span class="text-sky-300">input</span>(<span class="text-emerald-400">"Num: "</span>))</div>
+            <div><span class="text-sky-300">print</span>(x * <span class="text-amber-300">2</span>) <span class="text-slate-400"># Works!</span></div>
+          </div>
+        </div>
+
+        <!-- Card C: for Loop -->
+        <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-black text-yc-navy text-lg" data-i18n="rev_for_title">3. Session 2 <code class="text-yc-royal">for</code> Loop</span>
+            <span class="text-xl">🔁</span>
+          </div>
+          <p class="text-sm text-yc-muted mb-3" data-i18n="rev_for_desc">Repeats a known number of times using <code>range()</code>:</p>
+          <div class="bg-slate-900 text-slate-100 rounded-xl p-3 text-xs font-mono space-y-1">
+            <div><span class="text-yellow-300">for</span> i <span class="text-yellow-300">in</span> <span class="text-sky-300">range</span>(<span class="text-amber-300">1</span>, <span class="text-amber-300">6</span>):</div>
+            <div class="pl-4"><span class="text-sky-300">print</span>(i) <span class="text-slate-400"># 1, 2, 3, 4, 5</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-Question Interactive Warm-Up Check -->
+      <div class="bg-gradient-to-r from-yc-light/70 to-yc-ice rounded-2xl p-5 sm:p-6 border border-yc-sky/30">
+        <h3 class="font-black text-yc-navy text-lg sm:text-xl mb-4 flex items-center gap-2">
+          <span>⚡</span>
+          <span data-i18n="warmup_heading">Warm-Up Challenge (Click the right answer to earn Stars!)</span>
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Question 1 -->
+          <div class="bg-white rounded-2xl p-5 border border-yc-border shadow-sm">
+            <p class="font-bold text-yc-navy mb-3" data-i18n="q1_text">
+              Q1: What data type does <code class="bg-slate-100 px-1.5 py-0.5 rounded text-yc-royal">input("Enter Password: ")</code> return?
+            </p>
+            <div class="grid grid-cols-3 gap-2" id="q1-options">
+              <button onclick="answerWarmup(1, 'int', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">int</button>
+              <button onclick="answerWarmup(1, 'str', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">str</button>
+              <button onclick="answerWarmup(1, 'float', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">float</button>
+            </div>
+            <p id="q1-feedback" class="text-xs font-bold mt-2.5 min-h-[18px]"></p>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="bg-white rounded-2xl p-5 border border-yc-border shadow-sm">
+            <p class="font-bold text-yc-navy mb-3" data-i18n="q2_text">
+              Q2: How many times does <code class="bg-slate-100 px-1.5 py-0.5 rounded text-yc-royal">for i in range(1, 6):</code> repeat?
+            </p>
+            <div class="grid grid-cols-3 gap-2" id="q2-options">
+              <button onclick="answerWarmup(2, '6', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">6 times</button>
+              <button onclick="answerWarmup(2, '5', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">5 times</button>
+              <button onclick="answerWarmup(2, '4', this)" class="py-2.5 px-3 rounded-xl border-2 border-yc-border hover:border-yc-royal font-mono font-bold text-sm transition cursor-pointer">4 times</button>
+            </div>
+            <p id="q2-feedback" class="text-xs font-bold mt-2.5 min-h-[18px]"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. SECTION 2: SCRATCH-TO-PYTHON LOOP BRIDGE               -->
+    <!-- ========================================================= -->
+    <section id="sec-bridge" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-yc-orange flex items-center justify-center text-2xl font-black">🧩</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="sec2_tag">TOPIC 1 • THE BIG IDEA</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="sec2_title">The Scratch-to-Python Loop Bridge</h2>
+          </div>
+        </div>
+        <span class="bg-amber-50 text-amber-800 font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-yellow" data-i18n="sec2_badge">Count-Based vs Condition-Based</span>
+      </div>
+
+      <!-- 3 Side-by-Side Scratch Block <-> Python Loop Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+        <!-- BRIDGE 1: repeat (10) -> for -->
+        <div class="rounded-2xl border-2 border-yc-light bg-yc-ice/60 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-yc-royal text-white text-xs font-extrabold px-3 py-1 rounded-full" data-i18n="b1_badge">1. Count-Controlled</span>
+              <span class="text-xs font-bold text-yc-muted" data-i18n="b1_sub">Timed Game (10s)</span>
+            </div>
+            <!-- SVG Visual: Scratch repeat block -->
+            <div class="bg-white rounded-xl p-3 border border-yc-border mb-3 flex justify-center" dir="ltr">
+              <svg viewBox="0 0 260 115" class="w-full max-w-[250px] h-auto" dir="ltr">
+                <path d="M10 10 H45 L51 16 H67 L73 10 H245 V38 H73 L67 44 H51 L45 38 H32 V82 H245 V105 H10 Z" fill="#FFAB19" stroke="#CF8B17" stroke-width="2"/>
+                <text x="20" y="28" fill="#FFFFFF" font-size="13" font-weight="800">repeat</text>
+                <rect x="75" y="15" width="34" height="18" rx="9" fill="#FFFFFF"/>
+                <text x="92" y="28" text-anchor="middle" fill="#142D60" font-size="12" font-weight="800">10</text>
+                <rect x="38" y="48" width="195" height="26" rx="6" fill="#9966FF"/>
+                <text x="48" y="65" fill="#FFFFFF" font-size="12" font-weight="700">say [Hello!]</text>
+              </svg>
+            </div>
+            <p class="text-sm text-yc-navy font-semibold mb-3" data-i18n="b1_desc">
+              Use when you <strong>already know</strong> the exact number of repetitions (like a 10-second timer).
+            </p>
+          </div>
+          <!-- Mini Code Directly Beneath Visual -->
+          <div class="bg-slate-900 rounded-xl p-3.5 text-xs font-mono text-slate-100 text-left" dir="ltr">
+            <div class="text-[10px] text-yc-yellow uppercase font-bold mb-1">Python Equivalent:</div>
+            <div><span class="text-yellow-300">for</span> i <span class="text-yellow-300">in</span> <span class="text-sky-300">range</span>(<span class="text-amber-300">10</span>):</div>
+            <div class="pl-4"><span class="text-sky-300">print</span>(<span class="text-emerald-400">"Hello!"</span>)</div>
+          </div>
+        </div>
+
+        <!-- BRIDGE 2: repeat until <condition> -> while condition: -->
+        <div class="rounded-2xl border-2 border-yc-yellow bg-amber-50/40 p-5 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-yc-orange text-white text-xs font-extrabold px-3 py-1 rounded-full" data-i18n="b2_badge">2. Condition-Controlled ⭐</span>
+              <span class="text-xs font-bold text-yc-muted" data-i18n="b2_sub">Score / Password Game</span>
+            </div>
+            <!-- SVG Visual: Scratch repeat until block -->
+            <div class="bg-white rounded-xl p-3 border border-yc-border mb-3 flex justify-center" dir="ltr">
+              <svg viewBox="0 0 260 115" class="w-full max-w-[250px] h-auto" dir="ltr">
+                <path d="M10 10 H45 L51 16 H67 L73 10 H248 V38 H73 L67 44 H51 L45 38 H32 V82 H248 V105 H10 Z" fill="#FFAB19" stroke="#CF8B17" stroke-width="2"/>
+                <text x="18" y="28" fill="#FFFFFF" font-size="12" font-weight="800">repeat until</text>
+                <polygon points="105,15 232,15 240,24 232,33 105,33 97,24" fill="#59C059"/>
+                <text x="168" y="28" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">score = 10</text>
+                <rect x="38" y="48" width="198" height="26" rx="6" fill="#4C97FF"/>
+                <text x="48" y="65" fill="#FFFFFF" font-size="12" font-weight="700">keep playing game</text>
+              </svg>
+            </div>
+            <p class="text-sm text-yc-navy font-semibold mb-3" data-i18n="b2_desc">
+              Repeats <strong>as long as</strong> a condition is <code>True</code>! Stops automatically when the condition becomes <code>False</code>.
+            </p>
+          </div>
+          <!-- Mini Code Directly Beneath Visual -->
+          <div class="bg-slate-900 rounded-xl p-3.5 text-xs font-mono text-slate-100 text-left" dir="ltr">
+            <div class="text-[10px] text-yc-yellow uppercase font-bold mb-1">Python Equivalent:</div>
+            <div><span class="text-yellow-300">while</span> score &lt; <span class="text-amber-300">10</span>:</div>
+            <div class="pl-4"><span class="text-sky-300">print</span>(<span class="text-emerald-400">"Keep playing!"</span>)</div>
+          </div>
+        </div>
+
+        <!-- BRIDGE 3: forever -> while True: -->
+        <div class="rounded-2xl border-2 border-yc-light bg-yc-ice/60 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-yc-navy text-white text-xs font-extrabold px-3 py-1 rounded-full" data-i18n="b3_badge">3. Infinite Loop</span>
+              <span class="text-xs font-bold text-yc-muted" data-i18n="b3_sub">Forever Engine</span>
+            </div>
+            <!-- SVG Visual: Scratch forever block -->
+            <div class="bg-white rounded-xl p-3 border border-yc-border mb-3 flex justify-center" dir="ltr">
+              <svg viewBox="0 0 260 115" class="w-full max-w-[250px] h-auto" dir="ltr">
+                <path d="M10 10 H45 L51 16 H67 L73 10 H245 V38 H73 L67 44 H51 L45 38 H32 V82 H245 V105 H10 Z" fill="#FFAB19" stroke="#CF8B17" stroke-width="2"/>
+                <text x="20" y="28" fill="#FFFFFF" font-size="13" font-weight="800">forever</text>
+                <rect x="38" y="48" width="195" height="26" rx="6" fill="#4C97FF"/>
+                <text x="48" y="65" fill="#FFFFFF" font-size="12" font-weight="700">move (10) steps</text>
+              </svg>
+            </div>
+            <p class="text-sm text-yc-navy font-semibold mb-3" data-i18n="b3_desc">
+              <code>while True:</code> is ALWAYS <code>True</code>! It runs forever unless stopped by <code>break</code>.
+            </p>
+          </div>
+          <!-- Mini Code Directly Beneath Visual -->
+          <div class="bg-slate-900 rounded-xl p-3.5 text-xs font-mono text-slate-100 text-left" dir="ltr">
+            <div class="text-[10px] text-yc-yellow uppercase font-bold mb-1">Python Equivalent:</div>
+            <div><span class="text-yellow-300">while True</span>:</div>
+            <div class="pl-4"><span class="text-sky-300">print</span>(<span class="text-emerald-400">"Running forever!"</span>)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The 3 Golden Parts of a while Loop + Infinite Loop Trap Simulator -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- 3 Golden Parts -->
+        <div class="lg:col-span-6 bg-yc-ice rounded-2xl p-6 border border-yc-light flex flex-col justify-between">
+          <div>
+            <h3 class="font-black text-yc-navy text-xl mb-2 flex items-center gap-2">
+              <span>🔑</span>
+              <span data-i18n="golden_title">The 3 Golden Parts of a <code class="text-yc-royal">while</code> Loop</span>
+            </h3>
+            <p class="text-sm text-yc-muted mb-4" data-i18n="golden_sub">Every counting <code>while</code> loop needs these 3 parts to work safely:</p>
+
+            <div class="space-y-3">
+              <div class="bg-white rounded-xl p-3.5 border-s-4 border-yc-sky flex items-center justify-between gap-3 shadow-sm">
+                <div>
+                  <div class="font-extrabold text-yc-navy text-sm" data-i18n="part1_t">1. Start Variable (Where do we begin?)</div>
+                  <div class="text-xs text-yc-muted" data-i18n="part1_d">Create a counter before the loop starts.</div>
+                </div>
+                <code class="bg-slate-900 text-sky-300 px-3 py-1 rounded-lg text-xs font-bold shrink-0" dir="ltr">count = 5</code>
+              </div>
+
+              <div class="bg-white rounded-xl p-3.5 border-s-4 border-yc-yellow flex items-center justify-between gap-3 shadow-sm">
+                <div>
+                  <div class="font-extrabold text-yc-navy text-sm" data-i18n="part2_t">2. Condition Check (When do we keep going?)</div>
+                  <div class="text-xs text-yc-muted" data-i18n="part2_d">Checked BEFORE every single round.</div>
+                </div>
+                <code class="bg-slate-900 text-yellow-300 px-3 py-1 rounded-lg text-xs font-bold shrink-0" dir="ltr">while count &gt; 0:</code>
+              </div>
+
+              <div class="bg-white rounded-xl p-3.5 border-s-4 border-emerald-500 flex items-center justify-between gap-3 shadow-sm">
+                <div>
+                  <div class="font-extrabold text-yc-navy text-sm" data-i18n="part3_t">3. Update Step (How do we move toward the end?)</div>
+                  <div class="text-xs text-yc-muted" data-i18n="part3_d">Change the variable so the loop eventually stops!</div>
+                </div>
+                <code class="bg-slate-900 text-emerald-400 px-3 py-1 rounded-lg text-xs font-bold shrink-0" dir="ltr">count -= 1</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Infinite Loop Trap Simulator -->
+        <div class="lg:col-span-6 bg-slate-900 text-white rounded-2xl p-6 border-2 border-slate-700 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-black text-yc-yellow text-lg flex items-center gap-2">
+                <span>⚠️</span>
+                <span data-i18n="trap_title">Infinite Loop Trap Simulator</span>
+              </h3>
+              <span id="trap-status-badge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold px-3 py-1 rounded-full">SAFE MODE</span>
+            </div>
+
+            <!-- Visual SVG Engine -->
+            <div class="bg-slate-800/90 rounded-xl p-4 mb-4 flex items-center justify-between border border-slate-700">
+              <div class="flex items-center gap-4">
+                <svg id="trap-gear-svg" width="56" height="56" viewBox="0 0 64 64" class="text-yc-sky transition-colors">
+                  <circle cx="32" cy="32" r="14" stroke="currentColor" stroke-width="6" fill="none" stroke-dasharray="10 5"/>
+                  <circle cx="32" cy="32" r="5" fill="#FFCC00"/>
+                </svg>
+                <div>
+                  <div class="text-xs text-slate-400 font-bold" data-i18n="trap_val_lbl">Current Variable Value:</div>
+                  <div class="font-mono text-2xl font-black text-white">count = <span id="trap-count-val" class="text-yc-yellow">5</span></div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-400" data-i18n="trap_cond_lbl">Condition:</div>
+                <div class="font-mono text-sm font-bold text-emerald-400">5 &gt; 0 (True)</div>
+              </div>
+            </div>
+
+            <!-- Mini Code Block Beneath Visual -->
+            <div class="bg-slate-950 rounded-xl p-3.5 font-mono text-xs space-y-1 border border-slate-800 text-left" dir="ltr">
+              <div class="text-sky-400">count = 5</div>
+              <div class="text-yellow-300">while count &gt; 0:</div>
+              <div class="pl-4 text-slate-200">print("Rocket Launching in", count)</div>
+              <div id="trap-update-line" class="pl-4 text-emerald-400 font-bold">count = count - 1  # ✅ Safe!</div>
+            </div>
+          </div>
+
+          <!-- Toggle Trap Buttons -->
+          <div class="flex flex-wrap gap-2.5 mt-4">
+            <button onclick="setTrapMode(true)" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition cursor-pointer" data-i18n="btn_break_loop">
+              💥 Remove <code>count - 1</code> (See Trap!)
+            </button>
+            <button onclick="setTrapMode(false)" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition cursor-pointer" data-i18n="btn_fix_loop">
+              🛡️ Restore <code>count - 1</code> (Fix Loop)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. EXAMPLE 1: ROCKET LAUNCH COUNTDOWN LAB                 -->
+    <!-- ========================================================= -->
+    <section id="sec-rocket" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-yc-royal text-white flex items-center justify-center text-2xl font-black">🚀</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="ex1_tag">SLIDE EXAMPLE 1 • COUNTDOWN LOOP</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="ex1_title">Rocket Launchpad Countdown (<code class="text-yc-royal">count = 5</code>)</h2>
+          </div>
+        </div>
+        <span class="bg-yc-ice text-yc-royal font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-light" data-i18n="ex1_star">Launch Rocket to earn 1 ⭐</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT/TOP: Custom Animated SVG Launchpad + Mini Code Directly Beneath -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Custom SVG Launchpad Scene -->
+          <div class="relative rounded-2xl overflow-hidden border-2 border-yc-navy bg-gradient-to-b from-[#07132E] via-[#0E275C] to-[#1D4ED8] p-4">
+            <!-- HUD Overlay -->
+            <div class="flex items-center justify-between text-xs font-mono text-white mb-2">
+              <span class="bg-black/40 px-3 py-1 rounded-full border border-white/15">
+                VARIABLE: <strong id="rocket-var-hud" class="text-yc-yellow">count = 5</strong>
+              </span>
+              <span id="rocket-cond-hud" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-3 py-1 rounded-full font-bold">
+                5 &gt; 0 is True ✅
+              </span>
+            </div>
+
+            <svg viewBox="0 0 500 250" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- Twinkling Stars -->
+              <circle cx="45" cy="35" r="2" fill="#FFFFFF" opacity="0.8"/>
+              <circle cx="120" cy="60" r="1.5" fill="#FFCC00" opacity="0.9"/>
+              <circle cx="380" cy="40" r="2.2" fill="#FFFFFF" opacity="0.85"/>
+              <circle cx="445" cy="85" r="1.8" fill="#13A8E8" opacity="0.9"/>
+              <circle cx="85" cy="120" r="1.5" fill="#FFFFFF" opacity="0.6"/>
+              <circle cx="410" cy="145" r="2" fill="#FFCC00" opacity="0.7"/>
+
+              <!-- Countdown Fuel Gauge (Left) -->
+              <rect x="28" y="45" width="44" height="165" rx="12" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+              <text x="50" y="37" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="800">COUNT</text>
+              <rect id="rocket-gauge-fill" x="34" y="53" width="32" height="150" rx="8" fill="#FFCC00" style="transition: all 0.35s ease;"/>
+              <text id="rocket-gauge-num" x="50" y="135" text-anchor="middle" fill="#142D60" font-size="22" font-weight="900">5</text>
+
+              <!-- Launchpad Tower -->
+              <rect x="195" y="212" width="110" height="14" rx="4" fill="#334155"/>
+              <rect x="180" y="226" width="140" height="14" rx="5" fill="#1E293B"/>
+              <line x1="210" y1="90" x2="210" y2="212" stroke="#64748B" stroke-width="4"/>
+              <line x1="210" y1="115" x2="235" y2="115" stroke="#94A3B8" stroke-width="3"/>
+              <line x1="210" y1="155" x2="235" y2="155" stroke="#94A3B8" stroke-width="3"/>
+
+              <!-- Rocket Group (Moves up on Launch!) -->
+              <g id="rocket-ship-group" style="transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);">
+                <!-- Exhaust Flame -->
+                <g id="rocket-flame" opacity="0.3">
+                  <polygon points="240,192 260,192 250,232" fill="#FF9638" class="flame-active"/>
+                  <polygon points="244,192 256,192 250,218" fill="#FFCC00" class="flame-active"/>
+                </g>
+                <!-- Left & Right Fins -->
+                <polygon points="232,162 216,192 234,188" fill="#EF4444"/>
+                <polygon points="268,162 284,192 266,188" fill="#EF4444"/>
+                <!-- Main Body -->
+                <path d="M250 68 C268 95 270 145 268 190 L232 190 C230 145 232 95 250 68 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+                <!-- Nose Cone -->
+                <path d="M250 68 C259 82 263 92 264 100 L236 100 C237 92 241 82 250 68 Z" fill="#0755E8"/>
+                <!-- Window -->
+                <circle cx="250" cy="128" r="12" fill="#13A8E8" stroke="#142D60" stroke-width="3"/>
+                <circle cx="247" cy="125" r="3.5" fill="#FFFFFF" opacity="0.8"/>
+                <!-- YC Stripe -->
+                <rect x="233" y="156" width="34" height="8" fill="#FFCC00"/>
+              </g>
+
+              <!-- BoooooooM! Blast Banner (Hidden until count == 0) -->
+              <g id="rocket-boom-banner" opacity="0" style="transition: opacity 0.4s ease;">
+                <rect x="130" y="95" width="240" height="58" rx="18" fill="#FFCC00" stroke="#FF9638" stroke-width="4"/>
+                <text x="250" y="132" text-anchor="middle" fill="#142D60" font-size="26" font-weight="900">BoooooooM ! 🚀</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Mini Live-Highlighted Python Code Block Directly Beneath Visual -->
+          <div class="bg-slate-900 rounded-2xl p-4 border border-slate-700 shadow-inner">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span class="font-bold text-yc-yellow">🐍 live_rocket.py</span>
+              <span id="rocket-step-explain" class="text-sky-300 font-semibold" data-i18n="rkt_hint_start">Click "Step ▶" to execute line by line!</span>
+            </div>
+            <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-200">
+              <div id="rkt-line-1" class="code-line active-line"><span class="text-sky-400">count</span> = <span class="text-amber-300">5</span></div>
+              <div id="rkt-line-2" class="code-line"><span class="text-yellow-300">while</span> count &gt; <span class="text-amber-300">0</span>:</div>
+              <div id="rkt-line-3" class="code-line pl-6"><span class="text-sky-300">print</span>(<span class="text-emerald-400">"Rocket Launching in"</span>, count, <span class="text-emerald-400">"..."</span>)</div>
+              <div id="rkt-line-4" class="code-line pl-6">count = count - <span class="text-amber-300">1</span></div>
+              <div id="rkt-line-5" class="code-line"><span class="text-sky-300">print</span>(<span class="text-emerald-400">"BoooooooM !"</span>)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Controls & Live Console Output -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+            <h3 class="font-black text-yc-navy text-lg mb-2" data-i18n="rkt_ctrl_title">Mission Control Buttons</h3>
+            <p class="text-sm text-yc-muted mb-4" data-i18n="rkt_ctrl_desc">
+              Watch how Python checks <code>count &gt; 0</code> before every print, and stops when <code>count</code> becomes <code>0</code>!
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button id="rkt-step-btn" onclick="stepRocket()" class="bg-yc-royal hover:bg-yc-navy text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition active:scale-95 cursor-pointer text-sm">
+                <span data-i18n="btn_step">Step ▶</span>
+              </button>
+              <button id="rkt-auto-btn" onclick="autoRocket()" class="bg-yc-orange hover:bg-amber-500 text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition active:scale-95 cursor-pointer text-sm">
+                <span data-i18n="btn_auto">Auto 🚀</span>
+              </button>
+              <button onclick="resetRocket()" class="bg-white hover:bg-slate-100 text-yc-navy border border-yc-border font-extrabold py-3 px-4 rounded-xl transition active:scale-95 cursor-pointer text-sm">
+                <span data-i18n="btn_reset">Reset ↺</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Console Terminal -->
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 min-h-[235px] flex flex-col">
+            <div class="flex items-center gap-2 border-b border-slate-800 pb-2 mb-3">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <span class="text-xs font-mono text-slate-400 ml-2">Python Console Output</span>
+            </div>
+            <div id="rocket-console" class="font-mono text-xs sm:text-sm text-emerald-400 space-y-1.5 flex-1">
+              <div class="text-slate-500 italic"># Waiting for launch sequence...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 6. EXAMPLE 2: SECRET PASSWORD VAULT (password != "2004")  -->
+    <!-- ========================================================= -->
+    <section id="sec-vault" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-yc-navy text-yc-yellow flex items-center justify-center text-2xl font-black">🔐</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="ex2_tag">SLIDE EXAMPLE 2 • CONDITION-CONTROLLED LOOP</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="ex2_title">Secret Password Vault (<code class="text-yc-royal">password != "2004"</code>)</h2>
+          </div>
+        </div>
+        <span class="bg-yc-ice text-yc-royal font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-light" data-i18n="ex2_star">Unlock Vault to earn 1 ⭐</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT: Custom SVG Vault Visual + Mini Code Beneath -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="vault-visual-box" class="rounded-2xl border-2 border-yc-navy bg-gradient-to-br from-slate-900 via-[#142D60] to-slate-900 p-5 transition-all">
+            <div class="flex items-center justify-between text-xs font-mono text-white mb-2">
+              <span class="bg-black/40 px-3 py-1 rounded-full border border-white/15">
+                INPUT: <strong id="vault-var-hud" class="text-yc-yellow">password = ""</strong>
+              </span>
+              <span id="vault-cond-hud" class="bg-amber-500/20 text-amber-300 border border-amber-400/40 px-3 py-1 rounded-full font-bold">
+                Waiting for password...
+              </span>
+            </div>
+
+            <svg viewBox="0 0 480 210" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- Vault Outer Frame -->
+              <rect x="95" y="14" width="290" height="182" rx="26" fill="#1E293B" stroke="#475569" stroke-width="4"/>
+              <rect x="112" y="28" width="256" height="154" rx="18" fill="#0F172A" stroke="#334155" stroke-width="2"/>
+
+              <!-- Vault Door Wheel -->
+              <g id="vault-wheel" style="transform-origin: 205px 105px; transition: transform 0.6s ease;">
+                <circle cx="205" cy="105" r="52" fill="#334155" stroke="#94A3B8" stroke-width="4"/>
+                <circle cx="205" cy="105" r="36" fill="#1E293B" stroke="#13A8E8" stroke-width="3"/>
+                <line x1="205" y1="53" x2="205" y2="157" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+                <line x1="153" y1="105" x2="257" y2="105" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="205" cy="105" r="14" fill="#FFCC00"/>
+              </g>
+
+              <!-- Digital Status Screen on Vault -->
+              <rect x="272" y="56" width="84" height="42" rx="8" fill="#020617" stroke="#13A8E8" stroke-width="2"/>
+              <text id="vault-screen-txt" x="314" y="82" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="14" font-weight="800">LOCKED</text>
+
+              <!-- Lock Status Icon -->
+              <g id="vault-status-badge">
+                <rect x="272" y="110" width="84" height="44" rx="10" fill="#EF4444"/>
+                <text id="vault-badge-txt" x="314" y="137" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="900">!= "2004"</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Mini Live Code Directly Beneath Visual -->
+          <div class="bg-slate-900 rounded-2xl p-4 border border-slate-700">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span class="font-bold text-yc-yellow">🐍 secret_vault.py</span>
+              <span class="text-sky-300 font-semibold" data-i18n="vault_note">Note: "2004" is a string (str) in quotes!</span>
+            </div>
+            <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-200">
+              <div id="vlt-line-1" class="code-line active-line">password = <span class="text-sky-300">input</span>(<span class="text-emerald-400">"Enter Correct Password : "</span>)</div>
+              <div id="vlt-line-2" class="code-line"><span class="text-yellow-300">while</span> password != <span class="text-emerald-400">"2004"</span>:</div>
+              <div id="vlt-line-3" class="code-line pl-6"><span class="text-sky-300">print</span>(<span class="text-emerald-400">"Wrong ,Try Again "</span>)</div>
+              <div id="vlt-line-4" class="code-line pl-6">password = <span class="text-sky-300">input</span>(<span class="text-emerald-400">"Enter Correct Password : "</span>)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Interactive Keypad & Terminal -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+            <h3 class="font-black text-yc-navy text-lg mb-2" data-i18n="vlt_try_title">Test the Vault Security!</h3>
+            <p class="text-sm text-yc-muted mb-3" data-i18n="vlt_try_desc">
+              Try a wrong password first (like <code>324</code> or <code>554353</code>) to see the <code>while</code> loop repeat, then enter <code>2004</code>!
+            </p>
+
+            <!-- Input + Submit -->
+            <div class="flex gap-2 mb-3">
+              <input id="vault-input" type="text" placeholder="Type password..." class="flex-1 bg-white border-2 border-yc-border focus:border-yc-royal rounded-xl px-4 py-2.5 font-mono font-bold text-yc-navy outline-none" onkeydown="if(event.key==='Enter') testVaultPassword()" />
+              <button onclick="testVaultPassword()" class="bg-yc-royal hover:bg-yc-navy text-white font-extrabold px-5 py-2.5 rounded-xl shadow-md transition active:scale-95 cursor-pointer" data-i18n="btn_enter">
+                Enter
+              </button>
+            </div>
+
+            <!-- Quick Slide Preset Buttons -->
+            <div class="flex flex-wrap gap-2">
+              <button onclick="quickVault('324')" class="text-xs font-mono font-bold bg-rose-100 hover:bg-rose-200 text-rose-800 px-3 py-1.5 rounded-lg transition cursor-pointer">Try "324"</button>
+              <button onclick="quickVault('554353')" class="text-xs font-mono font-bold bg-rose-100 hover:bg-rose-200 text-rose-800 px-3 py-1.5 rounded-lg transition cursor-pointer">Try "554353"</button>
+              <button onclick="quickVault('2004')" class="text-xs font-mono font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg transition cursor-pointer">Try "2004" 🔑</button>
+              <button onclick="resetVault()" class="text-xs font-bold bg-white hover:bg-slate-100 text-yc-muted border border-yc-border px-3 py-1.5 rounded-lg transition cursor-pointer">Reset ↺</button>
+            </div>
+          </div>
+
+          <!-- Vault Console Output -->
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 min-h-[210px] flex flex-col">
+            <div class="text-xs font-mono text-slate-400 border-b border-slate-800 pb-2 mb-3">Vault Terminal Output</div>
+            <div id="vault-console" class="font-mono text-xs sm:text-sm space-y-1.5 text-slate-200">
+              <div class="text-amber-300">Enter Correct Password : _</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 7. EXAMPLE 3: COOKIE MONSTER PLATE (cookies <= 5)         -->
+    <!-- ========================================================= -->
+    <section id="sec-cookies" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-yc-orange flex items-center justify-center text-2xl font-black">🍪</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="ex3_tag">SLIDE EXAMPLE 3 • COUNTING UP (+= 1)</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="ex3_title">Cookie Monster Plate (<code class="text-yc-royal">cookies &lt;= 5</code>)</h2>
+          </div>
+        </div>
+        <span class="bg-yc-ice text-yc-royal font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-light" data-i18n="ex3_star">Finish all 5 cookies to earn 1 ⭐</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT: Custom SVG Cookie Plate + Mini Code Beneath -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-2xl border-2 border-yc-light bg-gradient-to-b from-yc-ice to-white p-5">
+            <div class="flex items-center justify-between text-xs font-mono mb-2">
+              <span class="bg-yc-navy text-white px-3 py-1 rounded-full font-bold">
+                VARIABLE: <span id="cookie-var-hud" class="text-yc-yellow">cookies = 1</span>
+              </span>
+              <span id="cookie-cond-hud" class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold">
+                1 &lt;= 5 is True ✅
+              </span>
+            </div>
+
+            <!-- Custom Inline SVG Plate with 5 Chocolate-Chip Cookies -->
+            <svg viewBox="0 0 500 185" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- Wooden Table Shadow -->
+              <ellipse cx="250" cy="150" rx="225" ry="26" fill="#CBD5E1" opacity="0.6"/>
+              <!-- Ceramic Plate -->
+              <ellipse cx="250" cy="142" rx="220" ry="28" fill="#FFFFFF" stroke="#13A8E8" stroke-width="3"/>
+              <ellipse cx="250" cy="140" rx="185" ry="18" fill="#F3F8FF" stroke="#DCEBFF" stroke-width="2"/>
+
+              <!-- Cookie 1 -->
+              <g id="svg-cookie-1" style="transition: all 0.35s ease;">
+                <circle cx="105" cy="112" r="28" fill="#D97706" stroke="#92400E" stroke-width="2.5"/>
+                <circle cx="96" cy="104" r="3.5" fill="#451A03"/><circle cx="114" cy="107" r="3" fill="#451A03"/>
+                <circle cx="104" cy="121" r="4" fill="#451A03"/><circle cx="115" cy="120" r="2.8" fill="#451A03"/>
+                <text x="105" y="158" text-anchor="middle" fill="#142D60" font-size="11" font-weight="800">#1</text>
+              </g>
+
+              <!-- Cookie 2 -->
+              <g id="svg-cookie-2" style="transition: all 0.35s ease;">
+                <circle cx="177" cy="105" r="28" fill="#D97706" stroke="#92400E" stroke-width="2.5"/>
+                <circle cx="168" cy="97" r="3.5" fill="#451A03"/><circle cx="185" cy="100" r="3.5" fill="#451A03"/>
+                <circle cx="175" cy="114" r="3.8" fill="#451A03"/><circle cx="187" cy="113" r="2.5" fill="#451A03"/>
+                <text x="177" y="158" text-anchor="middle" fill="#142D60" font-size="11" font-weight="800">#2</text>
+              </g>
+
+              <!-- Cookie 3 -->
+              <g id="svg-cookie-3" style="transition: all 0.35s ease;">
+                <circle cx="250" cy="102" r="28" fill="#D97706" stroke="#92400E" stroke-width="2.5"/>
+                <circle cx="242" cy="93" r="3.5" fill="#451A03"/><circle cx="259" cy="96" r="3" fill="#451A03"/>
+                <circle cx="248" cy="110" r="4" fill="#451A03"/><circle cx="260" cy="111" r="3" fill="#451A03"/>
+                <text x="250" y="158" text-anchor="middle" fill="#142D60" font-size="11" font-weight="800">#3</text>
+              </g>
+
+              <!-- Cookie 4 -->
+              <g id="svg-cookie-4" style="transition: all 0.35s ease;">
+                <circle cx="323" cy="105" r="28" fill="#D97706" stroke="#92400E" stroke-width="2.5"/>
+                <circle cx="314" cy="96" r="3.5" fill="#451A03"/><circle cx="331" cy="100" r="3.2" fill="#451A03"/>
+                <circle cx="321" cy="113" r="3.8" fill="#451A03"/><circle cx="333" cy="113" r="2.8" fill="#451A03"/>
+                <text x="323" y="158" text-anchor="middle" fill="#142D60" font-size="11" font-weight="800">#4</text>
+              </g>
+
+              <!-- Cookie 5 -->
+              <g id="svg-cookie-5" style="transition: all 0.35s ease;">
+                <circle cx="395" cy="112" r="28" fill="#D97706" stroke="#92400E" stroke-width="2.5"/>
+                <circle cx="386" cy="104" r="3.5" fill="#451A03"/><circle cx="404" cy="107" r="3" fill="#451A03"/>
+                <circle cx="394" cy="120" r="4" fill="#451A03"/><circle cx="405" cy="119" r="2.8" fill="#451A03"/>
+                <text x="395" y="158" text-anchor="middle" fill="#142D60" font-size="11" font-weight="800">#5</text>
+              </g>
+
+              <!-- Full Banner -->
+              <g id="cookie-full-banner" opacity="0" style="transition: opacity 0.35s ease;">
+                <rect x="135" y="34" width="230" height="42" rx="14" fill="#142D60" stroke="#FFCC00" stroke-width="3"/>
+                <text x="250" y="60" text-anchor="middle" fill="#FFCC00" font-size="16" font-weight="900">I'm full now! 😋</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Mini Code Directly Beneath Visual -->
+          <div class="bg-slate-900 rounded-2xl p-4 border border-slate-700">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span class="font-bold text-yc-yellow">🐍 cookie_monster.py</span>
+              <span class="text-sky-300 font-semibold"><code>cookies += 1</code> means <code>cookies = cookies + 1</code></span>
+            </div>
+            <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-200">
+              <div id="ck-line-1" class="code-line active-line">cookies = <span class="text-amber-300">1</span></div>
+              <div id="ck-line-2" class="code-line"><span class="text-yellow-300">while</span> cookies &lt;= <span class="text-amber-300">5</span>:</div>
+              <div id="ck-line-3" class="code-line pl-6"><span class="text-sky-300">print</span>(<span class="text-emerald-400">"I ate"</span>, cookies, <span class="text-emerald-400">"cookie!"</span>)</div>
+              <div id="ck-line-4" class="code-line pl-6">cookies += <span class="text-amber-300">1</span></div>
+              <div id="ck-line-5" class="code-line"><span class="text-sky-300">print</span>(<span class="text-emerald-400">"I'm full now! "</span>)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Controls & Output -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+            <h3 class="font-black text-yc-navy text-lg mb-2" data-i18n="ck_ctrl_title">Feed the Cookie Monster!</h3>
+            <p class="text-sm text-yc-muted mb-4" data-i18n="ck_ctrl_desc">
+              Click <strong>"Eat 1 Cookie 🍪"</strong> to run one loop cycle. Notice how <code>cookies += 1</code> updates the count until <code>cookies</code> reaches <code>6</code>!
+            </p>
+            <div class="flex gap-2.5">
+              <button id="ck-eat-btn" onclick="eatCookieStep()" class="flex-1 bg-yc-orange hover:bg-amber-500 text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition active:scale-95 cursor-pointer text-sm" data-i18n="btn_eat_cookie">
+                Eat 1 Cookie 🍪
+              </button>
+              <button onclick="resetCookies()" class="bg-white hover:bg-slate-100 text-yc-navy border border-yc-border font-extrabold py-3 px-4 rounded-xl transition active:scale-95 cursor-pointer text-sm" data-i18n="btn_reset">
+                Reset ↺
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 min-h-[225px]">
+            <div class="text-xs font-mono text-slate-400 border-b border-slate-800 pb-2 mb-3">Cookie Console Output</div>
+            <div id="cookie-console" class="font-mono text-xs sm:text-sm text-amber-300 space-y-1.5">
+              <div class="text-slate-500 italic"># Plate has 5 fresh cookies...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 8. EXAMPLE 4 & PRACTICAL TASK: MULTIPLICATION TABLE       -->
+    <!-- ========================================================= -->
+    <section id="sec-mult" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-yc-sky text-white flex items-center justify-center text-2xl font-black">✖️</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="ex4_tag">SLIDE EXAMPLE 4 & PRACTICAL TASK</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="ex4_title">Multiplication Table Machine (<code class="text-yc-royal">2</code> & <code class="text-yc-orange">Task: 5</code>)</h2>
+          </div>
+        </div>
+        <span class="bg-yc-ice text-yc-royal font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-light" data-i18n="ex4_star">Run Table of 5 to earn 1 ⭐</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT: SVG Multiplication Machine Visual + Mini Code Beneath -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-2xl border-2 border-yc-navy bg-gradient-to-r from-[#142D60] to-[#0755E8] p-5 text-white">
+            <div class="flex items-center justify-between text-xs font-mono mb-3">
+              <span class="bg-white/15 px-3 py-1 rounded-full">number = <strong id="mult-num-hud" class="text-yc-yellow">2</strong></span>
+              <span class="bg-white/15 px-3 py-1 rounded-full">i = <strong id="mult-i-hud" class="text-yc-sky">1</strong> (while i &lt;= 10)</span>
+            </div>
+
+            <!-- Custom Inline SVG Math Factory -->
+            <svg viewBox="0 0 480 140" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- Input Hopper 1: number -->
+              <rect x="20" y="32" width="105" height="76" rx="16" fill="#0F172A" stroke="#13A8E8" stroke-width="2.5"/>
+              <text x="72" y="55" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700">number</text>
+              <text id="svg-mult-num" x="72" y="90" text-anchor="middle" fill="#FFCC00" font-family="Consolas, monospace" font-size="30" font-weight="900">2</text>
+
+              <!-- Multiply Sign -->
+              <text x="148" y="80" text-anchor="middle" fill="#FFFFFF" font-size="28" font-weight="900">×</text>
+
+              <!-- Input Hopper 2: i -->
+              <rect x="172" y="32" width="105" height="76" rx="16" fill="#0F172A" stroke="#FFCC00" stroke-width="2.5"/>
+              <text x="224" y="55" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700">counter (i)</text>
+              <text id="svg-mult-i" x="224" y="90" text-anchor="middle" fill="#38BDF8" font-family="Consolas, monospace" font-size="30" font-weight="900">1</text>
+
+              <!-- Equals Sign -->
+              <text x="302" y="80" text-anchor="middle" fill="#FFFFFF" font-size="28" font-weight="900">=</text>
+
+              <!-- Output Screen: number * i -->
+              <rect x="326" y="24" width="134" height="92" rx="18" fill="#FFCC00" stroke="#FFFFFF" stroke-width="3"/>
+              <text x="393" y="48" text-anchor="middle" fill="#142D60" font-size="10" font-weight="800">number * i</text>
+              <text id="svg-mult-res" x="393" y="92" text-anchor="middle" fill="#142D60" font-family="Consolas, monospace" font-size="34" font-weight="900">2</text>
+            </svg>
+          </div>
+
+          <!-- Mini Code Directly Beneath Visual -->
+          <div class="bg-slate-900 rounded-2xl p-4 border border-slate-700">
+            <div class="text-xs font-bold text-yc-yellow mb-2">🐍 multiplication_table.py</div>
+            <div class="font-mono text-xs sm:text-sm space-y-1 text-slate-200">
+              <div class="code-line active-line">number = <span id="code-mult-num" class="text-amber-300 font-bold">2</span></div>
+              <div class="code-line">i = <span class="text-amber-300">1</span></div>
+              <div class="code-line"><span class="text-yellow-300">while</span> i &lt;= <span class="text-amber-300">10</span>:</div>
+              <div class="code-line pl-6"><span class="text-sky-300">print</span>(number, <span class="text-emerald-400">"x"</span>, i, <span class="text-emerald-400">"="</span>, number * i)</div>
+              <div class="code-line pl-6">i += <span class="text-amber-300">1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Selector (Example 2 vs Task 5) + Live Table Output + Collapsible Solution -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-yc-ice rounded-2xl p-5 border border-yc-light">
+            <label class="block font-black text-yc-navy text-base mb-2" data-i18n="mult_choose">Choose Number to Generate Table:</label>
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button onclick="runMultTable(2)" class="bg-yc-royal hover:bg-yc-navy text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition cursor-pointer">
+                Example: number = 2
+              </button>
+              <button onclick="runMultTable(5)" class="bg-yc-orange hover:bg-amber-500 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                ⭐ Task: number = 5
+              </button>
+              <input id="custom-mult-input" type="number" min="1" max="99" value="5" class="w-20 bg-white border-2 border-yc-border rounded-xl px-3 py-2 font-mono font-bold text-center text-yc-navy" />
+              <button onclick="runMultTable(parseInt(document.getElementById('custom-mult-input').value) || 5)" class="bg-white hover:bg-slate-100 text-yc-navy border border-yc-border font-bold text-xs px-3 py-2 rounded-xl cursor-pointer">
+                Run
+              </button>
+            </div>
+
+            <!-- Collapsible Instructor Solution for Task: Multiplication Table of 5 -->
+            <details class="bg-white rounded-xl border border-yc-border p-3 mt-3">
+              <summary class="font-extrabold text-xs sm:text-sm text-yc-royal cursor-pointer select-none" data-i18n="task5_toggle">
+                👀 Show Practical Task Solution (Multiplication Table of 5)
+              </summary>
+              <pre class="mt-2.5 bg-slate-900 text-emerald-300 p-3 rounded-lg text-xs font-mono overflow-x-auto">number = 5
+i = 1
+while i &lt;= 10:
+    print(number, "x", i, "=", number * i)
+    i += 1</pre>
+            </details>
+          </div>
+
+          <!-- Output Console -->
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 max-h-[255px] overflow-y-auto">
+            <div class="text-xs font-mono text-slate-400 border-b border-slate-800 pb-2 mb-2">Table Console Output (1 to 10)</div>
+            <div id="mult-console" class="font-mono text-xs sm:text-sm text-sky-300 space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 9. INTERACTIVE SCRATCH-TO-PYTHON MATCHING GAME            -->
+    <!-- ========================================================= -->
+    <section id="sec-match" class="bg-white rounded-3xl border border-yc-border shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-yc-border pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-yc-yellow text-yc-navy flex items-center justify-center text-2xl font-black">🎯</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-sky" data-i18n="match_tag">INTERACTIVE PUZZLE • CLICK-TO-CONNECT</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-yc-navy" data-i18n="match_title">Scratch Blocks ↔ Python Loop Matcher</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="match-score-badge" class="bg-yc-ice text-yc-royal font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-yc-light">Matched: 0 / 5</span>
+          <button onclick="initMatchingGame()" class="bg-yc-navy hover:bg-yc-royal text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition cursor-pointer" data-i18n="btn_reset">Reset ↺</button>
+        </div>
+      </div>
+
+      <p class="text-sm text-yc-muted mb-5" data-i18n="match_instr">
+        Click a <strong>Scratch Block / Concept</strong> on the left, then click its matching <strong>Python Code</strong> on the right to draw a laser connection line! Complete all 5 pairs to earn <strong>2 ⭐ Stars</strong>!
+      </p>
+
+      <!-- Interactive Matching Board with SVG Line Overlay -->
+      <div id="match-board" dir="ltr" class="relative grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-yc-ice/50 p-4 sm:p-6 rounded-2xl border border-yc-light">
+        <!-- SVG Overlay for Connecting Lines (Visible on md+ screens) -->
+        <svg id="match-svg-lines" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+        <!-- Left Column: Scratch Blocks & Concepts -->
+        <div id="match-left-col" class="md:col-span-5 space-y-3 z-20"></div>
+
+        <!-- Center Spacer -->
+        <div class="hidden md:flex md:col-span-2 justify-center items-center text-yc-muted font-black text-xs">
+          <span class="bg-white px-3 py-1.5 rounded-full border border-yc-border shadow-sm">⚡ BRIDGE</span>
+        </div>
+
+        <!-- Right Column: Python Equivalents -->
+        <div id="match-right-col" class="md:col-span-5 space-y-3 z-20"></div>
+      </div>
+
+      <div id="match-feedback" class="mt-4 text-center font-extrabold text-sm min-h-[24px]"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 10. HOMEWORK: PRINT YOUR NAME 10 TIMES WITH while         -->
+    <!-- ========================================================= -->
+    <section id="sec-homework" class="bg-gradient-to-br from-yc-navy to-[#0A388C] text-white rounded-3xl shadow-yc-card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-yc-yellow text-yc-navy flex items-center justify-center text-2xl font-black">🏆</div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-yc-yellow" data-i18n="hw_tag">SESSION 3 HOMEWORK MISSION</span>
+            <h2 class="text-2xl sm:text-3xl font-black" data-i18n="hw_title">Homework: Print Your Name 10 Times Using <code class="text-yc-yellow">while</code></h2>
+          </div>
+        </div>
+        <span class="bg-white/15 text-yc-yellow font-extrabold text-xs px-3.5 py-1.5 rounded-full border border-white/20" data-i18n="hw_star">Test your name to earn 1 ⭐</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Mission Instructions & Session 2 vs Session 3 Comparison -->
+        <div class="lg:col-span-6 space-y-4">
+          <p class="text-blue-100 text-sm sm:text-base leading-relaxed" data-i18n="hw_desc">
+            In Session 2, you printed your name 10 times using a <code class="text-yc-yellow">for</code> loop. Now upgrade your skills by writing the exact same program using a <code class="text-yc-yellow">while</code> loop!
+          </p>
+
+          <!-- Side-by-Side Session 2 vs Session 3 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+              <div class="text-xs font-extrabold text-sky-300 mb-2">Session 2 (<code class="text-white">for</code> loop)</div>
+              <pre class="font-mono text-xs text-slate-200">for i in range(10):
+    print("Ali")</pre>
+            </div>
+            <div class="bg-white/15 rounded-2xl p-4 border-2 border-yc-yellow">
+              <div class="text-xs font-extrabold text-yc-yellow mb-2">Session 3 (<code class="text-white">while</code> loop) ⭐</div>
+              <pre class="font-mono text-xs text-emerald-300">i = 1
+while i &lt;= 10:
+    print("Ali")
+    i += 1</pre>
+            </div>
+          </div>
+
+          <!-- Interactive Name Simulator -->
+          <div class="bg-white/10 rounded-2xl p-4 border border-white/20">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-yc-yellow mb-2" data-i18n="hw_input_lbl">
+              Enter Your Name to Simulate Your Homework Output:
+            </label>
+            <div class="flex gap-2">
+              <input id="hw-name-input" type="text" placeholder="e.g. Omar / Sara" class="flex-1 bg-white text-yc-navy font-bold rounded-xl px-4 py-2.5 outline-none" />
+              <button onclick="runHomeworkSim()" class="bg-yc-yellow hover:bg-amber-300 text-yc-navy font-black px-5 py-2.5 rounded-xl shadow-md transition active:scale-95 cursor-pointer" data-i18n="btn_run_hw">
+                Run 10x 🚀
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Homework Code + Console -->
+        <div class="lg:col-span-6 space-y-3">
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-700 font-mono text-xs sm:text-sm">
+            <div class="text-slate-400 text-xs mb-2"># Your Python Homework Code:</div>
+            <div class="text-sky-400">i = 1</div>
+            <div class="text-yellow-300">while i &lt;= 10:</div>
+            <div class="pl-6 text-emerald-400">print(<span id="hw-code-name">"Your Name"</span>)</div>
+            <div class="pl-6 text-sky-300">i += 1</div>
+          </div>
+
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-700 max-h-[195px] overflow-y-auto">
+            <div class="text-xs font-mono text-slate-400 border-b border-slate-800 pb-1.5 mb-2">Homework Output (1 to 10)</div>
+            <div id="hw-console" class="font-mono text-xs text-emerald-300 space-y-1">
+              <div class="text-slate-500 italic"># Type your name and click Run 10x!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 11. BRANDED FOOTER                                        -->
+  <!-- ========================================================= -->
+  <footer class="bg-white border-t border-yc-border mt-16 py-8 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-yc-royal text-white flex items-center justify-center font-black text-sm">YC</div>
+        <div>
+          <div class="font-black text-yc-navy text-sm">YC School — Young Coders Academy</div>
+          <div class="text-xs text-yc-muted" data-i18n="footer_sub">Python Programming • Level 2, Session 3: while Loop Mission Control</div>
+        </div>
+      </div>
+      <div class="text-xs font-extrabold text-yc-royal tracking-wide">
+        YC School — Learn, Create, Explore. 🌟
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: BILINGUAL ENGINE, SIMULATIONS, STARS & GAME   -->
+  <!-- ========================================================= -->
+  <script>
+    // -----------------------------------------------------------
+    // 1. STAR REWARD SYSTEM (8 Total Stars)
+    // -----------------------------------------------------------
+    const earnedStars = new Set();
+
+    function awardStar(missionId, count = 1) {
+      if (earnedStars.has(missionId)) return;
+      earnedStars.add(missionId);
+      const total = Math.min(8, Array.from(earnedStars).reduce((acc, id) => acc + (id === 'match' ? 2 : 1), 0));
+      const countEl = document.getElementById('star-count');
+      const pillEl = document.getElementById('star-pill');
+      countEl.textContent = total;
+      pillEl.classList.add('scale-110', 'bg-yellow-200');
+      setTimeout(() => pillEl.classList.remove('scale-110', 'bg-yellow-200'), 450);
+    }
+
+    // -----------------------------------------------------------
+    // 2. BILINGUAL DICTIONARY (EN <-> Egyptian Arabic + English)
+    // -----------------------------------------------------------
+    let currentLang = 'en';
+
+    const i18n = {
+      en: {
+        academy_sub: "Young Coders Academy",
+        session_badge: "Python Level 2 • Session 3",
+        stars_label: "Stars",
+        hero_tag: "LEVEL 2 • SESSION 3 — INTERACTIVE MISSION CONTROL",
+        hero_title: 'Master <span class="text-yc-yellow font-mono">while</span> Loops & The Scratch-to-Python Bridge!',
+        hero_desc: "Turn familiar Scratch loop blocks into real Python power! Launch rockets, crack secret vault passwords, feed the Cookie Monster, and build multiplication machines step-by-step.",
+        nav_rev: "1. Warm-Up",
+        nav_bridge: "2. Scratch Bridge",
+        nav_labs: "3. Interactive Labs",
+        nav_match: "4. Matching Puzzle",
+        nav_hw: "5. Task & Homework",
+
+        sec1_tag: "STEP 1 • MEMORY RECALL",
+        sec1_title: 'Quick Revision: DataTypes, Casting & <code class="text-yc-royal">for</code> Loop',
+        sec1_stars: "Earn up to 2 ⭐",
+        rev_dt_title: "1. DataTypes & Numbers",
+        rev_dt_desc: "Python stores different kinds of values in variables:",
+        rev_cast_title: "2. Type Casting",
+        rev_cast_desc: "<code>input()</code> always returns text (<code>str</code>). Use <code>int()</code> for math!",
+        rev_for_title: '3. Session 2 <code class="text-yc-royal">for</code> Loop',
+        rev_for_desc: "Repeats a known number of times using <code>range()</code>:",
+        warmup_heading: "Warm-Up Challenge (Click the right answer to earn Stars!)",
+        q1_text: 'Q1: What data type does <code class="bg-slate-100 px-1.5 py-0.5 rounded text-yc-royal">input("Enter Password: ")</code> return?',
+        q2_text: 'Q2: How many times does <code class="bg-slate-100 px-1.5 py-0.5 rounded text-yc-royal">for i in range(1, 6):</code> repeat?',
+
+        sec2_tag: "TOPIC 1 • THE BIG IDEA",
+        sec2_title: "The Scratch-to-Python Loop Bridge",
+        sec2_badge: "Count-Based vs Condition-Based",
+        b1_badge: "1. Count-Controlled",
+        b1_sub: "Timed Game (10s)",
+        b1_desc: "Use when you <strong>already know</strong> the exact number of repetitions (like a 10-second timer).",
+        b2_badge: "2. Condition-Controlled ⭐",
+        b2_sub: "Score / Password Game",
+        b2_desc: "Repeats <strong>as long as</strong> a condition is <code>True</code>! Stops automatically when the condition becomes <code>False</code>.",
+        b3_badge: "3. Infinite Loop",
+        b3_sub: "Forever Engine",
+        b3_desc: "<code>while True:</code> is ALWAYS <code>True</code>! It runs forever unless stopped by <code>break</code>.",
+
+        golden_title: 'The 3 Golden Parts of a <code class="text-yc-royal">while</code> Loop',
+        golden_sub: "Every counting <code>while</code> loop needs these 3 parts to work safely:",
+        part1_t: "1. Start Variable (Where do we begin?)",
+        part1_d: "Create a counter before the loop starts.",
+        part2_t: "2. Condition Check (When do we keep going?)",
+        part2_d: "Checked BEFORE every single round.",
+        part3_t: "3. Update Step (How do we move toward the end?)",
+        part3_d: "Change the variable so the loop eventually stops!",
+
+        trap_title: "Infinite Loop Trap Simulator",
+        trap_val_lbl: "Current Variable Value:",
+        trap_cond_lbl: "Condition:",
+        btn_break_loop: "💥 Remove <code>count - 1</code> (See Trap!)",
+        btn_fix_loop: "🛡️ Restore <code>count - 1</code> (Fix Loop)",
+
+        ex1_tag: "SLIDE EXAMPLE 1 • COUNTDOWN LOOP",
+        ex1_title: 'Rocket Launchpad Countdown (<code class="text-yc-royal">count = 5</code>)',
+        ex1_star: "Launch Rocket to earn 1 ⭐",
+        rkt_ctrl_title: "Mission Control Buttons",
+        rkt_ctrl_desc: "Watch how Python checks <code>count &gt; 0</code> before every print, and stops when <code>count</code> becomes <code>0</code>!",
+        btn_step: "Step ▶",
+        btn_auto: "Auto 🚀",
+        btn_reset: "Reset ↺",
+
+        ex2_tag: "SLIDE EXAMPLE 2 • CONDITION-CONTROLLED LOOP",
+        ex2_title: 'Secret Password Vault (<code class="text-yc-royal">password != "2004"</code>)',
+        ex2_star: "Unlock Vault to earn 1 ⭐",
+        vault_note: 'Note: "2004" is a string (str) in quotes!',
+        vlt_try_title: "Test the Vault Security!",
+        vlt_try_desc: "Try a wrong password first (like <code>324</code> or <code>554353</code>) to see the <code>while</code> loop repeat, then enter <code>2004</code>!",
+        btn_enter: "Enter",
+
+        ex3_tag: "SLIDE EXAMPLE 3 • COUNTING UP (+= 1)",
+        ex3_title: 'Cookie Monster Plate (<code class="text-yc-royal">cookies &lt;= 5</code>)',
+        ex3_star: "Finish all 5 cookies to earn 1 ⭐",
+        ck_ctrl_title: "Feed the Cookie Monster!",
+        ck_ctrl_desc: 'Click <strong>"Eat 1 Cookie 🍪"</strong> to run one loop cycle. Notice how <code>cookies += 1</code> updates the count until <code>cookies</code> reaches <code>6</code>!',
+        btn_eat_cookie: "Eat 1 Cookie 🍪",
+
+        ex4_tag: "SLIDE EXAMPLE 4 & PRACTICAL TASK",
+        ex4_title: 'Multiplication Table Machine (<code class="text-yc-royal">2</code> & <code class="text-yc-orange">Task: 5</code>)',
+        ex4_star: "Run Table of 5 to earn 1 ⭐",
+        mult_choose: "Choose Number to Generate Table:",
+        task5_toggle: "👀 Show Practical Task Solution (Multiplication Table of 5)",
+
+        match_tag: "INTERACTIVE PUZZLE • CLICK-TO-CONNECT",
+        match_title: "Scratch Blocks ↔ Python Loop Matcher",
+        match_instr: 'Click a <strong>Scratch Block / Concept</strong> on the left, then click its matching <strong>Python Code</strong> on the right to draw a laser connection line! Complete all 5 pairs to earn <strong>2 ⭐ Stars</strong>!',
+
+        hw_tag: "SESSION 3 HOMEWORK MISSION",
+        hw_title: 'Homework: Print Your Name 10 Times Using <code class="text-yc-yellow">while</code>',
+        hw_star: "Test your name to earn 1 ⭐",
+        hw_desc: 'In Session 2, you printed your name 10 times using a <code class="text-yc-yellow">for</code> loop. Now upgrade your skills by writing the exact same program using a <code class="text-yc-yellow">while</code> loop!',
+        hw_input_lbl: "Enter Your Name to Simulate Your Homework Output:",
+        btn_run_hw: "Run 10x 🚀",
+        footer_sub: "Python Programming • Level 2, Session 3: while Loop Mission Control"
+      },
+      ar: {
+        academy_sub: "أكاديمية المبرمجين الصغار",
+        session_badge: "بايثون المستوى الثاني • الحصة 3",
+        stars_label: "نجوم",
+        hero_tag: "المستوى 2 • الحصة 3 — غرفة تحكم الـ while Loop",
+        hero_title: 'اتعلم الـ <span class="text-yc-yellow font-mono">while</span> Loop وجسر التحويل من Scratch لـ Python!',
+        hero_desc: "حوّل بلوكات التكرار اللي اتعلمتها في Scratch لكود Python حقيقي! أطلق الصاروخ، افتح الخزنة السرية، أكل وحش الكوكيز، واعمل جدول الضرب خطوة بخطوة.",
+        nav_rev: "1. مراجعة سريعة",
+        nav_bridge: "2. جسر Scratch",
+        nav_labs: "3. المعامل التفاعلية",
+        nav_match: "4. لعبة التوصيل",
+        nav_hw: "5. التاسك والواجب",
+
+        sec1_tag: "الخطوة 1 • تنشيط الذاكرة",
+        sec1_title: 'مراجعة سريعة: الـ DataTypes والـ Casting والـ <code class="text-yc-royal">for</code> Loop',
+        sec1_stars: "اجمع لحد 2 ⭐",
+        rev_dt_title: "1. أنواع البيانات (DataTypes)",
+        rev_dt_desc: "بايثون بتخزن أنواع مختلفة من البيانات جوه المتغيرات:",
+        rev_cast_title: "2. التحويل (Type Casting)",
+        rev_cast_desc: "دالة <code>input()</code> دايماً بترجع نص (<code>str</code>). استخدم <code>int()</code> للحساب!",
+        rev_for_title: '3. حلقة <code class="text-yc-royal">for</code> من الحصة 2',
+        rev_for_desc: "بتكرر الكود عدد مرات محدد باستخدام <code>range()</code>:",
+        warmup_heading: "تحدي التسخين (اختار الإجابة الصح عشان تكسب نجوم!)",
+        q1_text: 'سؤال 1: إيه نوع البيانات اللي بترجعه <code class="bg-slate-100 px-1.5 py-0.5 rounded text-yc-royal">input("Enter Password: ")</code>؟',
+        q2_text: 'سؤال 2: حلقة <code class="bg-slate-100 px-1.5 py-0.5 rounded text-yc-royal">for i in range(1, 6):</code> بتتكرر كام مرة؟',
+
+        sec2_tag: "الموضوع 1 • الفكرة الأساسية",
+        sec2_title: "جسر التحويل من بلوكات Scratch إلى Python",
+        sec2_badge: "التكرار بالعدد vs التكرار بالشرط",
+        b1_badge: "1. التكرار بالعدد (Count)",
+        b1_sub: "لعبة بوقت محدد (10 ثواني)",
+        b1_desc: "بنستخدمها لما نكون <strong>عارفين بالظبط</strong> هنكرر الكود كام مرة (زي تايمر 10 ثواني).",
+        b2_badge: "2. التكرار بالشرط (Condition) ⭐",
+        b2_sub: "لعبة بالسكور أو باسورد",
+        b2_desc: "بتفضل تكرر <strong>طول ما</strong> الشرط <code>True</code>! وتقف لوحدها أول ما الشرط يبقى <code>False</code>.",
+        b3_badge: "3. التكرار اللانهائي (Forever)",
+        b3_sub: "محرك شغال على طول",
+        b3_desc: "كلمة <code>while True:</code> معناها الشرط دايماً <code>True</code> ومش هيقف غير بكلمة <code>break</code>.",
+
+        golden_title: 'الـ 3 أجزاء الذهبية لأي <code class="text-yc-royal">while</code> Loop',
+        golden_sub: "عشان الـ <code>while</code> loop تشتغل بأمان ومتعلقش، لازم يكون فيها 3 أجزاء:",
+        part1_t: "1. متغير البداية (Start Variable)",
+        part1_d: "بنعمل عداد قبل ما الـ loop تبدأ.",
+        part2_t: "2. شرط الاستمرار (while Condition:)",
+        part2_d: "بايثون بتسأل الشرط ده قبل كل لفة.",
+        part3_t: "3. خطوة التحديث (Update Step)",
+        part3_d: "بنزود أو ننقص العداد عشان الـ loop توصل للنهاية وتقف!",
+
+        trap_title: "محاكي فخ التكرار اللانهائي (Infinite Loop)",
+        trap_val_lbl: "قيمة المتغير الحالية:",
+        trap_cond_lbl: "الشرط:",
+        btn_break_loop: "💥 امسح <code>count - 1</code> (شوف الفخ!)",
+        btn_fix_loop: "🛡️ رجّع <code>count - 1</code> (صلّح الكود)",
+
+        ex1_tag: "مثال السلايد 1 • العد التنازلي",
+        ex1_title: 'منصة إطلاق الصاروخ (<code class="text-yc-royal">count = 5</code>)',
+        ex1_star: "أطلق الصاروخ واكسب 1 ⭐",
+        rkt_ctrl_title: "أزرار التحكم في الإطلاق",
+        rkt_ctrl_desc: "شوف إزاي بايثون بتختبر <code>count &gt; 0</code> قبل كل طباعة، وتقف أول ما <code>count</code> يوصل <code>0</code>!",
+        btn_step: "خطوة ▶",
+        btn_auto: "تشغيل تلقائي 🚀",
+        btn_reset: "إعادة ↺",
+
+        ex2_tag: "مثال السلايد 2 • التكرار بشرط",
+        ex2_title: 'الخزنة السرية (<code class="text-yc-royal">password != "2004"</code>)',
+        ex2_star: "افتح الخزنة واكسب 1 ⭐",
+        vault_note: 'لاحظ: "2004" محطوطة بين علامات تنصيص لأنها نص (str)!',
+        vlt_try_title: "اختبر أمان الخزنة!",
+        vlt_try_desc: "جرب تكتب باسورد غلط الأول (زي <code>324</code> أو <code>554353</code>) وشوف الـ <code>while</code> بتحبسك إزاي، وبعدين اكتب <code>2004</code>!",
+        btn_enter: "دخول",
+
+        ex3_tag: "مثال السلايد 3 • العد التصاعدي (+= 1)",
+        ex3_title: 'طبق وحش الكوكيز (<code class="text-yc-royal">cookies &lt;= 5</code>)',
+        ex3_star: "خلّص الـ 5 كوكيز واكسب 1 ⭐",
+        ck_ctrl_title: "أكّل وحش الكوكيز!",
+        ck_ctrl_desc: 'اضغط <strong>"كُل كوكي 🍪"</strong> عشان تنفذ لفة واحدة. لاحظ إن <code>cookies += 1</code> بتزود العداد لحد ما يوصل <code>6</code> ويقف!',
+        btn_eat_cookie: "كُل كوكي 🍪",
+
+        ex4_tag: "مثال السلايد 4 والتاسك العملي",
+        ex4_title: 'ماكينة جدول الضرب (<code class="text-yc-royal">2</code> و <code class="text-yc-orange">تاسك: 5</code>)',
+        ex4_star: "شغّل جدول 5 واكسب 1 ⭐",
+        mult_choose: "اختار الرقم عشان نطلع جدول الضرب:",
+        task5_toggle: "👀 إظهار حل التاسك العملي (جدول ضرب 5)",
+
+        match_tag: "لعبة تفاعلية • وصّل البلوكات",
+        match_title: "لعبة توصيل بلوكات Scratch مع كود Python",
+        match_instr: 'اضغط على <strong>بلوك Scratch</strong> على الشمال، وبعدين اضغط على <strong>كود Python</strong> المناسب ليه على اليمين! وصّل الـ 5 صح واكسب <strong>نجمتين 2 ⭐</strong>!',
+
+        hw_tag: "مهمة الواجب • الحصة 3",
+        hw_title: 'الواجب: اطبع اسمك 10 مرات باستخدام <code class="text-yc-yellow">while</code>',
+        hw_star: "جرّب اسمك واكسب 1 ⭐",
+        hw_desc: 'في الحصة 2 طبعت اسمك 10 مرات باستخدام <code class="text-yc-yellow">for</code>. دلوقتي اكتب نفس البرنامج بالظبط باستخدام <code class="text-yc-yellow">while</code> loop!',
+        hw_input_lbl: "اكتب اسمك هنا عشان تشوف نتيجة الواجب:",
+        btn_run_hw: "اطبع 10 مرات 🚀",
+        footer_sub: "برمجة بايثون • المستوى الثاني، الحصة 3: غرفة تحكم الـ while Loop"
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn-text').textContent = currentLang === 'ar' ? 'English (EN)' : 'عربي + English';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.innerHTML = i18n[currentLang][key];
+        }
+      });
+      renderMatchingBoard();
+    }
+
+    // -----------------------------------------------------------
+    // 3. WARM-UP QUIZ LOGIC
+    // -----------------------------------------------------------
+    function answerWarmup(qNum, choice, btn) {
+      const correct = qNum === 1 ? 'str' : '5';
+      const fb = document.getElementById(`q${qNum}-feedback`);
+      const parent = document.getElementById(`q${qNum}-options`);
+
+      parent.querySelectorAll('button').forEach(b => {
+        b.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'bg-rose-100', 'border-rose-500', 'text-rose-900');
+      });
+
+      if (choice === correct) {
+        btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+        fb.className = 'text-xs font-extrabold mt-2.5 text-emerald-600';
+        fb.textContent = currentLang === 'ar'
+          ? '🎉 برافو! إجابة صحيحة 100% — كسبت نجمة ⭐!'
+          : '🎉 Spot on! Correct answer — You earned 1 ⭐!';
+        awardStar(`warmup_${qNum}`);
+      } else {
+        btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+        fb.className = 'text-xs font-extrabold mt-2.5 text-rose-600';
+        fb.textContent = currentLang === 'ar'
+          ? '❌ جرب تاني! افتكر قواعد الحصة اللي فاتت.'
+          : '❌ Not quite! Think back to Session 2 and try again.';
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 4. INFINITE LOOP TRAP SIMULATOR
+    // -----------------------------------------------------------
+    function setTrapMode(isTrapped) {
+      const gear = document.getElementById('trap-gear-svg');
+      const badge = document.getElementById('trap-status-badge');
+      const updateLine = document.getElementById('trap-update-line');
+      const valEl = document.getElementById('trap-count-val');
+
+      if (isTrapped) {
+        gear.classList.add('spin-fast', 'text-rose-500');
+        gear.classList.remove('text-yc-sky');
+        badge.className = 'bg-rose-500/20 text-rose-300 border border-rose-500/50 text-xs font-bold px-3 py-1 rounded-full animate-pulse';
+        badge.textContent = currentLang === 'ar' ? '⚠️ فخ لا نهائي (5 > 0 للأبد!)' : '⚠️ INFINITE LOOP TRAP!';
+        updateLine.className = 'pl-4 text-rose-400 line-through';
+        updateLine.textContent = '# count = count - 1  (MISSING!)';
+        valEl.textContent = '5 (Stuck!)';
+      } else {
+        gear.classList.remove('spin-fast', 'text-rose-500');
+        gear.classList.add('text-yc-sky');
+        badge.className = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold px-3 py-1 rounded-full';
+        badge.textContent = 'SAFE MODE';
+        updateLine.className = 'pl-4 text-emerald-400 font-bold';
+        updateLine.textContent = 'count = count - 1  # ✅ Safe!';
+        valEl.textContent = '5';
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 5. EXAMPLE 1: ROCKET LAUNCHPAD COUNTDOWN
+    // -----------------------------------------------------------
+    let rocketCount = 5;
+    let rocketLaunched = false;
+    let rocketTimer = null;
+
+    function highlightRocketLine(lineNum) {
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`rkt-line-${i}`);
+        el.classList.remove('active-line', 'success-line');
+        if (i === lineNum) {
+          el.classList.add(lineNum === 5 ? 'success-line' : 'active-line');
+        }
+      }
+    }
+
+    function updateRocketVisuals() {
+      document.getElementById('rocket-var-hud').textContent = `count = ${rocketCount}`;
+      const condHud = document.getElementById('rocket-cond-hud');
+      const gaugeFill = document.getElementById('rocket-gauge-fill');
+      const gaugeNum = document.getElementById('rocket-gauge-num');
+
+      gaugeNum.textContent = rocketCount;
+      const fillH = Math.max(0, (rocketCount / 5) * 150);
+      gaugeFill.setAttribute('height', fillH);
+      gaugeFill.setAttribute('y', 53 + (150 - fillH));
+
+      if (rocketCount > 0) {
+        condHud.className = 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-3 py-1 rounded-full font-bold';
+        condHud.textContent = `${rocketCount} > 0 is True ✅`;
+      } else {
+        condHud.className = 'bg-amber-500/25 text-amber-300 border border-amber-400/50 px-3 py-1 rounded-full font-bold';
+        condHud.textContent = `0 > 0 is False 🛑 (Exit Loop)`;
+      }
+    }
+
+    function stepRocket() {
+      if (rocketLaunched) return;
+      const consoleEl = document.getElementById('rocket-console');
+      const shipGroup = document.getElementById('rocket-ship-group');
+      const flame = document.getElementById('rocket-flame');
+      const explain = document.getElementById('rocket-step-explain');
+
+      if (rocketCount === 5 && consoleEl.innerHTML.includes('Waiting')) {
+        consoleEl.innerHTML = '';
+      }
+
+      if (rocketCount > 0) {
+        shipGroup.classList.add('rocket-shaking');
+        flame.setAttribute('opacity', '1');
+        highlightRocketLine(3);
+
+        const line = document.createElement('div');
+        line.className = 'pop-in';
+        line.textContent = `Rocket Launching in ${rocketCount} ...`;
+        consoleEl.appendChild(line);
+
+        explain.textContent = currentLang === 'ar'
+          ? `الشرط ${rocketCount} > 0 صح! طبعنا ${rocketCount} وهننقص 1.`
+          : `Condition ${rocketCount} > 0 is True! Printed ${rocketCount}, now count -= 1.`;
+
+        rocketCount -= 1;
+        updateRocketVisuals();
+      } else {
+        // Blast off!
+        rocketLaunched = true;
+        clearInterval(rocketTimer);
+        shipGroup.classList.remove('rocket-shaking');
+        shipGroup.style.transform = 'translateY(-260px)';
+        document.getElementById('rocket-boom-banner').setAttribute('opacity', '1');
+        highlightRocketLine(5);
+
+        const boomLine = document.createElement('div');
+        boomLine.className = 'text-yc-yellow font-black text-base pop-in';
+        boomLine.textContent = 'BoooooooM ! 🚀';
+        consoleEl.appendChild(boomLine);
+
+        explain.textContent = currentLang === 'ar'
+          ? 'الشرط 0 > 0 بقى False! خرجنا من اللوب وانطلق الصاروخ!'
+          : '0 > 0 is False! Exited while loop and ran print("BoooooooM !")';
+
+        awardStar('rocket');
+      }
+    }
+
+    function autoRocket() {
+      if (rocketLaunched) resetRocket();
+      clearInterval(rocketTimer);
+      stepRocket();
+      rocketTimer = setInterval(() => {
+        if (rocketLaunched) {
+          clearInterval(rocketTimer);
+        } else {
+          stepRocket();
+        }
+      }, 650);
+    }
+
+    function resetRocket() {
+      clearInterval(rocketTimer);
+      rocketCount = 5;
+      rocketLaunched = false;
+      const shipGroup = document.getElementById('rocket-ship-group');
+      shipGroup.classList.remove('rocket-shaking');
+      shipGroup.style.transform = 'translateY(0px)';
+      document.getElementById('rocket-flame').setAttribute('opacity', '0.3');
+      document.getElementById('rocket-boom-banner').setAttribute('opacity', '0');
+      document.getElementById('rocket-console').innerHTML = '<div class="text-slate-500 italic"># Waiting for launch sequence...</div>';
+      highlightRocketLine(1);
+      updateRocketVisuals();
+    }
+
+    // -----------------------------------------------------------
+    // 6. EXAMPLE 2: SECRET PASSWORD VAULT
+    // -----------------------------------------------------------
+    function quickVault(val) {
+      document.getElementById('vault-input').value = val;
+      testVaultPassword();
+    }
+
+    function testVaultPassword() {
+      const inputEl = document.getElementById('vault-input');
+      const val = inputEl.value;
+      const consoleEl = document.getElementById('vault-console');
+      const varHud = document.getElementById('vault-var-hud');
+      const condHud = document.getElementById('vault-cond-hud');
+      const screenTxt = document.getElementById('vault-screen-txt');
+      const badgeTxt = document.getElementById('vault-badge-txt');
+      const wheel = document.getElementById('vault-wheel');
+
+      varHud.textContent = `password = "${val}"`;
+
+      // Highlight reset
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`vlt-line-${i}`).classList.remove('active-line', 'error-line', 'success-line');
+      }
+
+      if (val !== "2004") {
+        // Loop stays True!
+        document.getElementById('vlt-line-2').classList.add('error-line');
+        document.getElementById('vlt-line-3').classList.add('error-line');
+        condHud.className = 'bg-rose-500/25 text-rose-300 border border-rose-400/50 px-3 py-1 rounded-full font-bold';
+        condHud.textContent = `"${val}" != "2004" is True 🔁 (Loop Repeats)`;
+        screenTxt.textContent = 'DENIED';
+        screenTxt.setAttribute('fill', '#EF4444');
+        badgeTxt.textContent = '!= "2004"';
+        wheel.style.transform = 'rotate(-25deg)';
+        setTimeout(() => wheel.style.transform = 'rotate(0deg)', 300);
+
+        const row1 = document.createElement('div');
+        row1.className = 'text-slate-300';
+        row1.textContent = `Enter Correct Password : ${val}`;
+        const row2 = document.createElement('div');
+        row2.className = 'text-rose-400 font-bold pop-in';
+        row2.textContent = 'Wrong ,Try Again ';
+        consoleEl.appendChild(row1);
+        consoleEl.appendChild(row2);
+      } else {
+        // Loop becomes False -> Unlocked!
+        document.getElementById('vlt-line-2').classList.add('success-line');
+        condHud.className = 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 px-3 py-1 rounded-full font-bold';
+        condHud.textContent = `"2004" != "2004" is False 🔓 (Unlocked!)`;
+        screenTxt.textContent = 'OPEN!';
+        screenTxt.setAttribute('fill', '#4ADE80');
+        badgeTxt.textContent = 'UNLOCKED 🔓';
+        wheel.style.transform = 'rotate(180deg)';
+
+        const row1 = document.createElement('div');
+        row1.className = 'text-emerald-400 font-black pop-in';
+        row1.textContent = `Enter Correct Password : 2004  -->  ✅ ACCESS GRANTED!`;
+        consoleEl.appendChild(row1);
+        awardStar('vault');
+      }
+
+      inputEl.value = '';
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function resetVault() {
+      document.getElementById('vault-var-hud').textContent = 'password = ""';
+      document.getElementById('vault-cond-hud').className = 'bg-amber-500/20 text-amber-300 border border-amber-400/40 px-3 py-1 rounded-full font-bold';
+      document.getElementById('vault-cond-hud').textContent = 'Waiting for password...';
+      document.getElementById('vault-screen-txt').textContent = 'LOCKED';
+      document.getElementById('vault-screen-txt').setAttribute('fill', '#FFCC00');
+      document.getElementById('vault-badge-txt').textContent = '!= "2004"';
+      document.getElementById('vault-wheel').style.transform = 'rotate(0deg)';
+      document.getElementById('vault-console').innerHTML = '<div class="text-amber-300">Enter Correct Password : _</div>';
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`vlt-line-${i}`).classList.remove('active-line', 'error-line', 'success-line');
+      }
+      document.getElementById('vlt-line-1').classList.add('active-line');
+    }
+
+    // -----------------------------------------------------------
+    // 7. EXAMPLE 3: COOKIE MONSTER PLATE
+    // -----------------------------------------------------------
+    let cookiesCount = 1;
+    let cookiesDone = false;
+
+    function highlightCookieLine(lineNum) {
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`ck-line-${i}`);
+        el.classList.remove('active-line', 'success-line');
+        if (i === lineNum) el.classList.add(lineNum === 5 ? 'success-line' : 'active-line');
+      }
+    }
+
+    function eatCookieStep() {
+      if (cookiesDone) return;
+      const consoleEl = document.getElementById('cookie-console');
+      if (cookiesCount === 1 && consoleEl.innerHTML.includes('fresh cookies')) {
+        consoleEl.innerHTML = '';
+      }
+
+      if (cookiesCount <= 5) {
+        // Eat current cookie SVG
+        const cookieSvg = document.getElementById(`svg-cookie-${cookiesCount}`);
+        if (cookieSvg) {
+          cookieSvg.style.opacity = '0.18';
+          cookieSvg.style.transform = 'scale(0.8)';
+        }
+
+        const line = document.createElement('div');
+        line.className = 'pop-in';
+        line.textContent = `I ate ${cookiesCount} cookie!`;
+        consoleEl.appendChild(line);
+
+        highlightCookieLine(3);
+        cookiesCount += 1;
+
+        document.getElementById('cookie-var-hud').textContent = `cookies = ${cookiesCount}`;
+        const condHud = document.getElementById('cookie-cond-hud');
+        if (cookiesCount <= 5) {
+          condHud.className = 'bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold';
+          condHud.textContent = `${cookiesCount} <= 5 is True ✅`;
+        } else {
+          condHud.className = 'bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-bold';
+          condHud.textContent = `6 <= 5 is False 🛑 (Click once more to finish!)`;
+        }
+      } else {
+        cookiesDone = true;
+        highlightCookieLine(5);
+        document.getElementById('cookie-full-banner').setAttribute('opacity', '1');
+        const fullLine = document.createElement('div');
+        fullLine.className = 'text-emerald-400 font-black text-base pop-in';
+        fullLine.textContent = "I'm full now! 😋";
+        consoleEl.appendChild(fullLine);
+        awardStar('cookies');
+      }
+    }
+
+    function resetCookies() {
+      cookiesCount = 1;
+      cookiesDone = false;
+      for (let i = 1; i <= 5; i++) {
+        const c = document.getElementById(`svg-cookie-${i}`);
+        c.style.opacity = '1';
+        c.style.transform = 'scale(1)';
+      }
+      document.getElementById('cookie-full-banner').setAttribute('opacity', '0');
+      document.getElementById('cookie-var-hud').textContent = 'cookies = 1';
+      document.getElementById('cookie-cond-hud').className = 'bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold';
+      document.getElementById('cookie-cond-hud').textContent = '1 <= 5 is True ✅';
+      document.getElementById('cookie-console').innerHTML = '<div class="text-slate-500 italic"># Plate has 5 fresh cookies...</div>';
+      highlightCookieLine(1);
+    }
+
+    // -----------------------------------------------------------
+    // 8. EXAMPLE 4 & TASK: MULTIPLICATION TABLE MACHINE
+    // -----------------------------------------------------------
+    function runMultTable(num) {
+      document.getElementById('mult-num-hud').textContent = num;
+      document.getElementById('code-mult-num').textContent = num;
+      document.getElementById('svg-mult-num').textContent = num;
+
+      const consoleEl = document.getElementById('mult-console');
+      consoleEl.innerHTML = '';
+
+      let i = 1;
+      while (i <= 10) {
+        const row = document.createElement('div');
+        row.textContent = `${num} x ${i} = ${num * i}`;
+        consoleEl.appendChild(row);
+        i += 1;
+      }
+
+      document.getElementById('mult-i-hud').textContent = '10';
+      document.getElementById('svg-mult-i').textContent = '10';
+      document.getElementById('svg-mult-res').textContent = num * 10;
+
+      if (num === 5) {
+        awardStar('mult_task5');
+      }
+    }
+
+    // -----------------------------------------------------------
+    // 9. INTERACTIVE MATCHING PUZZLE (5 PAIRS + SVG LINES)
+    // -----------------------------------------------------------
+    const matchPairsData = [
+      {
+        id: 'p1',
+        leftEn: '🟧 Scratch: repeat (5)',
+        leftAr: '🟧 سكراتش: repeat (5)',
+        right: 'for i in range(5):'
+      },
+      {
+        id: 'p2',
+        leftEn: '🟧 Scratch: forever',
+        leftAr: '🟧 سكراتش: forever',
+        right: 'while True:'
+      },
+      {
+        id: 'p3',
+        leftEn: '🟧 Scratch: repeat until pw == "2004"',
+        leftAr: '🟧 سكراتش: repeat until pw == "2004"',
+        right: 'while password != "2004":'
+      },
+      {
+        id: 'p4',
+        leftEn: '🔑 Stop Infinite Loop (Step)',
+        leftAr: '🔑 منع التكرار اللانهائي (الخطوة)',
+        right: 'count -= 1  /  i += 1'
+      },
+      {
+        id: 'p5',
+        leftEn: '🪄 Convert Input Text to Number',
+        leftAr: '🪄 تحويل نص الإدخال لرقم',
+        right: 'int(input("Enter: "))'
+      }
+    ];
+
+    let selectedLeft = null;
+    let matchedIds = new Set();
+    let shuffledRight = [];
+
+    function initMatchingGame() {
+      selectedLeft = null;
+      matchedIds = new Set();
+      shuffledRight = [...matchPairsData].sort(() => Math.random() - 0.5);
+      document.getElementById('match-feedback').textContent = '';
+      renderMatchingBoard();
+    }
+
+    function renderMatchingBoard() {
+      const leftCol = document.getElementById('match-left-col');
+      const rightCol = document.getElementById('match-right-col');
+      document.getElementById('match-score-badge').textContent = `Matched: ${matchedIds.size} / 5`;
+
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+
+      matchPairsData.forEach(item => {
+        const isMatched = matchedIds.has(item.id);
+        const isSelected = selectedLeft === item.id;
+        const btn = document.createElement('button');
+        btn.id = `match-l-${item.id}`;
+        btn.disabled = isMatched;
+        btn.onclick = () => selectMatchLeft(item.id);
+        btn.className = `w-full px-4 py-3.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition cursor-pointer flex items-center justify-between gap-2 ${
+          currentLang === 'ar' ? 'text-right' : 'text-left'
+        } ${
+          isMatched
+            ? 'bg-emerald-100 border-emerald-500 text-emerald-900 opacity-85'
+            : isSelected
+              ? 'bg-yc-yellow border-yc-navy text-yc-navy scale-[1.02] shadow-md'
+              : 'bg-white border-yc-border hover:border-yc-royal text-yc-navy'
+        }`;
+        btn.innerHTML = `<span dir="${currentLang === 'ar' ? 'rtl' : 'ltr'}" class="flex-1">${currentLang === 'ar' ? item.leftAr : item.leftEn}</span><span class="shrink-0">${isMatched ? '✅' : '●'}</span>`;
+        leftCol.appendChild(btn);
+      });
+
+      shuffledRight.forEach(item => {
+        const isMatched = matchedIds.has(item.id);
+        const btn = document.createElement('button');
+        btn.id = `match-r-${item.id}`;
+        btn.disabled = isMatched;
+        btn.onclick = () => selectMatchRight(item.id);
+        btn.className = `w-full text-left px-4 py-3.5 rounded-xl font-mono font-bold text-xs sm:text-sm border-2 transition cursor-pointer flex items-center justify-between ${
+          isMatched
+            ? 'bg-emerald-100 border-emerald-500 text-emerald-900 opacity-85'
+            : 'bg-slate-900 border-slate-700 hover:border-yc-sky text-sky-300'
+        }`;
+        btn.innerHTML = `<span>${isMatched ? '✅' : '●'}</span><span>${item.right}</span>`;
+        rightCol.appendChild(btn);
+      });
+
+      requestAnimationFrame(drawMatchLines);
+    }
+
+    function selectMatchLeft(id) {
+      if (matchedIds.has(id)) return;
+      selectedLeft = id;
+      renderMatchingBoard();
+    }
+
+    function selectMatchRight(rightId) {
+      const fb = document.getElementById('match-feedback');
+      if (!selectedLeft) {
+        fb.className = 'mt-4 text-center font-extrabold text-sm text-yc-orange';
+        fb.textContent = currentLang === 'ar'
+          ? '👈 اختار بلوك من العمود الشمال الأول!'
+          : '👈 Select a Scratch item on the left first!';
+        return;
+      }
+
+      if (selectedLeft === rightId) {
+        matchedIds.add(rightId);
+        selectedLeft = null;
+        fb.className = 'mt-4 text-center font-extrabold text-sm text-emerald-600';
+        if (matchedIds.size === 5) {
+          fb.textContent = currentLang === 'ar'
+            ? '🏆 عبقري! وصلت كل الـ 5 بلوكات صح وكسبت نجمتين 2 ⭐!'
+            : '🏆 Awesome! You matched all 5 pairs and earned 2 ⭐ Stars!';
+          awardStar('match', 2);
+        } else {
+          fb.textContent = currentLang === 'ar' ? '✅ توصيل صحيح!' : '✅ Great match!';
+        }
+        renderMatchingBoard();
+      } else {
+        fb.className = 'mt-4 text-center font-extrabold text-sm text-rose-600';
+        fb.textContent = currentLang === 'ar'
+          ? '❌ مش متطابقين! جرب توصيلة تانية.'
+          : '❌ Not a match! Try another Python block.';
+        selectedLeft = null;
+        renderMatchingBoard();
+      }
+    }
+
+    function drawMatchLines() {
+      const svg = document.getElementById('match-svg-lines');
+      const board = document.getElementById('match-board');
+      if (!svg || !board) return;
+      svg.innerHTML = '';
+
+      const boardRect = board.getBoundingClientRect();
+      matchedIds.forEach(id => {
+        const lEl = document.getElementById(`match-l-${id}`);
+        const rEl = document.getElementById(`match-r-${id}`);
+        if (!lEl || !rEl) return;
+
+        const lRect = lEl.getBoundingClientRect();
+        const rRect = rEl.getBoundingClientRect();
+
+        const x1 = lRect.right - boardRect.left;
+        const y1 = lRect.top + lRect.height / 2 - boardRect.top;
+        const x2 = rRect.left - boardRect.left;
+        const y2 = rRect.top + rRect.height / 2 - boardRect.top;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        line.setAttribute('stroke', '#10B981');
+        line.setAttribute('stroke-width', '3.5');
+        line.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(line);
+      });
+    }
+
+    // -----------------------------------------------------------
+    // 10. HOMEWORK SIMULATOR (PRINT NAME 10 TIMES WITH while)
+    // -----------------------------------------------------------
+    function runHomeworkSim() {
+      const rawName = document.getElementById('hw-name-input').value.trim() || 'Young Coder';
+      document.getElementById('hw-code-name').textContent = `"${rawName}"`;
+
+      const consoleEl = document.getElementById('hw-console');
+      consoleEl.innerHTML = '';
+
+      let i = 1;
+      while (i <= 10) {
+        const row = document.createElement('div');
+        row.textContent = `${i}. ${rawName}`;
+        consoleEl.appendChild(row);
+        i += 1;
+      }
+      awardStar('homework');
+    }
+
+    // Initialize default interactive states on load
+    window.addEventListener('load', () => {
+      runMultTable(2);
+      initMatchingGame();
+    });
+    window.addEventListener('resize', drawMatchLines);
+  </script>
+</body>
+</html>

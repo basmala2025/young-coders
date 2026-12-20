@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Python Level 4 — Session 1: OOP Basics</title>
+  <!-- Unified Font Family: Cairo (with clean system fallback for offline use) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       YC SCHOOL OFFICIAL MASTER DESIGN SYSTEM (MODERN PLAYFUL)
+       ===================================================================== */
+    :root {
+      /* Primary Brand Colors */
+      --yc-royal: #0755E8;
+      --yc-sky: #13A8E8;
+      --yc-navy: #142D60;
+      /* Accent Colors */
+      --yc-yellow: #FFCC00;
+      --yc-orange: #FF9638;
+      /* Backgrounds & UI */
+      --yc-light-blue: #DCEBFF;
+      --yc-ice-blue: #F3F8FF;
+      --yc-white: #FFFFFF;
+      --yc-canvas: #F7F9FC;
+      --yc-border: #E5EAF2;
+      --yc-muted: #64748B;
+      /* Semantic Feedback Colors */
+      --yc-green: #16A34A;
+      --yc-green-bg: #DCFCE7;
+      --yc-red: #DC2626;
+      --yc-red-bg: #FEE2E2;
+      /* Typography */
+      --font-ui: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      --font-code: 'Consolas', 'Courier New', Courier, monospace;
+      /* Radii & Shadows */
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 8px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 8px 24px rgba(20, 45, 96, 0.09);
+      --shadow-lg: 0 14px 36px rgba(7, 85, 232, 0.14);
+      --transition: all 0.25s ease;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--yc-canvas);
+      color: var(--yc-navy);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Code Blocks & Inline Code — ALWAYS LTR */
+    code, pre, .code-ltr {
+      font-family: var(--font-code);
+      direction: ltr !important;
+      unicode-bidi: isolate;
+      text-align: left !important;
+    }
+
+    .inline-code {
+      background: var(--yc-light-blue);
+      color: var(--yc-royal);
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.92em;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    /* Code Window Component */
+    .code-box {
+      background: #0F1E3D;
+      color: #F8FAFC;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid var(--yc-navy);
+      box-shadow: var(--shadow-sm);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .code-header {
+      background: #142D60;
+      padding: 0.55rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.82rem;
+      color: #CBD5E1;
+    }
+
+    .code-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .code-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-r { background: #FF5F56; }
+    .dot-y { background: #FFBD2E; }
+    .dot-g { background: #27C93F; }
+
+    .code-box pre {
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Simple Syntax Highlighting */
+    .kw { color: #FFCC00; font-weight: bold; }
+    .cls { color: #38BDF8; font-weight: bold; }
+    .fn { color: #60A5FA; }
+    .str { color: #4ADE80; }
+    .num { color: #FB923C; }
+    .cmt { color: #94A3B8; font-style: italic; }
+    .slf { color: #F472B6; }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* =====================================================================
+       1. BRANDED STICKY HEADER
+       ===================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--yc-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.65rem 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--yc-navy);
+    }
+
+    .yc-logo-svg {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--yc-navy);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--yc-royal);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Progress Pill */
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--yc-navy);
+    }
+
+    .star-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--yc-yellow);
+      color: var(--yc-navy);
+      padding: 0.12rem 0.55rem;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .mini-progress-track {
+      width: 72px;
+      height: 8px;
+      background: var(--yc-light-blue);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yc-royal), var(--yc-sky));
+      border-radius: var(--radius-pill);
+      transition: width 0.4s ease;
+    }
+
+    /* Bilingual Toggle */
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--yc-light-blue);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--yc-border);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--yc-navy);
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 0.32rem 0.85rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .lang-btn.active {
+      background: var(--yc-royal);
+      color: var(--yc-white);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =====================================================================
+       SECTION BASE STYLES
+       ===================================================================== */
+    .section {
+      padding: 2.5rem 0;
+    }
+
+    .section-card {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--yc-light-blue);
+      color: var(--yc-royal);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.25rem 0.85rem;
+      border-radius: var(--radius-pill);
+      margin-bottom: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .section-tag.orange {
+      background: #FFF0E0;
+      color: #C25E00;
+    }
+
+    .section-tag.yellow {
+      background: #FFF8CC;
+      color: #8A6B00;
+    }
+
+    .section-title {
+      font-size: clamp(1.45rem, 2.8vw, 2rem);
+      font-weight: 900;
+      color: var(--yc-navy);
+      line-height: 1.25;
+      margin-bottom: 0.45rem;
+    }
+
+    .section-desc {
+      color: var(--yc-muted);
+      font-size: 1.02rem;
+      max-width: 780px;
+    }
+
+    /* Grid Helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .section-card { padding: 1.35rem; }
+      .section { padding: 1.6rem 0; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--yc-royal);
+      color: var(--yc-white);
+      box-shadow: 0 4px 12px rgba(7, 85, 232, 0.25);
+    }
+    .btn-primary:hover { background: #0544BC; transform: translateY(-1px); }
+
+    .btn-sky {
+      background: var(--yc-sky);
+      color: var(--yc-white);
+    }
+    .btn-sky:hover { background: #0E93CC; }
+
+    .btn-yellow {
+      background: var(--yc-yellow);
+      color: var(--yc-navy);
+    }
+    .btn-yellow:hover { background: #E6B800; }
+
+    .btn-orange {
+      background: var(--yc-orange);
+      color: var(--yc-white);
+    }
+    .btn-orange:hover { background: #E88122; }
+
+    .btn-outline {
+      background: var(--yc-white);
+      color: var(--yc-navy);
+      border-color: var(--yc-border);
+    }
+    .btn-outline:hover { border-color: var(--yc-sky); background: var(--yc-ice-blue); }
+
+    /* =====================================================================
+       2. HERO SECTION
+       ===================================================================== */
+    .hero-card {
+      background: linear-gradient(135deg, var(--yc-royal) 0%, #0A6AEF 55%, var(--yc-sky) 100%);
+      color: var(--yc-white);
+      border-radius: var(--radius-lg);
+      padding: 2.6rem 2.2rem;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .hero-card { grid-template-columns: 1fr; padding: 2rem 1.4rem; text-align: center; }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.3rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.8rem, 3.6vw, 2.7rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1.08rem;
+      opacity: 0.95;
+      margin-bottom: 1.4rem;
+      max-width: 600px;
+    }
+
+    .hero-objectives {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+    @media (max-width: 560px) {
+      .hero-objectives { grid-template-columns: 1fr; }
+    }
+
+    .obj-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .hero-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px dashed rgba(255, 255, 255, 0.45);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    /* =====================================================================
+       3. REVISION MISSION
+       ===================================================================== */
+    .rev-card {
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      transition: var(--transition);
+    }
+    .rev-card:hover {
+      border-color: var(--yc-sky);
+      transform: translateY(-2px);
+    }
+    .rev-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+      color: var(--yc-royal);
+    }
+    .rev-card p {
+      font-size: 0.9rem;
+      color: var(--yc-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    /* =====================================================================
+       4. WHY OOP & 5. CLASS VS OBJECT CORRECTION
+       ===================================================================== */
+    .compare-box {
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      border: 2px solid var(--yc-border);
+    }
+    .compare-box.chaos {
+      background: #FFF7F5;
+      border-color: #FECACA;
+    }
+    .compare-box.factory {
+      background: #F0FDF4;
+      border-color: #BBF7D0;
+    }
+
+    .correction-callout {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 3px solid var(--yc-yellow);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .correction-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #92400E;
+      margin-bottom: 0.5rem;
+    }
+
+    .blueprint-grid-card {
+      background: #0F2B6B;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--yc-white);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      border: 3px solid var(--yc-sky);
+    }
+
+    .object-card-live {
+      background: var(--yc-ice-blue);
+      border: 3px solid var(--yc-orange);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+    }
+
+    /* =====================================================================
+       6. ATTRIBUTES & METHODS — INTERACTIVE REAL-LIFE CARDS
+       ===================================================================== */
+    .tab-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--yc-border);
+      background: var(--yc-white);
+      color: var(--yc-navy);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .tab-btn.active {
+      background: var(--yc-navy);
+      color: var(--yc-white);
+      border-color: var(--yc-navy);
+    }
+
+    .id-badge {
+      display: inline-block;
+      background: var(--yc-light-blue);
+      color: var(--yc-navy);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--radius-sm);
+      margin: 0.25rem;
+    }
+
+    .action-pill {
+      display: inline-block;
+      background: #FFF0E0;
+      color: #C25E00;
+      border: 1px solid #FDBA74;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-pill);
+      margin: 0.25rem;
+    }
+
+    /* =====================================================================
+       7. INTERACTIVE CAR FACTORY BUILDER
+       ===================================================================== */
+    .factory-panel {
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+      color: var(--yc-navy);
+    }
+
+    .form-control {
+      width: 100%;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.6rem 0.9rem;
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-sm);
+      background: var(--yc-white);
+      color: var(--yc-navy);
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      border-color: var(--yc-royal);
+      box-shadow: 0 0 0 3px rgba(7, 85, 232, 0.12);
+    }
+
+    .car-stage {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .speed-road {
+      background: #1E293B;
+      height: 12px;
+      border-radius: var(--radius-pill);
+      margin: 0.75rem 0 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .speed-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--yc-yellow), var(--yc-orange));
+      border-radius: var(--radius-pill);
+      transition: width 0.35s ease;
+    }
+
+    .status-console {
+      background: #0F1E3D;
+      color: #4ADE80;
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      direction: ltr;
+      margin-top: 1rem;
+      min-height: 62px;
+      border: 1px solid #334155;
+    }
+
+    .sim-disclaimer {
+      font-size: 0.78rem;
+      color: var(--yc-muted);
+      margin-top: 0.65rem;
+      font-style: italic;
+    }
+
+    /* =====================================================================
+       8. ACTIVITIES & QUIZ CARDS
+       ===================================================================== */
+    .activity-box {
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      margin-top: 1.5rem;
+    }
+
+    .activity-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .activity-badge {
+      background: var(--yc-orange);
+      color: var(--yc-white);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.2rem 0.7rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .quiz-item {
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .quiz-choices {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--yc-border);
+      background: var(--yc-white);
+      color: var(--yc-navy);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .choice-btn:hover { border-color: var(--yc-sky); background: var(--yc-ice-blue); }
+    .choice-btn.correct { background: var(--yc-green-bg); border-color: var(--yc-green); color: #166534; }
+    .choice-btn.wrong { background: var(--yc-red-bg); border-color: var(--yc-red); color: #991B1B; }
+
+    .feedback-msg {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback-msg.show { display: block; }
+    .feedback-msg.ok { background: var(--yc-green-bg); color: #166534; border: 1px solid var(--yc-green); }
+    .feedback-msg.err { background: var(--yc-red-bg); color: #991B1B; border: 1px solid var(--yc-red); }
+
+    /* =====================================================================
+       10. FINAL CHALLENGE & BADGES
+       ===================================================================== */
+    .badge-shelf {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .achievement-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: var(--yc-white);
+      border: 2px solid var(--yc-border);
+      border-radius: var(--radius-md);
+      padding: 0.6rem 1rem;
+      font-weight: 800;
+      font-size: 0.9rem;
+      opacity: 0.48;
+      filter: grayscale(0.8);
+      transition: var(--transition);
+    }
+
+    .achievement-badge.unlocked {
+      opacity: 1;
+      filter: none;
+      border-color: var(--yc-yellow);
+      background: #FFFDF0;
+      box-shadow: 0 4px 14px rgba(255, 204, 0, 0.28);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* =====================================================================
+       11. VISUAL RECAP & 12. HOMEWORK & 13. FOOTER
+       ===================================================================== */
+    .recap-card {
+      background: var(--yc-ice-blue);
+      border: 2px solid var(--yc-light-blue);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+    }
+    .recap-card h4 {
+      color: var(--yc-royal);
+      font-size: 1.05rem;
+      font-weight: 900;
+      margin-bottom: 0.35rem;
+    }
+
+    .homework-banner {
+      background: linear-gradient(135deg, #142D60 0%, #0755E8 100%);
+      color: var(--yc-white);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .site-footer {
+      background: var(--yc-navy);
+      color: #CBD5E1;
+      padding: 2rem 0;
+      margin-top: 2.5rem;
+      text-align: center;
+      border-top: 4px solid var(--yc-yellow);
+    }
+
+    .site-footer strong {
+      color: var(--yc-white);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =====================================================================
+       1. BRANDED HEADER
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-group">
+        <!-- Custom inline SVG recreation of the YC School Logo -->
+        <svg class="yc-logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+          <defs>
+            <linearGradient id="ycBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13A8E8" />
+              <stop offset="100%" stop-color="#0755E8" />
+            </linearGradient>
+          </defs>
+          <!-- Yellow sun head -->
+          <circle cx="60" cy="28" r="14" fill="#FFCC00" />
+          <!-- Left floating dots -->
+          <circle cx="28" cy="36" r="5" fill="#13A8E8" />
+          <circle cx="20" cy="52" r="4" fill="#38BDF8" />
+          <circle cx="27" cy="68" r="3.2" fill="#0755E8" />
+          <!-- Right sparkle star & dots -->
+          <path d="M95 20 L98 28 L106 31 L98 34 L95 42 L92 34 L84 31 L92 28 Z" fill="#13A8E8" />
+          <circle cx="98" cy="54" r="5.5" fill="#0755E8" />
+          <circle cx="88" cy="70" r="3.5" fill="#13A8E8" />
+          <!-- Flowing Y/C ribbon figure -->
+          <path d="M36 46 C46 50, 54 60, 58 72 C64 56, 76 42, 88 38 C82 54, 72 68, 66 84 C74 82, 84 78, 92 70 C88 86, 76 96, 62 96 C48 96, 44 82, 48 68 C44 58, 39 51, 36 46 Z" fill="url(#ycBlueGrad)" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">YC SCHOOL</span>
+          <span class="brand-sub" data-i18n="headerSub">Python Level 4 • Session 1</span>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <div class="progress-pill">
+          <span class="star-badge">⭐ <span id="star-count">0</span> / 10</span>
+          <div class="mini-progress-track">
+            <div class="mini-progress-fill" id="mini-progress-fill"></div>
+          </div>
+          <span id="progress-pct">0%</span>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btn-lang-en" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn" id="btn-lang-ar" onclick="setLanguage('ar')">عربي + English</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- =====================================================================
+         2. HERO SECTION & LEARNING OBJECTIVES
+         ===================================================================== -->
+    <section class="section">
+      <div class="hero-card">
+        <div>
+          <div class="hero-badge">🏭 <span data-i18n="heroBadge">Toy Factory &amp; Pet Lab • OOP Basics</span></div>
+          <h1 class="hero-title" data-i18n="heroTitle">Object-Oriented Programming (OOP) in Python</h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">
+            Become a Lead Factory Designer! Learn how to build reusable Blueprints (Classes), create real Creations (Objects), set their ID Cards (Attributes), and program their Action Buttons (Methods).
+          </p>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:inherit;">
+            <a href="#factory" class="btn btn-yellow">🚀 <span data-i18n="heroCta">Enter the Car Factory</span></a>
+            <a href="#correction" class="btn btn-outline" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.4);">🔍 <span data-i18n="heroCta2">Spot the Class vs Object Fix</span></a>
+          </div>
+          <div class="hero-objectives">
+            <div class="obj-pill">📐 <span data-i18n="obj1">Understand Class vs Object</span></div>
+            <div class="obj-pill">🪪 <span data-i18n="obj2">Use Attributes &amp; Methods</span></div>
+            <div class="obj-pill">⚙️ <span data-i18n="obj3">Write __init__ &amp; self</span></div>
+            <div class="obj-pill">🐱 <span data-i18n="obj4">Build Car, Cat &amp; Student</span></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <svg width="160" height="130" viewBox="0 0 180 140" xmlns="http://www.w3.org/2000/svg" aria-label="Blueprint to Toy Car Illustration">
+            <!-- Blueprint sheet -->
+            <rect x="12" y="16" width="76" height="96" rx="10" fill="#0F2B6B" stroke="#FFCC00" stroke-width="3" />
+            <line x1="22" y1="36" x2="78" y2="36" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" />
+            <line x1="22" y1="52" x2="66" y2="52" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" />
+            <line x1="22" y1="64" x2="72" y2="64" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" />
+            <text x="50" y="96" fill="#FFCC00" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="middle">CLASS</text>
+            <!-- Arrow -->
+            <path d="M94 64 L112 64 M106 56 L114 64 L106 72" stroke="#FFCC00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <!-- Created Car Object -->
+            <rect x="118" y="48" width="52" height="32" rx="10" fill="#FF9638" stroke="#FFFFFF" stroke-width="2.5" />
+            <circle cx="130" cy="82" r="8" fill="#142D60" stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="158" cy="82" r="8" fill="#142D60" stroke="#FFFFFF" stroke-width="2" />
+            <text x="144" y="110" fill="#FFFFFF" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="middle">OBJECT</text>
+          </svg>
+          <p style="font-size:0.86rem; font-weight:700; margin-top:0.5rem;" data-i18n="heroVisualCap">One Blueprint → Infinite Creations!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. REVISION MISSION
+         ===================================================================== -->
+    <section class="section" id="revision">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">🔁 <span data-i18n="revTag">Quick Warm-Up</span></span>
+          <h2 class="section-title" data-i18n="revTitle">Revision Mission: Before We Enter the Factory</h2>
+          <p class="section-desc" data-i18n="revDesc">Before designing Classes and Objects, let's remember 4 Python superpowers you already know!</p>
+        </div>
+        <div class="grid-4">
+          <div class="rev-card">
+            <h3 data-i18n="rev1Title">1. Variables</h3>
+            <p data-i18n="rev1Desc">Boxes that store information.</p>
+            <div class="code-box"><pre><code>name = <span class="str">"BMW"</span>
+speed = <span class="num">120</span></code></pre></div>
+          </div>
+          <div class="rev-card">
+            <h3 data-i18n="rev2Title">2. print()</h3>
+            <p data-i18n="rev2Desc">Shows output on the screen.</p>
+            <div class="code-box"><pre><code><span class="fn">print</span>(<span class="str">"Ready!"</span>)
+<span class="fn">print</span>(name)</code></pre></div>
+          </div>
+          <div class="rev-card">
+            <h3 data-i18n="rev3Title">3. Data Types</h3>
+            <p data-i18n="rev3Desc">Strings, numbers, and booleans.</p>
+            <div class="code-box"><pre><code><span class="str">"Red"</span>  <span class="cmt"># str</span>
+<span class="num">120</span>    <span class="cmt"># int</span></code></pre></div>
+          </div>
+          <div class="rev-card">
+            <h3 data-i18n="rev4Title">4. Functions</h3>
+            <p data-i18n="rev4Desc">Reusable blocks of action code.</p>
+            <div class="code-box"><pre><code><span class="kw">def</span> <span class="fn">honk</span>():
+  <span class="fn">print</span>(<span class="str">"Beep!"</span>)</code></pre></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. WHY OOP? (COPY-PASTE CHAOS VS FACTORY BLUEPRINT)
+         ===================================================================== -->
+    <section class="section" id="why-oop">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag yellow">💡 <span data-i18n="whyTag">The Big Idea</span></span>
+          <h2 class="section-title" data-i18n="whyTitle">Why Do We Need OOP?</h2>
+          <p class="section-desc" data-i18n="whyDesc">Imagine building a racing game with 50 cars. Without OOP, you would copy-paste variables forever!</p>
+        </div>
+        <div class="grid-2">
+          <div class="compare-box chaos">
+            <h3 style="color:#B91C1C; margin-bottom:0.5rem;">😵 <span data-i18n="chaosTitle">Without OOP: Copy-Paste Chaos</span></h3>
+            <p style="font-size:0.92rem; color:#7F1D1D; margin-bottom:0.75rem;" data-i18n="chaosDesc">Messy, hard to update, and full of repeated variable names.</p>
+            <div class="code-box"><pre><code>car1_name = <span class="str">"BMW"</span>
+car1_color = <span class="str">"Red"</span>
+car1_speed = <span class="num">120</span>
+
+car2_name = <span class="str">"Audi"</span>
+car2_color = <span class="str">"Blue"</span>
+car2_speed = <span class="num">140</span>
+<span class="cmt"># Imagine car50_speed ... 😱</span></code></pre></div>
+          </div>
+          <div class="compare-box factory">
+            <h3 style="color:#15803D; margin-bottom:0.5rem;">✨ <span data-i18n="factoryTitle">With OOP: One Factory Blueprint</span></h3>
+            <p style="font-size:0.92rem; color:#14532D; margin-bottom:0.75rem;" data-i18n="factoryDesc">Clean, organized, and lets you build 1 or 1,000 cars in seconds!</p>
+            <div class="code-box"><pre><code>car1 = <span class="cls">Car</span>(<span class="str">"BMW"</span>, <span class="str">"Red"</span>, <span class="num">120</span>)
+car2 = <span class="cls">Car</span>(<span class="str">"Audi"</span>, <span class="str">"Blue"</span>, <span class="num">140</span>)
+car3 = <span class="cls">Car</span>(<span class="str">"Tesla"</span>, <span class="str">"White"</span>, <span class="num">180</span>)
+<span class="cmt"># Clean, fast, and smart! 🚀</span></code></pre></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. CLASS VS OBJECT (EXPLICIT CORRECTION CALLOUT) + ACTIVITY 1
+         ===================================================================== -->
+    <section class="section" id="correction">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">📐 <span data-i18n="coTag">Core Concept</span></span>
+          <h2 class="section-title" data-i18n="coTitle">Class vs. Object — The Golden Rule</h2>
+          <p class="section-desc" data-i18n="coDesc">Think of a cookie cutter and real cookies, or a blueprint sheet and real toy cars.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="blueprint-grid-card">
+            <h3 style="color:#FFCC00; font-size:1.3rem; margin-bottom:0.4rem;">📐 Class = <span data-i18n="classWord">The Blueprint</span></h3>
+            <p style="font-size:0.95rem; opacity:0.92; margin-bottom:0.75rem;" data-i18n="classExplain">The factory plan, design sheet, or cookie cutter. It defines what attributes and methods every creation will have.</p>
+            <div class="code-box"><pre><code><span class="kw">class</span> <span class="cls">Car</span>:
+  <span class="cmt"># This is the plan!</span></code></pre></div>
+          </div>
+          <div class="object-card-live">
+            <h3 style="color:#C25E00; font-size:1.3rem; margin-bottom:0.4rem;">🚗 Object = <span data-i18n="objWord">The Real Creation</span></h3>
+            <p style="font-size:0.95rem; color:#475569; margin-bottom:0.75rem;" data-i18n="objExplain">A real toy car built from the blueprint! Each object has its own data (name, color, speed).</p>
+            <div class="code-box"><pre><code>my_car = <span class="cls">Car</span>(<span class="str">"BMW"</span>, <span class="str">"Red"</span>, <span class="num">120</span>)
+<span class="cmt"># This is a real object!</span></code></pre></div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 1: Blueprint (Class) or Creation (Object)? -->
+        <div class="activity-box">
+          <div class="activity-header">
+            <h3 data-i18n="act1Title">🎮 Activity 1: Blueprint (Class) or Creation (Object)?</h3>
+            <span class="activity-badge">+2 ⭐</span>
+          </div>
+          <div class="quiz-item">
+            <span data-i18n="act1q1">1. The <code class="inline-code">class Cat:</code> design sheet</span>
+            <div class="quiz-choices">
+              <button type="button" class="choice-btn" onclick="checkQuiz('a1q1', this, true, 'act1fb')">Class (Blueprint)</button>
+              <button type="button" class="choice-btn" onclick="checkQuiz('a1q1', this, false, 'act1fb')">Object (Creation)</button>
+            </div>
+          </div>
+          <div class="quiz-item">
+            <span data-i18n="act1q2">2. <code class="inline-code">my_cat = Cat("Milo", "White")</code></span>
+            <div class="quiz-choices">
+              <button type="button" class="choice-btn" onclick="checkQuiz('a1q2', this, false, 'act1fb')">Class (Blueprint)</button>
+              <button type="button" class="choice-btn" onclick="checkQuiz('a1q2', this, true, 'act1fb')">Object (Creation)</button>
+            </div>
+          </div>
+          <div id="act1fb" class="feedback-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. ATTRIBUTES & METHODS + REAL-LIFE OBJECT CARDS + ACTIVITY 2
+         ===================================================================== -->
+    <section class="section" id="attr-meth">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">🪪 <span data-i18n="amTag">Object Anatomy</span></span>
+          <h2 class="section-title" data-i18n="amTitle">Attributes vs. Methods (ID Cards vs. Action Buttons)</h2>
+          <p class="section-desc" data-i18n="amDesc">Every object in OOP has two parts: what it <strong>IS / HAS</strong> (Attributes) and what it <strong>DOES</strong> (Methods).</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:1.5rem;">
+          <div class="rev-card" style="border-color:var(--yc-royal);">
+            <h3>🪪 <span data-i18n="attrTitle">Attributes (Properties / State)</span></h3>
+            <p data-i18n="attrDesc">Variables stored inside an object — like its ID card! Example: <code class="inline-code">color</code>, <code class="inline-code">name</code>, <code class="inline-code">speed</code>.</p>
+          </div>
+          <div class="rev-card" style="border-color:var(--yc-orange); background:#FFF7ED;">
+            <h3 style="color:#C25E00;">🔘 <span data-i18n="methTitle">Methods (Actions / Behavior)</span></h3>
+            <p data-i18n="methDesc">Functions stored inside a class — like action buttons! Example: <code class="inline-code">accelerate()</code>, <code class="inline-code">meow()</code>, <code class="inline-code">eat()</code>.</p>
+          </div>
+        </div>
+
+        <!-- Real-Life Object Cards: Cat, Phone, Student -->
+        <h3 style="margin-bottom:0.65rem; font-weight:900;" data-i18n="rlTitle">Explore Real-Life Object Cards:</h3>
+        <div class="tab-bar">
+          <button type="button" class="tab-btn active" onclick="showRealCard('cat', this)">🐱 Cat</button>
+          <button type="button" class="tab-btn" onclick="showRealCard('phone', this)">📱 Phone</button>
+          <button type="button" class="tab-btn" onclick="showRealCard('student', this)">🎒 Student</button>
+        </div>
+        <div id="real-card-display" class="factory-panel" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:1rem;">
+          <div>
+            <h4 style="color:var(--yc-royal); margin-bottom:0.4rem;">🪪 Attributes (ID Card)</h4>
+            <div id="rc-attrs"></div>
+          </div>
+          <div>
+            <h4 style="color:#C25E00; margin-bottom:0.4rem;">🔘 Methods (Actions)</h4>
+            <div id="rc-meths"></div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 2: Attribute or Method? -->
+        <div class="activity-box">
+          <div class="activity-header">
+            <h3 data-i18n="act2Title">🎮 Activity 2: Attribute (Property) or Method (Action)?</h3>
+            <span class="activity-badge">+2 ⭐</span>
+          </div>
+          <div class="quiz-item">
+            <span data-i18n="act2q1">1. <code class="inline-code">my_car.color</code></span>
+            <div class="quiz-choices">
+              <button type="button" class="choice-btn" onclick="checkQuiz('a2q1', this, true, 'act2fb')">Attribute</button>
+              <button type="button" class="choice-btn" onclick="checkQuiz('a2q1', this, false, 'act2fb')">Method</button>
+            </div>
+          </div>
+          <div class="quiz-item">
+            <span data-i18n="act2q2">2. <code class="inline-code">my_cat.meow()</code></span>
+            <div class="quiz-choices">
+              <button type="button" class="choice-btn" onclick="checkQuiz('a2q2', this, false, 'act2fb')">Attribute</button>
+              <button type="button" class="choice-btn" onclick="checkQuiz('a2q2', this, true, 'act2fb')">Method</button>
+            </div>
+          </div>
+          <div id="act2fb" class="feedback-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         7. PYTHON class Car & __init__ + INTERACTIVE CAR FACTORY
+         ===================================================================== -->
+    <section class="section" id="factory">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">🏭 <span data-i18n="facTag">Live Lab</span></span>
+          <h2 class="section-title" data-i18n="facTitle">Python <code class="inline-code">class Car</code> &amp; Interactive Car Factory</h2>
+          <p class="section-desc" data-i18n="facDesc">
+            Meet <code class="inline-code">__init__</code> (the setup wizard that runs when an object is born) and <code class="inline-code">self</code> (which means "this specific object").
+          </p>
+        </div>
+
+        <div class="code-box" style="margin-bottom:1.5rem;">
+          <div class="code-header">
+            <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+            <span>car_factory.py — Core Example</span>
+          </div>
+          <pre><code><span class="kw">class</span> <span class="cls">Car</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="slf">self</span>, name, color, speed):
+        <span class="slf">self</span>.name = name
+        <span class="slf">self</span>.color = color
+        <span class="slf">self</span>.speed = speed
+
+    <span class="kw">def</span> <span class="fn">accelerate</span>(<span class="slf">self</span>, amount):
+        <span class="slf">self</span>.speed += amount
+
+    <span class="kw">def</span> <span class="fn">brake</span>(<span class="slf">self</span>):
+        <span class="slf">self</span>.speed = <span class="fn">max</span>(<span class="num">0</span>, <span class="slf">self</span>.speed - <span class="num">20</span>)
+
+my_car = <span class="cls">Car</span>(<span class="str">"BMW"</span>, <span class="str">"Red"</span>, <span class="num">120</span>)
+<span class="fn">print</span>(my_car.name)   <span class="cmt"># BMW</span>
+<span class="fn">print</span>(my_car.color)  <span class="cmt"># Red</span>
+<span class="fn">print</span>(my_car.speed)  <span class="cmt"># 120</span></code></pre>
+        </div>
+
+        <div class="factory-panel">
+          <div class="grid-2">
+            <div>
+              <h3 style="margin-bottom:0.85rem; font-weight:900;" data-i18n="builderTitle">🛠️ Build Your Car Object</h3>
+              <div class="form-group">
+                <label for="car-name" data-i18n="lblName">Car Name (name)</label>
+                <input id="car-name" type="text" class="form-control" value="BMW" oninput="updateCarBuilder()" />
+              </div>
+              <div class="form-group">
+                <label for="car-color" data-i18n="lblColor">Car Color (color)</label>
+                <select id="car-color" class="form-control" onchange="updateCarBuilder()">
+                  <option value="Red" data-hex="#EF4444" selected>Red</option>
+                  <option value="Blue" data-hex="#0755E8">Blue</option>
+                  <option value="Yellow" data-hex="#FFCC00">Yellow</option>
+                  <option value="Orange" data-hex="#FF9638">Orange</option>
+                  <option value="Green" data-hex="#16A34A">Green</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="car-speed" data-i18n="lblSpeed">Starting Speed (speed)</label>
+                <input id="car-speed" type="number" class="form-control" value="120" min="0" max="300" oninput="updateCarBuilder()" />
+              </div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.75rem;">
+                <button type="button" class="btn btn-primary" onclick="carAccelerate()">⚡ accelerate(20)</button>
+                <button type="button" class="btn btn-orange" onclick="carBrake()">🛑 brake()</button>
+                <button type="button" class="btn btn-sky" onclick="carStatus()">📋 status()</button>
+              </div>
+            </div>
+
+            <div class="car-stage">
+              <svg id="live-car-svg" width="210" height="96" viewBox="0 0 210 96" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive Toy Car">
+                <path id="car-body" d="M22 58 L38 28 Q46 18 64 18 L128 18 Q148 18 158 34 L184 44 Q194 48 194 60 L194 70 L18 70 Z" fill="#EF4444" stroke="#142D60" stroke-width="4" stroke-linejoin="round" />
+                <path d="M52 26 L124 26 Q138 26 146 38 L44 38 Z" fill="#DCEBFF" stroke="#142D60" stroke-width="3" />
+                <circle cx="58" cy="72" r="16" fill="#142D60" />
+                <circle cx="58" cy="72" r="7" fill="#E5EAF2" />
+                <circle cx="152" cy="72" r="16" fill="#142D60" />
+                <circle cx="152" cy="72" r="7" fill="#E5EAF2" />
+              </svg>
+              <div style="font-weight:900; font-size:1.1rem; margin-top:0.25rem;" id="car-display-label">my_car = Car("BMW", "Red", 120)</div>
+              <div class="speed-road">
+                <div class="speed-fill" id="speed-fill" style="width:40%;"></div>
+              </div>
+              <div class="status-console" id="car-console">&gt;&gt;&gt; my_car ready! Speed: 120 km/h</div>
+              <p class="sim-disclaimer" data-i18n="simNote">Browser-side JavaScript simulation mirroring Python OOP behavior.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 3: Spot the Bug / 4_1python.pptx Mix-Up -->
+        <div class="activity-box">
+          <div class="activity-header">
+            <h3 data-i18n="act3Title">🕵️ Activity 3: OOP Detective — Spot the Mix-Up!</h3>
+            <span class="activity-badge">+2 ⭐</span>
+          </div>
+          <p style="margin-bottom:0.75rem; font-weight:700;" data-i18n="act3Prompt">Which statement fixes the swapped definition from the original slides?</p>
+          <div class="quiz-choices">
+            <button type="button" class="choice-btn" onclick="checkQuiz('a3q1', this, true, 'act3fb')">Class = Blueprint, Object = Real Instance</button>
+            <button type="button" class="choice-btn" onclick="checkQuiz('a3q1', this, false, 'act3fb')">Object = Blueprint, Class = Real Instance</button>
+          </div>
+          <div id="act3fb" class="feedback-msg"></div>
+        </div>
+
+        <!-- ACTIVITY 4: Predict the Output -->
+        <div class="activity-box">
+          <div class="activity-header">
+            <h3 data-i18n="act4Title">🔮 Activity 4: Predict the Output</h3>
+            <span class="activity-badge">+2 ⭐</span>
+          </div>
+          <div class="code-box" style="margin-bottom:0.85rem;"><pre><code>my_car = <span class="cls">Car</span>(<span class="str">"BMW"</span>, <span class="str">"Red"</span>, <span class="num">120</span>)
+my_car.accelerate(<span class="num">30</span>)
+<span class="fn">print</span>(my_car.speed)</code></pre></div>
+          <div class="quiz-choices">
+            <button type="button" class="choice-btn" onclick="checkQuiz('a4q1', this, false, 'act4fb')">120</button>
+            <button type="button" class="choice-btn" onclick="checkQuiz('a4q1', this, true, 'act4fb')">150</button>
+            <button type="button" class="choice-btn" onclick="checkQuiz('a4q1', this, false, 'act4fb')">30</button>
+          </div>
+          <div id="act4fb" class="feedback-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         9. ORIGINAL PRESENTATION TASKS (Cat Class + Student Homework)
+         ===================================================================== -->
+    <section class="section" id="tasks">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag orange">📝 <span data-i18n="tasksTag">Presentation Tasks</span></span>
+          <h2 class="section-title" data-i18n="tasksTitle">Class Task: Build the <code class="inline-code">Cat</code> Class</h2>
+          <p class="section-desc" data-i18n="tasksDesc">From the original lesson: create a <code class="inline-code">Cat</code> blueprint with attributes and action methods like <code class="inline-code">meow()</code> and <code class="inline-code">eat()</code>.</p>
+        </div>
+        <div class="code-box">
+          <div class="code-header">
+            <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+            <span>cat_task.py</span>
+          </div>
+          <pre><code><span class="kw">class</span> <span class="cls">Cat</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="slf">self</span>, name, color):
+        <span class="slf">self</span>.name = name
+        <span class="slf">self</span>.color = color
+
+    <span class="kw">def</span> <span class="fn">meow</span>(<span class="slf">self</span>):
+        <span class="fn">print</span>(<span class="slf">self</span>.name + <span class="str">" says: Meow! 🐱"</span>)
+
+    <span class="kw">def</span> <span class="fn">eat</span>(<span class="slf">self</span>):
+        <span class="fn">print</span>(<span class="slf">self</span>.name + <span class="str">" is eating fish! 🐟"</span>)
+
+my_cat = <span class="cls">Cat</span>(<span class="str">"Milo"</span>, <span class="str">"White"</span>)
+my_cat.meow()
+my_cat.eat()</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         10. FINAL CODING CHALLENGE & ACHIEVEMENT BADGES
+         ===================================================================== -->
+    <section class="section" id="challenge">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag yellow">🏆 <span data-i18n="chTag">Final Mission</span></span>
+          <h2 class="section-title" data-i18n="chTitle">Final OOP Challenge &amp; Badges</h2>
+          <p class="section-desc" data-i18n="chDesc">Answer the final question to unlock your celebration confetti and badges!</p>
+        </div>
+        <div class="quiz-item">
+          <span data-i18n="chQ">Which special method runs automatically when you create a new object in Python?</span>
+          <div class="quiz-choices">
+            <button type="button" class="choice-btn" onclick="checkFinal('__start__', false)">__start__</button>
+            <button type="button" class="choice-btn" onclick="checkFinal('__init__', true)">__init__</button>
+            <button type="button" class="choice-btn" onclick="checkFinal('create()', false)">create()</button>
+          </div>
+        </div>
+        <div id="final-fb" class="feedback-msg"></div>
+
+        <div class="badge-shelf">
+          <div class="achievement-badge" id="badge-blueprint">📐 Blueprint Architect</div>
+          <div class="achievement-badge" id="badge-maker">🚗 Object Maker</div>
+          <div class="achievement-badge" id="badge-detective">🕵️ OOP Detective</div>
+        </div>
+        <div style="margin-top:1rem;">
+          <button type="button" class="btn btn-outline" onclick="resetAll()">🔄 <span data-i18n="retryBtn">Reset Progress</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         11. VISUAL RECAP NOTEBOOK
+         ===================================================================== -->
+    <section class="section" id="recap">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-tag">📓 <span data-i18n="recapTag">Summary</span></span>
+          <h2 class="section-title" data-i18n="recapTitle">Visual Recap Notebook</h2>
+        </div>
+        <div class="grid-4">
+          <div class="recap-card">
+            <h4>📐 Class</h4>
+            <p data-i18n="rc1">The blueprint / template.</p>
+          </div>
+          <div class="recap-card">
+            <h4>🚗 Object</h4>
+            <p data-i18n="rc2">A real instance built from a Class.</p>
+          </div>
+          <div class="recap-card">
+            <h4>🪪 Attribute</h4>
+            <p data-i18n="rc3">A property / variable inside an object.</p>
+          </div>
+          <div class="recap-card">
+            <h4>🔘 Method</h4>
+            <p data-i18n="rc4">An action / function inside a class.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         12. HOMEWORK CARD
+         ===================================================================== -->
+    <section class="section" id="homework">
+      <div class="homework-banner">
+        <span class="section-tag yellow" style="margin-bottom:0.75rem;">🏡 <span data-i18n="hwTag">Homework Mission</span></span>
+        <h2 style="font-size:1.65rem; font-weight:900; margin-bottom:0.6rem;" data-i18n="hwTitle">Build the <code class="inline-code" style="background:#FFCC00; color:#142D60;">Student</code> Class!</h2>
+        <p style="opacity:0.95; margin-bottom:1rem;" data-i18n="hwDesc">
+          Create a <code class="inline-code">Student</code> class with attributes (<code class="inline-code">name</code>, <code class="inline-code">grade</code>, <code class="inline-code">points</code>) and methods (<code class="inline-code">introduce()</code>, <code class="inline-code">add_points(p)</code>).
+          <strong>Bonus Challenge:</strong> Create two separate student objects and give them different points!
+        </p>
+        <div class="code-box"><pre><code><span class="kw">class</span> <span class="cls">Student</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="slf">self</span>, name, grade, points=<span class="num">0</span>):
+        <span class="slf">self</span>.name = name
+        <span class="slf">self</span>.grade = grade
+        <span class="slf">self</span>.points = points
+
+    <span class="kw">def</span> <span class="fn">add_points</span>(<span class="slf">self</span>, p):
+        <span class="slf">self</span>.points += p
+
+    <span class="kw">def</span> <span class="fn">introduce</span>(<span class="slf">self</span>):
+        <span class="fn">print</span>(<span class="str">"Hi, I'm"</span>, <span class="slf">self</span>.name, <span class="str">"- Points:"</span>, <span class="slf">self</span>.points)</code></pre></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       13. BRANDED FOOTER
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>YC SCHOOL</strong> — Young Coders Academy • Python Level 4, Session 1 (OOP Basics)</p>
+    </div>
+  </footer>
+
+  <script>
+    /* =====================================================================
+       STATE & BILINGUAL TRANSLATIONS (EN | عربي + English)
+       ===================================================================== */
+    const state = {
+      lang: 'en',
+      answered: {},
+      stars: 0,
+      carSpeed: 120,
+      finalDone: false
+    };
+
+    const i18n = {
+      en: {
+        headerSub: 'Python Level 4 • Session 1',
+        heroBadge: 'Toy Factory & Pet Lab • OOP Basics',
+        heroTitle: 'Object-Oriented Programming (OOP) in Python',
+        heroSubtitle: 'Become a Lead Factory Designer! Learn how to build reusable Blueprints (Classes), create real Creations (Objects), set their ID Cards (Attributes), and program their Action Buttons (Methods).',
+        heroCta: 'Enter the Car Factory',
+        heroCta2: 'Spot the Class vs Object Fix',
+        obj1: 'Understand Class vs Object',
+        obj2: 'Use Attributes & Methods',
+        obj3: 'Write __init__ & self',
+        obj4: 'Build Car, Cat & Student',
+        heroVisualCap: 'One Blueprint → Infinite Creations!',
+        revTag: 'Quick Warm-Up',
+        revTitle: 'Revision Mission: Before We Enter the Factory',
+        revDesc: "Before designing Classes and Objects, let's remember 4 Python superpowers you already know!",
+        rev1Title: '1. Variables', rev1Desc: 'Boxes that store information.',
+        rev2Title: '2. print()', rev2Desc: 'Shows output on the screen.',
+        rev3Title: '3. Data Types', rev3Desc: 'Strings, numbers, and booleans.',
+        rev4Title: '4. Functions', rev4Desc: 'Reusable blocks of action code.',
+        whyTag: 'The Big Idea',
+        whyTitle: 'Why Do We Need OOP?',
+        whyDesc: 'Imagine building a racing game with 50 cars. Without OOP, you would copy-paste variables forever!',
+        chaosTitle: 'Without OOP: Copy-Paste Chaos',
+        chaosDesc: 'Messy, hard to update, and full of repeated variable names.',
+        factoryTitle: 'With OOP: One Factory Blueprint',
+        factoryDesc: 'Clean, organized, and lets you build 1 or 1,000 cars in seconds!',
+        coTag: 'Core Concept',
+        coTitle: 'Class vs. Object — The Golden Rule',
+        coDesc: 'Think of a cookie cutter and real cookies, or a blueprint sheet and real toy cars.',
+        classWord: 'The Blueprint',
+        classExplain: 'The factory plan, design sheet, or cookie cutter. It defines what attributes and methods every creation will have.',
+        objWord: 'The Real Creation',
+        objExplain: 'A real toy car built from the blueprint! Each object has its own data (name, color, speed).',
+        act1Title: '🎮 Activity 1: Blueprint (Class) or Creation (Object)?',
+        amTag: 'Object Anatomy',
+        amTitle: 'Attributes vs. Methods (ID Cards vs. Action Buttons)',
+        amDesc: 'Every object in OOP has two parts: what it IS / HAS (Attributes) and what it DOES (Methods).',
+        attrTitle: 'Attributes (Properties / State)',
+        attrDesc: 'Variables stored inside an object — like its ID card!',
+        methTitle: 'Methods (Actions / Behavior)',
+        methDesc: 'Functions stored inside a class — like action buttons!',
+        rlTitle: 'Explore Real-Life Object Cards:',
+        act2Title: '🎮 Activity 2: Attribute (Property) or Method (Action)?',
+        facTag: 'Live Lab',
+        facTitle: 'Python class Car & Interactive Car Factory',
+        facDesc: 'Meet __init__ (the setup wizard that runs when an object is born) and self (which means "this specific object").',
+        builderTitle: '🛠️ Build Your Car Object',
+        lblName: 'Car Name (name)',
+        lblColor: 'Car Color (color)',
+        lblSpeed: 'Starting Speed (speed)',
+        simNote: 'Browser-side JavaScript simulation mirroring Python OOP behavior.',
+        act3Title: '🕵️ Activity 3: OOP Detective — Spot the Mix-Up!',
+        act3Prompt: 'Which statement fixes the swapped definition from the original slides?',
+        act4Title: '🔮 Activity 4: Predict the Output',
+        tasksTag: 'Presentation Tasks',
+        tasksTitle: 'Class Task: Build the Cat Class',
+        tasksDesc: 'From the original lesson: create a Cat blueprint with attributes and action methods like meow() and eat().',
+        chTag: 'Final Mission',
+        chTitle: 'Final OOP Challenge & Badges',
+        chDesc: 'Answer the final question to unlock your celebration confetti and badges!',
+        chQ: 'Which special method runs automatically when you create a new object in Python?',
+        retryBtn: 'Reset Progress',
+        recapTag: 'Summary',
+        recapTitle: 'Visual Recap Notebook',
+        rc1: 'The blueprint / template.',
+        rc2: 'A real instance built from a Class.',
+        rc3: 'A property / variable inside an object.',
+        rc4: 'An action / function inside a class.',
+        hwTag: 'Homework Mission',
+        hwTitle: 'Build the Student Class!',
+        hwDesc: 'Create a Student class with attributes (name, grade, points) and methods (introduce(), add_points(p)). Bonus Challenge: Create two separate student objects and give them different points!',
+        hwDesc: 'Create a Student class with attributes (name, grade, points) and methods (introduce(), add_points(p)). Bonus Challenge: Create two separate student objects and give them different points!'
+      },
+      ar: {
+        headerSub: 'Python المستوى 4 • السيشن 1',
+        heroBadge: 'مصنع الألعاب ومعمل الحيوانات • أساسيات OOP',
+        heroTitle: 'البرمجة الكائنية (OOP) في Python',
+        heroSubtitle: 'خليك مهندس المصنع! اتعلم إزاي تصمم مخططات جاهزة (Classes)، وتطلع منها حاجات حقيقية (Objects)، وتحط ليها بطاقة تعريف (Attributes) وأزرار حركة (Methods).',
+        heroCta: 'ادخل مصنع العربيات',
+        heroCta2: 'شوف تصحيح Class vs Object',
+        obj1: 'تفرق بين Class و Object',
+        obj2: 'تستخدم Attributes و Methods',
+        obj3: 'تكتب __init__ و self',
+        obj4: 'تبني Car و Cat و Student',
+        heroVisualCap: 'مخطط واحد (Blueprint) ← عدد لا نهائي من الألعاب!',
+        revTag: 'مراجعة سريعة',
+        revTitle: 'مهمة المراجعة: قبل ما ندخل المصنع',
+        revDesc: 'قبل ما نصمم Classes و Objects، تعال نفتكر 4 أساسيات في Python إنت عارفهم فعلاً!',
+        rev1Title: '1. Variables (المتغيرات)', rev1Desc: 'صناديق بنخزن جواها البيانات.',
+        rev2Title: '2. print() (الطباعة)', rev2Desc: 'بتعرض النتيجة على الشاشة.',
+        rev3Title: '3. Data Types (أنواع البيانات)', rev3Desc: 'نصوص وأرقام و True/False.',
+        rev4Title: '4. Functions (الدوال)', rev4Desc: 'أكواد حركة بنعيد استخدامها.',
+        whyTag: 'الفكرة الكبيرة',
+        whyTitle: 'ليه بنحتاج OOP؟',
+        whyDesc: 'تخيل بتعمل لعبة سباق فيها 50 عربية! من غير OOP هتفضل تعمل Copy-Paste للمتغيرات للأبد!',
+        chaosTitle: 'من غير OOP: فوضى النسخ واللصق',
+        chaosDesc: 'ملخبطة، صعب تعدلها، ومليانة متغيرات متكررة.',
+        factoryTitle: 'مع OOP: مخطط مصنع واحد',
+        factoryDesc: 'نظيفة، منظمة، وتقدر تعمل عربية واحدة أو 1000 في ثواني!',
+        coTag: 'المفهوم الأساسي',
+        coTitle: 'الفرق بين Class و Object — القاعدة الذهبية',
+        coDesc: 'فكر فيها زي قالب البسكويت والبسكويت الحقيقي، أو رسمة العربية والعربية الحقيقية.',
+        classWord: 'المخطط / القالب',
+        classExplain: 'خطة المصنع أو قالب الكوكيز. بيحدد إيه الصفات والأفعال اللي هتكون موجودة في كل عربية.',
+        objWord: 'النسخة الحقيقية',
+        objExplain: 'عربية لعبة حقيقية اتعملت من المخطط! كل Object ليه بياناته الخاصة.',
+        act1Title: '🎮 نشاط 1: مخطط (Class) ولا نسخة حقيقية (Object)؟',
+        amTag: 'مكونات الـ Object',
+        amTitle: 'Attributes vs Methods (البطاقة الشخصية vs أزرار الحركة)',
+        amDesc: 'كل Object في OOP ليه حاجتين: صفاته (Attributes) وأفعاله (Methods).',
+        attrTitle: 'Attributes (الصفات / الخصائص)',
+        attrDesc: 'متغيرات جوه الـ Object — زي بطاقته الشخصية!',
+        methTitle: 'Methods (الأفعال / الحركات)',
+        methDesc: 'Functions جوه الـ Class — زي أزرار الحركة!',
+        rlTitle: 'استكشف كروت الحياة الواقعية:',
+        act2Title: '🎮 نشاط 2: صفة (Attribute) ولا فعل (Method)؟',
+        facTag: 'المعمل التفاعلي',
+        facTitle: 'class Car ومصنع العربيات التفاعلي',
+        facDesc: 'اتعرف على __init__ (اللي بتشتغل أول ما يتعمل الـ Object) و self (يعني الـ Object نفسه).',
+        builderTitle: '🛠️ اصنع الـ Car Object بتاعك',
+        lblName: 'اسم العربية (name)',
+        lblColor: 'لون العربية (color)',
+        lblSpeed: 'السرعة المبدئية (speed)',
+        simNote: 'محاكاة تفاعلية بـ JavaScript بتوضح فكرة Python OOP.',
+        act3Title: '🕵️ نشاط 3: محقق OOP — اكتشف الغلطة!',
+        act3Prompt: 'أنهي جملة بتصلح التعريف المعكوس في السلايدز الأصلية؟',
+        act4Title: '🔮 نشاط 4: توقع الناتج (Predict the Output)',
+        tasksTag: 'مهام العرض',
+        tasksTitle: 'تاسك السيشن: اصنع Cat Class',
+        tasksDesc: 'من الدرس الأصلي: اعمل مخطط Cat بصفات وأفعال زي meow() و eat().',
+        chTag: 'التحدي الأخير',
+        chTitle: 'تحدي OOP النهائي والأوسمة',
+        chDesc: 'جاوب السؤال الأخير عشان تفتح الاحتفال والأوسمة!',
+        chQ: 'أنهي method خاصة بتشتغل تلقائياً أول ما تعمل Object جديد في Python؟',
+        retryBtn: 'إعادة المحاولة',
+        recapTag: 'ملخص',
+        recapTitle: 'دفتر الملخص السريع',
+        rc1: 'المخطط أو القالب الأساسي.',
+        rc2: 'نسخة حقيقية اتعملت من الـ Class.',
+        rc3: 'صفة أو متغير جوه الـ Object.',
+        rc4: 'فعل أو Function جوه الـ Class.',
+        hwTag: 'الواجب المنزلي',
+        hwTitle: 'اصنع Student Class!',
+        hwDesc: 'اعمل Student Class فيه صفات (name, grade, points) وأفعال (introduce(), add_points(p)). تحدي إضافي: اعمل اتنين Students مختلفين واديهم نقاط مختلفة!',
+        hwDesc: 'اعمل Student Class فيه صفات (name, grade, points) وأفعال (introduce(), add_points(p)). تحدي إضافي: اعمل اتنين Students مختلفين واديهم نقاط مختلفة!'
+      }
+    };
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      const html = document.documentElement;
+      html.lang = lang === 'ar' ? 'ar' : 'en';
+      html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-lang-ar').classList.toggle('active', lang === 'ar');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) {
+          el.textContent = i18n[lang][key];
+        }
+      });
+    }
+
+    /* =====================================================================
+       REAL-LIFE OBJECT CARDS (Cat, Phone, Student)
+       ===================================================================== */
+    const realCards = {
+      cat: {
+        attrs: ['name: "Milo"', 'color: "White"', 'age: 2'],
+        meths: ['meow()', 'eat()', 'sleep()']
+      },
+      phone: {
+        attrs: ['brand: "YC Phone"', 'battery: 85%', 'color: "Blue"'],
+        meths: ['call()', 'take_photo()', 'charge()']
+      },
+      student: {
+        attrs: ['name: "Omar"', 'grade: 6', 'points: 50'],
+        meths: ['introduce()', 'add_points()', 'study()']
+      }
+    };
+
+    function showRealCard(key, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const data = realCards[key];
+      document.getElementById('rc-attrs').innerHTML = data.attrs.map(a => `<span class="id-badge code-ltr">${a}</span>`).join('');
+      document.getElementById('rc-meths').innerHTML = data.meths.map(m => `<span class="action-pill code-ltr">${m}</span>`).join('');
+    }
+    showRealCard('cat', document.querySelector('.tab-btn'));
+
+    /* =====================================================================
+       INTERACTIVE CAR FACTORY
+       ===================================================================== */
+    function updateCarBuilder() {
+      const name = document.getElementById('car-name').value || 'BMW';
+      const colorSel = document.getElementById('car-color');
+      const colorName = colorSel.value;
+      const colorHex = colorSel.options[colorSel.selectedIndex].getAttribute('data-hex');
+      const speedVal = Math.max(0, Math.min(300, parseInt(document.getElementById('car-speed').value, 10) || 0));
+      state.carSpeed = speedVal;
+
+      document.getElementById('car-body').setAttribute('fill', colorHex);
+      document.getElementById('car-display-label').textContent = `my_car = Car("${name}", "${colorName}", ${state.carSpeed})`;
+      document.getElementById('speed-fill').style.width = `${Math.min(100, (state.carSpeed / 300) * 100)}%`;
+      document.getElementById('badge-maker').classList.add('unlocked');
+    }
+
+    function carAccelerate() {
+      state.carSpeed = Math.min(300, state.carSpeed + 20);
+      document.getElementById('car-speed').value = state.carSpeed;
+      updateCarBuilder();
+      document.getElementById('car-console').textContent = `>>> my_car.accelerate(20)\nSpeed is now ${state.carSpeed} km/h ⚡`;
+    }
+
+    function carBrake() {
+      state.carSpeed = Math.max(0, state.carSpeed - 20);
+      document.getElementById('car-speed').value = state.carSpeed;
+      updateCarBuilder();
+      document.getElementById('car-console').textContent = `>>> my_car.brake()\nSpeed slowed down to ${state.carSpeed} km/h 🛑`;
+    }
+
+    function carStatus() {
+      const name = document.getElementById('car-name').value || 'BMW';
+      const color = document.getElementById('car-color').value;
+      document.getElementById('car-console').textContent = `>>> my_car.status()\nName: ${name} | Color: ${color} | Speed: ${state.carSpeed} km/h`;
+    }
+
+    /* =====================================================================
+       ACTIVITIES, SCORING & BADGES
+       ===================================================================== */
+    function updateScoreUI() {
+      const pct = Math.min(100, Math.round((state.stars / 10) * 100));
+      document.getElementById('star-count').textContent = state.stars;
+      document.getElementById('progress-pct').textContent = `${pct}%`;
+      document.getElementById('mini-progress-fill').style.width = `${pct}%`;
+    }
+
+    function checkQuiz(qId, btn, isCorrect, fbId) {
+      const siblings = btn.parentElement.querySelectorAll('.choice-btn');
+      siblings.forEach(s => s.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById(fbId);
+
+      if (isCorrect) {
+        btn.classList.add('correct');
+        if (!state.answered[qId]) {
+          state.answered[qId] = true;
+          state.stars = Math.min(10, state.stars + (qId === 'a3q1' || qId === 'a4q1' ? 2 : 1));
+          updateScoreUI();
+        }
+        fb.className = 'feedback-msg show ok';
+        fb.textContent = state.lang === 'ar' ? '🎉 برافو! إجابة صحيحة!' : '🎉 Awesome! Correct answer!';
+        if (qId.startsWith('a1')) document.getElementById('badge-blueprint').classList.add('unlocked');
+        if (qId === 'a3q1') document.getElementById('badge-detective').classList.add('unlocked');
+      } else {
+        btn.classList.add('wrong');
+        fb.className = 'feedback-msg show err';
+        fb.textContent = state.lang === 'ar' ? '😅 جرّب تاني! إنت قدّها!' : '😅 Nice try! Give it another shot!';
+      }
+    }
+
+    function checkFinal(choice, isCorrect) {
+      const fb = document.getElementById('final-fb');
+      if (isCorrect) {
+        if (!state.finalDone) {
+          state.finalDone = true;
+          state.stars = Math.min(10, state.stars + 2);
+          updateScoreUI();
+        }
+        fb.className = 'feedback-msg show ok';
+        fb.textContent = state.lang === 'ar'
+          ? '🏆 ممتاز! __init__ هي البداية السحرية لكل Object في Python!'
+          : '🏆 Champion! __init__ runs automatically to set up every new Object!';
+        document.getElementById('badge-blueprint').classList.add('unlocked');
+        document.getElementById('badge-maker').classList.add('unlocked');
+        document.getElementById('badge-detective').classList.add('unlocked');
+        launchConfetti();
+      } else {
+        fb.className = 'feedback-msg show err';
+        fb.textContent = state.lang === 'ar' ? 'جرّب تاني! افتكر الكلمة اللي فيها init.' : 'Try again! Hint: it starts with __init...';
+      }
+    }
+
+    function resetAll() {
+      state.answered = {};
+      state.stars = 0;
+      state.finalDone = false;
+      updateScoreUI();
+      document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      document.querySelectorAll('.feedback-msg').forEach(f => { f.className = 'feedback-msg'; f.textContent = ''; });
+      document.querySelectorAll('.achievement-badge').forEach(b => b.classList.remove('unlocked'));
+    }
+
+    /* =====================================================================
+       LIGHTWEIGHT CONFETTI CELEBRATION
+       ===================================================================== */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#0755E8', '#13A8E8', '#FFCC00', '#FF9638', '#4ADE80'];
+      const pieces = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        r: 4 + Math.random() * 6,
+        dy: 3 + Math.random() * 4,
+        dx: (Math.random() - 0.5) * 3,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.dx;
+          p.y += p.dy;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r);
+        });
+        frames++;
+        if (frames < 140) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC School | Scratch Session 7 — Hungry Shark!</title>
+  <style>
+    /* ============================================================
+       YC SCHOOL MASTER DESIGN SYSTEM (OFFLINE-FRIENDLY, NO CDN)
+       ============================================================ */
+    :root {
+      --primary: #0755E8;
+      --primary-dark: #0542B8;
+      --sky: #13A8E8;
+      --navy: #142D60;
+      --yellow: #FFCC00;
+      --orange: #FF9638;
+      --bg-light: #DCEBFF;
+      --bg-ice: #F3F8FF;
+      --bg-canvas: #F7F9FC;
+      --white: #FFFFFF;
+      --border: #E5EAF2;
+      --muted: #64748B;
+      --text: #1E293B;
+      --green: #16A34A;
+      --green-soft: #DCFCE7;
+      --red: #EF4444;
+      --red-soft: #FEE2E2;
+      --event: #FFBF00;
+      --motion: #4C97FF;
+      --looks: #9966FF;
+      --sound: #CF63CF;
+      --control: #FFAB19;
+      --sensing: #5CB1D6;
+      --var: #FF8C1A;
+      --shadow-sm: 0 4px 14px rgba(20, 45, 96, 0.06);
+      --shadow-md: 0 10px 28px rgba(20, 45, 96, 0.10);
+      --shadow-lg: 0 16px 40px rgba(7, 85, 232, 0.16);
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --font-sans: 'Cairo', 'Segoe UI', system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    [dir="rtl"] body { text-align: right; }
+
+    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 18px; }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+      box-shadow: 0 4px 18px rgba(20, 45, 96, 0.05);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }
+    .brand-logo { width: 44px; height: 44px; flex-shrink: 0; }
+    .brand-text strong { display: block; font-size: 1.05rem; font-weight: 800; line-height: 1.1; }
+    .brand-text span { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .stars-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF8D6;
+      border: 2px solid var(--yellow);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-ice);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--primary); color: var(--white); }
+    .progress-bar-wrap { width: 100%; height: 5px; background: var(--border); overflow: hidden; }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--sky), var(--yellow));
+      transition: width 0.4s ease;
+    }
+
+    /* Sections */
+    section { padding: 38px 0; }
+    .section-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      box-shadow: var(--shadow-md);
+    }
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.83rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .section-title { font-size: clamp(1.4rem, 3vw, 2rem); color: var(--navy); font-weight: 800; margin-bottom: 8px; }
+    .section-subtitle { color: var(--muted); font-size: 1rem; margin-bottom: 22px; max-width: 780px; }
+
+    /* Hero */
+    .hero { padding: 28px 0 20px; }
+    .hero-box {
+      background: linear-gradient(135deg, #0C4A6E 0%, #0755E8 55%, #13A8E8 100%);
+      border-radius: var(--radius-lg);
+      color: var(--white);
+      padding: 38px 30px;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 204, 0, 0.22);
+      border: 1.5px solid var(--yellow);
+      color: #FFF4B8;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    .hero h1 { font-size: clamp(1.75rem, 4vw, 2.65rem); font-weight: 900; line-height: 1.2; margin-bottom: 12px; }
+    .hero p { font-size: 1.03rem; color: rgba(255, 255, 255, 0.92); margin-bottom: 20px; }
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--yellow);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 12px 24px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 6px 0 #D9AD00;
+    }
+    .hero-logo-card { background: var(--white); border-radius: var(--radius-md); padding: 20px; text-align: center; box-shadow: 0 14px 30px rgba(0,0,0,0.2); }
+    .objectives-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 20px; }
+    .obj-pill { background: var(--bg-ice); border: 2px solid var(--bg-light); border-radius: var(--radius-sm); padding: 12px 15px; display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--navy); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(20, 45, 96, 0.14);
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-primary { background: var(--primary); color: var(--white); }
+    .btn-green { background: var(--green); color: var(--white); }
+    .btn-yellow { background: var(--yellow); color: var(--navy); }
+    .btn-orange { background: var(--orange); color: var(--white); }
+    .btn-red { background: var(--red); color: var(--white); }
+    .btn-light { background: var(--bg-ice); color: var(--navy); border: 2px solid var(--border); box-shadow: none; }
+
+    /* Scratch Block Visuals */
+    .scratch-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      direction: ltr;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .s-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      color: #FFFFFF;
+      border-radius: 7px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+    }
+    .s-event { background: var(--event); color: #1E293B; border-radius: 16px 16px 7px 7px; padding-top: 8px; }
+    .s-motion { background: var(--motion); }
+    .s-looks { background: var(--looks); }
+    .s-sound { background: var(--sound); }
+    .s-control { background: var(--control); color: #1E293B; }
+    .s-var { background: var(--var); }
+    .s-input { background: #FFFFFF; color: #1E293B; border-radius: 999px; padding: 1px 7px; font-size: 0.78rem; }
+    .s-loop-wrap {
+      border-left: 8px solid var(--control);
+      border-bottom: 8px solid var(--control);
+      padding: 6px 8px 8px 8px;
+      border-radius: 0 0 8px 8px;
+      background: rgba(255, 171, 25, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* Demo Forever Toggle */
+    .demo-box {
+      background: linear-gradient(180deg, #0284C7 0%, #0369A1 100%);
+      border: 3px solid var(--navy);
+      border-radius: var(--radius-md);
+      height: 150px;
+      position: relative;
+      overflow: hidden;
+      margin-top: 12px;
+      cursor: crosshair;
+      direction: ltr;
+    }
+    #demo-shark {
+      position: absolute;
+      left: 40px;
+      top: 55px;
+      font-size: 2.6rem;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s linear;
+      pointer-events: none;
+    }
+
+    /* Scripts Grid */
+    .scripts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .script-panel {
+      background: var(--bg-ice);
+      border: 2px solid var(--bg-light);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      overflow-x: auto;
+    }
+    .script-panel h3 { color: var(--navy); margin-bottom: 10px; }
+
+    /* Live Playable Hungry Shark Stage */
+    .game-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .score-badge {
+      background: var(--navy);
+      color: var(--yellow);
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 1.15rem;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--yellow);
+    }
+    .ocean-stage {
+      width: 100%;
+      height: 360px;
+      background: linear-gradient(180deg, #38BDF8 0%, #0284C7 52%, #0C4A6E 100%);
+      border: 4px solid var(--navy);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+      direction: ltr;
+    }
+    .seaweed { position: absolute; bottom: 0; font-size: 2.5rem; opacity: 0.6; pointer-events: none; }
+    .g-sprite {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      user-select: none;
+      pointer-events: none;
+      line-height: 1;
+    }
+    #g-shark { z-index: 3; width: 78px; height: 50px; }
+    #g-fish { z-index: 2; font-size: 2.4rem; transition: left 0.15s ease, top 0.15s ease; }
+    #g-octo { z-index: 2; font-size: 2.6rem; display: none; transition: left 0.8s linear, top 0.8s linear; }
+
+    /* Activities & Quiz */
+    .activity-box {
+      margin-top: 20px;
+      background: linear-gradient(180deg, #F3F8FF 0%, #FFFFFF 100%);
+      border: 2px solid var(--sky);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+    .activity-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .opt-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .opt-btn {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: #166534; }
+    .opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #991B1B; }
+    .feedback { margin-top: 8px; font-weight: 800; min-height: 22px; }
+
+    .quiz-q { background: var(--bg-ice); border: 2px solid var(--border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 12px; }
+    .quiz-result { text-align: center; padding: 18px; border-radius: var(--radius-md); background: #FFF9DB; border: 2px solid var(--yellow); margin-top: 14px; display: none; }
+
+    /* Recap & Homework */
+    .recap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .recap-item { background: var(--bg-ice); border: 2px solid var(--bg-light); border-radius: var(--radius-sm); padding: 14px; }
+    .recap-item strong { color: var(--primary); display: block; margin-bottom: 4px; }
+
+    .hw-card {
+      background: linear-gradient(135deg, #FFF8D6 0%, #FFE8B3 100%);
+      border: 3px solid var(--orange);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      color: var(--navy);
+    }
+    .hint-box {
+      display: none;
+      margin-top: 12px;
+      background: var(--white);
+      border: 2px solid var(--sky);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    footer { background: var(--navy); color: var(--white); text-align: center; padding: 24px; margin-top: 32px; }
+    footer strong { color: var(--yellow); }
+    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+
+    @media (max-width: 820px) {
+      .hero-box { grid-template-columns: 1fr; }
+      .section-card { padding: 20px 16px; }
+      .ocean-stage { height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Branded Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="#top" class="brand">
+          <svg class="brand-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="YC School Logo">
+            <circle cx="58" cy="28" r="14" fill="#FFCC00"/>
+            <path d="M24 44 C42 46, 56 58, 60 76 C50 66, 36 58, 24 44 Z" fill="#13A8E8"/>
+            <path d="M92 34 C66 44, 48 64, 44 88 C42 104, 62 110, 76 96 C86 86, 92 72, 92 66 C80 78, 66 86, 58 84 C62 66, 76 48, 92 34 Z" fill="#0755E8"/>
+            <path d="M98 16 L101 25 L110 28 L101 31 L98 40 L95 31 L86 28 L95 25 Z" fill="#13A8E8"/>
+          </svg>
+          <div class="brand-text">
+            <strong>YC SCHOOL</strong>
+            <span data-en="Scratch Session 7 • Hungry Shark" data-ar="سكراتش — الحصة 7 • Hungry Shark">Scratch Session 7 • Hungry Shark</span>
+          </div>
+        </a>
+
+        <div class="header-controls">
+          <div class="stars-pill"><span>⭐</span><span id="stars-count">0</span><span>/ 10</span></div>
+          <div class="lang-toggle">
+            <button type="button" class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+            <button type="button" class="lang-btn" id="btn-ar" onclick="setLang('ar')">عربي + English</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- 2. HERO -->
+    <section class="hero">
+      <div class="hero-box">
+        <div>
+          <span class="hero-chip" data-en="🦈 UNDERWATER GAME STUDIO!" data-ar="🦈 استوديو الألعاب تحت البحر!">🦈 UNDERWATER GAME STUDIO!</span>
+          <h1 data-en="Complete Game: Hungry Shark!" data-ar="اللعبة الكاملة: Hungry Shark!">Complete Game: Hungry Shark!</h1>
+          <p data-en="Welcome, Real Game Developer! Today we build a complete underwater arcade game where Shark 2 chases the Fish using your mouse pointer, chomps with sound, and updates the Score!"
+             data-ar="أهلاً بيك يا مبرمج الألعاب! النهاردة هنبني لعبة كاملة تحت البحر: الـ Shark يمشي ورا الماوس، ياكل الـ Fish بصوت عضة جامد، ويزوّد الـ Score!">
+            Welcome, Real Game Developer! Today we build a complete underwater arcade game where <strong>Shark 2</strong> chases the <strong>Fish</strong> using your mouse pointer, chomps with sound, and updates the <strong>Score</strong>!
+          </p>
+          <a href="#play-game" class="hero-btn" data-en="Play Hungry Shark ▶" data-ar="العب Hungry Shark ▶">Play Hungry Shark ▶</a>
+        </div>
+
+        <div class="hero-logo-card">
+          <svg viewBox="0 0 180 110" width="100%" height="110" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="88" cy="28" r="15" fill="#FFCC00"/>
+            <path d="M48 46 C68 48, 84 62, 88 82 C76 70, 60 60, 48 46 Z" fill="#13A8E8"/>
+            <path d="M126 34 C96 46, 76 68, 72 94 C70 110, 92 114, 108 98 C118 88, 126 72, 126 66 C112 80, 96 88, 86 86 C92 66, 108 48, 126 34 Z" fill="#0755E8"/>
+            <path d="M134 12 L138 23 L149 27 L138 31 L134 42 L130 31 L119 27 L130 23 Z" fill="#13A8E8"/>
+          </svg>
+          <div style="color:#142D60;font-weight:900;font-size:1.25rem;">YC SCHOOL</div>
+          <div style="color:#64748B;font-weight:700;font-size:0.84rem;" data-en="Learn, Create, Explore." data-ar="تعلّم، ابتكر، استكشف.">Learn, Create, Explore.</div>
+        </div>
+      </div>
+
+      <div class="objectives-grid">
+        <div class="obj-pill"><span>🖱️</span> <span data-en="Follow mouse-pointer" data-ar="نمشي ورا الـ mouse-pointer">Follow mouse-pointer</span></div>
+        <div class="obj-pill"><span>🔁</span> <span data-en="Use forever loop" data-ar="نستخدم forever loop">Use forever loop</span></div>
+        <div class="obj-pill"><span>💥</span> <span data-en="Detect touching" data-ar="نكتشف اللمس touching">Detect touching</span></div>
+        <div class="obj-pill"><span>💯</span> <span data-en="Track Score variable" data-ar="نزود وننقص الـ Score">Track Score variable</span></div>
+      </div>
+    </section>
+
+    <!-- 4. PART 1: FOLLOW THE MOUSE -->
+    <section id="part1">
+      <div class="section-card">
+        <span class="section-badge" data-en="PART 1 • MOVEMENT SECRET" data-ar="الجزء 1 • سر الحركة">PART 1 • MOVEMENT SECRET</span>
+        <h2 class="section-title" data-en="Move with the Mouse Pointer (Why forever?)" data-ar="المشي ورا الماوس (ليه بنحتاج forever؟)">Move with the Mouse Pointer (Why forever?)</h2>
+        <p class="section-subtitle" data-en="Toggle below and move your mouse inside the blue box to see the difference!"
+           data-ar="جرّب الزرارين تحت وحرك الماوس جوه المربع الأزرق عشان تشوف الفرق!">
+          Toggle below and move your mouse inside the blue box to see the difference!
+        </p>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-orange" onclick="setDemoMode(false)" data-en="Run WITHOUT forever" data-ar="تشغيل بدون forever">Run WITHOUT forever</button>
+          <button type="button" class="btn btn-green" onclick="setDemoMode(true)" data-en="Run WITH forever" data-ar="تشغيل بـ forever">Run WITH forever</button>
+          <span id="demo-status" style="font-weight:800;color:var(--navy);align-self:center;">Mode: WITH forever</span>
+        </div>
+
+        <div class="demo-box" id="demo-box">
+          <div id="demo-shark">🦈</div>
+        </div>
+
+        <div class="activity-box">
+          <div class="activity-title">🕵️ <span data-en="Activity 1 — Loop Detective" data-ar="نشاط 1 — محقق الـ Loops">Activity 1 — Loop Detective</span></div>
+          <p data-en="What happens if we forget the [forever] block around point towards mouse-pointer?"
+             data-ar="إيه اللي هيحصل لو نسينا بلوك forever حوالين point towards mouse-pointer؟">
+            What happens if we forget the <code>forever</code> block around <code>point towards mouse-pointer</code>?
+          </p>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="checkSingle(this, true, 'act1-fb', 'act1', 'Yes! It moves only ONCE and stops! ⭐', 'صح! هيتحرك مرة واحدة بس ويقف! ⭐')">Moves once & stops</button>
+            <button type="button" class="opt-btn" onclick="checkSingle(this, false, 'act1-fb', 'act1', 'Not quite! It needs forever to keep following.', 'لأ! لازم forever عشان يفضل يمشي ورا الماوس.')">Follows forever</button>
+          </div>
+          <div class="feedback" id="act1-fb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 & 6. SHARK & FISH SCRIPTS -->
+    <section id="scripts">
+      <div class="section-card">
+        <span class="section-badge" data-en="PARTS 2 & 3 • EXACT SCRIPTS" data-ar="الجزئين 2 و 3 • الأكواد الكاملة">PARTS 2 & 3 • EXACT SCRIPTS</span>
+        <h2 class="section-title" data-en="Shark 2 & Fish Blocks Breakdown" data-ar="شرح بلوكات الـ Shark والـ Fish">Shark 2 & Fish Blocks Breakdown</h2>
+
+        <div class="scripts-grid">
+          <div class="script-panel">
+            <h3>🦈 Shark 2 Script</h3>
+            <div class="scratch-stack">
+              <div class="s-block s-event">when 🚩 clicked</div>
+              <div class="s-block s-var">set <span class="s-input">Score</span> to <span class="s-input">0</span></div>
+              <div class="s-block s-control">forever</div>
+              <div class="s-loop-wrap">
+                <div class="s-block s-motion">point towards <span class="s-input">mouse-pointer</span></div>
+                <div class="s-block s-motion">move <span class="s-input">5</span> steps</div>
+                <div class="s-block s-control">if &lt;touching <span class="s-input">Fish</span>?&gt; then</div>
+                <div class="s-loop-wrap">
+                  <div class="s-block s-looks">switch costume to <span class="s-input">shark2-b</span></div>
+                  <div class="s-block s-sound">play sound <span class="s-input">Bite</span> until done</div>
+                  <div class="s-block s-looks">switch costume to <span class="s-input">shark2-a</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="script-panel">
+            <h3>🐠 Fish Script</h3>
+            <div class="scratch-stack">
+              <div class="s-block s-event">when 🚩 clicked</div>
+              <div class="s-block s-control">forever</div>
+              <div class="s-loop-wrap">
+                <div class="s-block s-control">if &lt;touching <span class="s-input">Shark 2</span>?&gt; then</div>
+                <div class="s-loop-wrap">
+                  <div class="s-block s-control">wait <span class="s-input">1</span> seconds</div>
+                  <div class="s-block s-motion">go to <span class="s-input">random position</span></div>
+                  <div class="s-block s-looks">next costume</div>
+                  <div class="s-block s-var">change <span class="s-input">Score</span> by <span class="s-input">1</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="activity-box">
+          <div class="activity-title">🦷 <span data-en="Activity 2 — Build the Shark's Bite!" data-ar="نشاط 2 — رتّب عضة الـ Shark">Activity 2 — Build the Shark's Bite!</span></div>
+          <p data-en="Which block opens the Shark's mouth right BEFORE playing the Bite sound?"
+             data-ar="أنهي Block بيفتح بق الـ Shark قبل ما صوت العضة يشتغل؟">
+            Which block opens the Shark's mouth right BEFORE playing the <code>Bite</code> sound?
+          </p>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="checkSingle(this, true, 'act2-fb', 'act2', 'Correct! switch costume to [shark2-b] opens the mouth! ⭐', 'صح! switch costume to [shark2-b] بيفتح البق! ⭐')">switch costume to [shark2-b]</button>
+            <button type="button" class="opt-btn" onclick="checkSingle(this, false, 'act2-fb', 'act2', 'No, shark2-a is the closed mouth!', 'لأ، shark2-a البق المقفول!')">switch costume to [shark2-a]</button>
+          </div>
+          <div class="feedback" id="act2-fb"></div>
+        </div>
+
+        <div class="activity-box">
+          <div class="activity-title">💯 <span data-en="Activity 3 — Score Debugger" data-ar="نشاط 3 — مصلّح الـ Score">Activity 3 — Score Debugger</span></div>
+          <p data-en="Why do we put [set Score to 0] at the start of the game?"
+             data-ar="ليه بنحط [set Score to 0] في أول اللعبة؟">
+            Why do we put <code>set [Score] to 0</code> at the start of the game?
+          </p>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="checkSingle(this, true, 'act3-fb', 'act3', 'Awesome! So every new game starts fresh at 0! ⭐', 'ممتاز! عشان كل لعبة جديدة تبدأ من الصفر! ⭐')">To reset the score to 0 each game</button>
+            <button type="button" class="opt-btn" onclick="checkSingle(this, false, 'act3-fb', 'act3', 'Nope! That is not why.', 'لأ مش ده السبب.')">To delete the Fish</button>
+          </div>
+          <div class="feedback" id="act3-fb"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. LIVE PLAYABLE HUNGRY SHARK SIMULATOR -->
+    <section id="play-game">
+      <div class="section-card">
+        <span class="section-badge" data-en="PART 4 • LIVE ARCADE GAME" data-ar="الجزء 4 • العب اللعبة لايف">PART 4 • LIVE ARCADE GAME</span>
+        <h2 class="section-title" data-en="Play Hungry Shark! (Mouse or Touch)" data-ar="العب Hungry Shark! (بالماوس أو باللمس)">Play Hungry Shark! (Mouse or Touch)</h2>
+
+        <div class="game-controls">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-green" onclick="startGame()">🚩 Start</button>
+            <button type="button" class="btn btn-red" onclick="stopGame()">⏹ Stop</button>
+            <button type="button" class="btn btn-light" onclick="resetGame()">🔄 Reset Score</button>
+            <button type="button" class="btn btn-orange" id="octo-toggle" onclick="toggleOcto()">🐙 Homework Mode: OFF</button>
+          </div>
+          <div class="score-badge">Score: <span id="g-score">0</span></div>
+        </div>
+
+        <div class="ocean-stage" id="ocean-stage">
+          <div class="seaweed" style="left:6%;">🌿</div>
+          <div class="seaweed" style="left:28%;">🪸</div>
+          <div class="seaweed" style="right:18%;">🌿</div>
+          <div class="seaweed" style="right:6%;">🪸</div>
+
+          <!-- Shark Inline SVG -->
+          <div class="g-sprite" id="g-shark" style="left:120px;top:160px;">
+            <svg width="78" height="50" viewBox="0 0 120 75" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="62" cy="38" rx="44" ry="22" fill="#0755E8" stroke="#142D60" stroke-width="4"/>
+              <polygon points="48,18 62,2 72,18" fill="#13A8E8" stroke="#142D60" stroke-width="4" stroke-linejoin="round"/>
+              <polygon points="18,38 2,20 8,38 2,56" fill="#13A8E8" stroke="#142D60" stroke-width="4" stroke-linejoin="round"/>
+              <circle cx="88" cy="30" r="4.5" fill="#FFFFFF"/>
+              <circle cx="89" cy="30" r="2.2" fill="#142D60"/>
+              <path id="g-shark-mouth" d="M78 44 Q92 48 104 42" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="g-sprite" id="g-fish" style="left:72%;top:45%;">🐠</div>
+          <div class="g-sprite" id="g-octo" style="left:50%;top:25%;">🐙</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FINAL QUIZ -->
+    <section id="quiz">
+      <div class="section-card">
+        <span class="section-badge" data-en="🏆 FINAL MISSION" data-ar="🏆 المهمة النهائية">🏆 FINAL MISSION</span>
+        <h2 class="section-title" data-en="Final Mission Quiz (5 Questions)" data-ar="اختبار المهمة النهائية (5 أسئلة)">Final Mission Quiz (5 Questions)</h2>
+
+        <div class="quiz-q">
+          <h4>1. Which block makes the Shark face the mouse?</h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(0, true, this)">point towards [mouse-pointer]</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(0, false, this)">hide</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>2. Which loop keeps the Shark moving continuously?</h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(1, true, this)">forever</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(1, false, this)">wait 1 seconds</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>3. How does the Shark know it caught the Fish?</h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(2, true, this)">if &lt;touching [Fish]?&gt;</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(2, false, this)">next backdrop</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>4. Where does the Fish jump after being eaten?</h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(3, true, this)">go to [random position]</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(3, false, this)">go to x: 0 y: 0</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <h4>5. In the Homework, what happens when the Octopus touches the Shark?</h4>
+          <div class="opt-grid">
+            <button type="button" class="opt-btn" onclick="answerQuiz(4, true, this)">change [Score] by -1</button>
+            <button type="button" class="opt-btn" onclick="answerQuiz(4, false, this)">change [Score] by 10</button>
+          </div>
+        </div>
+
+        <div class="quiz-result" id="quiz-result">
+          <h3 id="quiz-score-text" style="font-size:1.5rem;color:var(--navy);">🎉 5 / 5</h3>
+          <p id="quiz-msg" style="font-weight:700;margin-top:6px;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. RECAP NOTEBOOK -->
+    <section id="recap">
+      <div class="section-card">
+        <span class="section-badge" data-en="📒 RECAP NOTEBOOK" data-ar="📒 كراسة المراجعة">📒 RECAP NOTEBOOK</span>
+        <h2 class="section-title" data-en="Quick Summary" data-ar="ملخص سريع للدرس">Quick Summary</h2>
+        <div class="recap-grid">
+          <div class="recap-item"><strong>point towards [mouse-pointer]</strong><span>Faces the mouse cursor.</span></div>
+          <div class="recap-item"><strong>move 5 steps</strong><span>Swims smoothly forward.</span></div>
+          <div class="recap-item"><strong>forever</strong><span>Repeats movement nonstop.</span></div>
+          <div class="recap-item"><strong>if &lt;touching ...?&gt;</strong><span>Detects collisions.</span></div>
+          <div class="recap-item"><strong>set [Score] to 0</strong><span>Starts every game at 0.</span></div>
+          <div class="recap-item"><strong>go to [random position]</strong><span>Teleports anywhere on stage.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. HOMEWORK CARD (OCTOPUS CHALLENGE) -->
+    <section id="homework">
+      <div class="hw-card">
+        <h2 style="font-size:1.5rem;margin-bottom:8px;">🐙 <span data-en="Homework Challenge — Add an Octopus!" data-ar="الواجب — ضيف أخطبوط للعبة!">Homework Challenge — Add an Octopus!</span></h2>
+        <ol style="margin:0 20px 14px;font-weight:700;line-height:1.9;">
+          <li data-en="Add the Octopus Sprite from the Scratch Library (Animals)." data-ar="ضيف شخصية الـ Octopus من مكتبة Scratch.">Add the <strong>Octopus</strong> Sprite from the Scratch Library (Animals).</li>
+          <li data-en="Make the Octopus move to any random position all the time (forever)." data-ar="خلي الـ Octopus يروح لأي random position على طول جوه forever.">Make the Octopus move to any <code>random position</code> all the time (<code>forever</code>).</li>
+          <li data-en="If the Octopus touches Shark 2, decrease Score by 1 (change Score by -1)." data-ar="لو الـ Octopus لمس Shark 2، الـ Score ينقص 1.">If the Octopus touches <strong>Shark 2</strong>, decrease <code>Score</code> by <code>-1</code>.</li>
+        </ol>
+        <button type="button" class="btn btn-primary" onclick="toggleHint()" data-en="💡 Show Hint" data-ar="💡 ورّيني Hint">💡 Show Hint</button>
+        <div class="hint-box" id="hw-hint">
+          <div class="scratch-stack">
+            <div class="s-block s-event">when 🚩 clicked</div>
+            <div class="s-block s-control">forever</div>
+            <div class="s-loop-wrap">
+              <div class="s-block s-motion">go to <span class="s-input">random position</span></div>
+              <div class="s-block s-control">if &lt;touching <span class="s-input">Shark 2</span>?&gt; then</div>
+              <div class="s-loop-wrap">
+                <div class="s-block s-var">change <span class="s-input">Score</span> by <span class="s-input">-1</span></div>
+                <div class="s-block s-control">wait <span class="s-input">1</span> seconds</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><strong>YC School</strong> — Learn, Create, Explore.</footer>
+
+  <script>
+    // ============================================================
+    // CORE STATE, BILINGUAL & AUDIO
+    // ============================================================
+    let currentLang = 'en';
+    const earnedKeys = new Set();
+    const quizAnswered = {};
+    let audioCtx = null;
+
+    function addStar(key) {
+      if (earnedKeys.has(key)) return;
+      earnedKeys.add(key);
+      const stars = Math.min(10, earnedKeys.size);
+      document.getElementById('stars-count').textContent = stars;
+      document.getElementById('progress-fill').style.width = (stars * 10) + '%';
+    }
+
+    function playBite(isBad = false) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = isBad ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(isBad ? 190 : 320, now);
+        osc.frequency.exponentialRampToValueAtTime(isBad ? 90 : 120, now + 0.14);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now); osc.stop(now + 0.18);
+      } catch (e) {}
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === 'ar' ? 'ar' : 'en';
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+      document.querySelectorAll('[data-en][data-ar]').forEach(el => {
+        el.textContent = el.getAttribute(lang === 'ar' ? 'data-ar' : 'data-en');
+      });
+    }
+
+    function toggleHint() {
+      const h = document.getElementById('hw-hint');
+      h.style.display = h.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // ============================================================
+    // PART 1: DEMO (WITH VS WITHOUT FOREVER)
+    // ============================================================
+    let demoForever = true;
+    let demoMovedOnce = false;
+    function setDemoMode(withForever) {
+      demoForever = withForever;
+      demoMovedOnce = false;
+      document.getElementById('demo-status').textContent = withForever ? 'Mode: WITH forever' : 'Mode: WITHOUT forever (moves once!)';
+    }
+    const demoBox = document.getElementById('demo-box');
+    const demoShark = document.getElementById('demo-shark');
+    demoBox.addEventListener('mousemove', e => {
+      if (!demoForever && demoMovedOnce) return;
+      const r = demoBox.getBoundingClientRect();
+      demoShark.style.left = (e.clientX - r.left) + 'px';
+      demoShark.style.top = (e.clientY - r.top) + 'px';
+      if (!demoForever) demoMovedOnce = true;
+    });
+
+    // ============================================================
+    // LIVE HUNGRY SHARK SIMULATOR
+    // ============================================================
+    const stage = document.getElementById('ocean-stage');
+    const sharkEl = document.getElementById('g-shark');
+    const fishEl = document.getElementById('g-fish');
+    const octoEl = document.getElementById('g-octo');
+    const mouthEl = document.getElementById('g-shark-mouth');
+    const fishEmojis = ['🐠', '🐟', '🐡'];
+    let fishIdx = 0;
+
+    let running = false;
+    let score = 0;
+    let octoOn = false;
+    let sharkX = 120, sharkY = 160;
+    let targetX = 120, targetY = 160;
+    let fishX = 340, fishY = 150;
+    let octoX = 220, octoY = 90;
+    let loopId = null;
+    let fishCooldown = false;
+    let octoCooldown = false;
+    let octoTimer = null;
+
+    function updateTarget(clientX, clientY) {
+      const r = stage.getBoundingClientRect();
+      targetX = Math.max(24, Math.min(r.width - 24, clientX - r.left));
+      targetY = Math.max(24, Math.min(r.height - 24, clientY - r.top));
+    }
+    stage.addEventListener('mousemove', e => updateTarget(e.clientX, e.clientY));
+    stage.addEventListener('touchmove', e => {
+      if (e.touches[0]) { e.preventDefault(); updateTarget(e.touches[0].clientX, e.touches[0].clientY); }
+    }, { passive: false });
+
+    function placeRandomFish() {
+      const r = stage.getBoundingClientRect();
+      fishX = 40 + Math.random() * Math.max(100, r.width - 80);
+      fishY = 40 + Math.random() * Math.max(80, r.height - 80);
+      fishIdx = (fishIdx + 1) % fishEmojis.length;
+      fishEl.textContent = fishEmojis[fishIdx];
+      fishEl.style.left = fishX + 'px';
+      fishEl.style.top = fishY + 'px';
+    }
+
+    function moveOctoRandom() {
+      if (!octoOn || !running) return;
+      const r = stage.getBoundingClientRect();
+      octoX = 40 + Math.random() * Math.max(100, r.width - 80);
+      octoY = 40 + Math.random() * Math.max(80, r.height - 80);
+      octoEl.style.left = octoX + 'px';
+      octoEl.style.top = octoY + 'px';
+    }
+
+    function chompAnim() {
+      mouthEl.setAttribute('d', 'M78 38 Q94 58 104 38 Q92 42 78 38');
+      setTimeout(() => mouthEl.setAttribute('d', 'M78 44 Q92 48 104 42'), 240);
+    }
+
+    function gameTick() {
+      if (!running) return;
+      const dx = targetX - sharkX;
+      const dy = targetY - sharkY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 3) {
+        const speed = 5;
+        sharkX += (dx / dist) * speed;
+        sharkY += (dy / dist) * speed;
+      }
+      const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+      sharkEl.style.left = sharkX + 'px';
+      sharkEl.style.top = sharkY + 'px';
+      sharkEl.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+
+      // Touch Fish
+      if (!fishCooldown && Math.hypot(sharkX - fishX, sharkY - fishY) < 42) {
+        fishCooldown = true;
+        score += 1;
+        document.getElementById('g-score').textContent = score;
+        chompAnim();
+        playBite(false);
+        addStar('game');
+        setTimeout(() => { placeRandomFish(); fishCooldown = false; }, 280);
+      }
+
+      // Touch Octopus (Homework Mode)
+      if (octoOn && !octoCooldown && Math.hypot(sharkX - octoX, sharkY - octoY) < 42) {
+        octoCooldown = true;
+        score = Math.max(0, score - 1);
+        document.getElementById('g-score').textContent = score;
+        playBite(true);
+        setTimeout(() => { octoCooldown = false; }, 900);
+      }
+
+      loopId = requestAnimationFrame(gameTick);
+    }
+
+    function startGame() {
+      if (running) return;
+      running = true;
+      placeRandomFish();
+      clearInterval(octoTimer);
+      octoTimer = setInterval(moveOctoRandom, 1800);
+      gameTick();
+    }
+    function stopGame() {
+      running = false;
+      cancelAnimationFrame(loopId);
+      clearInterval(octoTimer);
+    }
+    function resetGame() {
+      score = 0;
+      document.getElementById('g-score').textContent = '0';
+      placeRandomFish();
+    }
+    function toggleOcto() {
+      octoOn = !octoOn;
+      octoEl.style.display = octoOn ? 'block' : 'none';
+      document.getElementById('octo-toggle').textContent = octoOn ? '🐙 Homework Mode: ON' : '🐙 Homework Mode: OFF';
+      if (octoOn && running) moveOctoRandom();
+    }
+
+    // ============================================================
+    // ACTIVITIES, QUIZ & CONFETTI
+    // ============================================================
+    function checkSingle(btn, isCorrect, fbId, starKey, msgEn, msgAr) {
+      const fb = document.getElementById(fbId);
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      fb.style.color = isCorrect ? 'var(--green)' : 'var(--red)';
+      fb.textContent = currentLang === 'ar' ? msgAr : msgEn;
+      if (isCorrect) addStar(starKey);
+    }
+
+    function answerQuiz(qIdx, isCorrect, btn) {
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      quizAnswered[qIdx] = isCorrect;
+      if (isCorrect) addStar('q' + qIdx);
+      if (Object.keys(quizAnswered).length === 5) {
+        const sc = Object.values(quizAnswered).filter(Boolean).length;
+        document.getElementById('quiz-result').style.display = 'block';
+        document.getElementById('quiz-score-text').textContent = `🎉 ${sc} / 5`;
+        document.getElementById('quiz-msg').textContent = currentLang === 'ar'
+          ? 'عاش يا بطل! خلصت لعبة Hungry Shark بنجاح!'
+          : 'Bravo, Game Developer! You completed Hungry Shark!';
+        if (sc >= 4) launchConfetti();
+      }
+    }
+
+    function launchConfetti() {
+      const c = document.getElementById('confetti-canvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const cols = ['#0755E8','#13A8E8','#FFCC00','#FF9638','#16A34A'];
+      const pts = Array.from({length:80}, () => ({ x:Math.random()*c.width, y:-20-Math.random()*180, r:5+Math.random()*5, c:cols[Math.floor(Math.random()*cols.length)], vy:3+Math.random()*4 }));
+      let f = 0;
+      function tick() {
+        ctx.clearRect(0,0,c.width,c.height);
+        pts.forEach(p => { p.y += p.vy; ctx.fillStyle = p.c; ctx.fillRect(p.x,p.y,p.r,p.r*0.6); });
+        if (++f < 120) requestAnimationFrame(tick); else ctx.clearRect(0,0,c.width,c.height);
+      }
+      tick();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,3042 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PYTHON ADVENTURE – WORLD 1: STARTER ISLAND</title>
+  <!-- خطوط عربية وإنجليزية مناسبة للأطفال والألعاب -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Fira+Code:wght@600;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <!-- مكتبة Tone.js للمؤثرات الصوتية التوليدية بدون روابط خارجية -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    :root {
+      --bg-sky-top: #38bdf8;
+      --bg-sky-bottom: #bae6fd;
+      --grass-light: #4ade80;
+      --grass-dark: #16a34a;
+      --sand: #fde047;
+      --wood: #92400e;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --text-dark: #1e293b;
+      --orange: #f97316;
+      --pink: #ec4899;
+      --purple: #8b5cf6;
+      --blue: #0ea5e9;
+      --green: #10b981;
+      --yellow: #eab308;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Cairo', sans-serif;
+      background: #0f172a;
+      color: var(--text-dark);
+    }
+
+    .code-font {
+      font-family: 'Fira Code', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .en-font {
+      font-family: 'Fredoka', 'Cairo', sans-serif;
+    }
+
+    /* أزرار الألعاب الكرتونية */
+    .game-btn {
+      font-family: 'Cairo', 'Fredoka', sans-serif;
+      font-weight: 800;
+      border: 3px solid #1e293b;
+      border-radius: 18px;
+      padding: 12px 26px;
+      font-size: 1.15rem;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #1e293b, 0 10px 20px rgba(0,0,0,0.25);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-btn::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 10px;
+      right: 10px;
+      height: 35%;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .game-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #1e293b, 0 12px 24px rgba(0,0,0,0.3);
+    }
+
+    .game-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #1e293b;
+    }
+
+    .btn-primary { background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #1e293b; }
+    .btn-green { background: linear-gradient(180deg, #4ade80, #16a34a); color: #fff; text-shadow: 0 2px 0 #14532d; }
+    .btn-blue { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; text-shadow: 0 2px 0 #0c4a6e; }
+    .btn-purple { background: linear-gradient(180deg, #a78bfa, #7c3aed); color: #fff; text-shadow: 0 2px 0 #4c1d95; }
+    .btn-orange { background: linear-gradient(180deg, #fb923c, #ea580c); color: #fff; text-shadow: 0 2px 0 #7c2d12; }
+    .btn-pink { background: linear-gradient(180deg, #f472b6, #db2777); color: #fff; text-shadow: 0 2px 0 #831843; }
+    .btn-danger { background: linear-gradient(180deg, #f87171, #dc2626); color: #fff; }
+
+    /* الشاشات الرئيسية */
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      z-index: 10;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* شريط الأدوات العلوي داخل اللعب */
+    #top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid #334155;
+      color: #fff;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: rgba(30, 41, 59, 0.95);
+      border: 2px solid #475569;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .keys-rack {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid #475569;
+    }
+
+    .key-slot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      background: #1e293b;
+      border: 2px dashed #64748b;
+      opacity: 0.45;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .key-slot.unlocked {
+      opacity: 1;
+      border-style: solid;
+      border-color: #fff;
+      transform: scale(1.12);
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .icon-btn {
+      background: #334155;
+      color: #fff;
+      border: 2px solid #64748b;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.85rem;
+    }
+    .icon-btn:hover { background: #475569; }
+
+    /* 1. شاشة الترحيب */
+    #screen-welcome {
+      background: radial-gradient(circle at 50% 25%, #38bdf8 0%, #0284c7 45%, #0f172a 100%);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      overflow-y: auto;
+    }
+
+    .clouds-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.35;
+    }
+
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 999px;
+      animation: floatCloud linear infinite;
+    }
+
+    @keyframes floatCloud {
+      from { transform: translateX(-120vw); }
+      to { transform: translateX(120vw); }
+    }
+
+    .welcome-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 5px solid #1e293b;
+      border-radius: 32px;
+      padding: 28px 24px;
+      max-width: 540px;
+      width: 100%;
+      box-shadow: 0 16px 0 #1e293b, 0 25px 50px rgba(0,0,0,0.45);
+      position: relative;
+      z-index: 2;
+      animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8) translateY(30px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .game-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #f97316, #ec4899, #8b5cf6);
+      color: #fff;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border: 2px solid #1e293b;
+      margin-bottom: 10px;
+    }
+
+    .game-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      line-height: 1.15;
+      color: #0f172a;
+      margin: 6px 0 14px;
+      text-shadow: 2px 2px 0 #fde047;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1.25rem;
+      font-family: 'Cairo', 'Fredoka', sans-serif;
+      font-weight: 800;
+      text-align: center;
+      border: 4px solid #38bdf8;
+      border-radius: 18px;
+      outline: none;
+      margin: 12px 0 18px;
+      background: #f0f9ff;
+      color: #0f172a;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .name-input:focus {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.25);
+    }
+
+    /* 2. المشهد الافتتاحي - البوابة السحرية */
+    #screen-gate {
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 52%, #4ade80 52%, #15803d 100%);
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .gate-scenery {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 24px;
+    }
+
+    /* جزيرة خلف البوابة */
+    .distant-island {
+      position: absolute;
+      bottom: 36%;
+      width: 85%;
+      max-width: 680px;
+      height: 190px;
+      background: radial-gradient(ellipse at center, #86efac 0%, #22c55e 70%, #15803d 100%);
+      border-radius: 50% 50% 20% 20%;
+      border: 4px solid #14532d;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding-top: 15px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+
+    /* البوابة السحرية الضخمة */
+    .magical-portal-wrapper {
+      position: relative;
+      width: 260px;
+      height: 290px;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .portal-arch {
+      width: 240px;
+      height: 270px;
+      background: linear-gradient(180deg, #64748b, #334155);
+      border: 6px solid #1e293b;
+      border-radius: 130px 130px 12px 12px;
+      padding: 18px 18px 0;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .portal-inner-void {
+      width: 100%;
+      height: 100%;
+      border-radius: 110px 110px 0 0;
+      background: radial-gradient(circle, #fde047 0%, #38bdf8 45%, #8b5cf6 85%, #1e1b4b 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .portal-swirl {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 8px dashed rgba(255,255,255,0.75);
+      animation: spinPortal 6s linear infinite;
+    }
+
+    @keyframes spinPortal {
+      from { transform: rotate(0deg) scale(0.9); }
+      to { transform: rotate(360deg) scale(1.1); }
+    }
+
+    .portal-door-left, .portal-door-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background: linear-gradient(135deg, #d97706, #92400e);
+      border: 3px solid #451a03;
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+
+    .portal-door-left {
+      left: 0;
+      border-top-left-radius: 105px;
+      transform-origin: left center;
+    }
+
+    .portal-door-right {
+      right: 0;
+      border-top-right-radius: 105px;
+      transform-origin: right center;
+    }
+
+    .portal-open .portal-door-left {
+      transform: perspective(600px) rotateY(-105deg);
+    }
+
+    .portal-open .portal-door-right {
+      transform: perspective(600px) rotateY(105deg);
+    }
+
+    .portal-open .portal-inner-void {
+      box-shadow: 0 0 60px #fde047, inset 0 0 40px #fff;
+    }
+
+    /* البطل أمام البوابة */
+    .gate-hero {
+      position: absolute;
+      bottom: -10px;
+      z-index: 10;
+      transition: transform 1.5s ease-in, opacity 1.2s ease-in;
+      transform: scale(1);
+    }
+
+    .gate-hero.walking-in {
+      transform: translateY(-95px) scale(0.25);
+      opacity: 0;
+    }
+
+    /* صندوق الحوار القصصي */
+    .dialogue-box {
+      background: rgba(255, 255, 255, 0.97);
+      border: 4px solid #1e293b;
+      border-radius: 24px;
+      padding: 16px 20px;
+      width: 100%;
+      max-width: 720px;
+      box-shadow: 0 10px 0 #1e293b;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dialogue-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .guide-avatar {
+      width: 64px;
+      height: 64px;
+      min-width: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fde047, #f97316);
+      border: 3px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      box-shadow: 0 4px 0 #1e293b;
+    }
+
+    .dialogue-text {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+
+    /* انتقال سحري بين المشاهد */
+    #portal-flash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #ffffff 0%, #fde047 50%, #38bdf8 100%);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    /* 3. عالم الجزيرة التفاعلي - The Island Hub */
+    #screen-hub {
+      padding-top: 56px;
+      background: #0284c7;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #island-world {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 50%, #38bdf8 0%, #0284c7 65%, #0369a1 100%);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    /* أرض الجزيرة الخضراء الكرتونية */
+    .island-landmass {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 94%;
+      height: 88%;
+      max-width: 1150px;
+      max-height: 720px;
+      background: radial-gradient(ellipse at center, #86efac 0%, #4ade80 58%, #22c55e 85%, #fde047 96%);
+      border-radius: 44% 48% 45% 42%;
+      border: 8px solid #fef08a;
+      box-shadow: 0 18px 0 #15803d, 0 28px 50px rgba(0,0,0,0.45);
+    }
+
+    /* عناصر ديكورية داخل الجزيرة */
+    .island-decor {
+      position: absolute;
+      pointer-events: none;
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+      filter: drop-shadow(0 4px 2px rgba(0,0,0,0.2));
+    }
+
+    /* الأبواب السحرية الستة */
+    .magic-door {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(92px, 13vw, 130px);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 12;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .magic-door:hover, .magic-door.nearby {
+      transform: translate(-50%, -54%) scale(1.08);
+      z-index: 18;
+    }
+
+    .door-frame {
+      width: 100%;
+      height: clamp(92px, 12vw, 122px);
+      border-radius: 50px 50px 12px 12px;
+      border: 4px solid #1e293b;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 0 #1e293b, 0 12px 20px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .door-frame::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 42px 42px 8px 8px;
+      border: 2px dashed rgba(255,255,255,0.65);
+      pointer-events: none;
+    }
+
+    .door-icon {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      filter: drop-shadow(0 3px 0 rgba(0,0,0,0.3));
+      z-index: 2;
+    }
+
+    .door-badge {
+      background: #1e293b;
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.75rem, 1.4vw, 0.92rem);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-top: -10px;
+      z-index: 4;
+      border: 2px solid #fff;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+    }
+
+    .door-status {
+      position: absolute;
+      top: -10px;
+      right: -6px;
+      background: #fff;
+      border: 2px solid #1e293b;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      z-index: 6;
+      box-shadow: 0 2px 0 #1e293b;
+    }
+
+    /* بوابة الزعيم النهائي في منتصف الجزيرة */
+    #boss-castle-node {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(120px, 16vw, 165px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 14;
+      transition: transform 0.25s ease;
+    }
+
+    #boss-castle-node:hover {
+      transform: translate(-50%, -53%) scale(1.06);
+    }
+
+    .castle-body {
+      width: 100%;
+      height: clamp(95px, 12vw, 125px);
+      background: linear-gradient(180deg, #fde047, #d97706);
+      border: 4px solid #1e293b;
+      border-radius: 26px 26px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 9px 0 #1e293b, 0 0 25px rgba(250, 204, 21, 0.7);
+      position: relative;
+    }
+
+    .castle-locked {
+      filter: grayscale(0.75) brightness(0.8);
+    }
+
+    /* شخصية اللاعب القابلة للتحرك داخل الجزيرة */
+    #player-character {
+      position: absolute;
+      width: 58px;
+      height: 68px;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      pointer-events: none;
+      transition: left 0.08s linear, top 0.08s linear;
+    }
+
+    .player-bob {
+      width: 100%;
+      height: 100%;
+      animation: heroIdle 0.8s ease-in-out infinite alternate;
+    }
+
+    .player-walking .player-bob {
+      animation: heroWalk 0.25s ease-in-out infinite alternate;
+    }
+
+    @keyframes heroIdle {
+      from { transform: translateY(0); }
+      to { transform: translateY(-4px); }
+    }
+
+    @keyframes heroWalk {
+      from { transform: translateY(0) rotate(-6deg); }
+      to { transform: translateY(-8px) rotate(6deg); }
+    }
+
+    .player-nametag {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fde047;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1.5px solid #fde047;
+    }
+
+    /* رسالة القرب من الباب */
+    #proximity-banner {
+      position: absolute;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      border: 3px solid #fde047;
+      border-radius: 20px;
+      padding: 10px 18px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 35;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      max-width: 92%;
+    }
+
+    /* أزرار التحكم للموبايل والتابلت */
+    #mobile-dpad {
+      position: absolute;
+      bottom: 14px;
+      right: 16px;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      grid-template-rows: repeat(2, 48px);
+      gap: 6px;
+    }
+
+    .dpad-btn {
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.65);
+      border-radius: 14px;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .dpad-btn:active {
+      background: #f59e0b;
+      color: #0f172a;
+      transform: scale(0.92);
+    }
+
+    .hub-hint-pill {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #1e293b;
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      z-index: 20;
+      box-shadow: 0 4px 0 #1e293b;
+      text-align: center;
+      white-space: nowrap;
+      max-width: 94%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 4. غرف التحديات التفاعلية */
+    #screen-room {
+      padding-top: 58px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    /* ثيمات الغرف الستة */
+    .theme-orange { background: linear-gradient(180deg, #ffedd5 0%, #fdba74 55%, #ea580c 100%); }
+    .theme-pink   { background: linear-gradient(180deg, #fce7f3 0%, #f9a8d4 55%, #db2777 100%); }
+    .theme-purple { background: linear-gradient(180deg, #ede9fe 0%, #c4b5fd 55%, #6d28d9 100%); }
+    .theme-blue   { background: linear-gradient(180deg, #0284c7 0%, #0369a1 55%, #0c4a6e 100%); color: #fff; }
+    .theme-green  { background: linear-gradient(180deg, #dcfce7 0%, #86efac 55%, #15803d 100%); }
+    .theme-yellow { background: linear-gradient(180deg, #fef9c3 0%, #fde047 55%, #ca8a04 100%); }
+    .theme-boss   { background: radial-gradient(circle at top, #4c1d95 0%, #1e1b4b 60%, #090d16 100%); color: #fff; }
+
+    .room-stage {
+      width: 100%;
+      max-width: 920px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    /* شريط تقدم الغرفة */
+    .room-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 20px;
+      border: 3px solid #fff;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 12px;
+      border-radius: 999px;
+      background: #475569;
+      border: 2px solid #94a3b8;
+      transition: all 0.3s ease;
+    }
+
+    .step-dot.done { background: #4ade80; border-color: #fff; }
+    .step-dot.current { background: #fde047; border-color: #fff; transform: scale(1.15); }
+
+    /* المشهد التفاعلي داخل الغرفة (ليس كارد بيضاء تقليدية) */
+    .world-scene-box {
+      position: relative;
+      border-radius: 28px;
+      border: 4px solid #1e293b;
+      padding: 18px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 0 #1e293b, 0 15px 30px rgba(0,0,0,0.25);
+      overflow: hidden;
+    }
+
+    .scene-orange { background: linear-gradient(180deg, #fff7ed 0%, #fed7aa 78%, #9a3412 78%, #7c2d12 100%); color: #1e293b; }
+    .scene-pink   { background: linear-gradient(180deg, #fdf2f8 0%, #fbcfe8 78%, #9d174d 78%, #831843 100%); color: #1e293b; }
+    .scene-purple { background: linear-gradient(180deg, #f5f3ff 0%, #ddd6fe 78%, #4c1d95 78%, #3b0764 100%); color: #1e293b; }
+    .scene-blue   { background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 78%, #fde047 78%, #eab308 100%); color: #fff; }
+    .scene-green  { background: linear-gradient(180deg, #f0fdf4 0%, #bbf7d0 78%, #166534 78%, #14532d 100%); color: #1e293b; }
+    .scene-yellow { background: linear-gradient(180deg, #fefce8 0%, #fef08a 78%, #854d0e 78%, #713f12 100%); color: #1e293b; }
+    .scene-boss   { background: linear-gradient(180deg, #312e81 0%, #1e1b4b 78%, #0f172a 78%, #020617 100%); color: #fff; }
+
+    .story-bubble {
+      background: rgba(255, 255, 255, 0.95);
+      color: #1e293b;
+      border: 3px solid #1e293b;
+      border-radius: 20px;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: clamp(1rem, 2.3vw, 1.18rem);
+      box-shadow: 0 5px 0 #1e293b;
+      z-index: 4;
+    }
+
+    /* منصة عرض الكود داخل الغرفة */
+    .code-terminal {
+      background: #0f172a;
+      color: #38bdf8;
+      border: 3px solid #334155;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-family: 'Fira Code', monospace;
+      font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+      direction: ltr;
+      text-align: left;
+      margin: 10px 0;
+      box-shadow: inset 0 3px 10px rgba(0,0,0,0.6);
+      line-height: 1.5;
+      z-index: 4;
+    }
+
+    .code-kw { color: #f472b6; font-weight: 700; }
+    .code-str { color: #4ade80; }
+    .code-num { color: #fde047; }
+    .code-blank {
+      display: inline-block;
+      min-width: 74px;
+      border-bottom: 3px dashed #fde047;
+      color: #fde047;
+      text-align: center;
+      padding: 0 6px;
+    }
+
+    /* الشخصيات والأغراض المتحركة داخل المشهد */
+    .stage-floor-props {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 12px 16px 0;
+      min-height: 82px;
+      z-index: 4;
+    }
+
+    .room-actor {
+      font-size: 2.7rem;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 5px 3px rgba(0,0,0,0.35));
+    }
+
+    .room-actor.jump-win {
+      transform: translateY(-35px) scale(1.25) rotate(12deg);
+    }
+
+    .room-prop {
+      font-size: 2.8rem;
+      transition: transform 0.5s ease;
+      filter: drop-shadow(0 5px 3px rgba(0,0,0,0.35));
+    }
+
+    /* مناطق التفاعل المتنوعة حسب ميكانيكس الغرفة */
+    .interaction-zone {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    /* 1. منصات القفز (Orange & Yellow) */
+    .platform-choice {
+      background: linear-gradient(180deg, #fb923c, #ea580c);
+      color: #fff;
+      border: 4px solid #1e293b;
+      border-radius: 20px;
+      padding: 14px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 800;
+      box-shadow: 0 8px 0 #7c2d12, 0 10px 18px rgba(0,0,0,0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .platform-choice:hover { transform: translateY(-4px); }
+    .platform-choice:active { transform: translateY(4px); }
+
+    /* 2. بلورات / كروت القلعة (Pink) */
+    .crystal-choice {
+      background: linear-gradient(135deg, #fdf2f8, #fbcfe8);
+      color: #831843;
+      border: 4px solid #be185d;
+      border-radius: 22px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 800;
+      box-shadow: 0 7px 0 #831843;
+      transition: transform 0.15s ease;
+    }
+    .crystal-choice:hover { transform: scale(1.03); }
+
+    /* 3. سحب وإفلات المتغيرات (Purple Lab Drag & Drop + Tap) */
+    .dnd-container {
+      background: rgba(255,255,255,0.92);
+      border: 4px solid #4c1d95;
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dnd-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .draggable-chip {
+      background: linear-gradient(180deg, #a78bfa, #7c3aed);
+      color: #fff;
+      border: 3px solid #1e293b;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-family: 'Fira Code', monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: grab;
+      box-shadow: 0 5px 0 #1e293b;
+      touch-action: none;
+    }
+
+    .draggable-chip.selected-chip {
+      outline: 4px solid #fde047;
+      transform: scale(1.08);
+    }
+
+    .dnd-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .drop-box {
+      background: #f5f3ff;
+      border: 3px dashed #7c3aed;
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+      min-height: 86px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .drop-box.drag-over {
+      background: #ede9fe;
+      transform: scale(1.03);
+      border-style: solid;
+    }
+
+    /* 4. أزرار تحكم الغواصة (Blue Ocean) */
+    .sub-control-btn {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #fff;
+      border: 4px solid #0f172a;
+      border-radius: 20px;
+      padding: 14px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 800;
+      box-shadow: 0 7px 0 #0c4a6e;
+    }
+    .sub-control-btn:hover { filter: brightness(1.08); transform: translateY(-3px); }
+
+    /* 5. زجاجات الجرعات السحرية (Green Forest) */
+    .potion-btn {
+      background: linear-gradient(180deg, #4ade80, #15803d);
+      color: #fff;
+      border: 4px solid #052e16;
+      border-radius: 24px;
+      padding: 14px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 800;
+      box-shadow: 0 7px 0 #052e16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .potion-btn:hover { transform: translateY(-4px) rotate(-1deg); }
+
+    /* 6. عملات وصخور الجبل (Yellow Mountain) */
+    .mountain-stone {
+      background: linear-gradient(180deg, #fde047, #eab308);
+      color: #1e293b;
+      border: 4px solid #422006;
+      border-radius: 20px;
+      padding: 14px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 900;
+      box-shadow: 0 7px 0 #713f12;
+    }
+    .mountain-stone:hover { transform: translateY(-3px); }
+
+    /* شريط طاقة الزعيم النهائي */
+    .boss-hp-wrap {
+      background: #0f172a;
+      border: 3px solid #fde047;
+      border-radius: 999px;
+      height: 24px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .boss-hp-fill {
+      background: linear-gradient(90deg, #ef4444, #f97316, #fde047);
+      height: 100%;
+      width: 100%;
+      transition: width 0.5s ease;
+    }
+
+    /* 6. نافذة المساعد الذكي والتعلم من الخطأ */
+    #mentor-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(5px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    #mentor-modal.active {
+      display: flex;
+    }
+
+    .mentor-card {
+      background: #fff;
+      border: 5px solid #1e293b;
+      border-radius: 28px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 14px 0 #1e293b;
+      text-align: center;
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mentor-card.wrong-mode { border-color: #ef4444; background: #fff1f2; }
+    .mentor-card.right-mode { border-color: #22c55e; background: #f0fdf4; }
+
+    .mentor-hint-box {
+      background: #fef9c3;
+      border: 2px dashed #ca8a04;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-top: 12px;
+      font-weight: 700;
+      color: #854d0e;
+      font-size: 0.98rem;
+    }
+
+    /* 9. شاشة الفوز والتقرير النهائي */
+    #screen-victory {
+      background: radial-gradient(circle at top, #fde047 0%, #f59e0b 35%, #1e1b4b 100%);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .victory-card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 5px solid #1e293b;
+      border-radius: 30px;
+      max-width: 720px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 16px 0 #1e293b;
+      text-align: center;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 10px;
+    }
+
+    .stat-val {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #0284c7;
+    }
+
+    .topics-report {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      text-align: right;
+      margin: 14px 0;
+    }
+
+    .report-col {
+      border-radius: 18px;
+      padding: 12px 16px;
+      border: 3px solid #1e293b;
+    }
+
+    /* قصاصات الاحتفال */
+    .confetti-piece {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      top: -20px;
+      z-index: 150;
+      pointer-events: none;
+      animation: fallConfetti linear forwards;
+    }
+
+    @keyframes fallConfetti {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hud-pill { font-size: 0.78rem; padding: 3px 8px; }
+      .key-slot { width: 22px; height: 22px; font-size: 0.72rem; }
+      .room-stage { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- وميض الانتقال السحري -->
+  <div id="portal-flash"></div>
+
+  <!-- شريط المعلومات العلوي (HUD) -->
+  <header id="top-hud">
+    <div class="hud-group">
+      <div class="hud-pill" style="border-color:#fde047; color:#fde047;">
+        🧑‍🚀 <span id="hud-player-name">Ahmed</span>
+      </div>
+      <div class="hud-pill" style="border-color:#fbbf24;">
+        🪙 <span id="hud-coins">0</span>
+      </div>
+      <div class="hud-pill" style="border-color:#38bdf8;">
+        ⭐ <span id="hud-stars">0</span>
+      </div>
+    </div>
+
+    <div class="hud-group">
+      <div class="keys-rack" title="مفاتيح المعرفة الستة">
+        <span style="font-size:0.8rem; font-weight:800; margin-left:4px;">🔑</span>
+        <div class="key-slot" id="key-slot-orange" style="color:#f97316;">🟠</div>
+        <div class="key-slot" id="key-slot-pink" style="color:#ec4899;">🩷</div>
+        <div class="key-slot" id="key-slot-purple" style="color:#8b5cf6;">🟣</div>
+        <div class="key-slot" id="key-slot-blue" style="color:#0ea5e9;">🔵</div>
+        <div class="key-slot" id="key-slot-green" style="color:#10b981;">🟢</div>
+        <div class="key-slot" id="key-slot-yellow" style="color:#eab308;">🟡</div>
+      </div>
+      <button class="icon-btn" id="btn-back-island" style="display:none;" onclick="returnToIsland()">🗺️ الجزيرة</button>
+      <button class="icon-btn" id="btn-mute" onclick="toggleMute()">🔊</button>
+      <button class="icon-btn" onclick="confirmResetProgress()" title="بداية جديدة">🔄</button>
+    </div>
+  </header>
+
+  <!-- 1. شاشة الترحيب -->
+  <section id="screen-welcome" class="screen active">
+    <div class="clouds-bg">
+      <div class="cloud" style="width:160px; height:48px; top:14%; animation-duration:26s;"></div>
+      <div class="cloud" style="width:220px; height:62px; top:32%; animation-duration:34s; animation-delay:-10s;"></div>
+      <div class="cloud" style="width:140px; height:42px; top:72%; animation-duration:22s; animation-delay:-5s;"></div>
+    </div>
+
+    <div class="welcome-card">
+      <div class="game-badge en-font">WORLD 1 • STARTER ISLAND 🏝️</div>
+      <h1 class="game-title">PYTHON ADVENTURE</h1>
+      <p style="font-size:1.1rem; font-weight:700; color:#334155; margin:0 0 10px;">
+        اكتب اسمك يا بطل عشان نفتح لك بوابة عالم البايثون السحرية!
+      </p>
+
+      <input
+        type="text"
+        id="player-name-input"
+        class="name-input"
+        placeholder="اكتب اسمك هنا (مثال: Ahmed)"
+        maxlength="18"
+        autocomplete="off"
+      />
+
+      <div id="personal-greeting-box" style="display:none; background:#fef9c3; border:3px solid #eab308; border-radius:18px; padding:12px; margin-bottom:16px; font-weight:800; color:#854d0e; font-size:1.1rem;"></div>
+
+      <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+        <button id="btn-start-adventure" class="game-btn btn-primary en-font" style="width:100%; font-size:1.25rem;" onclick="handleStartAdventure()">
+          🚀 START MY ADVENTURE
+        </button>
+        <button id="btn-continue-saved" class="game-btn btn-green" style="display:none; width:100%;" onclick="continueSavedGame()">
+          ▶️ كمل مغامرتك المحفوظة يا <span id="saved-name-label"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. المشهد الافتتاحي – The Magical Gate -->
+  <section id="screen-gate" class="screen">
+    <div style="text-align:center; z-index:10; margin-top:10px;">
+      <span class="game-badge en-font">THE MAGICAL GATE ✨</span>
+    </div>
+
+    <div class="gate-scenery">
+      <!-- الجزيرة الملونة خلف البوابة -->
+      <div class="distant-island">
+        <span>🌴</span>
+        <span>🏔️</span>
+        <span>💎</span>
+        <span>🌊</span>
+        <span>🌴</span>
+      </div>
+
+      <!-- البوابة السحرية الضخمة -->
+      <div class="magical-portal-wrapper" id="portal-wrapper">
+        <div class="portal-arch">
+          <div class="portal-inner-void">
+            <div class="portal-swirl"></div>
+            <span style="font-size:2.5rem; z-index:2;">🐍✨</span>
+            <div class="portal-door-left">🔮</div>
+            <div class="portal-door-right">🔮</div>
+          </div>
+        </div>
+
+        <!-- البطل يقف أمام البوابة -->
+        <div class="gate-hero" id="gate-hero">
+          <svg width="76" height="88" viewBox="0 0 80 95">
+            <!-- جسم البطل الكرتوني -->
+            <ellipse cx="40" cy="88" rx="22" ry="6" fill="rgba(0,0,0,0.3)"/>
+            <rect x="24" y="48" width="32" height="28" rx="12" fill="#3b82f6" stroke="#1e293b" stroke-width="4"/>
+            <rect x="32" y="54" width="16" height="10" rx="4" fill="#fde047"/>
+            <circle cx="40" cy="30" r="20" fill="#fed7aa" stroke="#1e293b" stroke-width="4"/>
+            <!-- خوذة المستكشف -->
+            <path d="M20 26 Q40 4 60 26 Z" fill="#f97316" stroke="#1e293b" stroke-width="4"/>
+            <circle cx="33" cy="30" r="3" fill="#1e293b"/>
+            <circle cx="47" cy="30" r="3" fill="#1e293b"/>
+            <path d="M34 38 Q40 43 46 38" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- حوار المرشد السحري -->
+    <div class="dialogue-box">
+      <div class="dialogue-row">
+        <div class="guide-avatar">🧙‍♂️</div>
+        <div class="dialogue-text" id="gate-dialogue-text"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+        <button id="btn-next-dialogue" class="game-btn btn-blue" onclick="advanceGateDialogue()">التالي ⬅️</button>
+        <button id="btn-enter-island" class="game-btn btn-green en-font" style="display:none; font-size:1.2rem;" onclick="enterTheIsland()">
+          🚪 ENTER THE ISLAND
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. استكشاف الجزيرة – The Island Hub -->
+  <section id="screen-hub" class="screen">
+    <div class="hub-hint-pill" id="hub-guide-banner">
+      اختار أي باب يعجبك يا بطل! حرك الشخصية بالأسهم أو المس الباب مباشرة 🧭
+    </div>
+
+    <div id="island-world">
+      <div class="island-landmass">
+        <!-- عناصر ديكورية للجزيرة -->
+        <span class="island-decor" style="top:8%; left:16%;">🌴</span>
+        <span class="island-decor" style="top:12%; right:18%;">🏔️</span>
+        <span class="island-decor" style="bottom:14%; left:14%;">🌊</span>
+        <span class="island-decor" style="bottom:12%; right:16%;">🌴</span>
+        <span class="island-decor" style="top:46%; left:8%;">🍄</span>
+        <span class="island-decor" style="top:44%; right:9%;">💎</span>
+
+        <!-- قلعة الزعيم النهائي في المنتصف -->
+        <div id="boss-castle-node" onclick="handleBossCastleClick()">
+          <div class="castle-body castle-locked" id="boss-castle-visual">
+            <span style="font-size:2.3rem;" id="boss-castle-icon">🏰🔒</span>
+            <span style="font-size:0.78rem; font-weight:900; color:#1e293b; background:#fff; padding:1px 8px; border-radius:999px; border:2px solid #1e293b;">
+              <span id="keys-count-badge">0/6 Keys</span>
+            </span>
+          </div>
+          <div class="door-badge" style="background:#7c2d12; color:#fde047;">FINAL TREASURE</div>
+        </div>
+
+        <!-- الأبواب السحرية الستة (موزعة حول الجزيرة) -->
+        <!-- 1. Orange: print() -->
+        <div class="magic-door" id="door-node-orange" style="top:20%; left:24%;" onclick="interactWithDoor('orange')">
+          <div class="door-status" id="status-orange">🔓</div>
+          <div class="door-frame" style="background:linear-gradient(180deg, #fb923c, #ea580c);">
+            <span class="door-icon">📦</span>
+          </div>
+          <div class="door-badge" style="background:#ea580c;">print()</div>
+        </div>
+
+        <!-- 2. Pink: Strings -->
+        <div class="magic-door" id="door-node-pink" style="top:20%; left:76%;" onclick="interactWithDoor('pink')">
+          <div class="door-status" id="status-pink">🔓</div>
+          <div class="door-frame" style="background:linear-gradient(180deg, #f472b6, #db2777);">
+            <span class="door-icon">🏰</span>
+          </div>
+          <div class="door-badge" style="background:#db2777;">Strings</div>
+        </div>
+
+        <!-- 3. Purple: Variables -->
+        <div class="magic-door" id="door-node-purple" style="top:52%; left:18%;" onclick="interactWithDoor('purple')">
+          <div class="door-status" id="status-purple">🔓</div>
+          <div class="door-frame" style="background:linear-gradient(180deg, #a78bfa, #7c3aed);">
+            <span class="door-icon">🧪</span>
+          </div>
+          <div class="door-badge" style="background:#7c3aed;">Variables</div>
+        </div>
+
+        <!-- 4. Blue: input() -->
+        <div class="magic-door" id="door-node-blue" style="top:52%; left:82%;" onclick="interactWithDoor('blue')">
+          <div class="door-status" id="status-blue">🔓</div>
+          <div class="door-frame" style="background:linear-gradient(180deg, #38bdf8, #0284c7);">
+            <span class="door-icon">🤿</span>
+          </div>
+          <div class="door-badge" style="background:#0284c7;">input()</div>
+        </div>
+
+        <!-- 5. Green: Casting -->
+        <div class="magic-door" id="door-node-green" style="top:82%; left:26%;" onclick="interactWithDoor('green')">
+          <div class="door-status" id="status-green">🔓</div>
+          <div class="door-frame" style="background:linear-gradient(180deg, #4ade80, #16a34a);">
+            <span class="door-icon">🧪</span>
+          </div>
+          <div class="door-badge" style="background:#16a34a;">Casting</div>
+        </div>
+
+        <!-- 6. Yellow: Math Operators -->
+        <div class="magic-door" id="door-node-yellow" style="top:82%; left:74%;" onclick="interactWithDoor('yellow')">
+          <div class="door-status" id="status-yellow">🔓</div>
+          <div class="door-frame" style="background:linear-gradient(180deg, #fde047, #eab308);">
+            <span class="door-icon">⛰️</span>
+          </div>
+          <div class="door-badge" style="background:#ca8a04;">Math Ops</div>
+        </div>
+
+        <!-- شخصية اللاعب -->
+        <div id="player-character" style="left:50%; top:72%;">
+          <div class="player-nametag" id="island-player-tag">Ahmed</div>
+          <div class="player-bob">
+            <svg width="58" height="68" viewBox="0 0 80 95">
+              <ellipse cx="40" cy="88" rx="22" ry="6" fill="rgba(0,0,0,0.3)"/>
+              <rect x="24" y="48" width="32" height="28" rx="12" fill="#3b82f6" stroke="#1e293b" stroke-width="4"/>
+              <rect x="32" y="54" width="16" height="10" rx="4" fill="#fde047"/>
+              <circle cx="40" cy="30" r="20" fill="#fed7aa" stroke="#1e293b" stroke-width="4"/>
+              <path d="M20 26 Q40 4 60 26 Z" fill="#f97316" stroke="#1e293b" stroke-width="4"/>
+              <circle cx="33" cy="30" r="3" fill="#1e293b"/>
+              <circle cx="47" cy="30" r="3" fill="#1e293b"/>
+              <path d="M34 38 Q40 43 46 38" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- بانر الاقتراب من باب -->
+      <div id="proximity-banner">
+        <span id="proximity-text" style="font-weight:800; font-size:0.98rem;"></span>
+        <button id="proximity-enter-btn" class="game-btn btn-primary" style="padding:6px 16px; font-size:0.95rem;">ادخل الباب 🚪</button>
+      </div>
+
+      <!-- أزرار التحكم للموبايل والتابلت -->
+      <div id="mobile-dpad" aria-label="أزرار الحركة">
+        <div></div>
+        <button class="dpad-btn" onpointerdown="setMoveDir('up', true)" onpointerup="setMoveDir('up', false)" onpointerleave="setMoveDir('up', false)">⬆️</button>
+        <div></div>
+        <button class="dpad-btn" onpointerdown="setMoveDir('left', true)" onpointerup="setMoveDir('left', false)" onpointerleave="setMoveDir('left', false)">⬅️</button>
+        <button class="dpad-btn" onpointerdown="setMoveDir('down', true)" onpointerup="setMoveDir('down', false)" onpointerleave="setMoveDir('down', false)">⬇️</button>
+        <button class="dpad-btn" onpointerdown="setMoveDir('right', true)" onpointerup="setMoveDir('right', false)" onpointerleave="setMoveDir('right', false)">➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. غرف التحديات والمعركة النهائية -->
+  <section id="screen-room" class="screen">
+    <div class="room-stage">
+      <!-- رأس الغرفة -->
+      <div class="room-header-bar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="room-title-icon" style="font-size:1.6rem;">🟠</span>
+          <div>
+            <div id="room-title-text" class="en-font" style="font-size:1.15rem; font-weight:700;">Orange Door – print()</div>
+            <div id="room-subtitle-text" style="font-size:0.82rem; color:#cbd5e1;">اجمع المفتاح السحري!</div>
+          </div>
+        </div>
+
+        <div class="step-dots" id="room-step-dots"></div>
+      </div>
+
+      <!-- شريط طاقة الزعيم (يظهر فقط في معركة الزعيم) -->
+      <div id="boss-hp-container" style="display:none; background:rgba(15,23,42,0.9); padding:10px 14px; border-radius:18px; border:3px solid #fde047;">
+        <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:6px; font-size:0.95rem;">
+          <span>🐉 The Python Guardian</span>
+          <span id="boss-hp-text">100%</span>
+        </div>
+        <div class="boss-hp-wrap">
+          <div class="boss-hp-fill" id="boss-hp-fill"></div>
+        </div>
+      </div>
+
+      <!-- المشهد القصصي والتفاعلي داخل الغرفة -->
+      <div class="world-scene-box" id="world-scene-box">
+        <div class="story-bubble" id="challenge-story-text"></div>
+
+        <div id="challenge-code-box" class="code-terminal" style="display:none;"></div>
+
+        <!-- عناصر المشهد المتحركة (البطل + الكنز/الغواصة/الجرعة/الحارس) -->
+        <div class="stage-floor-props">
+          <div class="room-actor" id="room-hero-actor">🧑‍🚀</div>
+          <div id="room-mid-effect" style="font-size:1.8rem; font-weight:900;">✨</div>
+          <div class="room-prop" id="room-target-prop">🧰</div>
+        </div>
+      </div>
+
+      <!-- منطقة التفاعل واللعب (تتغير حسب نوع التحدي) -->
+      <div id="challenge-interaction-area"></div>
+    </div>
+  </section>
+
+  <!-- 6. نافذة المساعد الذكي (التعلم عند الخطأ + الاحتفال بالإجابة الصحيحة) -->
+  <div id="mentor-modal">
+    <div class="mentor-card" id="mentor-card">
+      <div style="font-size:3.2rem; margin-bottom:6px;" id="mentor-emoji">🧙‍♂️</div>
+      <h2 id="mentor-heading" style="margin:0 0 8px; font-size:1.45rem; font-weight:900;"></h2>
+      <p id="mentor-message" style="font-size:1.1rem; font-weight:700; line-height:1.6; margin:0;"></p>
+      <div id="mentor-extra-hint" class="mentor-hint-box" style="display:none;"></div>
+      <div style="margin-top:18px;">
+        <button id="mentor-action-btn" class="game-btn btn-primary" style="width:100%; font-size:1.15rem;"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. شاشة الفوز والتقرير النهائي -->
+  <section id="screen-victory" class="screen">
+    <div class="victory-card">
+      <div style="font-size:3.5rem;">🏆👑🎉</div>
+      <h1 id="victory-headline" style="font-size:1.75rem; font-weight:900; color:#0f172a; margin:6px 0;"></h1>
+      <p style="font-weight:700; color:#475569; margin:0 0 12px;">
+        أتممت كل تحديات Starter Island وهزمت حارس البايثون بنجاح!
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="rep-keys">6 / 6</div>
+          <div style="font-weight:800; font-size:0.85rem;">🔑 المفاتيح</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="rep-challenges">18</div>
+          <div style="font-weight:800; font-size:0.85rem;">🎯 التحديات</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="rep-coins">0</div>
+          <div style="font-weight:800; font-size:0.85rem;">🪙 العملات</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="rep-stars">0</div>
+          <div style="font-weight:800; font-size:0.85rem;">⭐ النجوم</div>
+        </div>
+      </div>
+
+      <div class="topics-report">
+        <div class="report-col" style="background:#f0fdf4; border-color:#16a34a;">
+          <h3 style="margin:0 0 6px; color:#15803d; font-size:1.05rem;">🌟 Topics أتقنتها بامتياز:</h3>
+          <ul id="rep-mastered-list" style="margin:0; padding-right:18px; font-weight:700; color:#166534;"></ul>
+        </div>
+        <div class="report-col" style="background:#fffbeb; border-color:#d97706;">
+          <h3 style="margin:0 0 6px; color:#b45309; font-size:1.05rem;">💪 Topics محتاجة شوية تدريب:</h3>
+          <ul id="rep-practice-list" style="margin:0; padding-right:18px; font-weight:700; color:#92400e;"></ul>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+        <button class="game-btn btn-blue" onclick="returnToIsland()">🗺️ ارجع للجزيرة</button>
+        <button class="game-btn btn-primary" onclick="resetAndPlayAgain()">🔄 العب المغامرة من جديد</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* =====================================================================
+       1. إدارة حالة اللعبة والحفظ التلقائي في LocalStorage
+       ===================================================================== */
+    const STORAGE_KEY = 'python_starter_island_save_v1';
+
+    const DEFAULT_STATE = {
+      playerName: '',
+      coins: 0,
+      stars: 0,
+      keys: {
+        orange: false,
+        pink: false,
+        purple: false,
+        blue: false,
+        green: false,
+        yellow: false
+      },
+      // تتبع عدد المحاولات الخاطئة في كل موضوع لتوليد التقرير التعليمي
+      mistakesByTopic: {
+        orange: 0,
+        pink: 0,
+        purple: 0,
+        blue: 0,
+        green: 0,
+        yellow: 0
+      },
+      completedChallengesCount: 0,
+      correctAnswersCount: 0,
+      bossDefeated: false,
+      playerPos: { x: 50, y: 72 }
+    };
+
+    let gameState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let isMuted = false;
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          gameState = {
+            ...DEFAULT_STATE,
+            ...parsed,
+            keys: { ...DEFAULT_STATE.keys, ...(parsed.keys || {}) },
+            mistakesByTopic: { ...DEFAULT_STATE.mistakesByTopic, ...(parsed.mistakesByTopic || {}) }
+          };
+          return true;
+        }
+      } catch (e) {
+        console.warn('Could not read save:', e);
+      }
+      return false;
+    }
+
+    function saveGameState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+      updateHudUI();
+    }
+
+    /* =====================================================================
+       2. المؤثرات الصوتية التفاعلية باستخدام Tone.js (بدون روابط خارجية)
+       ===================================================================== */
+    let synth = null;
+
+    async function initAudio() {
+      if (isMuted) return;
+      try {
+        if (typeof Tone !== 'undefined') {
+          if (Tone.context.state !== 'running') {
+            await Tone.start();
+          }
+          if (!synth) {
+            synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.02, decay: 0.15, sustain: 0.2, release: 0.4 }
+            }).toDestination();
+          }
+        }
+      } catch (e) {
+        // تجاهل قيود الصوت إن وجدت
+      }
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      initAudio().then(() => {
+        if (!synth) return;
+        const now = Tone.now();
+        if (type === 'click') {
+          synth.triggerAttackRelease('C5', '16n', now);
+        } else if (type === 'portal') {
+          synth.triggerAttackRelease(['C4', 'E4', 'G4', 'B4', 'C5'], '8n', now);
+        } else if (type === 'correct') {
+          synth.triggerAttackRelease('E5', '16n', now);
+          synth.triggerAttackRelease('G5', '16n', now + 0.1);
+          synth.triggerAttackRelease('C6', '8n', now + 0.2);
+        } else if (type === 'wrong') {
+          synth.triggerAttackRelease('E3', '8n', now);
+          synth.triggerAttackRelease('C3', '4n', now + 0.15);
+        } else if (type === 'key') {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+          synth.triggerAttackRelease(['F5', 'A5', 'C6'], '4n', now + 0.2);
+        } else if (type === 'victory') {
+          const notes = ['C5', 'E5', 'G5', 'C6', 'G5', 'C6'];
+          notes.forEach((n, i) => synth.triggerAttackRelease(n, '8n', now + i * 0.14));
+        }
+      });
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('btn-mute').textContent = isMuted ? '🔇' : '🔊';
+    }
+
+    /* =====================================================================
+       3. شاشة الترحيب والمشهد الافتتاحي (The Magical Gate)
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      const hasSave = loadSavedState();
+      const inputEl = document.getElementById('player-name-input');
+      if (hasSave && gameState.playerName) {
+        inputEl.value = gameState.playerName;
+        document.getElementById('saved-name-label').textContent = gameState.playerName;
+        document.getElementById('btn-continue-saved').style.display = 'inline-flex';
+      }
+
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleStartAdventure();
+      });
+    });
+
+    function handleStartAdventure() {
+      initAudio();
+      playSound('click');
+      const rawName = document.getElementById('player-name-input').value.trim();
+      const cleanName = rawName || 'Ahmed';
+
+      // إذا كان لاعبًا جديدًا أو غير اسمه نبدأ له مغامرة باسمه الجديد
+      if (gameState.playerName !== cleanName) {
+        gameState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        gameState.playerName = cleanName;
+        saveGameState();
+      }
+
+      const greetBox = document.getElementById('personal-greeting-box');
+      greetBox.textContent = `أهلاً يا بشمهندس ${gameState.playerName}! مستعد تدخل عالم Python وتبدأ أول مغامرة ليك؟`;
+      greetBox.style.display = 'block';
+
+      setTimeout(() => {
+        startGateScene();
+      }, 1100);
+    }
+
+    function continueSavedGame() {
+      initAudio();
+      playSound('portal');
+      updateHudUI();
+      showScreen('screen-hub');
+      document.getElementById('top-hud').style.display = 'flex';
+      syncPlayerPositionDOM();
+    }
+
+    let gateStep = 0;
+    function startGateScene() {
+      gateStep = 0;
+      const portalWrapper = document.getElementById('portal-wrapper');
+      const heroEl = document.getElementById('gate-hero');
+      portalWrapper.classList.remove('portal-open');
+      heroEl.classList.remove('walking-in');
+      document.getElementById('btn-next-dialogue').style.display = 'inline-flex';
+      document.getElementById('btn-enter-island').style.display = 'none';
+
+      renderGateDialogue();
+      showScreen('screen-gate');
+    }
+
+    function renderGateDialogue() {
+      const name = gameState.playerName;
+      const lines = [
+        `يا بشمهندس ${name}! قدامك بوابة لعالم Python!`,
+        `بس خلي بالك، الجزيرة دي فيها 6 أبواب سحرية، كل باب وراه تحدي من اللي اتعلمته!`,
+        `افتح كل الأبواب واجمع مفاتيح المعرفة عشان تقدر توصل للكنز الكبير!`
+      ];
+      document.getElementById('gate-dialogue-text').textContent = lines[gateStep];
+
+      if (gateStep >= lines.length - 1) {
+        document.getElementById('btn-next-dialogue').style.display = 'none';
+        document.getElementById('btn-enter-island').style.display = 'inline-flex';
+      }
+    }
+
+    function advanceGateDialogue() {
+      playSound('click');
+      gateStep++;
+      renderGateDialogue();
+    }
+
+    function enterTheIsland() {
+      playSound('portal');
+      const portalWrapper = document.getElementById('portal-wrapper');
+      const heroEl = document.getElementById('gate-hero');
+      const flashEl = document.getElementById('portal-flash');
+
+      // 1. فتح البوابة السحرية تدريجيًا
+      portalWrapper.classList.add('portal-open');
+
+      // 2. تحرك الشخصية للأمام ودخول البوابة
+      setTimeout(() => {
+        heroEl.classList.add('walking-in');
+      }, 650);
+
+      // 3. وميض الانتقال البصري إلى داخل الجزيرة
+      setTimeout(() => {
+        flashEl.style.opacity = '1';
+      }, 1500);
+
+      setTimeout(() => {
+        updateHudUI();
+        showScreen('screen-hub');
+        document.getElementById('top-hud').style.display = 'flex';
+        syncPlayerPositionDOM();
+        flashEl.style.opacity = '0';
+      }, 2100);
+    }
+
+    /* =====================================================================
+       4. التنقل والاستكشاف داخل الجزيرة (The Island Hub)
+       ===================================================================== */
+    const DOOR_COORDS = {
+      orange: { x: 24, y: 20, label: 'Orange Door (print)', color: '#f97316' },
+      pink:   { x: 76, y: 20, label: 'Pink Door (Strings)', color: '#ec4899' },
+      purple: { x: 18, y: 52, label: 'Purple Door (Variables)', color: '#8b5cf6' },
+      blue:   { x: 82, y: 52, label: 'Blue Door (input)', color: '#0ea5e9' },
+      green:  { x: 26, y: 82, label: 'Green Door (Casting)', color: '#10b981' },
+      yellow: { x: 74, y: 82, label: 'Yellow Door (Math Ops)', color: '#eab308' }
+    };
+
+    const keysPressed = { up: false, down: false, left: false, right: false };
+    let activeNearbyDoor = null;
+
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('screen-hub').classList.contains('active')) return;
+      const k = e.key.toLowerCase();
+      if (k === 'arrowup' || k === 'w') keysPressed.up = true;
+      if (k === 'arrowdown' || k === 's') keysPressed.down = true;
+      if (k === 'arrowleft' || k === 'a') keysPressed.left = true;
+      if (k === 'arrowright' || k === 'd') keysPressed.right = true;
+      if ((k === 'enter' || k === ' ') && activeNearbyDoor) {
+        if (activeNearbyDoor === 'boss') handleBossCastleClick();
+        else enterDoorRoom(activeNearbyDoor);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowup' || k === 'w') keysPressed.up = false;
+      if (k === 'arrowdown' || k === 's') keysPressed.down = false;
+      if (k === 'arrowleft' || k === 'a') keysPressed.left = false;
+      if (k === 'arrowright' || k === 'd') keysPressed.right = false;
+    });
+
+    function setMoveDir(dir, state) {
+      keysPressed[dir] = state;
+    }
+
+    // حلقة حركة اللاعب السلسة داخل الجزيرة
+    function islandMovementLoop() {
+      if (document.getElementById('screen-hub').classList.contains('active')) {
+        let dx = 0;
+        let dy = 0;
+        const speed = 0.65;
+        if (keysPressed.up) dy -= speed;
+        if (keysPressed.down) dy += speed;
+        if (keysPressed.left) dx -= speed;
+        if (keysPressed.right) dx += speed;
+
+        const playerEl = document.getElementById('player-character');
+        if (dx !== 0 || dy !== 0) {
+          gameState.playerPos.x = Math.max(12, Math.min(88, gameState.playerPos.x + dx));
+          gameState.playerPos.y = Math.max(14, Math.min(88, gameState.playerPos.y + dy));
+          playerEl.classList.add('player-walking');
+          syncPlayerPositionDOM();
+          checkProximityToDoors();
+        } else {
+          playerEl.classList.remove('player-walking');
+        }
+      }
+      requestAnimationFrame(islandMovementLoop);
+    }
+    requestAnimationFrame(islandMovementLoop);
+
+    function syncPlayerPositionDOM() {
+      const playerEl = document.getElementById('player-character');
+      playerEl.style.left = gameState.playerPos.x + '%';
+      playerEl.style.top = gameState.playerPos.y + '%';
+    }
+
+    function checkProximityToDoors() {
+      let found = null;
+      for (const [key, coords] of Object.entries(DOOR_COORDS)) {
+        const dist = Math.hypot(gameState.playerPos.x - coords.x, gameState.playerPos.y - coords.y);
+        const node = document.getElementById(`door-node-${key}`);
+        if (dist < 11) {
+          found = key;
+          node.classList.add('nearby');
+        } else {
+          node.classList.remove('nearby');
+        }
+      }
+
+      // التحقق من القرب من قلعة الزعيم في المنتصف (50, 50)
+      const bossDist = Math.hypot(gameState.playerPos.x - 50, gameState.playerPos.y - 50);
+      if (bossDist < 12) {
+        found = 'boss';
+      }
+
+      activeNearbyDoor = found;
+      const banner = document.getElementById('proximity-banner');
+      const textEl = document.getElementById('proximity-text');
+      const btnEl = document.getElementById('proximity-enter-btn');
+
+      if (found === 'boss') {
+        const unlockedCount = Object.values(gameState.keys).filter(Boolean).length;
+        banner.style.display = 'flex';
+        if (unlockedCount === 6) {
+          textEl.textContent = `يا بشمهندس ${gameState.playerName}! جمعت كل المفاتيح الـ 6! جاهز لحارس الجزيرة؟`;
+          btnEl.textContent = '⚔️ واجه الحارس';
+          btnEl.onclick = handleBossCastleClick;
+        } else {
+          textEl.textContent = `القلعة مقفولة يا ${gameState.playerName}! معاك ${unlockedCount} من 6 مفاتيح.`;
+          btnEl.textContent = '🔑 كمل المفاتيح';
+          btnEl.onclick = () => { banner.style.display = 'none'; };
+        }
+      } else if (found) {
+        banner.style.display = 'flex';
+        textEl.textContent = `الباب ده وراه تحدي جديد يا بشمهندس ${gameState.playerName}!`;
+        btnEl.textContent = `ادخل ${DOOR_COORDS[found].label} 🚪`;
+        btnEl.onclick = () => enterDoorRoom(found);
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function interactWithDoor(doorKey) {
+      // تحريك الشخصية نحو الباب أولاً ثم دخوله بسلاسة
+      const target = DOOR_COORDS[doorKey];
+      gameState.playerPos.x = target.x;
+      gameState.playerPos.y = Math.min(86, target.y + 7);
+      syncPlayerPositionDOM();
+      playSound('portal');
+      setTimeout(() => {
+        enterDoorRoom(doorKey);
+      }, 220);
+    }
+
+    function handleBossCastleClick() {
+      const unlockedCount = Object.values(gameState.keys).filter(Boolean).length;
+      if (unlockedCount < 6) {
+        playSound('wrong');
+        showMentorModal({
+          isCorrect: false,
+          emoji: '🏰',
+          heading: `القلعة لسه مقفولة يا بشمهندس ${gameState.playerName}!`,
+          message: `عشان تفتح بوابة الكنز الكبير وتقابل حارس الجزيرة، لازم تجمع الـ 6 مفاتيح من الأبواب الملونة الأول. إنت معاك دلوقتي ${unlockedCount} من 6 مفاتيح!`,
+          hint: 'اضغط على أي باب ملون في الجزيرة لسه مفيهوش علامة ✅ عشان تاخد مفتاحه.',
+          btnText: 'يلا نجمع باقي المفاتيح! 🗺️',
+          onClose: () => {}
+        });
+        return;
+      }
+      playSound('portal');
+      startBossBattle();
+    }
+
+    /* =====================================================================
+       5. بنك التحديات التعليمية (3 تحديات لكل باب = 18 تحديًا + معركة الزعيم)
+       ===================================================================== */
+    function buildRoomChallenges(topicKey) {
+      const name = gameState.playerName;
+
+      const roomsData = {
+        /* ==================== الباب 1: Orange Door – print() ==================== */
+        orange: {
+          title: 'Orange Door – print() Platforms',
+          subtitle: 'اكتب أوامر الطباعة الصح عشان تفتح صندوق الكنز!',
+          icon: '🟠',
+          themeClass: 'theme-orange',
+          sceneClass: 'scene-orange',
+          heroEmoji: '🧑‍🚀',
+          propEmoji: '🧰',
+          challenges: [
+            {
+              mechanic: 'platforms',
+              story: `يا بشمهندس ${name}، محتاجين نطبع رسالة سحرية عشان نفتح أول قفل في الكنز! اختار الكود اللي يطبع الجملة Welcome ${name}!`,
+              codePreview: `# الهدف: طباعة Welcome ${name}!`,
+              options: [
+                {
+                  text: `print("Welcome ${name}!")`,
+                  correct: true,
+                  winMsg: `عاش يا بشمهندس ${name}! استخدمت print() بحروف صغيرة وحطيت الأقواس وعلامات التنصيص مظبوط!`
+                },
+                {
+                  text: `print Welcome ${name}!`,
+                  correct: false,
+                  explanation: `استنى يا ${name}! تعالى نفكر فيها سوا: في Python دالة print() لازم نحط الجملة جوا أقواس ( ) وكمان بين علامات تنصيص " ".`,
+                  hint: `بص على الاختيار اللي فيه أقواس وعلامات تنصيص حوالين الجملة!`
+                },
+                {
+                  text: `Print("Welcome ${name}!")`,
+                  correct: false,
+                  explanation: `خلي بالك يا بطل! لغة Python حساسة لحالة الحروف (Case-Sensitive)، يعني كلمة print لازم تتكتب كلها حروف صغيرة small مش P كبيرة!`,
+                  hint: `دور على الكلمة اللي بتبدأ بحرف p صغير.`
+                }
+              ]
+            },
+            {
+              mechanic: 'platforms',
+              story: `المنصة التانية محتاجة نطبع كلمة Python على الشاشة! اختار الأمر الصحيح عشان البطل ينط فوقها:`,
+              codePreview: `# اطبع كلمة Python`,
+              options: [
+                {
+                  text: `print(Python)`,
+                  correct: false,
+                  explanation: `خد بالك يا ${name}! كلمة Python دي نص (String)، ولو محطيناش حواليها علامات تنصيص " " بايثون هيفتكرها متغير مش نص!`,
+                  hint: `النصوص لازم تتحط جوا " " أو ' '.`
+                },
+                {
+                  text: `print("Python")`,
+                  correct: true,
+                  winMsg: `ممتاز يا ${name}! أي نص عايزين نطبعه بنحطه جوا علامات تنصيص "Python" جوا print().`
+                },
+                {
+                  text: `print["Python"]`,
+                  correct: false,
+                  explanation: `قربت جدًا يا بشمهندس! بس print() بتستخدم الأقواس المدورة ( ) مش الأقواس المربعة [ ].`,
+                  hint: `اختار الشكل اللي فيه أقواس مدورة ( ).`
+                }
+              ]
+            },
+            {
+              mechanic: 'platforms',
+              story: `آخر قفل في صندوق الكنز البرتقالي! يلا نطبع رقم 100 باستخدام print():`,
+              codePreview: `# اطبع الرقم 100`,
+              options: [
+                {
+                  text: `print(100)`,
+                  correct: true,
+                  winMsg: `الله ينور يا بشمهندس ${name}! الأرقام نقدر نطبعها مباشرة جوا print(100) وفتحت صندوق الكنز البرتقالي!`
+                },
+                {
+                  text: `print(100`,
+                  correct: false,
+                  explanation: `استنى يا ${name}! القوس اتفتح ( بس متقفلش )! في البرمجة كل قوس بنفتحه لازم نقفله.`,
+                  hint: `عد الأقواس كويس: لازم قوس فتح وقوس قفل.`
+                },
+                {
+                  text: `(100)print`,
+                  correct: false,
+                  explanation: `الترتيب اتعكس يا بطل! لازم نكتب اسم الأمر print الأول وبعدين نفتح الأقواس (100).`,
+                  hint: `ابدأ بكلمة print الأول.`
+                }
+              ]
+            }
+          ]
+        },
+
+        /* ==================== الباب 2: Pink Door – Strings Castle ==================== */
+        pink: {
+          title: 'Pink Door – Strings Castle',
+          subtitle: 'ميّز بين النصوص (Strings) والأرقام جوا قلعة الحروف!',
+          icon: '🩷',
+          themeClass: 'theme-pink',
+          sceneClass: 'scene-pink',
+          heroEmoji: '🧑‍🚀',
+          propEmoji: '💎',
+          challenges: [
+            {
+              mechanic: 'crystals',
+              story: `أهلاً بيك في قلعة الحروف يا ${name}! قدامك 3 بلورات سحرية، مين فيهم تعتبر نص (String) في Python؟`,
+              codePreview: `# اختار البلورة اللي نوعها String`,
+              options: [
+                {
+                  text: `"Python"`,
+                  correct: true,
+                  winMsg: `برافو يا ${name}! "Python" محطوطة بين علامات تنصيص، عشان كده Python بيعتبرها نص (String)، أما 25 و 10.5 فدول أرقام!`
+                },
+                {
+                  text: `25`,
+                  correct: false,
+                  explanation: `استنى يا ${name}! الرقم 25 ده عدد صحيح (Integer) ومفيش حواليه علامات تنصيص، فمش String.`,
+                  hint: `الـ String لازم يكون محطوط بين علامات تنصيص " ".`
+                },
+                {
+                  text: `10.5`,
+                  correct: false,
+                  explanation: `خد بالك يا بطل! 10.5 ده رقم عشري (Float) مش نص. الـ String بيكون جوا علامات تنصيص.`,
+                  hint: `دور على الكلمة اللي حواليها علامات تنصيص " ".`
+                }
+              ]
+            },
+            {
+              mechanic: 'crystals',
+              story: `عايزين نخزن اسمك "${name}" جوا متغير name كـ String. اختار السطر المكتوب صح:`,
+              codePreview: `# خزّن اسمك كنص (String)`,
+              options: [
+                {
+                  text: `name = ${name}`,
+                  correct: false,
+                  explanation: `استنى يا ${name}! لو كتبنا اسمك من غير علامات تنصيص، بايثون مش هيفهم إنه نص وهيدينا Error!`,
+                  hint: `لازم نحط علامات تنصيص حوالين اسمك.`
+                },
+                {
+                  text: `name = "${name}"`,
+                  correct: true,
+                  winMsg: `عاش يا بشمهندس! علامات التنصيص المزدوجة "${name}" بتعرف بايثون إن ده نص (String).`
+                },
+                {
+                  text: `name = "${name}`,
+                  correct: false,
+                  explanation: `بص كويس يا ${name}! فتحت علامة التنصيص في الأول بس نسيت تقفلها في الآخر!`,
+                  hint: `لازم علامة تنصيص في البداية وعلامة في النهاية.`
+                }
+              ]
+            },
+            {
+              mechanic: 'crystals',
+              story: `سؤال ذكاء في قلعة الحروف! لو كتبنا "50" جوا علامات تنصيص، Python بيعتبرها إيه؟`,
+              codePreview: `secret = "50"`,
+              options: [
+                {
+                  text: `نص (String) عشان جوا علامات تنصيص`,
+                  correct: true,
+                  winMsg: `عبقري يا ${name}! أي حاجة تتحط جوا علامات تنصيص " " حتى لو كانت أرقام بتتحول لـ String!`
+                },
+                {
+                  text: `رقم نقدر نجمعه عادي`,
+                  correct: false,
+                  explanation: `خلي بالك يا بطل! طالما حطينا الرقم جوا علامات تنصيص "50"، بايثون بيعامله كأنه حروف ونص (String) مش رقم حسابي!`,
+                  hint: `وجود علامات التنصيص " " بيخلي أي حاجة تبقى String.`
+                },
+                {
+                  text: `كود خطأ (Error)`,
+                  correct: false,
+                  explanation: `لا مش خطأ يا ${name}! ينفع نحط أرقام جوا علامات تنصيص عادي، وساعتها بيكون نوعها String.`,
+                  hint: `فكر في تأثير علامات التنصيص على "50".`
+                }
+              ]
+            }
+          ]
+        },
+
+        /* ==================== الباب 3: Purple Door – Variables Lab ==================== */
+        purple: {
+          title: 'Purple Door – Variables Lab',
+          subtitle: 'اسحب اسم المتغير والقيمة للصندوق الصح في المعمل!',
+          icon: '🟣',
+          themeClass: 'theme-purple',
+          sceneClass: 'scene-purple',
+          heroEmoji: '🧑‍🔬',
+          propEmoji: '🧪',
+          challenges: [
+            {
+              mechanic: 'dnd',
+              story: `أهلاً في معمل المتغيرات يا ${name}! عندنا الكود: name = "${name}". اسحب (أو اضغط) مين الـ Variable ومين الـ Value؟`,
+              codePreview: `name = "${name}"`,
+              tokens: ['name', `"${name}"`],
+              slots: [
+                { id: 'varSlot', label: '📦 اسم الصندوق (Variable)', expected: 'name' },
+                { id: 'valSlot', label: '✨ المحتوى اللي جواه (Value)', expected: `"${name}"` }
+              ],
+              winMsg: `ممتاز يا بشمهندس ${name}! name هو اسم المتغير (Variable)، و "${name}" هي القيمة (Value) اللي جواه!`,
+              wrongExplanation: `خد بالك يا ${name}! الـ Variable هو اسم الصندوق اللي بيكون قبل علامة = (وهو name)، والـ Value هي الحاجة اللي جواه بعد علامة = (وهي "${name}").`,
+              hint: `اللي قبل علامة = هو الـ Variable، واللي بعدها هو الـ Value.`
+            },
+            {
+              mechanic: 'platforms',
+              story: `التجربة التانية في المعمل! لو خزنا عمر البطل في متغير age، إيه اللي هيظهر لما نعمل print(age)؟`,
+              codePreview: `age = 9\nprint(age)`,
+              options: [
+                {
+                  text: `9`,
+                  correct: true,
+                  winMsg: `برافو يا ${name}! لما كتبنا print(age) من غير علامات تنصيص، بايثون فتح صندوق age وطلع القيمة اللي جواه وهي 9!`
+                },
+                {
+                  text: `age`,
+                  correct: false,
+                  explanation: `استنى يا ${name}! لو كنا كتبنا print("age") بعلامات تنصيص كانت هتطبع كلمة age، لكن من غير علامات تنصيص بايثون بيطبع القيمة اللي جوا المتغير!`,
+                  hint: `إيه الرقم المتخزن جوا المتغير age؟`
+                },
+                {
+                  text: `age = 9`,
+                  correct: false,
+                  explanation: `دالة print(age) بتطبع المحتوى اللي جوا الصندوق بس، مش بتطبع علامة =.`,
+                  hint: `بص على القيمة اللي بعد علامة =.`
+                }
+              ]
+            },
+            {
+              mechanic: 'platforms',
+              story: `التجربة الأخيرة: غيرنا قيمة المتغير score جوا المعمل! يا ترى الناتج هيكون كام؟`,
+              codePreview: `score = 10\nscore = 20\nprint(score)`,
+              options: [
+                {
+                  text: `10`,
+                  correct: false,
+                  explanation: `خد بالك يا ${name}! الصندوق score كان فيه 10، بس في السطر التاني حطينا جواه 20 فالقيمة القديمة اتبدلت بالجديدة!`,
+                  hint: `بايثون بينفذ السطور من فوق لتحت، إيه آخر قيمة دخلت الصندوق؟`
+                },
+                {
+                  text: `20`,
+                  correct: true,
+                  winMsg: `عاش يا عبقري! المتغير (Variable) نقدر نغير قيمته، وآخر قيمة اتحطت جواه هي 20. مبروك المفتاح البنفسجي!`
+                },
+                {
+                  text: `30`,
+                  correct: false,
+                  explanation: `إحنا ماعملناش جمع (+) يا بطل، إحنا حطينا قيمة جديدة 20 مكان القيمة القديمة 10.`,
+                  hint: `اختار آخر قيمة اتخزنت في score.`
+                }
+              ]
+            }
+          ]
+        },
+
+        /* ==================== الباب 4: Blue Door – input() Ocean ==================== */
+        blue: {
+          title: 'Blue Door – Input Ocean',
+          subtitle: 'شغّل الغواصة تحت الماء باستقبال بيانات اللاعب!',
+          icon: '🔵',
+          themeClass: 'theme-blue',
+          sceneClass: 'scene-blue',
+          heroEmoji: '🤿',
+          propEmoji: '🚤',
+          challenges: [
+            {
+              mechanic: 'submarine',
+              story: `الغواصة محتاجة تعرف اسمك عشان تتحرك في الأعماق يا ${name}! كمّل الكود عشان نستقبل اسم اللاعب:`,
+              codePreview: `name = <span class="code-blank">_____</span>("Enter your name: ")`,
+              options: [
+                {
+                  text: `input`,
+                  correct: true,
+                  winMsg: `انطلقت الغواصة! دالة input() هي اللي بتخلي البرنامج يسأل المستخدم ويستقبل منه بيانات.`
+                },
+                {
+                  text: `print`,
+                  correct: false,
+                  explanation: `استنى يا ${name}! دالة print() بتطبع رسالة على الشاشة بس، لكن مش بتستنى منك تكتب إجابة. اللي بتستقبل الإجابة هي input().`,
+                  hint: `إيه الدالة اللي معناها "إدخال" بالإنجليزي؟`
+                },
+                {
+                  text: `int`,
+                  correct: false,
+                  explanation: `دالة int() بتحول الأرقام، لكن عشان نسأل اللاعب عن اسمه ونستقبل كلامه بنستخدم input().`,
+                  hint: `اختار الكلمة اللي بتبدأ بـ in وتنتهي بـ put.`
+                }
+              ]
+            },
+            {
+              mechanic: 'submarine',
+              story: `الغواصة لقت بوابة بحرية! يا ترى دالة input() بتعمل إيه لما البرنامج يشتغل؟`,
+              codePreview: `color = input("Your favorite color: ")`,
+              options: [
+                {
+                  text: `بتستنى اللاعب يكتب إجابته وتحفظها في color`,
+                  correct: true,
+                  winMsg: `بالظبط يا بشمهندس ${name}! input() بتعرض السؤال وتستنى المستخدم يكتب، وبعدين تخزن الإجابة في المتغير.`
+                },
+                {
+                  text: `بتقفل اللعبة فوراً`,
+                  correct: false,
+                  explanation: `لا طبعاً يا ${name}! input() بتوقف البرنامج لحظة لحد ما المستخدم يكتب إجابته ويضغط Enter.`,
+                  hint: `فكر في وظيفة input() لما البرنامج بيسألك عن اسمك.`
+                },
+                {
+                  text: `بتجمع رقمين مع بعض`,
+                  correct: false,
+                  explanation: `الجمع بنعمله بعلامة +، أما input() فوظيفتها استقبال البيانات من المستخدم.`,
+                  hint: `اختار الإجابة اللي فيها استقبال إجابة اللاعب.`
+                }
+              ]
+            },
+            {
+              mechanic: 'submarine',
+              story: `معلومة مهمة في أعماق المحيط يا ${name}! أي حاجة المستخدم بيكتبها جوا input() بترجع نوعها إيه في البداية؟`,
+              codePreview: `age = input("Enter your age: ")`,
+              options: [
+                {
+                  text: `String (نص)`,
+                  correct: true,
+                  winMsg: `ممتاز يا بطل! دالة input() دايماً بترجع البيانات كـ String (نص) حتى لو كتبنا أرقام. مبروك المفتاح الأزرق!`
+                },
+                {
+                  text: `Integer (رقم صحيح)`,
+                  correct: false,
+                  explanation: `خد بالك يا ${name}! حتى لو المستخدم كتب رقم 9 جوا input()، بايثون بيستقبله كنص (String) الأول لحد ما نحوله بـ int().`,
+                  hint: `input() دايماً بترجع نص (String).`
+                },
+                {
+                  text: `Boolean`,
+                  correct: false,
+                  explanation: `لا يا بطل، input() بترجع نص (String) دايماً.`,
+                  hint: `اختار String (نص).`
+                }
+              ]
+            }
+          ]
+        },
+
+        /* ==================== الباب 5: Green Door – Casting Forest ==================== */
+        green: {
+          title: 'Green Door – Casting Forest',
+          subtitle: 'استخدم الجرعات السحرية لتحويل أنواع البيانات (Casting)!',
+          icon: '🟢',
+          themeClass: 'theme-green',
+          sceneClass: 'scene-green',
+          heroEmoji: '🧝‍♂️',
+          propEmoji: '🧪',
+          challenges: [
+            {
+              mechanic: 'potions',
+              story: `يا بشمهندس ${name}، عندنا الرقم 10 وعايزين نحوله لنص (String) عشان ندمجه مع جملة، نستخدم أنهي جرعة؟`,
+              codePreview: `num = 10\ntext = <span class="code-blank">___</span>(num)`,
+              options: [
+                {
+                  text: `🧪 str()`,
+                  correct: true,
+                  winMsg: `سحر حقيقي يا ${name}! جرعة str() هي اختصار String وبتحول أي رقم لنص!`
+                },
+                {
+                  text: `🧪 int()`,
+                  correct: false,
+                  explanation: `استنى يا ${name}! جرعة int() بتحول الحاجة لرقم صحيح (Integer)، لكن إحنا عايزين نحول الرقم 10 لنص (String)!`,
+                  hint: `اختصار كلمة String هو أول 3 حروف منها.`
+                },
+                {
+                  text: `🧪 float()`,
+                  correct: false,
+                  explanation: `جرعة float() بتحول الرقم لرقم عشري زي 10.0، مش لنص. لتحويله لنص نستخدم str().`,
+                  hint: `دور على الجرعة اللي بتبدأ بحرف s.`
+                }
+              ]
+            },
+            {
+              mechanic: 'potions',
+              story: `شجرة الغابة قافلة الطريق! معاها النص "25" وعايزين نحوله لرقم صحيح (Integer) عشان نقدر نجمع عليه. نختار إيه؟`,
+              codePreview: `age_text = "25"\nage_num = <span class="code-blank">___</span>(age_text)`,
+              options: [
+                {
+                  text: `🧪 str()`,
+                  correct: false,
+                  explanation: `هي أصلاً String يا ${name}! إحنا عايزين نحولها لرقم صحيح (Integer).`,
+                  hint: `اختصار Integer هو int().`
+                },
+                {
+                  text: `🧪 int()`,
+                  correct: true,
+                  winMsg: `عاش يا بشمهندس! int("25") بتحول النص "25" للرقم 25 عشان نقدر نعمل عليه عمليات حسابية!`
+                },
+                {
+                  text: `🧪 print()`,
+                  correct: false,
+                  explanation: `print() للطباعة بس مش للتحويل (Casting). التحويل لرقم صحيح بنعمله بـ int().`,
+                  hint: `اختار جرعة int().`
+                }
+              ]
+            },
+            {
+              mechanic: 'potions',
+              story: `آخر جرعة في الغابة! لو سقينا الرقم 7 جرعة float(7)، هيطلع شكله عامل إزاي؟`,
+              codePreview: `print(float(7))`,
+              options: [
+                {
+                  text: `7.0`,
+                  correct: true,
+                  winMsg: `رائع يا ${name}! جرعة float() بتحول العدد الصحيح لعدد عشري فيه علامة عشرية 7.0. مبروك المفتاح الأخضر!`
+                },
+                {
+                  text: `"7"`,
+                  correct: false,
+                  explanation: `ده لو كنا استخدمنا str(7) يا بطل! أما float() فبتخلي الرقم عشري يعني فيه نقطة وصفر.`,
+                  hint: `الرقم العشري بيكون فيه نقطة عشرية.`
+                },
+                {
+                  text: `70`,
+                  correct: false,
+                  explanation: `float() مش بتضرب في 10، هي بتحط علامة عشرية .0 جنب الرقم.`,
+                  hint: `اختار 7.0.`
+                }
+              ]
+            }
+          ]
+        },
+
+        /* ==================== الباب 6: Yellow Door – Math Operators Mountain ==================== */
+        yellow: {
+          title: 'Yellow Door – Math Mountain',
+          subtitle: 'اتسلق جبل العمليات الحسابية واجمع العملات الذهبية!',
+          icon: '🟡',
+          themeClass: 'theme-yellow',
+          sceneClass: 'scene-yellow',
+          heroEmoji: '🧗‍♂️',
+          propEmoji: '💰',
+          challenges: [
+            {
+              mechanic: 'mountain',
+              story: `أول صخرة في الجبل يا ${name}! بص على كود البايثون ده واحسب الناتج اللي هيظهر:`,
+              codePreview: `x = 10\ny = 5\nprint(x + y)`,
+              options: [
+                {
+                  text: `15`,
+                  correct: true,
+                  winMsg: `برافو يا ${name}! x فيها 10 و y فيها 5، وعلامة + بتجمعهم فيطلع 15!`
+                },
+                {
+                  text: `105`,
+                  correct: false,
+                  explanation: `استنى يا ${name}! 10 و 5 دول أرقام مش نصوص، فلما نعمل x + y بايثون بيجمعهم حسابياً (10 + 5 = 15) مش بيلزقهم جنب بعض!`,
+                  hint: `اجمع 10 + 5 عادي.`
+                },
+                {
+                  text: `5`,
+                  correct: false,
+                  explanation: `ده لو كانت العلامة ناقص (-) يا بطل! هنا العلامة زائد (+).`,
+                  hint: `10 + 5 يساوي كام؟`
+                }
+              ]
+            },
+            {
+              mechanic: 'mountain',
+              story: `في Python بنستخدم علامة خاصة للضرب (Multiplication) مش حرف x. اختار الكود اللي يضرب 4 في 3:`,
+              codePreview: `# احسب 4 ضرب 3 في Python`,
+              options: [
+                {
+                  text: `print(4 * 3)`,
+                  correct: true,
+                  winMsg: `ممتاز يا بشمهندس! علامة النجمة * هي علامة الضرب في Python ونتيجتها 12!`
+                },
+                {
+                  text: `print(4 x 3)`,
+                  correct: false,
+                  explanation: `خلي بالك يا ${name}! في Python حرف x مش علامة ضرب، علامة الضرب في البرمجة هي النجمة *.`,
+                  hint: `دور على علامة النجمة *.`
+                },
+                {
+                  text: `print(4 ** 3)`,
+                  correct: false,
+                  explanation: `النجمتين ** معناهم الأس (Exponentiation) يعني 4 أس 3 = 64، أما الضرب العادي فنجمة واحدة * بس!`,
+                  hint: `الضرب نجمة واحدة * مش اتنين.`
+                }
+              ]
+            },
+            {
+              mechanic: 'mountain',
+              story: `قمة الجبل يا ${name}! عندنا 10 عملات ذهبية وعايزين نقسمهم بالتساوي على 3 أبطال. باقي القسمة (Modulus %) هيكون كام؟`,
+              codePreview: `coins = 10\nprint(coins % 3)`,
+              options: [
+                {
+                  text: `1`,
+                  correct: true,
+                  winMsg: `أسطورة يا ${name}! 10 على 3 فيها 3 لكل بطل (3 × 3 = 9) ويتبقى 1! علامة % بتحسب الباقي. مبروك المفتاح الأصفر!`
+                },
+                {
+                  text: `3`,
+                  correct: false,
+                  explanation: `3 ده ناتج القسمة الصحيحة (10 // 3)، أما علامة % (Modulus) فبتحسب الباقي اللي اتفضل بعد القسمة!`,
+                  hint: `لو وزعنا 10 تفاحات على 3 أشخاص بالتساوي، هيتبقى كام تفاحة؟`
+                },
+                {
+                  text: `0`,
+                  correct: false,
+                  explanation: `الباقي بيكون 0 لو الرقم بيقبل القسمة من غير باقي زي 9 % 3، لكن 10 هيتبقى منها 1.`,
+                  hint: `10 ناقص 9 يساوي كام؟`
+                }
+              ]
+            }
+          ]
+        }
+      };
+
+      return roomsData[topicKey];
+    }
+
+    /* معركة الزعيم النهائي (Final Boss – The Python Guardian) */
+    function buildBossChallenges() {
+      const name = gameState.playerName;
+      return [
+        {
+          topic: 'print',
+          mechanic: 'platforms',
+          story: `🐉 حارس الجزيرة: "أول اختبار يا بشمهندس ${name}! اطبع جملة I am ready! عشان تكسر درعي الأول!"`,
+          codePreview: `# اكسر الدرع الأول`,
+          options: [
+            { text: `print("I am ready!")`, correct: true, winMsg: `ضربة قوية! كسرت الدرع الأول للحارس!` },
+            { text: `print("I am ready!)"`, correct: false, explanation: `ركز في ترتيب القفل يا ${name}! لازم نقفل علامة التنصيص " الأول وبعدين نقفل القوس ).`, hint: `علامة التنصيص جوا القوس مش براه.` }
+          ]
+        },
+        {
+          topic: 'variables',
+          mechanic: 'dnd',
+          story: `🐉 حارس الجزيرة: "رتّب المتغير والقيمة بسرعة: hero = "${name}" قبل ما أطلق تعويذتي!"`,
+          codePreview: `hero = "${name}"`,
+          tokens: ['hero', `"${name}"`],
+          slots: [
+            { id: 'varSlot', label: '📦 Variable', expected: 'hero' },
+            { id: 'valSlot', label: '✨ Value', expected: `"${name}"` }
+          ],
+          winMsg: `مذهل! هجمة مرتدة قوية على حارس البايثون!`,
+          wrongExplanation: `افتكر دايماً يا ${name}: اسم المتغير hero قبل علامة =، والقيمة "${name}" بعدها.`,
+          hint: `hero هو الـ Variable، و "${name}" هي الـ Value.`
+        },
+        {
+          topic: 'casting',
+          mechanic: 'potions',
+          story: `🐉 حارس الجزيرة: "حول النص "50" لرقم صحيح (Integer) عشان تفتح بوابة الكنز!"`,
+          codePreview: `power = <span class="code-blank">___</span>("50")`,
+          options: [
+            { text: `🧪 int()`, correct: true, winMsg: `رائع! حولت النص لرقم بنجاح وقللت طاقة الحارس للنصف!` },
+            { text: `🧪 str()`, correct: false, explanation: `"50" أصلاً نص (String) يا ${name}! إحنا عايزين نحولها لرقم صحيح بـ int().`, hint: `اختار int().` }
+          ]
+        },
+        {
+          topic: 'math',
+          mechanic: 'mountain',
+          story: `🐉 حارس الجزيرة: "الضربة القاضية يا ${name}! ما ناتج الكود ده في Python؟"`,
+          codePreview: `a = 2\nb = 3\nprint(a ** b)`,
+          options: [
+            { text: `8`, correct: true, winMsg: `القاضية!! 2 ** 3 معناها 2 أس 3 (2 × 2 × 2 = 8)! هزمت حارس الجزيرة يا بطل!` },
+            { text: `6`, correct: false, explanation: `استنى يا ${name}! النجمتين ** معناهم الأس (2 أس 3) مش الضرب (2 * 3). اضرب 2 في نفسها 3 مرات!`, hint: `2 × 2 × 2 = كام؟` }
+          ]
+        }
+      ];
+    }
+
+    /* =====================================================================
+       6. محرك تشغيل غرف التحديات والميكانيكس المتنوعة
+       ===================================================================== */
+    let currentRoomKey = null;
+    let currentRoomObj = null;
+    let currentChallengeIdx = 0;
+    let isBossMode = false;
+    let dndState = {};
+    let selectedTapChip = null;
+
+    function enterDoorRoom(doorKey) {
+      isBossMode = false;
+      currentRoomKey = doorKey;
+      currentRoomObj = buildRoomChallenges(doorKey);
+      currentChallengeIdx = 0;
+
+      const screenEl = document.getElementById('screen-room');
+      screenEl.className = `screen active ${currentRoomObj.themeClass}`;
+      document.getElementById('world-scene-box').className = `world-scene-box ${currentRoomObj.sceneClass}`;
+
+      document.getElementById('room-title-icon').textContent = currentRoomObj.icon;
+      document.getElementById('room-title-text').textContent = currentRoomObj.title;
+      document.getElementById('room-subtitle-text').textContent = currentRoomObj.subtitle;
+      document.getElementById('boss-hp-container').style.display = 'none';
+      document.getElementById('btn-back-island').style.display = 'inline-block';
+
+      document.getElementById('room-hero-actor').textContent = currentRoomObj.heroEmoji;
+      document.getElementById('room-target-prop').textContent = currentRoomObj.propEmoji;
+
+      showScreen('screen-room');
+      renderCurrentChallenge();
+    }
+
+    function startBossBattle() {
+      isBossMode = true;
+      currentRoomKey = 'boss';
+      const bossList = buildBossChallenges();
+      currentRoomObj = {
+        title: 'FINAL BOSS – The Python Guardian',
+        subtitle: 'اهزم حارس الجزيرة وافتح الكنز الكبير!',
+        icon: '🐉',
+        themeClass: 'theme-boss',
+        sceneClass: 'scene-boss',
+        heroEmoji: '🧑‍🚀',
+        propEmoji: '🐉',
+        challenges: bossList
+      };
+      currentChallengeIdx = 0;
+
+      const screenEl = document.getElementById('screen-room');
+      screenEl.className = `screen active theme-boss`;
+      document.getElementById('world-scene-box').className = `world-scene-box scene-boss`;
+
+      document.getElementById('room-title-icon').textContent = '🐉';
+      document.getElementById('room-title-text').textContent = currentRoomObj.title;
+      document.getElementById('room-subtitle-text').textContent = currentRoomObj.subtitle;
+      document.getElementById('boss-hp-container').style.display = 'block';
+      document.getElementById('btn-back-island').style.display = 'inline-block';
+
+      document.getElementById('room-hero-actor').textContent = '🧑‍🚀';
+      document.getElementById('room-target-prop').textContent = '🐉';
+
+      updateBossHpBar();
+      showScreen('screen-room');
+      renderCurrentChallenge();
+    }
+
+    function updateBossHpBar() {
+      const total = currentRoomObj.challenges.length;
+      const pct = Math.max(0, Math.round(((total - currentChallengeIdx) / total) * 100));
+      document.getElementById('boss-hp-fill').style.width = pct + '%';
+      document.getElementById('boss-hp-text').textContent = pct + '%';
+    }
+
+    function renderCurrentChallenge() {
+      const list = currentRoomObj.challenges;
+      const ch = list[currentChallengeIdx];
+
+      // تحديث نقاط التقدم
+      const dotsEl = document.getElementById('room-step-dots');
+      dotsEl.innerHTML = '';
+      list.forEach((_, idx) => {
+        const dot = document.createElement('div');
+        dot.className = 'step-dot' + (idx < currentChallengeIdx ? ' done' : idx === currentChallengeIdx ? ' current' : '');
+        dotsEl.appendChild(dot);
+      });
+
+      // إعادة ضبط حركة الشخصيات في المشهد
+      const heroActor = document.getElementById('room-hero-actor');
+      heroActor.classList.remove('jump-win');
+      document.getElementById('room-mid-effect').textContent = '✨';
+
+      // عرض القصة والكود
+      document.getElementById('challenge-story-text').textContent = ch.story;
+      const codeBox = document.getElementById('challenge-code-box');
+      if (ch.codePreview) {
+        codeBox.style.display = 'block';
+        codeBox.innerHTML = escapeAndHighlightCode(ch.codePreview);
+      } else {
+        codeBox.style.display = 'none';
+      }
+
+      // بناء منطقة التفاعل حسب الميكانيكس
+      const area = document.getElementById('challenge-interaction-area');
+      area.innerHTML = '';
+
+      if (ch.mechanic === 'dnd') {
+        renderDragAndDropChallenge(ch, area);
+      } else {
+        renderInteractiveChoicesChallenge(ch, area);
+      }
+    }
+
+    function escapeAndHighlightCode(raw) {
+      // الحفاظ على span الخاص بالفراغ إن وجد
+      return raw.replace(/\n/g, '<br>');
+    }
+
+    /* ميكانيكس الاختيار التفاعلي (منصات، بلورات، غواصة، جرعات، صخور الجبل) */
+    function renderInteractiveChoicesChallenge(ch, container) {
+      const grid = document.createElement('div');
+      grid.className = 'interaction-zone';
+
+      const styleMap = {
+        platforms: 'platform-choice',
+        crystals: 'crystal-choice',
+        submarine: 'sub-control-btn',
+        potions: 'potion-btn',
+        mountain: 'mountain-stone'
+      };
+      const btnClass = styleMap[ch.mechanic] || 'platform-choice';
+
+      ch.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.className = btnClass;
+        btn.innerHTML = `<span class="code-font" style="font-size:1.1rem;">${opt.text}</span>`;
+        btn.onclick = () => evaluateChoice(ch, opt);
+        grid.appendChild(btn);
+      });
+
+      container.appendChild(grid);
+    }
+
+    /* ميكانيكس السحب والإفلات + اللمس (Variables Lab & Boss) */
+    function renderDragAndDropChallenge(ch, container) {
+      dndState = {};
+      selectedTapChip = null;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'dnd-container';
+
+      const instruction = document.createElement('div');
+      instruction.style.cssText = 'text-align:center; font-weight:800; color:#4c1d95; font-size:0.95rem;';
+      instruction.textContent = 'اسحب كل بطاقة إلى الصندوق المناسب (أو اضغط على البطاقة ثم اضغط على الصندوق):';
+      wrap.appendChild(instruction);
+
+      const tokensRow = document.createElement('div');
+      tokensRow.className = 'dnd-tokens';
+
+      ch.tokens.forEach((tok) => {
+        const chip = document.createElement('div');
+        chip.className = 'draggable-chip';
+        chip.textContent = tok;
+        chip.draggable = true;
+
+        // دعم السحب بالماوس
+        chip.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', tok);
+          selectedTapChip = tok;
+        });
+
+        // دعم اللمس والنقر المباشر للموبايل والتابلت
+        chip.addEventListener('click', () => {
+          playSound('click');
+          document.querySelectorAll('.draggable-chip').forEach(c => c.classList.remove('selected-chip'));
+          chip.classList.add('selected-chip');
+          selectedTapChip = tok;
+        });
+
+        tokensRow.appendChild(chip);
+      });
+      wrap.appendChild(tokensRow);
+
+      const slotsGrid = document.createElement('div');
+      slotsGrid.className = 'dnd-slots';
+
+      ch.slots.forEach((slot) => {
+        const box = document.createElement('div');
+        box.className = 'drop-box';
+        box.innerHTML = `
+          <div style="font-weight:800; color:#4c1d95;">${slot.label}</div>
+          <div class="code-font" id="slot-val-${slot.id}" style="font-size:1.15rem; color:#0f172a; font-weight:700;">[ ضع البطاقة هنا ]</div>
+        `;
+
+        box.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          box.classList.add('drag-over');
+        });
+        box.addEventListener('dragleave', () => box.classList.remove('drag-over'));
+        box.addEventListener('drop', (e) => {
+          e.preventDefault();
+          box.classList.remove('drag-over');
+          const dropped = e.dataTransfer.getData('text/plain') || selectedTapChip;
+          if (dropped) assignTokenToSlot(slot.id, dropped);
+        });
+
+        box.addEventListener('click', () => {
+          if (selectedTapChip) {
+            playSound('click');
+            assignTokenToSlot(slot.id, selectedTapChip);
+          }
+        });
+
+        slotsGrid.appendChild(box);
+      });
+      wrap.appendChild(slotsGrid);
+
+      const verifyBtn = document.createElement('button');
+      verifyBtn.className = 'game-btn btn-purple';
+      verifyBtn.textContent = '✨ اختبر التجربة الآن';
+      verifyBtn.onclick = () => evaluateDragAndDrop(ch);
+      wrap.appendChild(verifyBtn);
+
+      container.appendChild(wrap);
+    }
+
+    function assignTokenToSlot(slotId, tokenVal) {
+      dndState[slotId] = tokenVal;
+      const labelEl = document.getElementById(`slot-val-${slotId}`);
+      if (labelEl) {
+        labelEl.textContent = tokenVal;
+        labelEl.style.color = '#16a34a';
+      }
+      document.querySelectorAll('.draggable-chip').forEach(c => c.classList.remove('selected-chip'));
+      selectedTapChip = null;
+    }
+
+    function evaluateDragAndDrop(ch) {
+      const allFilled = ch.slots.every(s => Boolean(dndState[s.id]));
+      if (!allFilled) {
+        playSound('wrong');
+        showMentorModal({
+          isCorrect: false,
+          emoji: '🧪',
+          heading: `لسه في صندوق فاضي يا ${gameState.playerName}!`,
+          message: 'حط بطاقة في صندوق الـ Variable وبطاقة في صندوق الـ Value الأول وبعدين اضغط اختبر التجربة!',
+          hint: ch.hint,
+          btnText: 'حاضر هكملهم 👍',
+          onClose: () => {}
+        });
+        return;
+      }
+
+      const isAllCorrect = ch.slots.every(s => dndState[s.id] === s.expected);
+      if (isAllCorrect) {
+        handleChallengeSuccess(ch.winMsg);
+      } else {
+        recordMistake(ch.topic || currentRoomKey);
+        playSound('wrong');
+        showMentorModal({
+          isCorrect: false,
+          emoji: '🧙‍♂️',
+          heading: `استنى يا ${gameState.playerName}! تعالى نفكر فيها سوا`,
+          message: ch.wrongExplanation,
+          hint: ch.hint,
+          btnText: 'Try Again 🔄',
+          onClose: () => {
+            // إعادة تصفير الصناديق للمحاولة الجديدة
+            dndState = {};
+            ch.slots.forEach(s => {
+              const el = document.getElementById(`slot-val-${s.id}`);
+              if (el) { el.textContent = '[ ضع البطاقة هنا ]'; el.style.color = '#0f172a'; }
+            });
+          }
+        });
+      }
+    }
+
+    function evaluateChoice(ch, opt) {
+      if (opt.correct) {
+        handleChallengeSuccess(opt.winMsg);
+      } else {
+        recordMistake(ch.topic || currentRoomKey);
+        playSound('wrong');
+        showMentorModal({
+          isCorrect: false,
+          emoji: '🧙‍♂️',
+          heading: `استنى يا بشمهندس ${gameState.playerName}! تعالى نفكر فيها سوا`,
+          message: opt.explanation,
+          hint: opt.hint,
+          btnText: 'Try Again 🔄',
+          onClose: () => {}
+        });
+      }
+    }
+
+    function recordMistake(topicKey) {
+      if (gameState.mistakesByTopic && typeof gameState.mistakesByTopic[topicKey] === 'number') {
+        gameState.mistakesByTopic[topicKey]++;
+        saveGameState();
+      }
+    }
+
+    function handleChallengeSuccess(winMessage) {
+      playSound('correct');
+      gameState.coins += 25;
+      gameState.stars += 1;
+      gameState.completedChallengesCount += 1;
+      gameState.correctAnswersCount += 1;
+      saveGameState();
+
+      // تحريك البطل داخل المشهد احتفالاً
+      const heroActor = document.getElementById('room-hero-actor');
+      heroActor.classList.add('jump-win');
+      document.getElementById('room-mid-effect').textContent = '🌟🎉🌟';
+
+      const isLastInRoom = currentChallengeIdx >= currentRoomObj.challenges.length - 1;
+
+      setTimeout(() => {
+        if (!isLastInRoom) {
+          showMentorModal({
+            isCorrect: true,
+            emoji: '🎉',
+            heading: `عاش يا بشمهندس ${gameState.playerName}!`,
+            message: winMessage,
+            hint: null,
+            btnText: 'التحدي اللي بعده 🚀',
+            onClose: () => {
+              currentChallengeIdx++;
+              if (isBossMode) updateBossHpBar();
+              renderCurrentChallenge();
+            }
+          });
+        } else {
+          // إتمام الغرفة بالكامل أو هزيمة الزعيم
+          if (isBossMode) {
+            currentChallengeIdx++;
+            updateBossHpBar();
+            gameState.bossDefeated = true;
+            gameState.coins += 100;
+            gameState.stars += 5;
+            saveGameState();
+            playSound('victory');
+            launchConfetti();
+            showVictoryScreen();
+          } else {
+            const wasAlreadyUnlocked = gameState.keys[currentRoomKey];
+            gameState.keys[currentRoomKey] = true;
+            if (!wasAlreadyUnlocked) {
+              gameState.coins += 50;
+              gameState.stars += 2;
+            }
+            saveGameState();
+            playSound('key');
+            launchConfetti();
+
+            showMentorModal({
+              isCorrect: true,
+              emoji: '🔑',
+              heading: `مبروك يا بشمهندس ${gameState.playerName}! كسبت المفتاح!`,
+              message: `${winMessage}\nحصلت على مفتاح ${DOOR_COORDS[currentRoomKey].label} بنجاح!`,
+              hint: null,
+              btnText: 'ارجع للجزيرة واختار باب تاني 🗺️',
+              onClose: () => {
+                returnToIsland();
+              }
+            });
+          }
+        }
+      }, 450);
+    }
+
+    /* =====================================================================
+       7. نافذة المساعد الذكي (Mentor Modal)
+       ===================================================================== */
+    function showMentorModal({ isCorrect, emoji, heading, message, hint, btnText, onClose }) {
+      const modal = document.getElementById('mentor-modal');
+      const card = document.getElementById('mentor-card');
+      card.className = 'mentor-card ' + (isCorrect ? 'right-mode' : 'wrong-mode');
+
+      document.getElementById('mentor-emoji').textContent = emoji;
+      document.getElementById('mentor-heading').textContent = heading;
+      document.getElementById('mentor-message').textContent = message;
+
+      const hintBox = document.getElementById('mentor-extra-hint');
+      if (hint) {
+        hintBox.style.display = 'block';
+        hintBox.textContent = `💡 تلميح سحري: ${hint}`;
+      } else {
+        hintBox.style.display = 'none';
+      }
+
+      const actionBtn = document.getElementById('mentor-action-btn');
+      actionBtn.className = 'game-btn ' + (isCorrect ? 'btn-green' : 'btn-orange');
+      actionBtn.textContent = btnText;
+      actionBtn.onclick = () => {
+        playSound('click');
+        modal.classList.remove('active');
+        if (onClose) onClose();
+      };
+
+      modal.classList.add('active');
+    }
+
+    /* =====================================================================
+       8. تحديث الواجهة وشاشة الفوز النهائية
+       ===================================================================== */
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function returnToIsland() {
+      playSound('click');
+      document.getElementById('btn-back-island').style.display = 'none';
+      updateHudUI();
+      showScreen('screen-hub');
+      syncPlayerPositionDOM();
+    }
+
+    function updateHudUI() {
+      const name = gameState.playerName || 'Ahmed';
+      document.getElementById('hud-player-name').textContent = name;
+      document.getElementById('island-player-tag').textContent = name;
+      document.getElementById('hud-coins').textContent = gameState.coins;
+      document.getElementById('hud-stars').textContent = gameState.stars;
+
+      let unlockedCount = 0;
+      for (const [k, unlocked] of Object.entries(gameState.keys)) {
+        const slot = document.getElementById(`key-slot-${k}`);
+        const statusBadge = document.getElementById(`status-${k}`);
+        if (unlocked) {
+          unlockedCount++;
+          if (slot) slot.classList.add('unlocked');
+          if (statusBadge) statusBadge.textContent = '✅';
+        } else {
+          if (slot) slot.classList.remove('unlocked');
+          if (statusBadge) statusBadge.textContent = '🔓';
+        }
+      }
+
+      // تحديث حالة قلعة الزعيم في منتصف الجزيرة
+      const castleVis = document.getElementById('boss-castle-visual');
+      const castleIcon = document.getElementById('boss-castle-icon');
+      const keysCountBadge = document.getElementById('keys-count-badge');
+      keysCountBadge.textContent = `${unlockedCount}/6 Keys`;
+
+      if (unlockedCount === 6) {
+        castleVis.classList.remove('castle-locked');
+        castleIcon.textContent = '🏰👑';
+        document.getElementById('hub-guide-banner').textContent =
+          `🔥 جمعت كل المفاتيح الـ 6 يا ${name}! ادخل القلعة الذهبية في نص الجزيرة!`;
+      } else {
+        castleVis.classList.add('castle-locked');
+        castleIcon.textContent = '🏰🔒';
+      }
+    }
+
+    function showVictoryScreen() {
+      document.getElementById('btn-back-island').style.display = 'none';
+      const name = gameState.playerName;
+      document.getElementById('victory-headline').textContent =
+        `مبروك يا بشمهندس ${name}! أنت أنقذت Python Starter Island وبقيت Python Explorer!`;
+
+      const unlockedCount = Object.values(gameState.keys).filter(Boolean).length;
+      document.getElementById('rep-keys').textContent = `${unlockedCount} / 6`;
+      document.getElementById('rep-challenges').textContent = gameState.completedChallengesCount;
+      document.getElementById('rep-coins').textContent = gameState.coins;
+      document.getElementById('rep-stars').textContent = gameState.stars;
+
+      const topicLabels = {
+        orange: 'print() – الطباعة',
+        pink: 'Strings – النصوص',
+        purple: 'Variables – المتغيرات',
+        blue: 'input() – استقبال البيانات',
+        green: 'Casting – تحويل الأنواع',
+        yellow: 'Math Operators – العمليات الحسابية'
+      };
+
+      const masteredUl = document.getElementById('rep-mastered-list');
+      const practiceUl = document.getElementById('rep-practice-list');
+      masteredUl.innerHTML = '';
+      practiceUl.innerHTML = '';
+
+      let practiceCount = 0;
+      for (const [key, label] of Object.entries(topicLabels)) {
+        const mistakes = gameState.mistakesByTopic[key] || 0;
+        const li = document.createElement('li');
+        li.textContent = label;
+        if (mistakes <= 1) {
+          masteredUl.appendChild(li);
+        } else {
+          practiceUl.appendChild(li);
+          practiceCount++;
+        }
+      }
+
+      if (practiceCount === 0) {
+        const li = document.createElement('li');
+        li.textContent = 'مفيش! أتقنت كل المواضيع بامتياز 🌟';
+        practiceUl.appendChild(li);
+      }
+
+      showScreen('screen-victory');
+    }
+
+    function launchConfetti() {
+      const colors = ['#f97316', '#ec4899', '#8b5cf6', '#38bdf8', '#4ade80', '#fde047'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = colors[i % colors.length];
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '4px';
+        piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4200);
+      }
+    }
+
+    function confirmResetProgress() {
+      showMentorModal({
+        isCorrect: false,
+        emoji: '🔄',
+        heading: 'عايز تبدأ المغامرة من الأول؟',
+        message: 'لو بدأت من جديد، المفاتيح والعملات الحالية هتتصفر وتقدر تكتب اسم جديد أو تلعب من البداية.',
+        hint: null,
+        btnText: 'نعم، ابدأ من جديد 🚀',
+        onClose: () => resetAndPlayAgain()
+      });
+    }
+
+    function resetAndPlayAgain() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      gameState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      document.getElementById('top-hud').style.display = 'none';
+      document.getElementById('btn-continue-saved').style.display = 'none';
+      document.getElementById('personal-greeting-box').style.display = 'none';
+      document.getElementById('player-name-input').value = '';
+      showScreen('screen-welcome');
+    }
+  </script>
+</body>
+</html>
