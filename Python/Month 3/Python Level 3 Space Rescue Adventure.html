@@ -542,9 +542,9 @@
         </div>
 
         <div class="audio-controls">
-            <button class="icon-btn" id="btnMusic" title="تبديل الموسيقى">🎵 موسيقى</button>
+            <button class="icon-btn muted" id="btnMusic" title="تبديل الموسيقى">🔇 موسيقى</button>
             <button class="icon-btn" id="btnSfx" title="تبديل المؤثرات الصوتية">🔊 مؤثرات</button>
-            <button class="icon-btn" id="btnVoice" title="تبديل التعليق الصوتي">🗣️ صوت</button>
+            <button class="icon-btn muted" id="btnVoice" title="تبديل التعليق الصوتي">🔇 صوت</button>
             <input type="range" id="volSlider" class="vol-slider" min="0" max="1" step="0.05" value="0.65" title="مستوى الصوت">
         </div>
     </div>
@@ -782,9 +782,9 @@
             constructor() {
                 this.ctx = null;
                 this.masterGain = null;
-                this.musicEnabled = true;
+                this.musicEnabled = false;
                 this.sfxEnabled = true;
-                this.voiceEnabled = true;
+                this.voiceEnabled = false;
                 this.volume = 0.65;
                 this.bgmTimer = null;
                 this.noteIndex = 0;
